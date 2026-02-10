@@ -1,0 +1,2 @@
+*.tar.gz filter=lfs diff=lfs merge=lfs -text
+W4_NAC_EU/OSS/oip-oss-connsvc-webkit/sources/lib/libQt5WebKit.so.5.5.0 filter=lfs diff=lfs merge=lfs -text

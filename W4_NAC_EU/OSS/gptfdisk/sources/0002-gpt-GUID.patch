@@ -1,0 +1,22 @@
+Copyright:
+Copyright (c) 2014 Continental AG and subsidiaries
+Alle Rechte vorbehalten. All Rights Reserved.
+The reproduction, transmission or use of this document or its contents is
+not permitted without express written authority.
+Offenders will be liable for damages. All rights, including rights created
+by patent grant or registration of a utility model or design, are reserved.
+
+
+diff -purN b/parttypes.cc c/parttypes.cc
+--- b/parttypes.cc	2014-03-02 18:57:37.000000000 +0100
++++ c/parttypes.cc	2014-10-16 15:48:24.947332563 +0200
+@@ -97,6 +97,9 @@ void PartType::AddAllTypes(void) {
+    AddType(0x3000, "7412F7D5-A156-4B13-81DC-867174929325", "ONIE boot");
+    AddType(0x3001, "D4E6E2CD-4469-46F3-B5CB-1BFF57AFC149", "ONIE config");
+ 
++   // Continental ImageIO partition
++   AddType(0x3300, "7CB15A6B-87F7-40F2-933C-730A521ADD41", "Conti ImageIO", 1);
++
+    // PowerPC reference platform boot partition
+    AddType(0x4100, "9E1A2D38-C612-4316-AA26-8B49521E5A8B", "PowerPC PReP boot");
+ 

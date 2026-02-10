@@ -1,0 +1,101 @@
+#########################################################
+#
+# Copyright (c) 2014 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+diff -rupN systemd-204_org/src/core/dbus-unit.c systemd-204/src/core/dbus-unit.c
+--- systemd-204_org/src/core/dbus-unit.c	2014-07-23 15:21:29.881230861 +0200
++++ systemd-204/src/core/dbus-unit.c	2014-07-23 15:23:17.986105303 +0200
+@@ -20,7 +20,8 @@
+ ***/
+ 
+ #include <errno.h>
+-
++#include <dbus/dbus.h>
++ 
+ #include "dbus.h"
+ #include "log.h"
+ #include "dbus-unit.h"
+@@ -700,6 +701,57 @@ const DBusObjectPathVTable bus_unit_vtab
+         .message_function = bus_unit_message_handler
+ };
+ 
++static DBusMessage* send_properties_changed(const char *p, Unit *u)
++{
++        DBusMessage *m;
++        DBusMessageIter args, dict, entry, value, inv;
++        const char *state;
++        char sig[2] = { 's', '\0' };
++        const char *i;
++        const char *interface = "org.freedesktop.systemd1.Unit";
++        const char *prop_string = "ActiveState";
++
++        m = dbus_message_new_signal(p, "org.freedesktop.DBus.Properties", "PropertiesChanged");
++        if (!m)
++                goto oom;
++
++        /* Start filling args */
++        dbus_message_iter_init_append(m, &args);
++
++        if (!dbus_message_iter_append_basic(&args, DBUS_TYPE_STRING, &interface) ||
++            !dbus_message_iter_open_container(&args, DBUS_TYPE_ARRAY, "{sv}", &dict) ||
++            !dbus_message_iter_open_container(&dict, DBUS_TYPE_DICT_ENTRY, NULL, &entry) ||
++            !dbus_message_iter_append_basic(&entry, DBUS_TYPE_STRING, &prop_string) ||
++            !dbus_message_iter_open_container(&entry, DBUS_TYPE_VARIANT, sig, &value))
++                goto oom;
++
++        state = unit_active_state_to_string(UNIT_VTABLE(u)->active_state(u));
++
++        if (!dbus_message_iter_append_basic(&value, DBUS_TYPE_STRING, &state) ||
++            !dbus_message_iter_close_container(&entry, &value) ||
++            !dbus_message_iter_close_container(&dict, &entry) ||
++            !dbus_message_iter_close_container(&args, &dict) ||
++            !dbus_message_iter_open_container(&args, DBUS_TYPE_ARRAY, "s", &inv))
++                goto oom;
++
++        NULSTR_FOREACH(i, INVALIDATING_PROPERTIES)
++                if (!dbus_message_iter_append_basic(&inv, DBUS_TYPE_STRING, &i))
++                        goto oom;
++
++        if (!dbus_message_iter_close_container(&args, &inv))
++                goto oom;
++
++
++
++        return m;
++
++oom:
++        if (m)
++                dbus_message_unref(m);
++
++        return NULL;
++}
++
+ void bus_unit_send_change_signal(Unit *u) {
+         _cleanup_free_ char *p = NULL;
+         _cleanup_dbus_message_unref_ DBusMessage *m = NULL;
+@@ -743,8 +795,8 @@ void bus_unit_send_change_signal(Unit *u
+                         dbus_message_unref(m);
+                 }
+ 
+-                m = bus_properties_changed_new(p, "org.freedesktop.systemd1.Unit",
+-                                               INVALIDATING_PROPERTIES);
++                m = send_properties_changed(p, u);
++
+                 if (!m)
+                         goto oom;
+ 
+diff -rupN systemd-204_org/src/core/unit.c systemd-204/src/core/unit.c
+--- systemd-204_org/src/core/unit.c	2014-07-23 15:21:29.877230787 +0200
++++ systemd-204/src/core/unit.c	2014-07-23 15:23:56.118759773 +0200
+@@ -1555,6 +1555,9 @@ void unit_notify(Unit *u, UnitActiveStat
+         if (u->manager->n_reloading <= 0)
+                 unit_check_unneeded(u);
+ 
++        if(ns == UNIT_FAILED)
++                bus_unit_send_change_signal(u);
++
+         unit_add_to_dbus_queue(u);
+         unit_add_to_gc_queue(u);
+ }

@@ -1,0 +1,53 @@
+Source: Mentor Graphics
+MR: COM-3886
+Type: Defect Fix
+Disposition:  Local
+Description:
+
+Backported from the following commit
+
+	commit eab7006ad68dec8948bafd24fdd9bba6bc2ca761
+	Author: Priyanka Shobhan <priyanka_shobhan@mentor.com>
+	Date:   Tue Dec 16 12:16:26 2014 +0530
+
+	    glib : fix compiler warnings
+
+	    Source: Mentor Graphics Inc
+	    MR: COM-3525
+	    Type: Defect Fix
+	    Disposition:  Local
+	    Description:
+	    Integrated community patch to fix compiler warnings related to G_GNUC_UNUSED
+
+	    Signed-off-by: Priyanka Shobhan <priyanka_shobhan@mentor.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+From 0ea7abaed5cff685f4d825f13588979e5dcb8e5b Mon Sep 17 00:00:00 2001
+From: Cosimo Cecchi <cosimoc@gnome.org>
+Date: Wed, 30 Jan 2013 17:59:09 +0100
+Subject: [PATCH 0001/1999] gmacros: add G_GNUC_UNUSED to G_STATIC_ASSERT
+
+Silence some warnings seen with GCC 4.8.
+---
+ glib/gmacros.h | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/glib/gmacros.h b/glib/gmacros.h
+index b07eba7..7c21717 100644
+--- a/glib/gmacros.h
++++ b/glib/gmacros.h
+@@ -159,9 +159,9 @@
+ #define G_PASTE_ARGS(identifier1,identifier2) identifier1 ## identifier2
+ #define G_PASTE(identifier1,identifier2)      G_PASTE_ARGS (identifier1, identifier2)
+ #ifdef __COUNTER__
+-#define G_STATIC_ASSERT(expr) typedef char G_PASTE (_GStaticAssertCompileTimeAssertion_, __COUNTER__)[(expr) ? 1 : -1]
++#define G_STATIC_ASSERT(expr) typedef char G_PASTE (_GStaticAssertCompileTimeAssertion_, __COUNTER__)[(expr) ? 1 : -1] G_GNUC_UNUSED
+ #else
+-#define G_STATIC_ASSERT(expr) typedef char G_PASTE (_GStaticAssertCompileTimeAssertion_, __LINE__)[(expr) ? 1 : -1]
++#define G_STATIC_ASSERT(expr) typedef char G_PASTE (_GStaticAssertCompileTimeAssertion_, __LINE__)[(expr) ? 1 : -1] G_GNUC_UNUSED
+ #endif
+ #define G_STATIC_ASSERT_EXPR(expr) ((void) sizeof (char[(expr) ? 1 : -1]))
+ #endif
+--
+1.9.1

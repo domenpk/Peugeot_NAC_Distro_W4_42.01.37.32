@@ -1,0 +1,23 @@
+###############################################################################
+#
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+###############################################################################
+
+###############################################################################
+#
+# Changes: Set default dependency=no and add a dependency to 
+#          oip-cpi-mandatory.target
+#
+###############################################################################
+
+--- nsc/node-startup-controller/node-startup-controller.service.in	2014-11-19 15:11:36.000000000 +0100
++++ nsc_fix/node-startup-controller/node-startup-controller.service.in	2014-11-19 15:17:54.645229562 +0100
+@@ -1,5 +1,7 @@
+ [Unit]
+ Description=Node Startup Controller (NSC)
++DefaultDependencies=no
++Before=oip-cpi-mandatory.target
+ 
+ [Service]
+ Type = notify

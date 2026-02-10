@@ -1,0 +1,864 @@
+#########################################################################
+# Copyright (C) 2018 Continental Automotive Systems, Inc.
+#
+# Description:  Conti patch to address autoconnect failure
+#########################################################################
+diff --git a/gsupplicant/gsupplicant.h b/gsupplicant/gsupplicant.h
+index 26fd2ca..a2a7605 100644
+--- a/gsupplicant/gsupplicant.h
++++ b/gsupplicant/gsupplicant.h
+@@ -353,10 +353,6 @@ struct _GSupplicantCallbacks {
+ 					GSupplicantPeerState state);
+ 	void (*peer_request) (GSupplicantPeer *peer);
+ 	void (*debug) (const char *str);
+-	void (*disconnect_reasoncode)(GSupplicantInterface *interface,
+-				int reasoncode);
+-	void (*assoc_status_code)(GSupplicantInterface *interface,
+-				int reasoncode);
+ };
+
+ typedef struct _GSupplicantCallbacks GSupplicantCallbacks;
+diff --git a/gsupplicant/supplicant.c b/gsupplicant/supplicant.c
+index 4cb533d..0fb2407 100644
+--- a/gsupplicant/supplicant.c
++++ b/gsupplicant/supplicant.c
+@@ -150,12 +150,6 @@ struct _GSupplicantWpsCredentials {
+ 	char *key;
+ };
+
+-struct added_network_information {
+-	char * ssid;
+-	GSupplicantSecurity security;
+-	char * passphrase;
+-	char * private_passphrase;
+-};
+
+ struct _GSupplicantInterface {
+ 	char *path;
+@@ -188,7 +182,6 @@ struct _GSupplicantInterface {
+ 	GHashTable *bss_mapping;
+ 	void *data;
+ 	const char *pending_peer_path;
+-	struct added_network_information network_info;
+ };
+
+ struct g_supplicant_bss {
+@@ -395,69 +388,6 @@ static GSupplicantState string2state(const char *state)
+ 	return G_SUPPLICANT_STATE_UNKNOWN;
+ }
+
+-static bool compare_network_parameters(GSupplicantInterface *interface,
+-				GSupplicantSSID *ssid)
+-{
+-	if (memcmp(interface->network_info.ssid, ssid->ssid, ssid->ssid_len))
+-		return FALSE;
+-
+-	if (interface->network_info.security != ssid->security)
+-		return FALSE;
+-
+-	if (interface->network_info.passphrase &&
+-			g_strcmp0(interface->network_info.passphrase,
+-				ssid->passphrase) != 0) {
+-		return FALSE;
+-	}
+-
+-	if (interface->network_info.private_passphrase &&
+-			g_strcmp0(interface->network_info.private_passphrase,
+-				ssid->private_key_passphrase) != 0) {
+-		return FALSE;
+-	}
+-
+-	return TRUE;
+-}
+-
+-static void remove_network_information(GSupplicantInterface * interface)
+-{
+-	g_free(interface->network_info.ssid);
+-	g_free(interface->network_info.passphrase);
+-	g_free(interface->network_info.private_passphrase);
+-	interface->network_info.ssid = NULL;
+-	interface->network_info.passphrase = NULL;
+-	interface->network_info.private_passphrase = NULL;
+-}
+-
+-static int store_network_information(GSupplicantInterface * interface,
+-				GSupplicantSSID *ssid)
+-{
+-	interface->network_info.ssid = g_malloc(ssid->ssid_len + 1);
+-	if (interface->network_info.ssid != NULL) {
+-		memcpy(interface->network_info.ssid, ssid->ssid,
+-			ssid->ssid_len);
+-		interface->network_info.ssid[ssid->ssid_len] = '\0';
+-	} else {
+-		return -ENOMEM;
+-	}
+-
+-	interface->network_info.security = ssid->security;
+-
+-	if ((ssid->security == G_SUPPLICANT_SECURITY_WEP ||
+-		ssid->security == G_SUPPLICANT_SECURITY_PSK ||
+-		ssid->security == G_SUPPLICANT_SECURITY_NONE) &&
+-		ssid->passphrase) {
+-		interface->network_info.passphrase = g_strdup(ssid->passphrase);
+-	}
+-
+-	if (ssid->security == G_SUPPLICANT_SECURITY_IEEE8021X &&
+-			ssid->private_key_passphrase) {
+-		interface->network_info.private_passphrase =
+-			g_strdup(ssid->private_key_passphrase);
+-	}
+-
+-	return 0;
+-}
+
+ static void callback_system_ready(void)
+ {
+@@ -648,32 +578,6 @@ static void callback_peer_request(GSupplicantPeer *peer)
+ 	callbacks_pointer->peer_request(peer);
+ }
+
+-static void callback_disconnect_reason_code(GSupplicantInterface *interface,
+-					int reason_code)
+-{
+-	if (!callbacks_pointer)
+-		return;
+-
+-	if (!callbacks_pointer->disconnect_reasoncode)
+-		return;
+-
+-	if (reason_code != 0)
+-		callbacks_pointer->disconnect_reasoncode(interface,
+-							reason_code);
+-}
+-
+-static void callback_assoc_status_code(GSupplicantInterface *interface,
+-				int status_code)
+-{
+-	if (!callbacks_pointer)
+-		return;
+-
+-	if (!callbacks_pointer->assoc_status_code)
+-		return;
+-
+-	callbacks_pointer->assoc_status_code(interface, status_code);
+-
+-}
+
+ static void remove_group(gpointer data)
+ {
+@@ -718,7 +622,6 @@ static void remove_interface(gpointer data)
+ 	g_free(interface->ifname);
+ 	g_free(interface->driver);
+ 	g_free(interface->bridge);
+-	remove_network_information(interface);
+ 	g_free(interface);
+ }
+
+@@ -2235,18 +2138,6 @@ static void interface_property(const char *key, DBusMessageIter *iter,
+ 	} else if (g_strcmp0(key, "Networks") == 0) {
+ 		supplicant_dbus_array_foreach(iter, interface_network_added,
+ 								interface);
+-	} else if (g_strcmp0(key, "DisconnectReason") == 0) {
+-		int reason_code;
+-		if (dbus_message_iter_get_arg_type(iter) != DBUS_TYPE_INVALID) {
+-			dbus_message_iter_get_basic(iter, &reason_code);
+-			callback_disconnect_reason_code(interface, reason_code);
+-		}
+-	} else if (g_strcmp0(key, "AssocStatusCode") == 0) {
+-		int status_code;
+-		if (dbus_message_iter_get_arg_type(iter) != DBUS_TYPE_INVALID) {
+-			dbus_message_iter_get_basic(iter, &status_code);
+-			callback_assoc_status_code(interface, status_code);
+-		}
+ 	} else {
+ 		SUPPLICANT_DBG("key %s type %c",
+ 				key, dbus_message_iter_get_arg_type(iter));
+@@ -3858,6 +3749,7 @@ static void interface_remove_result(const char *error,
+
+ 	if (error) {
+ 		err = -EIO;
++		SUPPLICANT_DBG("error: %s", error);
+ 		goto done;
+ 	}
+
+@@ -4227,8 +4119,6 @@ static void interface_add_network_result(const char *error,
+
+ 	interface->network_path = g_strdup(path);
+
+-	store_network_information(interface, data->ssid);
+-
+ 	supplicant_dbus_method_call(data->interface->path,
+ 			SUPPLICANT_INTERFACE ".Interface", "SelectNetwork",
+ 			interface_select_network_params,
+@@ -4780,6 +4670,7 @@ int g_supplicant_interface_connect(GSupplicantInterface *interface,
+ 	struct interface_data *intf_data;
+ 	int ret = 0;
+
++	SUPPLICANT_DBG("");
+ 	if (!interface)
+ 		return -EINVAL;
+
+@@ -4826,20 +4717,6 @@ int g_supplicant_interface_connect(GSupplicantInterface *interface,
+ 			g_free(data->path);
+ 			dbus_free(data);
+
+-			/*
+-			 * If this add network is for the same network for
+-			 * which wpa_supplicant already has a profile then do
+-			 * not need to add another profile. Only if the
+-			 * profile that needs to get added is different from
+-			 * what is there in wpa_s delete the current one. A
+-			 * network is identified by its SSID, security_type
+-			 * and passphrase (private passphrase in case security
+-			 * type is 802.11x).
+-			 */
+-			if (compare_network_parameters(interface, ssid)) {
+-				return -EALREADY;
+-			}
+-
+ 			intf_data = dbus_malloc0(sizeof(*intf_data));
+ 			if (!intf_data)
+ 				return -ENOMEM;
+@@ -4880,16 +4757,12 @@ static void network_remove_result(const char *error,
+
+ 	if (error) {
+ 		result = -EIO;
++		SUPPLICANT_DBG("error: %s", error);
+ 		if (g_strcmp0("org.freedesktop.DBus.Error.UnknownMethod",
+ 						error) == 0)
+ 			result = -ECONNABORTED;
+ 	}
+
+-	g_free(data->interface->network_path);
+-	data->interface->network_path = NULL;
+-
+-	remove_network_information(data->interface);
+-
+ 	if (data->network_remove_in_progress == TRUE) {
+ 		data->network_remove_in_progress = FALSE;
+ 		connect_data = dbus_malloc0(sizeof(*connect_data));
+diff --git a/plugins/ethernet.c b/plugins/ethernet.c
+index 9a4d741..935c967 100644
+--- a/plugins/ethernet.c
++++ b/plugins/ethernet.c
+@@ -187,6 +187,7 @@ static void add_network(struct connman_device *device,
+
+ 	if (connman_device_add_network(device, network) < 0) {
+ 		connman_network_unref(network);
++		g_free(ifname);
+ 		return;
+ 	}
+
+diff --git a/plugins/wifi.c b/plugins/wifi.c
+index 601dc57..ef64357 100644
+--- a/plugins/wifi.c
++++ b/plugins/wifi.c
+@@ -71,8 +71,6 @@
+ #define P2P_LISTEN_PERIOD 500
+ #define P2P_LISTEN_INTERVAL 2000
+
+-#define ASSOC_STATUS_NO_CLIENT 17
+-#define LOAD_SHAPING_MAX_RETRIES 3
+
+ static struct connman_technology *wifi_technology = NULL;
+ static struct connman_technology *p2p_technology = NULL;
+@@ -137,7 +135,6 @@ struct wifi_data {
+ 	unsigned flags;
+ 	unsigned int watch;
+ 	int retries;
+-	int load_shaping_retries;
+ 	struct hidden_params *hidden;
+ 	bool postpone_hidden;
+ 	struct wifi_tethering_info *tethering_param;
+@@ -154,8 +151,6 @@ struct wifi_data {
+ 	bool p2p_connecting;
+ 	bool p2p_device;
+ 	int servicing;
+-	int disconnect_code;
+-	int assoc_code;
+ };
+
+ static GList *iface_list = NULL;
+@@ -2351,19 +2346,6 @@ static bool handle_wps_completion(GSupplicantInterface *interface,
+ 	return true;
+ }
+
+-static bool handle_assoc_status_code(GSupplicantInterface *interface,
+-                                     struct wifi_data *wifi)
+-{
+-	if (wifi->state == G_SUPPLICANT_STATE_ASSOCIATING &&
+-			wifi->assoc_code == ASSOC_STATUS_NO_CLIENT &&
+-			wifi->load_shaping_retries < LOAD_SHAPING_MAX_RETRIES) {
+-		wifi->load_shaping_retries ++;
+-		return TRUE;
+-	}
+-	wifi->load_shaping_retries = 0;
+-	return FALSE;
+-}
+-
+ static bool handle_4way_handshake_failure(GSupplicantInterface *interface,
+ 					struct connman_network *network,
+ 					struct wifi_data *wifi)
+@@ -2455,10 +2437,6 @@ static void interface_state(GSupplicantInterface *interface)
+ 			break;
+
+ 		connman_network_set_connected(network, true);
+-
+-		wifi->disconnect_code = 0;
+-		wifi->assoc_code = 0;
+-		wifi->load_shaping_retries = 0;
+ 		break;
+
+ 	case G_SUPPLICANT_STATE_DISCONNECTED:
+@@ -2476,9 +2454,6 @@ static void interface_state(GSupplicantInterface *interface)
+ 		if (is_idle(wifi))
+ 			break;
+
+-		if (handle_assoc_status_code(interface, wifi))
+-			break;
+-
+ 		/* If previous state was 4way-handshake, then
+ 		 * it's either: psk was incorrect and thus we retry
+ 		 * or if we reach the maximum retries we declare the
+@@ -2529,8 +2504,6 @@ static void interface_state(GSupplicantInterface *interface)
+ 		if (wifi->connected)
+ 			connman_warn("Probably roaming right now!"
+ 						" Staying connected...");
+-		else
+-			wifi->connected = false;
+ 		break;
+ 	case G_SUPPLICANT_STATE_SCANNING:
+ 		wifi->connected = false;
+@@ -2812,6 +2785,7 @@ static void network_removed(GSupplicantNetwork *network)
+ 	if (wifi->network == connman_network)
+ 		return;
+
++
+ 	wifi->networks = g_slist_remove(wifi->networks, connman_network);
+
+ 	connman_device_remove_network(wifi->device, connman_network);
+@@ -3025,24 +2999,6 @@ static void debug(const char *str)
+ 		connman_debug("%s", str);
+ }
+
+-static void disconnect_reasoncode(GSupplicantInterface *interface,
+-				int reasoncode)
+-{
+-	struct wifi_data *wifi = g_supplicant_interface_get_data(interface);
+-
+-	if (wifi != NULL) {
+-		wifi->disconnect_code = reasoncode;
+-	}
+-}
+-
+-static void assoc_status_code(GSupplicantInterface *interface, int status_code)
+-{
+-	struct wifi_data *wifi = g_supplicant_interface_get_data(interface);
+-
+-	if (wifi != NULL) {
+-		wifi->assoc_code = status_code;
+-	}
+-}
+
+ static const GSupplicantCallbacks callbacks = {
+ 	.system_ready		= system_ready,
+@@ -3062,8 +3018,6 @@ static const GSupplicantCallbacks callbacks = {
+ 	.peer_changed		= peer_changed,
+ 	.peer_request		= peer_request,
+ 	.debug			= debug,
+-	.disconnect_reasoncode  = disconnect_reasoncode,
+-	.assoc_status_code      = assoc_status_code,
+ };
+
+
+diff --git a/src/connman.h b/src/connman.h
+index 746218a..4ef0692 100644
+--- a/src/connman.h
++++ b/src/connman.h
+@@ -666,7 +666,7 @@ int __connman_service_compare(const struct connman_service *a,
+ void __connman_saved_service_list_struct(DBusMessageIter *iter);
+ struct connman_service *__connman_service_lookup_from_index(int index);
+ struct connman_service *__connman_service_lookup_from_ident(const char *identifier);
+-struct connman_service *__connman_service_create_from_network(struct connman_network *network);
++bool __connman_service_create_from_network(struct connman_network *network);
+ struct connman_service *__connman_service_create_from_provider(struct connman_provider *provider);
+ bool __connman_service_index_is_default(int index);
+ struct connman_service *__connman_service_get_default(void);
+@@ -681,6 +681,8 @@ struct connman_ipconfig *__connman_service_get_ip6config(
+ 				struct connman_service *service);
+ struct connman_ipconfig *__connman_service_get_ipconfig(
+ 				struct connman_service *service, int family);
++void __connman_service_notify_ipv4_configuration(
++				struct connman_service *service);
+ bool __connman_service_is_connected_state(struct connman_service *service,
+ 					enum connman_ipconfig_type type);
+ const char *__connman_service_get_ident(struct connman_service *service);
+diff --git a/src/device.c b/src/device.c
+index 742b3c4..d0513e1 100644
+--- a/src/device.c
++++ b/src/device.c
+@@ -179,7 +179,7 @@ int __connman_device_enable(struct connman_device *device)
+ 		return -EBUSY;
+
+ 	if (device->powered_pending == PENDING_ENABLE)
+-		return -EALREADY;
++		return -EINPROGRESS;
+
+ 	if (device->powered_pending == PENDING_NONE && device->powered)
+ 		return -EALREADY;
+@@ -230,7 +230,7 @@ int __connman_device_disable(struct connman_device *device)
+ 		return -EBUSY;
+
+ 	if (device->powered_pending == PENDING_DISABLE)
+-		return -EALREADY;
++		return -EINPROGRESS;
+
+ 	if (device->powered_pending == PENDING_NONE && !device->powered)
+ 		return -EALREADY;
+@@ -683,7 +683,8 @@ static gboolean remove_unavailable_network(gpointer key, gpointer value,
+ {
+ 	struct connman_network *network = value;
+
+-	if (connman_network_get_connected(network))
++	if (connman_network_get_connected(network) ||
++			connman_network_get_connecting(network))
+ 		return FALSE;
+
+ 	if (connman_network_get_available(network))
+diff --git a/src/ipconfig.c b/src/ipconfig.c
+index 0dc702b..afcf5bd 100644
+--- a/src/ipconfig.c
++++ b/src/ipconfig.c
+@@ -1770,7 +1770,6 @@ void __connman_ipconfig_append_ipv4(struct connman_ipconfig *ipconfig,
+ 	struct connman_ipaddress *append_addr = NULL;
+ 	const char *str;
+
+-	DBG("");
+
+ 	if (ipconfig->type != CONNMAN_IPCONFIG_TYPE_IPV4)
+ 		return;
+@@ -1827,7 +1826,6 @@ void __connman_ipconfig_append_ipv6(struct connman_ipconfig *ipconfig,
+ 	struct connman_ipaddress *append_addr = NULL;
+ 	const char *str, *privacy;
+
+-	DBG("");
+
+ 	if (ipconfig->type != CONNMAN_IPCONFIG_TYPE_IPV6)
+ 		return;
+@@ -1885,8 +1883,6 @@ void __connman_ipconfig_append_ipv6config(struct connman_ipconfig *ipconfig,
+ {
+ 	const char *str, *privacy;
+
+-	DBG("");
+-
+ 	str = __connman_ipconfig_method2string(ipconfig->method);
+ 	if (!str)
+ 		return;
+@@ -1929,8 +1925,6 @@ void __connman_ipconfig_append_ipv4config(struct connman_ipconfig *ipconfig,
+ {
+ 	const char *str;
+
+-	DBG("");
+-
+ 	str = __connman_ipconfig_method2string(ipconfig->method);
+ 	if (!str)
+ 		return;
+@@ -1981,8 +1975,6 @@ int __connman_ipconfig_set_config(struct connman_ipconfig *ipconfig,
+ 	DBusMessageIter dict;
+ 	int type = -1;
+
+-	DBG("ipconfig %p", ipconfig);
+-
+ 	if (dbus_message_iter_get_arg_type(array) != DBUS_TYPE_ARRAY)
+ 		return -EINVAL;
+
+diff --git a/src/network.c b/src/network.c
+index 2e423bc..980f94b 100644
+--- a/src/network.c
++++ b/src/network.c
+@@ -924,14 +924,10 @@ struct connman_network *connman_network_create(const char *identifier,
+ 	struct connman_network *network;
+ 	char *ident;
+
+-	DBG("identifier %s type %d", identifier, type);
+-
+ 	network = g_try_new0(struct connman_network, 1);
+ 	if (!network)
+ 		return NULL;
+
+-	DBG("network %p", network);
+-
+ 	network->refcount = 1;
+
+ 	ident = g_strdup(identifier);
+@@ -946,6 +942,8 @@ struct connman_network *connman_network_create(const char *identifier,
+
+ 	network_list = g_slist_prepend(network_list, network);
+
++	DBG("network %p identifier %s type %s", network, identifier,
++		type2string(type));
+ 	return network;
+ }
+
+@@ -1157,7 +1155,6 @@ bool connman_network_get_connecting(struct connman_network *network)
+ int connman_network_set_available(struct connman_network *network,
+ 						bool available)
+ {
+-	DBG("network %p available %d", network, available);
+
+ 	if (network->available == available)
+ 		return -EALREADY;
+@@ -1480,7 +1477,7 @@ int __connman_network_disconnect(struct connman_network *network)
+ 		return -EUNATCH;
+
+ 	network->connecting = false;
+-
++	DBG("ConnMan, Disconnect request");
+ 	if (network->driver->disconnect)
+ 		err = network->driver->disconnect(network);
+
+@@ -1650,8 +1647,6 @@ int connman_network_set_nameservers(struct connman_network *network,
+ 	char **nameservers_array;
+ 	int i;
+
+-	DBG("network %p nameservers %s", network, nameservers);
+-
+ 	service = connman_service_lookup_from_network(network);
+ 	if (!service)
+ 		return -EINVAL;
+@@ -1678,8 +1673,6 @@ int connman_network_set_domain(struct connman_network *network,
+ {
+ 	struct connman_service *service;
+
+-	DBG("network %p domain %s", network, domain);
+-
+ 	service = connman_service_lookup_from_network(network);
+ 	if (!service)
+ 		return -EINVAL;
+@@ -1718,8 +1711,6 @@ int connman_network_set_name(struct connman_network *network,
+ int connman_network_set_strength(struct connman_network *network,
+ 						uint8_t strength)
+ {
+-	DBG("network %p strengh %d", network, strength);
+-
+ 	network->strength = strength;
+
+ 	return 0;
+@@ -1733,8 +1724,6 @@ uint8_t connman_network_get_strength(struct connman_network *network)
+ int connman_network_set_frequency(struct connman_network *network,
+ 						uint16_t frequency)
+ {
+-	DBG("network %p frequency %d", network, frequency);
+-
+ 	network->frequency = frequency;
+
+ 	return 0;
+@@ -1748,8 +1737,6 @@ uint16_t connman_network_get_frequency(struct connman_network *network)
+ int connman_network_set_wifi_channel(struct connman_network *network,
+ 						uint16_t channel)
+ {
+-	DBG("network %p wifi channel %d", network, channel);
+-
+ 	network->wifi.channel = channel;
+
+ 	return 0;
+@@ -1771,8 +1758,6 @@ uint16_t connman_network_get_wifi_channel(struct connman_network *network)
+ int connman_network_set_string(struct connman_network *network,
+ 					const char *key, const char *value)
+ {
+-	DBG("network %p key %s value %s", network, key, value);
+-
+ 	if (g_strcmp0(key, "Name") == 0)
+ 		return connman_network_set_name(network, value);
+
+@@ -1838,8 +1823,6 @@ int connman_network_set_string(struct connman_network *network,
+ const char *connman_network_get_string(struct connman_network *network,
+ 							const char *key)
+ {
+-	DBG("network %p key %s", network, key);
+-
+ 	if (g_str_equal(key, "Path"))
+ 		return network->path;
+ 	else if (g_str_equal(key, "Name"))
+@@ -1887,8 +1870,6 @@ const char *connman_network_get_string(struct connman_network *network,
+ int connman_network_set_bool(struct connman_network *network,
+ 					const char *key, bool value)
+ {
+-	DBG("network %p key %s value %d", network, key, value);
+-
+ 	if (g_strcmp0(key, "Roaming") == 0)
+ 		network->roaming = value;
+ 	else if (g_strcmp0(key, "WiFi.WPS") == 0)
+@@ -1909,8 +1890,6 @@ int connman_network_set_bool(struct connman_network *network,
+ bool connman_network_get_bool(struct connman_network *network,
+ 							const char *key)
+ {
+-	DBG("network %p key %s", network, key);
+-
+ 	if (g_str_equal(key, "Roaming"))
+ 		return network->roaming;
+ 	else if (g_str_equal(key, "WiFi.WPS"))
+@@ -1933,8 +1912,6 @@ bool connman_network_get_bool(struct connman_network *network,
+ int connman_network_set_blob(struct connman_network *network,
+ 			const char *key, const void *data, unsigned int size)
+ {
+-	DBG("network %p key %s size %d", network, key, size);
+-
+ 	if (g_str_equal(key, "WiFi.SSID")) {
+ 		g_free(network->wifi.ssid);
+ 		network->wifi.ssid = g_try_malloc(size);
+@@ -1961,8 +1938,6 @@ int connman_network_set_blob(struct connman_network *network,
+ const void *connman_network_get_blob(struct connman_network *network,
+ 					const char *key, unsigned int *size)
+ {
+-	DBG("network %p key %s", network, key);
+-
+ 	if (g_str_equal(key, "WiFi.SSID")) {
+ 		if (size)
+ 			*size = network->wifi.ssid_len;
+diff --git a/src/rtnl.c b/src/rtnl.c
+index d1b851f..641dfa5 100644
+--- a/src/rtnl.c
++++ b/src/rtnl.c
+@@ -1372,7 +1372,6 @@ static int process_response(guint32 seq)
+
+ static void rtnl_message(void *buf, size_t len)
+ {
+-	DBG("buf %p len %zd", buf, len);
+
+ 	while (len > 0) {
+ 		struct nlmsghdr *hdr = buf;
+@@ -1381,7 +1380,7 @@ static void rtnl_message(void *buf, size_t len)
+ 		if (!NLMSG_OK(hdr, len))
+ 			break;
+
+-		DBG("%s len %d type %d flags 0x%04x seq %d pid %d",
++		DBG("%s len %u type %u flags 0x%04x seq %u pid %u",
+ 					type2string(hdr->nlmsg_type),
+ 					hdr->nlmsg_len, hdr->nlmsg_type,
+ 					hdr->nlmsg_flags, hdr->nlmsg_seq,
+diff --git a/src/service.c b/src/service.c
+index 497d92d..8c29e3b 100644
+--- a/src/service.c
++++ b/src/service.c
+@@ -902,8 +902,6 @@ static bool is_connecting_state(struct connman_service *service,
+ 	case CONNMAN_SERVICE_STATE_UNKNOWN:
+ 	case CONNMAN_SERVICE_STATE_IDLE:
+ 	case CONNMAN_SERVICE_STATE_FAILURE:
+-		if (service->network)
+-			return connman_network_get_connecting(service->network);
+ 	case CONNMAN_SERVICE_STATE_DISCONNECT:
+ 	case CONNMAN_SERVICE_STATE_READY:
+ 	case CONNMAN_SERVICE_STATE_ONLINE:
+@@ -1343,6 +1341,18 @@ void __connman_service_nameserver_del_routes(struct connman_service *service,
+ 		nameserver_del_routes(index, service->nameservers, type);
+ }
+
++static void address_updated(struct connman_service *service,
++			enum connman_ipconfig_type type)
++{
++	if (is_connected(service) &&
++			service == __connman_service_get_default()) {
++		nameserver_remove_all(service, type);
++		nameserver_add_all(service, type);
++
++		__connman_timeserver_sync(service);
++	}
++}
++
+ static struct connman_stats *stats_get(struct connman_service *service)
+ {
+ 	if (service->roaming)
+@@ -1919,11 +1929,13 @@ static void settings_changed(struct connman_service *service,
+ {
+ 	enum connman_ipconfig_type type;
+
++	type = __connman_ipconfig_get_config_type(ipconfig);
++
++	__connman_notifier_ipconfig_changed(service, ipconfig);
++
+ 	if (!allow_property_changed(service))
+ 		return;
+
+-	type = __connman_ipconfig_get_config_type(ipconfig);
+-
+ 	if (type == CONNMAN_IPCONFIG_TYPE_IPV4)
+ 		connman_dbus_property_changed_dict(service->path,
+ 					CONNMAN_SERVICE_INTERFACE, "IPv4",
+@@ -1932,8 +1944,6 @@ static void settings_changed(struct connman_service *service,
+ 		connman_dbus_property_changed_dict(service->path,
+ 					CONNMAN_SERVICE_INTERFACE, "IPv6",
+ 					append_ipv6, service);
+-
+-	__connman_notifier_ipconfig_changed(service, ipconfig);
+ }
+
+ static void ipv4_configuration_changed(struct connman_service *service)
+@@ -1948,6 +1958,15 @@ static void ipv4_configuration_changed(struct connman_service *service)
+ 							service);
+ }
+
++void __connman_service_notify_ipv4_configuration(
++					struct connman_service *service)
++{
++	if (!service)
++		return;
++
++	ipv4_configuration_changed(service);
++}
++
+ static void ipv6_configuration_changed(struct connman_service *service)
+ {
+ 	if (!allow_property_changed(service))
+@@ -3413,6 +3432,7 @@ int __connman_service_reset_ipconfig(struct connman_service *service,
+ 			*new_state = service->state_ipv6;
+
+ 		settings_changed(service, new_ipconfig);
++		address_updated(service, new_method);
+
+ 		__connman_service_auto_connect(CONNMAN_SERVICE_CONNECT_REASON_AUTO);
+ 	}
+@@ -3694,8 +3714,10 @@ static DBusMessage *set_property(DBusConnection *conn,
+ 		if (err < 0) {
+ 			if (is_connected_state(service, state) ||
+ 					is_connecting_state(service, state)) {
+-				__connman_network_enable_ipconfig(service->network,
++				if (type == CONNMAN_IPCONFIG_TYPE_IPV4)
++					__connman_network_enable_ipconfig(service->network,
+ 							service->ipconfig_ipv4);
++				else
+ 				__connman_network_enable_ipconfig(service->network,
+ 							service->ipconfig_ipv6);
+ 			}
+@@ -3709,10 +3731,12 @@ static DBusMessage *set_property(DBusConnection *conn,
+ 			ipv6_configuration_changed(service);
+
+ 		if (is_connecting(service) || is_connected(service)) {
+-			__connman_network_enable_ipconfig(service->network,
+-							service->ipconfig_ipv4);
+-			__connman_network_enable_ipconfig(service->network,
+-							service->ipconfig_ipv6);
++			if (type == CONNMAN_IPCONFIG_TYPE_IPV4)
++				__connman_network_enable_ipconfig(service->network,
++								service->ipconfig_ipv4);
++			else
++				__connman_network_enable_ipconfig(service->network,
++								service->ipconfig_ipv6);
+ 		}
+
+ 		service_save(service);
+@@ -3917,8 +3941,6 @@ static void preferred_tech_add_by_type(gpointer data, gpointer user_data)
+ 		tech_data->preferred_list =
+ 			g_list_append(tech_data->preferred_list, service);
+
+-		DBG("type %d service %p %s", tech_data->type, service,
+-				service->name);
+ 	}
+ }
+
+@@ -3997,10 +4019,8 @@ static bool auto_connect_service(GList *services,
+ 		}
+
+ 		if (!service->favorite) {
+-			if (preferred)
+-			       continue;
+-
+-			return autoconnecting;
++			if (!preferred)
++				return autoconnecting;
+ 		}
+
+ 		if (is_ignore(service) || service->state !=
+@@ -4643,8 +4663,6 @@ static void service_append_added_foreach(gpointer data, gpointer user_data)
+ 		append_struct(service, iter);
+ 		g_hash_table_remove(services_notify->add, service->path);
+ 	} else {
+-		DBG("changed %s", service->path);
+-
+ 		append_struct_service(iter, NULL, service);
+ 	}
+ }
+@@ -6446,6 +6464,7 @@ int __connman_service_connect(struct connman_service *service,
+
+ 	err = service_connect(service);
+
++	DBG("service %p err %d", service, err);
+ 	service->connect_reason = reason;
+
+ 	if (err >= 0)
+@@ -6761,6 +6780,7 @@ static void service_ip_bound(struct connman_ipconfig *ipconfig,
+ 						CONNMAN_IPCONFIG_TYPE_IPV6);
+
+ 	settings_changed(service, ipconfig);
++	address_updated(service, type);
+ }
+
+ static void service_ip_release(struct connman_ipconfig *ipconfig,
+@@ -7118,7 +7138,7 @@ static void update_from_network(struct connman_service *service,
+  *
+  * Look up service by network and if not found, create one
+  */
+-struct connman_service * __connman_service_create_from_network(struct connman_network *network)
++bool __connman_service_create_from_network(struct connman_network *network)
+ {
+ 	struct connman_service *service;
+ 	struct connman_device *device;
+@@ -7130,15 +7150,15 @@ struct connman_service * __connman_service_create_from_network(struct connman_ne
+ 	DBG("network %p", network);
+
+ 	if (!network)
+-		return NULL;
++		return false;
+
+ 	ident = __connman_network_get_ident(network);
+ 	if (!ident)
+-		return NULL;
++		return false;
+
+ 	group = connman_network_get_group(network);
+ 	if (!group)
+-		return NULL;
++		return false;
+
+ 	name = g_strdup_printf("%s_%s_%s",
+ 			__connman_network_get_type(network), ident, group);
+@@ -7146,15 +7166,18 @@ struct connman_service * __connman_service_create_from_network(struct connman_ne
+ 	g_free(name);
+
+ 	if (!service)
+-		return NULL;
++		return false;
+
+ 	if (__connman_network_get_weakness(network))
+-		return service;
++		return true;
+
+ 	if (service->path) {
+ 		update_from_network(service, network);
+ 		__connman_connection_update_gateway();
+-		return service;
++		if (service->autoconnect)
++			__connman_service_auto_connect(
++					CONNMAN_SERVICE_CONNECT_REASON_AUTO);
++		return true;
+ 	}
+
+ 	service->type = convert_network_type(network);
+@@ -7202,7 +7225,7 @@ struct connman_service * __connman_service_create_from_network(struct connman_ne
+ 	service_register(service);
+ 	service_schedule_added(service);
+
+-	if (service->favorite) {
++	if (service->favorite || service->autoconnect) {
+ 		device = connman_network_get_device(service->network);
+ 		if (device && !connman_device_get_scanning(device)) {
+
+@@ -7234,7 +7257,7 @@ struct connman_service * __connman_service_create_from_network(struct connman_ne
+
+ 	__connman_notifier_service_add(service, service->name);
+
+-	return service;
++	return true;
+ }
+
+ void __connman_service_update_from_network(struct connman_network *network)

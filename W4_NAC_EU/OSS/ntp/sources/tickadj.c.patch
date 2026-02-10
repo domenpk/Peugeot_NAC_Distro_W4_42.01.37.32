@@ -1,0 +1,52 @@
+Source: openembedded
+MR: COM-3848
+Type: Defect Fix
+Disposition: Backported from http://git.openembedded.org/openembedded/commit/?id=b22244ad5c2f588975bd877c0c6285bf58889551
+Description:
+
+The patch is backported from openembedded commit
+
+	commit b22244ad5c2f588975bd877c0c6285bf58889551
+	Author: Henning Heinold <heinold@inf.fu-berlin.de>
+	Date:   Sat Jul 7 16:26:53 2007 +0000
+
+	    fixing ntp building for uclibc
+	    discussion about the problem is here
+	    https://lists.ntp.org/pipermail/bugs/2007-March/005578.html
+	    and the sugesstion for the fix is from here
+	    http://blackfin.uclinux.org/gf/project/uclinux-dist/scmsvn/?action=browse&path=%2Ftrunk%2Fuser%2Fntp%2Futil%2Ftickadj.c&view=markup
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+Index: ntp-4.2.2p3-r0/ntp-4.2.2p3/util/tickadj.c
+===================================================================
+--- ntp-4.2.2p3/util/tickadj.c	2004-02-25 06:58:33.000000000 +0100
++++ ntp-4.2.2p3/util/tickadj.c	2007-07-07 01:00:54.000000000 +0200
+@@ -21,7 +21,8 @@
+ # include <unistd.h>
+ #endif /* HAVE_UNISTD_H */
+ 
+-#ifdef HAVE___ADJTIMEX		/* Linux */
++/* proper handling here has been moved to upstream ntp bugzilla */
++#ifdef linux
+ 
+ #include <sys/timex.h>
+ struct timex txc;
+@@ -91,7 +92,7 @@
+ 	}
+ 
+ 	if (!errflg) {
+-		if (__adjtimex(&txc) < 0)
++		if (adjtimex(&txc) < 0)
+ 			perror("adjtimex");
+ 		else if (!quiet)
+ 			printf("tick     = %ld\ntick_adj = %d\n",
+@@ -146,7 +147,7 @@
+ #endif
+ 	}
+     
+-	if (__adjtimex(&txc) < 0)
++	if (adjtimex(&txc) < 0)
+ 	{
+ 		perror("adjtimex");
+ 	}

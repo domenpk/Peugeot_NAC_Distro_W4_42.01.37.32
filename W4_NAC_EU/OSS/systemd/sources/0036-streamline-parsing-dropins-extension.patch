@@ -1,0 +1,323 @@
+#########################################################
+#
+# Copyright (c) 2015 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+diff -rupN systemd-204_org/src/core/load-dropin.c systemd-204/src/core/load-dropin.c
+--- systemd-204_org/src/core/load-dropin.c	2015-08-21 15:39:25.404968936 +0200
++++ systemd-204/src/core/load-dropin.c	2015-08-21 15:40:06.505840239 +0200
+@@ -183,7 +183,7 @@ char **unit_find_dropin_paths(Unit *u) {
+         return configs;
+ }
+ 
+-int unit_load_dropin(Unit *u) {
++int unit_load_dropin(Unit *u, char *map) {
+         Iterator i;
+         char *t, **f;
+         int r;
+@@ -207,6 +207,8 @@ int unit_load_dropin(Unit *u) {
+                 }
+         }
+ 
++        /*if drop-ins are not in the map*/
++        if (!map) {
+         u->dropin_paths = unit_find_dropin_paths(u);
+         if (! u->dropin_paths)
+                 return 0;
+@@ -226,6 +228,7 @@ int unit_load_dropin(Unit *u) {
+                                  (void*) load_fragment_gperf_lookup, false, false, u, NULL, 0);
+                 if (r < 0)
+                         return r;
++                }
+         }
+ 
+         return 0;
+diff -rupN systemd-204_org/src/core/load-dropin.h systemd-204/src/core/load-dropin.h
+--- systemd-204_org/src/core/load-dropin.h	2015-08-21 15:39:25.504971056 +0200
++++ systemd-204/src/core/load-dropin.h	2015-08-21 15:40:12.985977626 +0200
+@@ -26,4 +26,4 @@
+ /* Read service data supplementary drop-in directories */
+ 
+ char **unit_find_dropin_paths(Unit *u);
+-int unit_load_dropin(Unit *u);
++int unit_load_dropin(Unit *u, char *map);
+diff -rupN systemd-204_org/src/core/load-fragment.c systemd-204/src/core/load-fragment.c
+--- systemd-204_org/src/core/load-fragment.c	2015-08-21 15:39:25.296966647 +0200
++++ systemd-204/src/core/load-fragment.c	2015-08-21 15:40:30.182342215 +0200
+@@ -2174,7 +2174,7 @@ static int merge_by_names(Unit **u, Set
+         return 0;
+ }
+ 
+-static int load_from_path(Unit *u, const char *path) {
++static int load_from_path(Unit *u, const char *path, char *map, int len) {
+         int r;
+         Set *symlink_names;
+         FILE *f = NULL;
+@@ -2270,7 +2270,7 @@ static int load_from_path(Unit *u, const
+                 /* Now, parse the file contents */
+                 r = config_parse(u->id, filename, f, UNIT_VTABLE(u)->sections,
+                                  config_item_perf_lookup,
+-                                 (void*) load_fragment_gperf_lookup, false, true, u, NULL, 0);
++                                 (void*) load_fragment_gperf_lookup, false, true, u, map, len);
+                 if (r < 0)
+                         goto finish;
+ 
+@@ -2341,7 +2341,7 @@ int unit_load_fragment(Unit *u, char *ma
+         if (map && len) {
+                 r = load_from_map(u, map, len);
+                 if (r < 0) {
+-                        r = load_from_path(u, u->id);
++                        r = load_from_path(u, u->id, map, len);
+                         if (r < 0) {
+                                 return r;
+                         }
+@@ -2352,7 +2352,7 @@ int unit_load_fragment(Unit *u, char *ma
+                 /* First, try to find the unit under its id. We always look
+                  * for unit files in the default directories, to make it easy
+                  * to override things by placing things in /etc/systemd/system */
+-                r = load_from_path(u, u->id);
++                r = load_from_path(u, u->id, NULL, 0);
+                 if (r < 0) {
+                         return r;
+                 }
+@@ -2365,7 +2365,7 @@ int unit_load_fragment(Unit *u, char *ma
+                         if (t == u->id)
+                                 continue;
+ 
+-                        r = load_from_path(u, t);
++                        r = load_from_path(u, t, NULL, 0);
+                         if (r < 0)
+                                 return r;
+ 
+@@ -2376,7 +2376,7 @@ int unit_load_fragment(Unit *u, char *ma
+         /* And now, try looking for it under the suggested (originally linked) path */
+         if (u->load_state == UNIT_STUB && u->fragment_path) {
+ 
+-                r = load_from_path(u, u->fragment_path);
++                r = load_from_path(u, u->fragment_path, NULL, 0);
+                 if (r < 0)
+                         return r;
+ 
+@@ -2397,7 +2397,7 @@ int unit_load_fragment(Unit *u, char *ma
+                 if (!k)
+                         return -ENOMEM;
+ 
+-                r = load_from_path(u, k);
++                r = load_from_path(u, k, NULL, 0);
+                 free(k);
+ 
+                 if (r < 0)
+@@ -2413,7 +2413,7 @@ int unit_load_fragment(Unit *u, char *ma
+                                 if (!k)
+                                         return -ENOMEM;
+ 
+-                                r = load_from_path(u, k);
++                                r = load_from_path(u, k, NULL, 0);
+                                 free(k);
+ 
+                                 if (r < 0)
+diff -rupN systemd-204_org/src/core/manager.c systemd-204/src/core/manager.c
+--- systemd-204_org/src/core/manager.c	2015-08-21 15:39:25.340967580 +0200
++++ systemd-204/src/core/manager.c	2015-08-21 15:40:51.986804538 +0200
+@@ -72,6 +72,8 @@
+ #include "path-util.h"
+ #include "audit-fd.h"
+ #include "env-util.h"
++#include "conf-parser.h"
++#include "load-fragment.h"
+ 
+ /* As soon as 16 units are in our GC queue, make sure to run a gc sweep */
+ #define GC_QUEUE_ENTRIES_MAX 16
+@@ -2711,6 +2713,143 @@ void watch_init(Watch *w) {
+ }
+ 
+ #include <sys/mman.h>
++
++int manager_write_unit_file_to_hashmap(const char *file, Hashmap *map) {
++        FILE *fp = NULL;
++        size_t k = 0;
++        char l[LINE_MAX + 1] = {'\0'};
++        char *line = l;
++        char *new_content = NULL;
++        char *content = NULL;
++        char *section = NULL;
++        int r = 0;
++
++        if(!map || !file)
++                return -EINVAL;
++
++        fp = fopen(file, "re");
++        if (!fp) {
++                log_error("Failed to open config-file for read: %d filename: %s", errno, file);
++                return errno ? -errno : -ENOENT;
++        }
++
++        log_info("Reading '%s'", file);
++
++        while (fgets(line, LINE_MAX, fp)) {
++                /*remove comments and blank lines*/
++                line = strstrip(line);
++                if (!*line || strchr(COMMENTS "\n", *line))
++                        continue;
++
++                /*Find section*/
++                if (*line == '[') {
++                        k = strlen(line);
++
++                        if (line[k - 1] != ']') {
++                                log_error("Invalid section header '%s' in File<%s>", line, file);
++                                fclose(fp);
++                                return -EBADMSG;
++                        }
++
++                        /* Create an entry for the section in the map, if there is none yet */
++                        line[k - 1] = '\0';
++                        section = NULL;
++                        content = hashmap_get2(map, &line[1], &section);
++
++                        if(!section)
++                        {
++                          section = strdup(&line[1]);
++                          if (!section)
++                          {
++                                  fclose(fp);
++                                  return -ENOMEM;
++                          }
++
++                          content = strdup("");
++                          if (!content)
++                          {
++                                  free(section);
++                                  fclose(fp);
++                                  return -ENOMEM;
++                          }
++
++                          r = hashmap_put(map, section, content);
++                          if(r < 0)
++                          {
++                                  free(section);
++                                  free(content);
++                                  fclose(fp);
++                                  return r;
++                          }
++
++                          log_info("Created section '%s'", section);
++                        }
++
++                        continue; //section found skip to get the information in the next lines
++                }
++
++                /*check if there is already a entry for this section, if yes append information*/
++                if (section) {
++                        k = strlen(line);
++                        if(line[k - 1] != '\n')
++                        {
++                          line[k] = '\n';
++                          line[k + 1] = '\0';
++                        }
++
++                        new_content = strappend(content, line);
++                        free(content);
++                        content = new_content;
++                        if(!content)
++                        {
++                          free(section);
++                          fclose(fp);
++                          return -ENOMEM;
++                        }
++
++                        r = hashmap_update(map, section, content);
++                        if(r < 0)
++                        {
++                                free(section);
++                                free(content);
++                                fclose(fp);
++                                return r;
++                        }
++
++                        log_info("Appended '%s' to '%s'", line, section);
++                }
++        }
++
++        fclose(fp);
++
++        return 1;
++}
++
++/* Returns number of bytes written to fout */
++int manager_write_to_unit_file_without_comments(FILE *fout, Unit *u) {
++        char **dropin = NULL;
++        char *section = NULL;
++        char *content = NULL;
++        unsigned int l = 0;
++        Hashmap *map = NULL;
++        Iterator i;
++
++        map = hashmap_new(string_hash_func, string_compare_func);
++        manager_write_unit_file_to_hashmap(u->fragment_path, map);
++
++        STRV_FOREACH(dropin, u->dropin_paths) {
++                 manager_write_unit_file_to_hashmap(*dropin, map);
++        }
++
++        HASHMAP_FOREACH_KEY(content, section, map, i) {
++                l += fprintf(fout, "[%s]\n%s", section, content);
++        }
++
++        hashmap_free_free_free(map);
++
++        return l;
++}
++
+ void manager_copy_unit_file(FILE *fout, int len, const char *unit_path) {
+ 	int fd;
+ 	char *addr;
+@@ -2878,11 +3017,11 @@ int manager_write_to_pack(UnitPackMap *m
+ 	loc->path = u->fragment_path;
+ 	loc->path_len = strlen(u->fragment_path) + 1;
+ 	loc->id_len = strlen(u->id) + 1;
+-	loc->unit_len = sb.st_size;
+-	loc->offset = ftell(fout);
++	loc->offset = ftell(fout); // size of file in Byte
++	loc->unit_len = manager_write_to_unit_file_without_comments(fout, u); //length from Unit file
+ 	hashmap_put(map->index, loc->id, loc);
+ 
+-	manager_copy_unit_file(fout, loc->unit_len, u->fragment_path);
++	/* manager_copy_unit_file(fout, loc->unit_len, u->fragment_path); */
+ 	fwrite(&c, sizeof(c), 1, fout); /* terminating null char */
+ 	return loc->unit_len + 1;
+ 
+diff -rupN systemd-204_org/src/core/service.c systemd-204/src/core/service.c
+--- systemd-204_org/src/core/service.c	2015-08-21 15:39:25.460970123 +0200
++++ systemd-204/src/core/service.c	2015-08-21 15:40:58.010932273 +0200
+@@ -1214,7 +1214,7 @@ static int service_load(Unit *u, char *m
+ 
+         /* We were able to load something, then let's add in the
+          * dropin directories. */
+-        if ((r = unit_load_dropin(unit_follow_merge(u))) < 0)
++        if ((r = unit_load_dropin(unit_follow_merge(u), map)) < 0)
+                 return r;
+ 
+         /* This is a new unit? Then let's add in some extras */
+diff -rupN systemd-204_org/src/core/unit.c systemd-204/src/core/unit.c
+--- systemd-204_org/src/core/unit.c	2015-08-21 15:39:25.424969360 +0200
++++ systemd-204/src/core/unit.c	2015-08-21 15:41:07.931142636 +0200
+@@ -820,7 +820,7 @@ int unit_load_fragment_and_dropin(Unit *
+                 return -ENOENT;
+ 
+         /* Load drop-in directory data */
+-        if ((r = unit_load_dropin(unit_follow_merge(u))) < 0)
++        if ((r = unit_load_dropin(unit_follow_merge(u), map)) < 0)
+                 return r;
+ 
+         return 0;
+@@ -843,7 +843,7 @@ int unit_load_fragment_and_dropin_option
+                 u->load_state = UNIT_LOADED;
+ 
+         /* Load drop-in directory data */
+-        if ((r = unit_load_dropin(unit_follow_merge(u))) < 0)
++        if ((r = unit_load_dropin(unit_follow_merge(u), map)) < 0)
+                 return r;
+ 
+         return 0;

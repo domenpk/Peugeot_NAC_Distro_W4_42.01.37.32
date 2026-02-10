@@ -1,0 +1,45 @@
+Subject: Add AudioManagerUtils as separate library to access SocketHandler class
+Copyright (c) 2017 Continental AG and subsidiaries
+--- AudioManager/AudioManagerDaemon/CMakeLists.txt	2015-03-23 16:24:17.357395298 +0100
++++ AudioManager/AudioManagerDaemon/CMakeLists_new.txt	2015-06-19 12:57:42.000000000 +0200
+@@ -154,6 +154,40 @@
+         COMPONENT dev
+ )
+ 
++# ----------------------------------------------------------------------------
++# { Add AudioManagerUtils to use SocketHandler without AudioManager executable
++
++set(LIBRARY_OUTPUT_PATH ${EXECUTABLE_OUTPUT_PATH})
++
++SET(AUDIOMAN_UTILS_SRCS_CXX
++    src/CAmSocketHandler.cpp
++    src/CAmDltWrapper.cpp
++)
++
++add_library(AudioManagerUtils SHARED ${AUDIOMAN_UTILS_SRCS_CXX})
++
++#SET_TARGET_PROPERTIES(AudioManagerUtils PROPERTIES 
++#                                        SOVERSION "1.0"
++#)
++
++TARGET_LINK_LIBRARIES(AudioManagerUtils 
++    rt
++)
++IF(WITH_DLT)
++    TARGET_LINK_LIBRARIES(AudioManagerUtils
++        ${DLT_LIBRARIES} 
++    )
++ENDIF(WITH_DLT) 
++
++INSTALL(TARGETS AudioManagerUtils LIBRARY
++        DESTINATION lib
++        PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ GROUP_EXECUTE GROUP_READ WORLD_EXECUTE WORLD_READ
++        COMPONENT lib
++)
++
++# } Add AudioManagerUtils to use SocketHandler without AudioManager executable
++# ----------------------------------------------------------------------------
++
+ # General packet dependency
+ SET(ADD_DEPEND_BIN_PROP "sqlite3(>=3.6.22)")
+ 

@@ -1,0 +1,10 @@
+
+SRC_URI += "file://0001-Ignore-blocksize-for-stream-ciphers.patch \
+"
+
+do_unpack_extra () {
+    install -d ${STAGING_DIR_HOST}/tmp
+    tar pcfz ${STAGING_DIR_HOST}/tmp/${ARTIFACT}-linux-${PV}.tar.gz -C ${WORKDIR} ${ARTIFACT}-linux-${PV} 
+}
+
+addtask unpack_extra after do_unpack before do_patch

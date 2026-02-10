@@ -1,0 +1,500 @@
+/*
+ * Copyright 2012 Freescale Semiconductor, Inc.
+ * Copyright 2011 Linaro Ltd.
+ *
+ * The code contained herein is licensed under the GNU General Public
+ * License. You may obtain a copy of the GNU General Public License
+ * Version 2 or later at the following locations:
+ *
+ * http://www.opensource.org/licenses/gpl-license.html
+ * http://www.gnu.org/copyleft/gpl.html
+ */
+
+ /*
+ * Modification History:
+ *  Date				Author		Version        	Reason
+ *  12.04.2015		Calvin		V0.01		Create the initial version based on PDK#39
+ *  11.03.2015 		Calvin		V0.02	   	Modifications for  watchdog/vlow/ntw/SPI/I2C...
+ *  19.03.2015		Calvin		V0.03		For HW B1.5 and afterward version, according to the new SGM-CSM_HW_SW_Interface_Specification_a07_0211,
+ *							if UBATT_SENSE_SW falls below 8.52V, the comparator will cause interrupt at iMX6 DISP_DAT8(pin R22),So change
+ *							vlow gpio to GPIO4_29.
+ *  20.03.2015		Calvin		V0.04		Disable wdog1 and updates for vlow gpio
+ *  09.04.2015		Calvin		V0.05		Disable vlow and include "imx6dl-sgm358-i2c-config.dtsi"
+ */
+
+/dts-v1/;
+#include "imx6dl.dtsi"
+#include "imx6dl-sgm358-i2c-config.dtsi"
+
+/ {
+	model = "Continental SGM358 Board";
+	compatible = "fsl,imx6dl-sgm358", "fsl,imx6dl";
+
+	memory {
+		reg = <0x10000000 0x40000000>;
+	};
+
+	clocks {
+		codec_osc: anaclk2 {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <24576000>;
+		};
+	};
+
+	regulators {
+		compatible = "simple-bus";
+		reg_3p3v: 3p3v {
+			compatible = "regulator-fixed";
+			regulator-name = "3P3V";
+			regulator-min-microvolt = <3300000>;
+			regulator-max-microvolt = <3300000>;
+			regulator-always-on;
+		};
+
+		reg_usb_h1_vbus: usb_h1_vbus {
+			compatible = "regulator-fixed";
+			regulator-name = "usb_h1_vbus";
+			regulator-min-microvolt = <5000000>;
+			regulator-max-microvolt = <5000000>;
+			gpio = <&gpio1 0 GPIO_ACTIVE_HIGH>;
+			enable-active-high;
+		};
+	};
+
+
+	aliases {
+		spi0 = &ecspi1;
+		spi1 = &ecspi2;
+		spi2 = &ecspi3;
+		spi3 = &ecspi4;
+
+		mmc0 = &usdhc1; /* WIFI = mmcblk0 */
+		mmc1 = &usdhc3; /* eMMC = mmcblk1 */
+	};
+
+	codec_bluetooth: bluetooth {
+		compatible = "fsl,generic-codec";
+		playback-rates = <8000 16000>;
+		playback-channels-min = <2>;
+		playback-channels-max = <2>;
+		capture-rates = <8000 16000>;
+		capture-channels-min = <2>;
+		capture-channels-max = <2>;
+	};
+
+	sound_bluetooth {
+		compatible = "fsl,generic-ssi-audio";
+		ssi-controller = <&ssi1>;
+		audio-codec = <&codec_bluetooth>;
+		mux-int-port = <1>;
+		mux-ext-port-use-rxc-rxfs = <5>;
+	};
+
+	codec_texttospeech: texttospeech {
+		compatible = "fsl,generic-codec";
+		playback-rates = <48000>;
+		playback-channels-min = <2>;
+		playback-channels-max = <2>;
+	};
+
+	sound_texttospeech {
+		compatible = "fsl,generic-ssi-audio";
+		ssi-controller = <&ssi2>;
+		audio-codec = <&codec_texttospeech>;
+		mux-int-port = <2>;
+		mux-ext-port-playback = <6>;
+	};
+
+	codec_fm: fm {
+		compatible = "fsl,generic-codec";
+		capture-rates = <44100 48000>; /* 48KHz testing, only */
+		capture-channels-min = <2>;
+		capture-channels-max = <2>;
+	};
+
+	sound_fm {
+		compatible = "fsl,generic-ssi-audio";
+		ssi-controller = <&ssi2>;
+		audio-codec = <&codec_fm>;
+		mux-int-port = <2>;
+		mux-ext-port-capture = <6>;
+	};
+
+	codec_soundgenerator: soundgenerator {
+		compatible = "fsl,generic-codec";
+		playback-rates = <48000>;
+		playback-channels-min = <2>;
+		playback-channels-max = <2>;
+	};
+
+	sound_soundgenerator {
+		compatible = "fsl,generic-ssi-audio";
+		ssi-controller = <&ssi3>;
+		audio-codec = <&codec_soundgenerator>;
+		mux-int-port = <7>;
+		mux-ext-port-playback = <4>;
+	};
+
+	codec_microphone: microphone {
+		compatible = "fsl,generic-codec";
+		capture-rates = <8000 16000 48000>; /* 48KHz testing, only */
+		capture-channels-min = <2>;
+		capture-channels-max = <2>;
+	};
+
+	sound_microphone {
+		compatible = "fsl,generic-ssi-audio";
+		ssi-controller = <&ssi3>;
+		audio-codec = <&codec_microphone>;
+		mux-int-port = <7>;
+		mux-ext-port-capture = <4>;
+	};
+
+	vlowhandler {
+		compatible = "fsl,imx-vlowhandler";
+		vlow-gpio1 = <&gpio4 29 0>;
+		vlowcommit = <0>;
+		status = "okay";
+	};
+
+	contiwdog {
+		compatible = "conti,watchdog";
+		showtoggle = <0>;
+		lifesign-gpio = <&gpio4 25 0>;
+		state1-gpio = <&gpio4 16 0>;
+		state2-gpio = <&gpio5 19 0>;
+		usestate34 = <0>;
+		state3-gpio = <&gpio5 18 0>;
+		state4-gpio = <&gpio5 20 0>;
+		states = /bits/ 8 <0x00 0x01>;
+		status = "okay";
+	};
+
+	gpio_helper {
+		compatible = "gpio-of-helper";
+			pinctrl-names = "default";
+			pinctrl-0 = <>;
+			status = "okay";
+
+		BrReset {
+			output;
+			gpio = <&gpio3 29 0>;
+			init-low;
+		};
+
+		UsbOtgVbus {
+			output;
+			gpio = <&gpio4 15 0>;
+			init-high;
+		};
+	};
+
+	ntw {
+		compatible = "conti,ntw";
+		mrq-gpio = <&gpio5 0 1>;
+		ecspi-module = <&ecspi2>;
+		bus-num = <1>;
+		chipselect-num = <1>;
+		status = "okay";
+	};
+
+	v4l2_cap_0 {
+		compatible = "fsl,imx6q-v4l2-capture";
+		ipu_id = <0>;
+		csi_id = <0>;
+		mclk_source = <0>;
+		status = "okay";
+	};
+};
+
+&uart1 { /* switch */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&uart2 { /* BT */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	fsl,uart-has-rtscts;
+	dma-names = "rx", "tx";
+	dmas = <&sdma 27 4 0>, <&sdma 28 4 0>;
+	status = "okay";
+};
+
+&uart3 { /* LVDS */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&uart4 { /* Console */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&uart5 { /* GPS */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&i2c1 {
+	clock-frequency = <100000>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+
+	/* gyro */
+	gyro@68 {
+		compatible = "gyro";
+		reg = <0x68>;
+	};
+
+	acc@18 {
+		compatible = "acc";
+		reg = <0x18>;
+	};
+};
+
+&i2c2 {
+	clock-frequency = <400000>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+
+	/* Dirana3 */
+	saf775x@1c {
+		compatible = "saf775x";
+		reg = <0x1c>;
+	};
+};
+
+&i2c3 {
+	clock-frequency = <400000>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+
+	/* FPD-link III lvds deserialiser */
+	ds90ub926q@2c {
+		compatible = "ds90ub926q";
+		reg = <0x2c>;
+	};
+};
+
+&i2c4 {
+	clock-frequency = <50000>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+
+	/* ipod authentication chip */
+	ipodauth@10 {
+		compatible = "ipod-auth";
+		reg = <0x10>;
+	};
+};
+
+&ecspi1 {
+	fsl,spi-num-chipselects = <1>;
+	cs-gpios = <&gpio5 25 0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+	spidev {
+		compatible = "spidev";
+		spi-max-frequency = <2000000>;
+		reg = <0>;
+	};
+};
+
+&ecspi2 {
+	status = "okay";
+};
+
+&ecspi3 {
+	fsl,spi-num-chipselects = <1>;
+	cs-gpios = <&gpio4 24 0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+	spidev {
+		compatible = "spidev";
+		spi-max-frequency = <2000000>;
+		reg = <0>;
+	};
+};
+
+&ecspi4 {
+	fsl,spi-num-chipselects = <1>;
+	cs-gpios = <&gpio3 20 0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+	spidev {
+		compatible = "spidev";
+		spi-max-frequency = <2000000>;
+		reg = <0>;
+	};
+};
+
+
+&flexcan1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&flexcan2 {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&fec {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	fixed-link = <0 1 1000 0 0>;
+	phy-mode = "rgmii";
+	status = "okay";
+};
+
+&usbotg {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&usbh1 {
+	vbus-supply = <&reg_usb_h1_vbus>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&usdhc1 { /* WIFI */
+	vmmc-supply = <&reg_3p3v>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	non-removable;
+	bus-width = <4>;
+	no-1-8-v;
+	clock-frequency = <50000000>;
+	manualscan;
+	keep-power-in-suspend;
+	status = "okay";
+};
+
+#if 0
+&usdhc2 { /* WIFI */
+	vmmc-supply = <&reg_3p3v>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	bus-width = <4>;
+	no-1-8-v;
+	status = "okay";
+};
+#endif
+
+&usdhc3 { /* eMMC */
+	vmmc-supply = <&reg_3p3v>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	bus-width = <8>;
+	no-1-8-v;
+	non-removable;
+	enable-sdio-wakeup;
+	keep-power-in-suspend;
+	status = "okay";
+};
+
+&gpmi {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+	gpmikeepclocked    = <1>;
+	gpmisequentialread = <1>;
+	gpmicachedread     = <1>;
+	gpmisubpageread    = <1>;
+	// gpmierasethreshold = <25>;
+	gpmimetadatasize   = <1>;
+	gpmistatistics     = <0>;
+	gpmilifecyclemarkers = <2>;
+	gpmibbtscan2ndpage   = <1>;
+	gpmibbtscanlastpage  = <0>;
+	gpmibbtfastscan      = <1>;
+	// don't change as long as it is not clear why this
+	// setting does not work on all boards -> CSP_WZ#17523 gpminumplanes        = <2>;
+	gpmiforceaddress     = <0>;
+
+	partition@0 {
+		label = "nba";
+		reg = <0x00000000 0x01800000>;
+	};
+	partition@1 {
+		label = "oops";
+		reg = <0x01800000 0x00800000>;
+	};
+	partition@2 {
+		label = "ubi";
+		reg = <0x02000000 0x3e000000>;
+	};
+};
+
+&audmux {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&ssi1 {
+	fsl,ssi-mode-scr-strc-srcr = <0x0040 0x0018 0x020d 0x020d>;
+	status = "okay";
+};
+
+&ssi2 {
+	fsl,ssi-asynchronous;
+	fsl,ssi-mode-scr-strc-srcr = <0x0020 0x0008 0x026d 0x020d>;
+	status = "okay";
+};
+
+&ssi3 {
+	fsl,ssi-asynchronous;
+	fsl,ssi-mode-scr-strc-srcr = <0x0020 0x0008 0x026d 0x020d>;
+	status = "okay";
+};
+
+&esai {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	fsl,esai-ecr-tcr-rcr-tccr-rccr = <0x80000 0x10000 0x10000 0xfc0000 0x1c0000>;
+	fsl,flags = <1>;
+	status = "okay";
+};
+
+
+&gpc {
+	fsl,cpu_pupscr_sw2iso = <0xf>;
+	fsl,cpu_pupscr_sw = <0xf>;
+	fsl,cpu_pdnscr_iso2sw = <0x1>;
+	fsl,cpu_pdnscr_iso = <0x1>;
+};
+
+&wdog1 {
+	status = "disabled";
+};
+
+&sdma {
+      irq-events = <23 24          /* ESAI */
+      		    25 26          /* UART1 */
+                    27 28          /* UART2 */
+                    29 30          /* UART3 */
+		    31 32          /* UART4 */
+		    33 34          /* UART5 */
+		    35 36 37 38    /* SSI1 */
+		    39 40 41 42    /* SSI2 */
+		    43 44 45 46>;  /* SSI3 */
+};

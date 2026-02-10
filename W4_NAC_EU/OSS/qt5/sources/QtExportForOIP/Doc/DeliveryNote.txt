@@ -1,0 +1,41 @@
+Delivery Note
+=============
+
+Date: 2019-08-20 14:48:23
+
+
+Interface Changes:
+------------------
+none
+
+
+Relevant tasks:
+---------------
+1) Core_WZ#18630 uidn3710 Qt/5.5.0       QT_TOP         completed Qt 5.5.0: Added new patches for network
+2) Core_WZ#18637 uidn3710 Qt/5.5.0       HMI_TOP        completed QT5.5.50: More provisory logs for QNetwork
+3) Core_WZ#18633 uidw5666 Qt/5.5.0       QT_TOP         completed Fix Task for Core_WZ#18617: Qt:Limit CPU to 1 to fix parallel access issue
+4) Core_WZ#18634 uidw5666 Qt/5.5.0       QT_TOP         completed Fix Task for Core_WZ#18633: Pylint findings
+5) Core_WZ#18617 uidw5666 Qt/5.5.0       QT_TOP         completed Qt:Limit CPU to 1 to fix parallel access issue
+6) Core_WZ#18685 uidn3710 Qt/5.5.0       QT_TOP         completed Qt5.5.0: Patch for network from bugs 41866 and 46323
+7) Core_WZ#18632 uidn3710 Qt/5.5.0       QT_TOP         completed Provisory logs
+
+
+Affected PRs:
+------------------
+WaveXRbt#10070     
+
+Affected CRs:
+------------------
+none
+
+
+Integrated tasks:
+-----------------
+1) Core_WZ#18584 uidw5666 Qt/5.5.0       QT_TOP         completed Qt:Export:QtExportForOIP_2019-04-02-18-32
+2) Core_WZ#18630 uidn3710 Qt/5.5.0       QT_TOP         completed Qt 5.5.0: Added new patches for network
+3) Core_WZ#18637 uidn3710 Qt/5.5.0       HMI_TOP        completed QT5.5.50: More provisory logs for QNetwork
+4) Core_WZ#18633 uidw5666 Qt/5.5.0       QT_TOP         completed Fix Task for Core_WZ#18617: Qt:Limit CPU to 1 to fix parallel access issue
+5) Core_WZ#18634 uidw5666 Qt/5.5.0       QT_TOP         completed Fix Task for Core_WZ#18633: Pylint findings
+6) Core_WZ#18617 uidw5666 Qt/5.5.0       QT_TOP         completed Qt:Limit CPU to 1 to fix parallel access issue
+7) Core_WZ#18685 uidn3710 Qt/5.5.0       QT_TOP         completed Qt5.5.0: Patch for network from bugs 41866 and 46323
+8) Core_WZ#18632 uidn3710 Qt/5.5.0       QT_TOP         completed Provisory logs

@@ -1,0 +1,37 @@
+Source: openembedded
+MR: COM-3843
+Type: Defect Fix
+Disposition: Backport from http://cgit.openembedded.org/openembedded-core/commit/meta/recipes-support/curl/curl?id=ba151faad47e6874b295ebd9699ce154bc4ff741
+Description:
+
+This patch is backported from openembedded-core.
+"ba151faa curl: eliminate forced setting of -g0 when compiling".
+
+	commit ba151faad47e6874b295ebd9699ce154bc4ff741
+	Author: Joe Slater <jslater@windriver.com>
+	Date:   Thu Nov 15 11:17:50 2012 -0800
+
+	    curl: eliminate forced setting of -g0 when compiling
+
+	    Do not invoke CURL_SET_COMPILER_DEBUG_OPTS in configure.ac.
+	    This will allow debug options set in our CFLAGS to be
+	    used.
+
+	    Signed-off-by: Joe Slater <jslater@windriver.com>
+	    Signed-off-by: Saul Wold <sgw@linux.intel.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+Upstream-Status:  Pending
+
+--- a/configure.ac
++++ b/configure.ac
+@@ -281,7 +281,7 @@ dnl ************************************
+ 
+ CURL_CHECK_COMPILER
+ CURL_SET_COMPILER_BASIC_OPTS
+-CURL_SET_COMPILER_DEBUG_OPTS
++dnl CURL_SET_COMPILER_DEBUG_OPTS
+ CURL_SET_COMPILER_OPTIMIZE_OPTS
+ CURL_SET_COMPILER_WARNING_OPTS
+ 

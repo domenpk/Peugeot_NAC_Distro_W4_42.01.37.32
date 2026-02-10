@@ -1,0 +1,38 @@
+#############################################################################
+#
+# Copyright (c) 2011-2015 Qualcomm Technologies International, Ltd.
+#
+# All Rights Reserved.
+#
+#############################################################################
+# This is a makefile for Hydra ISP called by Hostbuild system. We can't call Main
+# MakeFile as it doesn't support Hostbuild Flags which is necessary to PASS
+# CROSS_COMPILE settings for Android
+
+include $(TOP_COMMON_HOSTTOOLS)/Makefile.path
+
+#
+# This is the file that we are trying to make.
+#
+DEF_LIB = libhydra_user.a
+
+# Header files
+
+EXTRA_INCLUDE = \
+	-I$(TOP_HOSTTOOLS)/include/common \
+	-I$(TOP_OSKA)/posix/include \
+	-I$(TOP_OSKA)/include \
+	-I$(TOP_SDIO)/include \
+	-I../../include \
+	-I../../../common/interface/gen/host
+#
+# These are the object files
+#
+DEF_OBJS = ../../lib/mbuf.o \
+	../../userspace/isp_client_user_space.o \
+	../../userspace/service_driver_user_space.o \
+	libptap.o
+
+all:: library
+
+include $(TOP_HOSTBUILD)/make/Makefile.$(HOSTBUILD_OS)

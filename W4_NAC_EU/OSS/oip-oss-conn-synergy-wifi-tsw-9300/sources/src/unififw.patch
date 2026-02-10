@@ -1,0 +1,37 @@
+#########################################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# Author:       Benjamin He
+# Date:         13-October-2014
+# Description:  9300 firmware
+#########################################################################
+--- a/csr/synergy/wifi/platforms/pclin/tools/unififw	2015-12-17 19:50:14.416455053 -0500
++++ b/csr/synergy/wifi/platforms/pclin/tools/unififw	2015-12-18 14:47:15.649469354 -0500
+@@ -33,8 +33,8 @@
+
+ # Set up local vars
+ dev=/dev/unifi${instance}
+-fwpath=/lib/firmware/unifi-sdio-${instance}
+-mibpath=/lib/firmware
++persisPath=/Data/mnt-wt/wifi/node
++fwpath=/lib/firmware
+
+
+ # Find files for:
+@@ -52,7 +52,7 @@
+ # Fallback to the broadcast MAC addr, which UniFi takes to mean "use the
+ # MAC address from MIB", typically read from EEPROM
+ macaddr="FF:FF:FF:FF:FF:FF"
+-macfile=$fwpath/mac.txt
++macfile=$persisPath/mac.txt
+ if [ -f $macfile ]; then
+     macaddr=`cat $macfile`
+ fi
+@@ -79,7 +79,7 @@
+ # init_mode==2 means an SME userspace build
+ if [ "${init_mode}" = "2" ]; then
+
+-    /usr/sbin/unifi_helper --wifi-char-device $dev --wifi-on --wifi-restart-on-error --wifi-exit-on-error --wifi-exit-on-unplug --wifi-address $macaddr $sme_args
++    #/usr/sbin/unifi_helper --wifi-char-device $dev --wifi-on --wifi-restart-on-error --wifi-exit-on-error --wifi-exit-on-unplug --wifi-address $macaddr $sme_args
+     exit 0
+ fi

@@ -1,0 +1,43 @@
+From b6dabb0892bc22f10f46514dff3d8c65162b617c Mon Sep 17 00:00:00 2001
+From: Manmohan Singh <Manmohan_Singh@mentor.com>
+Date: Mon, 27 Apr 2015 12:40:55 +0530
+Subject: [PATCH 16/19] openssl: fix pod2man des.pod error
+
+Source: Mentor Graphics, Inc
+MR: COM-3621
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate patch to maintain old compatibility with
+openssl-1.0.1m.
+
+	openssl: Fix pod2man des.pod error on Ubuntu 12.04
+
+	This is a formatting fix, '=back' is required before
+	'=head1' on Ubuntu 12.04.
+
+	Upstream-Status: Pending
+	Signed-off-by: Baogen Shang <baogen.shang@windriver.com>
+
+Signed-off-by: Manmohan Singh <Manmohan_Singh@mentor.com>
+---
+ crypto/des/des.pod | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/crypto/des/des.pod b/crypto/des/des.pod
+index bf479e8..b8daf61 100644
+--- a/crypto/des/des.pod
++++ b/crypto/des/des.pod
+@@ -181,6 +181,8 @@ the uuencoded file to embed in the begin line of the uuencoded
+ output.  If there is no name specified after the B<-u>, the name text.des
+ will be embedded in the header.
+ 
++=back
++
+ =head1 SEE ALSO
+ 
+ ps(1),
+-- 
+2.4.11
+

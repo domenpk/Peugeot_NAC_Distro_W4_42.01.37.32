@@ -1,0 +1,39 @@
+From ec225ed6a200d477efa786b51a42888fb380c900 Mon Sep 17 00:00:00 2001
+From: Manmohan Singh <Manmohan_Singh@mentor.com>
+Date: Fri, 24 Apr 2015 11:33:54 +0530
+Subject: [PATCH 09/19] openssl: debian no rpath.
+
+Source: Mentor Graphics, Inc
+MR: COM-3621
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate patch to maintain old compatibility with
+openssl-1.0.1m.
+
+No rpath.
+
+Upstream-Status: Backport [debian]
+
+Signed-off-by: Manmohan Singh <Manmohan_Singh@mentor.com>
+---
+ Makefile.shared | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Makefile.shared b/Makefile.shared
+index bbefb2b..a61fe7f 100644
+--- a/Makefile.shared
++++ b/Makefile.shared
+@@ -153,7 +153,7 @@ DO_GNU_SO=$(CALC_VERSIONS); \
+ 	NOALLSYMSFLAGS='-Wl,--no-whole-archive'; \
+ 	SHAREDFLAGS="$(CFLAGS) $(SHARED_LDFLAGS) -shared -Wl,-Bsymbolic -Wl,-soname=$$SHLIB$$SHLIB_SOVER$$SHLIB_SUFFIX"
+ 
+-DO_GNU_APP=LDFLAGS="$(CFLAGS) -Wl,-rpath,$(LIBRPATH)"
++DO_GNU_APP=LDFLAGS="$(CFLAGS)"
+ 
+ #This is rather special.  It's a special target with which one can link
+ #applications without bothering with any features that have anything to
+-- 
+2.4.11
+

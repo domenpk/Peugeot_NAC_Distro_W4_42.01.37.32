@@ -1,0 +1,61 @@
+###############################################################################
+#
+# Copyright (C) 2017 Continental Automotive Systems, Inc.
+#
+###############################################################################
+
+###############################################################################
+#
+# Changes: - remove empty groups from LUC list.
+#          - notify finish startup if there are no groups to start.
+#
+###############################################################################
+
+diff -rupN a/node-startup-controller/luc-starter.c b/node-startup-controller/luc-starter.c
+--- a/node-startup-controller/luc-starter.c	2017-12-04 11:48:09.000000000 +0200
++++ b/node-startup-controller/luc-starter.c	2017-12-13 14:55:09.559780529 +0200
+@@ -679,14 +679,41 @@ luc_starter_start_groups_for_real (LUCSt
+   g_array_sort_with_data (starter->start_order, luc_starter_compare_luc_types, starter);
+ 
+   DLT_LOG (controller_context, DLT_LOG_INFO, DLT_STRING ("LUC start groups (ordered):"));
+-  for (n = 0; n < starter->start_order->len; n++)
++  n = 0;
++  while (n < starter->start_order->len)
+     {
+-      DLT_LOG (controller_context, DLT_LOG_INFO,
+-               DLT_INT (g_array_index (starter->start_order, gint, n)));
++      GPtrArray *apps = NULL;
++      gint       group = g_array_index (starter->start_order, gint, n);
++
++      DLT_LOG (controller_context, DLT_LOG_INFO, DLT_INT (group));
++       /* look up the apps for the group */
++      apps = g_hash_table_lookup (starter->start_groups, GINT_TO_POINTER (group));
++      if( (apps == NULL) || (apps->len == 0) )
++        {
++          DLT_LOG (controller_context, DLT_LOG_INFO,
++                       DLT_STRING ("Group has no applications to start, remove it from list."));
++          /* remove the group from the groups and the order */
++          g_hash_table_remove (starter->start_groups, GINT_TO_POINTER (group));
++          g_array_remove_index (starter->start_order, n);/* group at index n removed, process again same index */
++        }
++      else
++        {
++          n++;
++        }
+     }
+ 
+   if (starter->start_order->len > 0)
+     luc_starter_start_next_group (starter);
++  else
++    {
++      DLT_LOG (controller_context, DLT_LOG_INFO,
++                           DLT_STRING ("No groups to start, notify LUC startup finished."));
++      /* there are no applications to start, notify others that we finished processing the LUC groups */
++      g_signal_emit (starter, luc_starter_signals[SIGNAL_LUC_GROUPS_STARTED],
++                     0, NULL);
++    }
++
++
+ }
+ 
+ 

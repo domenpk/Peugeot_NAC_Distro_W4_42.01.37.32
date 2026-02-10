@@ -1,0 +1,9 @@
+# Additional modfication for glib
+
+PR .= ".p6"
+
+SRC_URI += "file://0001-fix-no-gdbusproxy-error-callback.patch \
+            file://0002-disable-thread-priorities.patch \
+            file://0003-g_dbus_connection_signal_subscribe-add-path-and-name.patch \
+            file://0004-GDBusConnection-make-the-closed-flag-atomic.patch"
+

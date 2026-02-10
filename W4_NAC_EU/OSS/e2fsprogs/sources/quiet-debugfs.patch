@@ -1,0 +1,31 @@
+Source: openembedded
+MR: COM-3844
+Type: Integration
+Disposition: Back-ported from http://cgit.openembedded.org/openembedded-core/commit/meta/recipes-devtools/e2fsprogs/e2fsprogs/quiet-debugfs.patch?id=82cc941128f9eaf57c3a9a648fc58227f6c1956c
+Description:
+
+Backported from openembedded commit 82cc941128f9eaf57c3a9a648fc58227f6c1956c as 
+part of upgrade of e2fsprogs to v1.42.12. Refer COM-3540 for details.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+
+When executing a script don't echo every command, as we do this for entire
+filesystems at rootfs time.
+
+Upstream-Status: Inappropriate
+Signed-off-by: Ross Burton <ross.burton@intel.com>
+
+diff --git a/debugfs/debugfs.c b/debugfs/debugfs.c
+index 5590295..ac57292 100644
+--- a/debugfs/debugfs.c
++++ b/debugfs/debugfs.c
+@@ -2378,7 +2378,7 @@ static int source_file(const char *cmd_file, int ss_idx)
+ 		cp = strchr(buf, '\r');
+ 		if (cp)
+ 			*cp = 0;
+-		printf("debugfs: %s\n", buf);
++		/*printf("debugfs: %s\n", buf);*/
+ 		retval = ss_execute_line(ss_idx, buf);
+ 		if (retval) {
+ 			ss_perror(ss_idx, retval, buf);

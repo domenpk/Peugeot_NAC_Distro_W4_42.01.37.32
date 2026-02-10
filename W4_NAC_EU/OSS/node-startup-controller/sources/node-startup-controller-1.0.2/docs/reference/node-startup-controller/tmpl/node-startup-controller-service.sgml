@@ -1,0 +1,74 @@
+<!-- ##### SECTION Title ##### -->
+node-startup-controller-service
+
+<!-- ##### SECTION Short_Description ##### -->
+
+
+<!-- ##### SECTION Long_Description ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION See_Also ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION Stability_Level ##### -->
+
+
+<!-- ##### SECTION Image ##### -->
+
+
+<!-- ##### STRUCT NodeStartupControllerService ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### STRUCT NodeStartupControllerServiceClass ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### FUNCTION node_startup_controller_service_new ##### -->
+<para>
+
+</para>
+
+@connection: 
+@Returns: 
+
+
+<!-- ##### FUNCTION node_startup_controller_service_read_luc ##### -->
+<para>
+
+</para>
+
+@service: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION node_startup_controller_service_start_up ##### -->
+<para>
+
+</para>
+
+@service: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION node_startup_controller_service_write_luc ##### -->
+<para>
+
+</para>
+
+@service: 
+@error: 
+
+

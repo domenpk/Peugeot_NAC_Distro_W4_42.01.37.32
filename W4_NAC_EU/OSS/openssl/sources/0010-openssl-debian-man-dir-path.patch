@@ -1,0 +1,39 @@
+From 31b85aaff793b7bceef58927b7239c6bf1c02b78 Mon Sep 17 00:00:00 2001
+From: Manmohan Singh <Manmohan_Singh@mentor.com>
+Date: Fri, 24 Apr 2015 11:36:51 +0530
+Subject: [PATCH 10/19] openssl: debian man dir path.
+
+Source: Mentor Graphics, Inc
+MR: COM-3621
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate patch to maintain old compatibility with
+openssl-1.0.1m.
+
+expand man dir path
+
+Upstream-Status: Backport [debian]
+
+Signed-off-by: Manmohan Singh <Manmohan_Singh@mentor.com>
+---
+ Makefile.org | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Makefile.org b/Makefile.org
+index 772dd95..efc7ff2 100644
+--- a/Makefile.org
++++ b/Makefile.org
+@@ -159,7 +159,7 @@ TESTS = alltests
+ 
+ MAKEFILE= Makefile
+ 
+-MANDIR=$(OPENSSLDIR)/man
++MANDIR=/usr/share/man
+ MAN1=1
+ MAN3=3
+ MANSUFFIX=
+-- 
+2.4.11
+

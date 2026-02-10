@@ -1,0 +1,20 @@
+#########################################################################
+# Copyright (C) 2017 Continental Automotive Systems, Inc.
+#
+# Description:  Conti patch on top of wpa-supplicant 2.6
+#########################################################################
+PR .= ".1"
+SRC_URI += "file://conti-build-2.6.patch \
+            "
+do_install_append () {
+	install -d ${D}/${systemd_unitdir}/system/wpa_supplicant.service.d
+	install -m 644 ${S}/wpa_supplicant/systemd/restrict.conf ${D}/${systemd_unitdir}/system/wpa_supplicant.service.d
+}
+
+FILES_${PN} = " \
+	${sbindir}/wpa_supplicant \
+	${datadir}/dbus-1/system-services/fi.w1.wpa_supplicant1.service \
+	${systemd_unitdir}/system/* \
+	${sysconfdir}/dbus-1/system.d \
+	"
+CONFFILES_${PN} = ""

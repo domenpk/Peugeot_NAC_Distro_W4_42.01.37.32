@@ -1,0 +1,44 @@
+02th Feb 2017 Cosmin Cernat  <Cosmin.Cernat@continental-corporatation.com>
+  * A summary of the problem which occurs sporadically (very rarely) in the product:
+    -The method call RegisterPersAdminNotification message is sent from PAS client to the DBus daemon.
+    -The DBus daemon forwards the method call to PAS.
+    -The method RegisterPersAdminNotification reply message is sent from PAS to the DBus daemon.
+    -The DBus daemon receives the method RegisterPersAdminNotification reply message and
+     does NOT send it as it should to the process that made the method call.
+
+    Perform a RegisterPersAdminNotification retry in case of operation timed out in order to increase robustness.
+
+12th December 2016 Danut Hurjui  <Danut.Hurjui@continental-corporation.com>
+  * MRNEVSgp#31812: Add instrumentation to prove that persistence administrator service calls complete on dbus
+31th August 2016 Cosmin Cernat  <Cosmin.Cernat@continental-corporatation.com>
+  * Forward PERSISTENCE_STATUS_LOCKED to PAS from async call persIpcSendRequestToPCL callback in case PERS_COM_SUCCESS is returned from PCL.
+4th April 2016 Cosmin Cernat  <Cosmin.Cernat@continental-corporatation.com>
+  * Name all the threads created with pthread_create(). By default they inherit the program name.
+17th February 2016 Cosmin Cernat  <Cosmin.Cernat@continental-corporatation.com>
+  * Fixed minor bug in management of the shared memory notification list.
+16th February 2016 Cosmin Cernat  <Cosmin.Cernat@continental-corporatation.com>
+  * Decrease synchronous calls timeout form 5 to 2 seconds.
+  There are some PCL clients which are using a value of 5 seconds for systemd watchdog. From these reason a timeout in a sync call from PCOM will lead to application crash.
+03th February 2016 Cosmin Cernat  <Cosmin.Cernat@continental-corporatation.com>
+  * Improving runtime performance by minimizing impact of notifications in the system. Use a shared memory segment for keeping track of clients registration for each key.
+18th January 2016 Cosmin Cernat  <Cosmin.Cernat@continental-corporatation.com>
+  * Initially it was thought that if SQLITE_OK it's not returned when executing PRAGMA integrity_check statement the sqlite database is corrupted.
+  It was identified later that SQLITE_BUSY is returned when the system is in Vlow and the file system it's not accessible for write operations
+  due to the fact that kernel Vlow driver sets access to NAND as RO. SQLITE_BUSY does not indicate that the sqlite database is corrupted.
+  To avoid such cases only error code SQLITE_CORRUPT will be considered as relevant for database corruption.
+25th August 2015 Danut Hurjui  <Danut.Hurjui@continental-corporation.com>
+  *Added GError instrumentation at proxy creation
+7th August 2015 Cosmin Cernat  <Cosmin.Cernat@continental-corporatation.com>
+  * Swich to dbus sync calls for the following functions from persComIpc.h  interface : persIpcUnRegisterFromPAS, persIpcSendConfirmationToPAS ,persIpcRegisterShutdownClient,   persIpcUnRegisterShutdownClient, persIpcLifecycleRequestComplete due to wrong usage of glib. Currently there are used async dbus calls that wait for a condition set by the callback. The sync call wouldn't change the behavior here.
+  * Use g_main_context_invoke() in persIpcRegisterNotifyOnChange and persIpcSendRequestToPCL in order to add dbus callbacks to different GMainContext (other than the caller's GMainContext).
+16th July 2015 Cosmin Cernat  <Cosmin.Cernat@continental-corporatation.com>
+  * Check the integrity of a database after it's opened. If the database is corrupted it will be removed and an empty one will be created.
+15th July 2015 Cosmin Cernat  <Cosmin.Cernat@continental-corporatation.com>
+  * Remove g_variant_unref() call from OnHandlePersistenceResChange().
+  * Call g_free() in order to fix memory leak in OnHandlePersistenceResChange() DBus callback.
+13th July 2015 Danut Hurjui  <Danut.Hurjui@continental-corporatation.com>
+  * pers_ipc_dbus_high.c 	Synchronize the NSM shutdown
+21th Apr 2015 Ionut Ieremie  <Ionut.Ieremie@continental-corporation.com>
+  * pers_lldb_open - if(false == bForceCreationIfNotPresent) then open the DB in RO mode
+8th Mar 2014 Petrica Manoila <Petrica.Manoila@continental-corporation.com>
+  * Switch to glib usage for pers_common_ipc due to thread-safety issues of libdbus

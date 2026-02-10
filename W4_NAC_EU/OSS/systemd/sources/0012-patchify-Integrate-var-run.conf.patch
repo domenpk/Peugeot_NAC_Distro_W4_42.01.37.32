@@ -1,0 +1,53 @@
+From ba7976c44566a9f312089b3c837827f304c17d79 Mon Sep 17 00:00:00 2001
+From: Dean Jenkins <Dean_Jenkins@mentor.com>
+Date: Mon, 21 Oct 2013 08:52:34 +0100
+Subject: [PATCH 12/19] patchify: Integrate var-run.conf
+
+Source: Mentor Graphics, Inc
+MR: 54539
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate the var-run.conf into the package source.
+
+Original history from the recipe collection:
+commit 367133cd513d01314f424d2d2f64da1b1da13af4
+Author: Ashish Gupta <agupta@mvista.com>
+Date:   Thu Sep 13 16:53:33 2012 +0530
+
+    Upgrading sytemd to version 187 and adding dependencies
+
+    Source: Openembedded
+    MR: 51793
+    Type: Integration
+    Disposition: Backport from OE <git://git.openembedded.org/meta-openembedded-contrib>
+    Description:
+
+    a) Added systemd version 187
+    b) Added util-linux-ng which as systemd dependency .
+    c) Added kmod - kmod is a set of tools to handle common tasks with Linux kernel modules like
+    insert, remove, list, check properties, resolve dependencies and aliases.
+    This is intended to be a drop-in replacement for module-init-tools, though
+    deprecated functionality in module-init-tools has not been reimplemented.
+
+    Signed-off-by: Ashish Gupta <agupta@mvista.com>
+Signed-off-by: Dean Jenkins <Dean_Jenkins@mentor.com>
+---
+ package-integration/var-run.conf |    4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 package-integration/var-run.conf
+
+diff --git a/package-integration/var-run.conf b/package-integration/var-run.conf
+new file mode 100644
+index 0000000..3e3e37f
+--- /dev/null
++++ b/package-integration/var-run.conf
+@@ -0,0 +1,4 @@
++# empty /var/run
++R       /var/run/*      -       -       -       -       -
++# systemd-update-utmp-runlevel.service fails to start without this
++f /var/run/utmp 0644 root root - -
+-- 
+1.7.9.5
+

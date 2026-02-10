@@ -1,0 +1,17 @@
+# Force rebuild of package
+PR .= ".8"
+
+# Set the source directory S
+BUILDROOT = "${BUILDROOT_CPI_OSS}"
+SRC_URI   += "file:////${BUILDROOT_CPI_OSS}/OSS_SSW/src/Lifecycle/node-startup-controller/0001_oip_dbus_policy.patch"
+SRC_URI   += "file:////${BUILDROOT_CPI_OSS}/OSS_SSW/src/Lifecycle/node-startup-controller/0002_restore_type_add_luc_path.patch"
+SRC_URI   += "file:////${BUILDROOT_CPI_OSS}/OSS_SSW/src/Lifecycle/node-startup-controller/0003_check_empty_luc_file.patch"
+SRC_URI   += "file:////${BUILDROOT_CPI_OSS}/OSS_SSW/src/Lifecycle/node-startup-controller/0004_change_dbus_activation_file_exec_to_bin_false.patch"
+SRC_URI   += "file:////${BUILDROOT_CPI_OSS}/OSS_SSW/src/Lifecycle/node-startup-controller/0005_remove_unregister_shutdown_consumer.patch"
+SRC_URI   += "file:////${BUILDROOT_CPI_OSS}/OSS_SSW/src/Lifecycle/node-startup-controller/0006_before_oip_cpi_mandatory_target.patch"
+SRC_URI   += "file:////${BUILDROOT_CPI_OSS}/OSS_SSW/src/Lifecycle/node-startup-controller/0007_add_recovery.patch"
+SRC_URI   += "file:////${BUILDROOT_CPI_OSS}/OSS_SSW/src/Lifecycle/node-startup-controller/0008_check_null_lc_proxy.patch"
+SRC_URI   += "file:////${BUILDROOT_CPI_OSS}/OSS_SSW/src/Lifecycle/node-startup-controller/0009_add_after_recovery.patch"
+SRC_URI   += "file:////${BUILDROOT_CPI_OSS}/OSS_SSW/src/Lifecycle/node-startup-controller/0010-additional-timeout-for-nsm-registration.patch"
+SRC_URI   += "file:////${BUILDROOT_CPI_OSS}/OSS_SSW/src/Lifecycle/node-startup-controller/0011-remove-incorrect-dbus-name-service-setting.patch"
+SRC_URI   += "file:////${BUILDROOT_CPI_OSS}/OSS_SSW/src/Lifecycle/node-startup-controller/0012_remove_empty_groups_from_luc.patch"

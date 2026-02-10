@@ -1,0 +1,65 @@
+From d7bb54a517353b066a114dcde2b6325bcfc33f30 Mon Sep 17 00:00:00 2001
+From: Roman Kindruk <roman.kindruk-ext@continental-corporation.com>
+Date: Fri, 10 Feb 2017 12:00:54 +0100
+Subject: [PATCH] Use libdir from the bitbake environment
+
+Based on the
+0001-keyutils-Use-libdir-from-the-Yocto-environment.patch
+from the http://git.yoctoproject.org
+---
+ Makefile | 24 ++++--------------------
+ 1 file changed, 4 insertions(+), 20 deletions(-)
+
+diff --git a/Makefile b/Makefile
+index c542e77..1b9aaf9 100644
+--- a/Makefile
++++ b/Makefile
+@@ -48,26 +48,11 @@ LIBNAME		:= libkeyutils.so.$(APIVERSION)
+ 
+ ###############################################################################
+ #
+-# Guess at the appropriate lib directory and word size
++# Use libdir from the Yocto environment
+ #
+ ###############################################################################
+-LIBDIR		:= $(shell ldd /usr/bin/make | grep '\(/libc\)' | sed -e 's!.*\(/.*\)/libc[.].*!\1!')
+-USRLIBDIR	:= $(patsubst /lib/%,/usr/lib/%,$(LIBDIR))
+-BUILDFOR	:= $(shell file /usr/bin/make | sed -e 's!.*ELF \(32\|64\)-bit.*!\1!')-bit
+-
+-LNS		:= ln -sf
+-
+-ifeq ($(BUILDFOR),32-bit)
+-CFLAGS		+= -m32
+-LIBDIR		:= /lib
+-USRLIBDIR	:= /usr/lib
+-else
+-ifeq ($(BUILDFOR),64-bit)
+-CFLAGS		+= -m64
+-LIBDIR		:= /lib64
+-USRLIBDIR	:= /usr/lib64
+-endif
+-endif
++LIBDIR    := $(libdir)
++USRLIBDIR := $(libdir)
+ 
+ ###############################################################################
+ #
+@@ -152,7 +137,7 @@ endif
+ 	$(INSTALL) -D $(LIBNAME) $(DESTDIR)$(LIBDIR)/$(LIBNAME)
+ 	$(LNS) $(LIBNAME) $(DESTDIR)$(LIBDIR)/$(SONAME)
+ 	mkdir -p $(DESTDIR)$(USRLIBDIR)
+-	$(LNS) $(LIBDIR)/$(SONAME) $(DESTDIR)$(USRLIBDIR)/$(DEVELLIB)
++	$(LNS) $(SONAME) $(DESTDIR)$(USRLIBDIR)/$(DEVELLIB)
+ 	$(INSTALL) -D keyctl $(DESTDIR)$(BINDIR)/keyctl
+ 	$(INSTALL) -D request-key $(DESTDIR)$(SBINDIR)/request-key
+ 	$(INSTALL) -D request-key-debug.sh $(DESTDIR)$(SHAREDIR)/request-key-debug.sh
+@@ -270,6 +255,5 @@ show_vars:
+ 	@echo APIVERSION=$(APIVERSION)
+ 	@echo LIBDIR=$(LIBDIR)
+ 	@echo USRLIBDIR=$(USRLIBDIR)
+-	@echo BUILDFOR=$(BUILDFOR)
+ 	@echo SONAME=$(SONAME)
+ 	@echo LIBNAME=$(LIBNAME)
+-- 
+2.9.2.517.gf8f7adc
+

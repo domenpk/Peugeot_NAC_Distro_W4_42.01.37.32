@@ -1,0 +1,22 @@
+#########################################################
+#
+# Copyright (c) 2015 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+--- a/src/core/service.c	2015-03-18 15:41:35.000000000 +0200
++++ b/src/core/service.c	2015-03-18 12:58:03.000000000 +0200
+@@ -1572,8 +1572,12 @@ static void service_set_state(Service *s
+                 service_connection_unref(s);
+         }
+ 
+-        if (state == SERVICE_STOP || state == SERVICE_STOP_SIGTERM)
++        if ( (state != SERVICE_START_POST)
++          && (state != SERVICE_RUNNING )
++          && (state != SERVICE_RELOAD ))
++        {
+                 service_stop_watchdog(s);
++        }
+ 
+         /* For the inactive states unit_notify() will trim the cgroup,
+          * but for exit we have to do that ourselves... */

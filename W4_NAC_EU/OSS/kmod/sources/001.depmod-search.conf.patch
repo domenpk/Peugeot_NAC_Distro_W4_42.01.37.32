@@ -1,0 +1,21 @@
+Patchify kmod: file depmod-search.conf
+
+Source: Mentor Graphics Inc.
+MR: 54498
+Type: Integration
+Disposition: Local
+Description:
+
+Patchify the depmod-search.conf file in kmod package.
+
+Signed-off-by: Sandeep Gupta <sandeep_gupta2@mentor.com>
+diff -Naur git-org/depmod-search.conf git/depmod-search.conf
+--- git-org/depmod-search.conf	1970-01-01 05:30:00.000000000 +0530
++++ git/depmod-search.conf	2013-07-04 18:05:33.923227409 +0545
+@@ -0,0 +1,6 @@
++#
++# /etc/depmod.d/depmod.conf
++#
++
++search updates extramodules built-in
++

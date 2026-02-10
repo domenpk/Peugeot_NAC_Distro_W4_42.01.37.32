@@ -1,0 +1,75 @@
+#########################################################
+#
+# Copyright (c) 2015 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+diff -rupN a/src/core/load-dropin.c b/src/core/load-dropin.c
+--- a/src/core/load-dropin.c	2015-05-11 15:10:07.000000000 +0300
++++ b/src/core/load-dropin.c	2015-05-11 15:46:47.963471216 +0300
+@@ -21,6 +21,7 @@
+ 
+ #include <dirent.h>
+ #include <errno.h>
++#include <sys/stat.h>
+ 
+ #include "unit.h"
+ #include "load-dropin.h"
+@@ -186,6 +187,7 @@ int unit_load_dropin(Unit *u) {
+         Iterator i;
+         char *t, **f;
+         int r;
++        struct stat st;
+ 
+         assert(u);
+ 
+@@ -209,7 +211,16 @@ int unit_load_dropin(Unit *u) {
+         if (! u->dropin_paths)
+                 return 0;
+ 
++        u->dropin_mtime = 0;
+         STRV_FOREACH(f, u->dropin_paths) {
++                zero(st);
++
++                if (stat(*f, &st) == 0)
++                {
++                  u->dropin_mtime += timespec_load(&st.st_mtim);
++                }
++
++
+                 r = config_parse(u->id, *f, NULL,
+                                  UNIT_VTABLE(u)->sections, config_item_perf_lookup,
+                                  (void*) load_fragment_gperf_lookup, false, false, u, NULL, 0);
+@@ -217,7 +228,5 @@ int unit_load_dropin(Unit *u) {
+                         return r;
+         }
+ 
+-        u->dropin_mtime = now(CLOCK_REALTIME);
+-
+         return 0;
+ }
+diff -rupN a/src/core/unit.c b/src/core/unit.c
+--- a/src/core/unit.c	2015-05-11 15:10:12.000000000 +0300
++++ b/src/core/unit.c	2015-05-11 15:48:17.000000000 +0300
+@@ -2628,6 +2628,7 @@ bool unit_need_daemon_reload(Unit *u) {
+         char **path;
+         struct stat st;
+         unsigned loaded_cnt, current_cnt;
++        usec_t current_dropins_time_sum = 0;
+ 
+         assert(u);
+ 
+@@ -2666,9 +2667,10 @@ bool unit_need_daemon_reload(Unit *u) {
+                                 if (stat(*path, &st) < 0)
+                                         return true;
+ 
+-                                if (u->dropin_mtime > 0 &&
+-                                    timespec_load(&st.st_mtim) > u->dropin_mtime)
+-                                        return true;
++                                current_dropins_time_sum += timespec_load(&st.st_mtim);
++                        }
++                        if (u->dropin_mtime != current_dropins_time_sum) {
++                          return true;
+                         }
+ 
+                         return false;

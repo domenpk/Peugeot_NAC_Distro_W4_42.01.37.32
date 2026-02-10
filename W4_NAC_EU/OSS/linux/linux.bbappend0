@@ -1,0 +1,37 @@
+KERNEL_IMAGETYPE = "zImage"
+
+do_initramfs_prepend() {
+
+   if [ "${@ssw_ifinternalinitramfs_else(d, '0', '1')}" == "1" ]; then
+      exit
+   fi
+
+   # We need the origin Kernel Config
+   # (handling of CONFIG_INITRAMFS_SOURCE is done within kernel.class::do_initramfs)
+   cp -f ${KERNEL_CONFIG} .config.conti
+   cp -f ${KERNEL_CONFIG} .config
+}
+
+do_deploy_append() {
+   install -d ${DEPLOY_DIR_IMAGE}/dtb
+   install ${WORKDIR}/${KERNEL_BASE}/arch/${ARCH}/boot/dts/imx6*dtb ${DEPLOY_DIR_IMAGE}/dtb
+}
+
+# Create a debug kernel .config file 
+do_configure_prepend() {
+	if [[ ${MACHINE} == imx6x-dbg_std ]]; then
+		if [[ -r ${KERNEL_CONFIG}_dbg ]]; then
+		scripts/kconfig/merge_config.sh -m -O . .config ${KERNEL_CONFIG}_dbg
+        else
+			oefatal "Merging kernel debug config failed";
+		fi	
+	fi
+
+}
+# Move the vmlinux file to the image folder
+do_install_append() {
+	if [[ ${MACHINE} == imx6x-dbg_std && -e ${WORKDIR}/${KERNEL_BASE}/vmlinux ]]; then
+		install -d ${DEPLOY_DIR_IMAGE}
+		install ${WORKDIR}/${KERNEL_BASE}/vmlinux ${DEPLOY_DIR_IMAGE}/vmlinux_debug_std
+	fi
+}

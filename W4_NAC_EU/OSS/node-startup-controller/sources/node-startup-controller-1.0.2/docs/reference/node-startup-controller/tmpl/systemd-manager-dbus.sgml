@@ -1,0 +1,454 @@
+<!-- ##### SECTION Title ##### -->
+SystemdManagerSkeleton
+
+<!-- ##### SECTION Short_Description ##### -->
+
+
+<!-- ##### SECTION Long_Description ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION See_Also ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION Stability_Level ##### -->
+
+
+<!-- ##### SECTION Image ##### -->
+
+
+<!-- ##### STRUCT SystemdManagerIface ##### -->
+<para>
+
+</para>
+
+@parent_iface: 
+@handle_get_unit: 
+@handle_list_jobs: 
+@handle_start_unit: 
+@handle_stop_unit: 
+@handle_subscribe: 
+@handle_unsubscribe: 
+@job_removed: 
+
+<!-- ##### STRUCT SystemdManagerProxy ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### STRUCT SystemdManagerProxyClass ##### -->
+<para>
+
+</para>
+
+@parent_class: 
+
+<!-- ##### STRUCT SystemdManagerSkeleton ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### STRUCT SystemdManagerSkeletonClass ##### -->
+<para>
+
+</para>
+
+@parent_class: 
+
+<!-- ##### FUNCTION systemd_manager_call_get_unit ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@arg_name: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION systemd_manager_call_get_unit_finish ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@out_unit: 
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_call_get_unit_sync ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@arg_name: 
+@out_unit: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_call_list_jobs ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION systemd_manager_call_list_jobs_finish ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@out_jobs: 
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_call_list_jobs_sync ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@out_jobs: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_call_start_unit ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@arg_name: 
+@arg_mode: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION systemd_manager_call_start_unit_finish ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@out_job: 
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_call_start_unit_sync ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@arg_name: 
+@arg_mode: 
+@out_job: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_call_stop_unit ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@arg_name: 
+@arg_mode: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION systemd_manager_call_stop_unit_finish ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@out_job: 
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_call_stop_unit_sync ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@arg_name: 
+@arg_mode: 
+@out_job: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_call_subscribe ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION systemd_manager_call_subscribe_finish ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_call_subscribe_sync ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_call_unsubscribe ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION systemd_manager_call_unsubscribe_finish ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_call_unsubscribe_sync ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_complete_get_unit ##### -->
+<para>
+
+</para>
+
+@object: 
+@invocation: 
+@unit: 
+
+
+<!-- ##### FUNCTION systemd_manager_complete_list_jobs ##### -->
+<para>
+
+</para>
+
+@object: 
+@invocation: 
+@jobs: 
+
+
+<!-- ##### FUNCTION systemd_manager_complete_start_unit ##### -->
+<para>
+
+</para>
+
+@object: 
+@invocation: 
+@job: 
+
+
+<!-- ##### FUNCTION systemd_manager_complete_stop_unit ##### -->
+<para>
+
+</para>
+
+@object: 
+@invocation: 
+@job: 
+
+
+<!-- ##### FUNCTION systemd_manager_complete_subscribe ##### -->
+<para>
+
+</para>
+
+@object: 
+@invocation: 
+
+
+<!-- ##### FUNCTION systemd_manager_complete_unsubscribe ##### -->
+<para>
+
+</para>
+
+@object: 
+@invocation: 
+
+
+<!-- ##### FUNCTION systemd_manager_emit_job_removed ##### -->
+<para>
+
+</para>
+
+@object: 
+@arg_id: 
+@arg_job: 
+@arg_unit: 
+@arg_result: 
+
+
+<!-- ##### FUNCTION systemd_manager_interface_info ##### -->
+<para>
+
+</para>
+
+@void: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_override_properties ##### -->
+<para>
+
+</para>
+
+@klass: 
+@property_id_begin: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_proxy_new ##### -->
+<para>
+
+</para>
+
+@connection: 
+@flags: 
+@name: 
+@object_path: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION systemd_manager_proxy_new_finish ##### -->
+<para>
+
+</para>
+
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_proxy_new_for_bus ##### -->
+<para>
+
+</para>
+
+@bus_type: 
+@flags: 
+@name: 
+@object_path: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION systemd_manager_proxy_new_for_bus_finish ##### -->
+<para>
+
+</para>
+
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_proxy_new_for_bus_sync ##### -->
+<para>
+
+</para>
+
+@bus_type: 
+@flags: 
+@name: 
+@object_path: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_proxy_new_sync ##### -->
+<para>
+
+</para>
+
+@connection: 
+@flags: 
+@name: 
+@object_path: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION systemd_manager_skeleton_new ##### -->
+<para>
+
+</para>
+
+@void: 
+@Returns: 
+
+

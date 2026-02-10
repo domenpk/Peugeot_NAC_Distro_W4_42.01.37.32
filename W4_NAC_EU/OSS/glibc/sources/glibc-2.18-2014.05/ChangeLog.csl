@@ -1,0 +1,616 @@
+2016-06-16  Sandra Loosemore  <sandra@codesourcery.com>
+
+	* release-notes-csl.xml (Fix for malloc failure deadlock): New note.
+
+	Backport 52ffbdf25a1100986f4ae27bb0febbe5a722ab25 from upstream:
+
+	2014-09-11  Florian Weimer  <fweimer@redhat.com>
+
+	[BZ #17344]
+       	* malloc/malloc.c (unlink): Turn asserts into a call to
+	  malloc_printerr.
+
+	Backport 94c5a52a841f807a23dbdd19a5ddeb505cc1d543 from upstream:
+
+	2015-02-18  Siddhesh Poyarekar  <siddhesh@redhat.com>
+
+	* malloc/malloc.c (__libc_malloc): Consolidate arena_lookup and
+	arena_lock into a single arena_get.
+
+	Backport fff94fa2245612191123a8015eac94eb04f001e2 from upstream:
+
+	2015-05-19  Siddhesh Poyarekar  <siddhesh@redhat.com>
+ 
+	[BZ #16159]
+	* malloc/Makefile (tests): New test case tst-malloc-backtrace.
+	* malloc/arena.c (arena_lock): Check if arena is corrupt.
+	(reused_arena): Find a non-corrupt arena.
+	(heap_trim): Pass arena to unlink.
+	* malloc/hooks.c (malloc_check_get_size): Pass arena to
+	malloc_printerr.
+	(top_check): Likewise.
+	(free_check): Likewise.
+	(realloc_check): Likewise.
+	* malloc/malloc.c (malloc_printerr): Add arena argument.
+	(unlink): Likewise.
+	(munmap_chunk): Adjust.
+	(ARENA_CORRUPTION_BIT): New macro.
+	(arena_is_corrupt): Likewise.
+	(set_arena_corrupt): Likewise.
+	(sysmalloc): Use mmap if there are no usable arenas.
+	(_int_malloc): Likewise.
+	(__libc_malloc): Don't fail if arena_get returns NULL.
+	(_mid_memalign): Likewise.
+	(__libc_calloc): Likewise.
+	(__libc_realloc): Adjust for additional argument to
+	malloc_printerr.
+	(_int_free): Likewise.
+	(malloc_consolidate): Likewise.
+	(_int_realloc): Likewise.
+	(_int_memalign): Don't touch corrupt arenas.
+	* malloc/tst-malloc-backtrace.c: New test case.
+
+2016-03-04  Nathan Sidwell  <nathan@codesourcery.com>
+
+	* release-notes-csl.xml: Add note.
+
+	Backport from FSF:
+
+	2016-02-15  Carlos O'Donell  <carlos@redhat.com>
+
+	[BZ #18665]
+	* resolv/nss_dns/dns-host.c (gaih_getanswer_slice): Always set
+	*herrno_p.
+	(gaih_getanswer): Document functional behviour. Return tryagain
+	if any result is tryagain.
+	* resolv/res_query.c (__libc_res_nsearch): Set buffer size to zero
+	when freed.
+	* resolv/res_send.c: Add copyright text.
+	(__libc_res_nsend): Document that MAXPACKET is expected.
+	(send_vc): Document. Remove buffer reuse.
+	(send_dg): Document. Remove buffer reuse. Set *thisanssizp to set the
+	size of the buffer. Add Dprint for truncated UDP buffer.
+
+	2014-02-18  Andreas Schwab  <schwab@suse.de>
+
+	[BZ #16574]
+	* resolv/res_send.c (send_vc): Add parameter ansp2_malloced.
+	Store non-zero if the second buffer was newly allocated.
+	(send_dg): Likewise.
+	(__libc_res_nsend): Add parameter ansp2_malloced and pass it down
+	to send_vc and send_dg.
+	(res_nsend): Pass NULL for ansp2_malloced.
+	* resolv/res_query.c (__libc_res_nquery): Add parameter
+	answerp2_malloced and pass it down to __libc_res_nsend.
+	(res_nquery): Pass additional NULL to __libc_res_nquery.
+	(__libc_res_nsearch): Add parameter answerp2_malloced and pass it
+	down to __libc_res_nquery and __libc_res_nquerydomain.  Deallocate
+	second answer buffer if answerp2_malloced was set.
+	(res_nsearch): Pass additional NULL to __libc_res_nsearch.
+	(__libc_res_nquerydomain): Add parameter
+	answerp2_malloced and pass it down to __libc_res_nquery.
+	(res_nquerydomain): Pass additional NULL to
+	__libc_res_nquerydomain.
+	* resolv/nss_dns/dns-network.c (_nss_dns_getnetbyname_r): Pass
+	additional NULL to __libc_res_nsend and __libc_res_nquery.
+	* resolv/nss_dns/dns-host.c (_nss_dns_gethostbyname3_r): Pass
+	additional NULL to __libc_res_nsearch.
+	(_nss_dns_gethostbyname4_r): Revert last change.  Use new
+	parameter of __libc_res_nsearch to check for separately allocated
+	second buffer.
+	(_nss_dns_gethostbyaddr2_r): Pass additional NULL to
+	__libc_res_nquery.
+	* resolv/nss_dns/dns-canon.c (_nss_dns_getcanonname_r): Pass
+	additional NULL to __libc_res_nquery.
+	* resolv/gethnamaddr.c (gethostbyname2): Pass additional NULL to
+	__libc_res_nsearch.
+	(gethostbyaddr): Pass additional NULL to __libc_res_nquery.
+	* include/resolv.h: Update prototypes of __libc_res_nquery,
+	__libc_res_nsearch, __libc_res_nsend.
+
+	2014-02-13  Andreas Schwab  <schwab@suse.de>
+
+	[BZ #16574]
+	* resolv/nss_dns/dns-host.c (_nss_dns_gethostbyname4_r): Free the
+	second answer buffer if it was separately allocated.
+
+2014-06-20  Meador Inge  <meadori@codesourcery.com>
+
+	CB-3570
+
+	Backport commit 6d96f5e4c0500b19d1c2f4edc37536d2bc592260
+
+	2014-05-01  Will Newton  <will.newton@linaro.org>
+	            Bernard Ogden  <bernie.ogden@linaro.org>
+
+	[BZ #15119]
+	* sysdeps/unix/sysv/linux/arm/nptl/lowlevellock.c: Remove file.
+
+2014-06-17  Meador Inge  <meadori@codesourcery.com>
+
+	CB-3486
+
+	Backport commit 995a46bbfba9964e328e3947130919d8bd3cd62a
+
+	2014-06-13  Meador Inge  <meadori@codesourcery.com>
+
+	[BZ #16996]
+	sysdeps/unix/sysv/linux/getsysstats.c (__get_nprocs): Ensure
+	that the cached result has been set before returning it.
+
+2014-04-09  Julian Brown  <julian@codesourcery.com>
+
+	Issue #16150
+
+	ports/
+	* sysdeps/arm/dl-machine.h (elf_machine_rela): Correct handling of
+	R_ARM_IRELATIVE RELA relocations.
+
+2014-04-09  Meador Inge  <meadori@codesourcery.com>
+
+	CB-3023
+
+	* socket/sys/bus.h (SOL_BUS): Bump to 282.
+
+2014-03-26  Kwok Cheung Yeung  <kcy@codesourcery.com>
+
+	CB-3040
+	
+	Fix build for new version of binutils.
+	
+	Backport commit 736c304a1ab4cee36a2f3343f1698bc0abae4608
+	
+	2014-01-16  Adhemerval Zanella  <azanella@linux.vnet.ibm.com>
+	
+	* sysdeps/unix/sysv/linux/powerpc/gettimeofday.c
+	(__GI___gettimeofday): Alias for a different internal symbol to avoid
+	local calls issues by not having a PLT stub required for IFUNC calls.
+	* sysdeps/unix/sysv/linux/powerpc/time.c (__GI_time): Likewise.
+
+2014-03-25  Meador Inge  <meadori@codesourcery.com>
+
+	CB-3023
+
+	* sysdeps/unix/sysv/linux/bits/socket.h (PF_BUS): Bump to 42.
+	(PF_MAX): Bump to 43.
+
+2014-03-20  Catherine Moore  <clm@codesourcery.com>
+
+	Issue #16048
+
+	Backport commit 76c96cf7ec0dc38089c9a887f80b3222f6084c82
+
+	2014-03-11  Joseph Myers  <joseph@codesourcery.com>
+
+	* sysdeps/mips/math_private.h [__mips_hard_float]
+	(libc_feresetround_ctx): Define to libc_feupdateenv_mips_ctx not
+	libc_feresetround_mips_ctx.
+	[__mips_hard_float] (libc_feresetroundf_ctx): Likewise.
+	[__mips_hard_float] (libc_feresetroundl_ctx): Likewise.
+	[__mips_hard_float] (libc_feresetround_mips_ctx): Remove.
+
+2014-03-20  Catherine Moore  <clm@codesourcery.com>
+
+	Issue #16048
+
+	* release-notes-csl.xml: Add note.
+
+	Backport commit 5b456e9d61c5c7a5744e8c9387498017af2c1e7e
+
+	2014-02-26  Steve Ellcey  <sellcey@mips.com>
+
+	* sysdeps/mips/math_private.h (_FPU_MASK_ALL) New.
+	(libc_feholdexcept_mips): Use _FPU_MASK_ALL.
+	(libc_feholdexcept_setround_mips): Ditto.
+	(libc_feholdsetround): New.
+	(libc_feholdsetroundf): New.
+	(libc_feholdsetroundl): New.
+	(libc_feupdateenv_test_mips): New.
+	(libc_feupdateenv_test): New.
+	(libc_feupdateenv_testf): New.
+	(libc_feupdateenv_testl): New.
+	(libc_feresetround): New.
+	(libc_feresetroundf): New.
+	(libc_feresetroundl): New.
+	(libc_fetestexcept_mips): New.
+	(libc_fetestexcept): New.
+	(libc_fetestexceptf): New.
+	(libc_fetestexceptl): New.
+	(HAVE_RM_CTX): New.
+	(libc_feholdexcept_setround_mips_ctx): New.
+	(libc_feholdexcept_setround_ctx): New.
+	(libc_feholdexcept_setroundf_ctx): New.
+	(libc_feholdexcept_setroundl_ctx): New.
+	(libc_fesetenv_mips_ctx): New.
+	(libc_fesetenv_ctx): New.
+	(libc_fesetenv_ctxf): New.
+	(libc_fesetenv_ctxl): New.
+	(libc_feupdateenv_mips_ctx): New.
+	(libc_feupdateenv_ctx): New.
+	(libc_feupdateenvf_ctx): New.
+	(libc_feupdateenvl_ctx): New.
+	(libc_feholdsetround_mips_ctx): New.
+	(libc_feholdsetround_ctx): New.
+	(libc_feholdsetroundf_ctx): New.
+	(libc_feholdsetroundl_ctx): New.
+	(libc_feresetround_mips_ctx): New.
+	(libc_feresetround_ctx): New.
+	(libc_feresetroundf_ctx): New.
+	(libc_feresetroundl_ctx): New.
+
+2014-01-31  Meador Inge  <meadori@codesourcery.com>
+
+	Issue #15920
+
+	Backport commit 9341dde4d56ca71b61b47c8b87a06e6d5813ed0e
+
+	2014-01-06  Mike Frysinger  <vapier@gentoo.org>
+
+	* sysdeps/unix/sysv/linux/sys/ptrace.h (ptrace_peeksiginfo_args):
+	Rename to ...
+	(__ptrace_peeksiginfo_args): ... this.
+	* sysdeps/unix/sysv/linux/powerpc/sys/ptrace.h: Likewise.
+	* sysdeps/unix/sysv/linux/s390/sys/ptrace.h: Likewise.
+	* sysdeps/unix/sysv/linux/sparc/sys/ptrace.h: Likewise.
+
+	ports/ChangeLog.aarch64
+	* sysdeps/unix/sysv/linux/aarch64/sys/ptrace.h (ptrace_peeksiginfo_args):
+	Rename to ...
+	(__ptrace_peeksiginfo_args): ... this.
+
+	ports/ChangeLog.ia64
+	* sysdeps/unix/sysv/linux/ia64/sys/ptrace.h (ptrace_peeksiginfo_args):
+	Rename to ...
+	(__ptrace_peeksiginfo_args): ... this.
+
+	ports/ChangeLog.tile
+	* sysdeps/unix/sysv/linux/tile/sys/ptrace.h (ptrace_peeksiginfo_args):
+	Rename to ...
+	(__ptrace_peeksiginfo_args): ... this.
+
+2013-11-14  Meador Inge  <meadori@codesourcery.com>
+
+	CB-2470
+
+	* sysdeps/unix/sysv/linux/bits/socket.h (PF_BUS): Bump to 41.
+	(PF_MAX): Bump to 42.
+
+2013-10-22  Catherine Moore  <clm@codesourcery.com>
+
+	Issue #15519
+
+	* release-notes-csl.xml: Document.
+
+	Backport commit bc543b02c78ead13ea558a00b51f83079cbabda9
+
+	2013-09-26  Steve Ellcey  <sellcey@mips.com>
+
+        [BZ #15632]
+        * sysdeps/mips/mips32/fpu/e_sqrt.c: New.
+        * sysdeps/mips/mips32/fpu/e_sqrtf.c: New.
+        * sysdeps/mips/mips64/n32/fpu/e_sqrt.c: New.
+        * sysdeps/mips/mips64/n32/fpu/e_sqrtf.c: New.
+        * sysdeps/mips/mips64/n64/fpu/e_sqrt.c: New.
+        * sysdeps/mips/mips64/n64/fpu/e_sqrtf.c: New.
+
+2013-10-22  Catherine Moore  <clm@codesourcery.com>
+
+	Issue #15518
+
+	Backport commit c79fb0ed652b62eef9b42442cfc22bbc9c1e56bf
+
+	2013-09-23  Steve Ellcey  <sellcey@mips.com>
+
+	* sysdeps/mips/math_private.h (libc_feholdexcept_mips): New function.
+	(libc_feholdexcept): New macro.
+	(libc_feholdexceptf): New macro.
+	(libc_feholdexceptl): New macro.
+	(libc_fesetround_mips): New function.
+	(libc_fesetround): New macro.
+	(libc_fesetroundf): New macro.
+	(libc_fesetroundl): New macro.
+	(libc_feholdexcept_setround_mips): New function.
+	(libc_feholdexcept_setround): New macro.
+	(libc_feholdexcept_setroundf): New macro.
+	(libc_feholdexcept_setroundl): New macro.
+	(libc_fesetenv_mips): New function.
+	(libc_fesetenv): New macro.
+	(libc_fesetenvf): New macro.
+	(libc_fesetenvl): New macro.
+	(libc_feupdateenv_mips): New function.
+	(libc_feupdateenv): New macro.
+	(libc_feupdateenvf): New macro.
+	(libc_feupdateenvl): New macro.
+
+	Backport commit 6b9a5fe450d21c5852e81f2c357d2af6d20f873c
+	2013-09-23  Steve Ellcey  <sellcey@mips.com>
+
+	* sysdeps/mips/fpu/fegetround.c (fegetround): Use _FPU_RC_MASK.
+	* sysdeps/mips/fpu/fesetround.c (fesetround): Use _FPU_RC_MASK.
+
+
+	Backport commit 5b04bb073cb6e6396c53a281bc333a6094208d33
+	2013-09-23  Steve Ellcey  <sellcey@mips.com>
+
+	* sysdeps/mips/fpu_control.h (_FPU_RC_MASK): New.
+
+	Backport commit 2487f2e6a565f5670feda65b8a1a6ac930ad36f1
+	2013-09-23  Steve Ellcey  <sellcey@mips.com>
+
+	* sysdeps/mips/fpu_control.h (comments): Add capitalization and
+	periods to match GNU standard.
+
+2013-10-22  Catherine Moore  <clm@codesourcery.com>
+
+	Issue #15520
+
+	Backport commit 79440ec78cde36fac32956496d8ad550c4dbec53 from FSF:
+
+	2013-09-20  Steve Ellcey  <sellcey@mips.com>
+
+	* sysdeps/mips/memset.S: Change prefetching and add loop unrolling.
+	* sysdeps/mips/mips64/memset.S: Remove.
+
+2013-10-05  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	* stdlib/tst-strtod-overflow.c (TIMEOUT): Bump up to 30.
+
+2013-10-05  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	ports/ChangeLog.mips
+	* sysdeps/unix/sysv/linux/mips/mips32/nptl/libc.abilist: Rename
+	to...
+	* sysdeps/unix/sysv/linux/mips/mips32/fpu/nptl/libc.abilist: ...
+	this.
+	* sysdeps/unix/sysv/linux/mips/mips32/nptl/libc.abilist: New
+	file.
+
+2013-10-05  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	Issue #15489
+
+	Backport commit 6c8bbad92726eeb50c9bb4107dad80155062eb0a from FSF:
+
+	2013-09-03  Siddhesh Poyarekar  <siddhesh@redhat.com>
+
+	nptl/ChangeLog
+	[BZ #15921]
+	* tst-cleanup2.c (do_test): New volatile variable RET to
+	return success.
+
+2013-10-05  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	Backport commit b72ca61b71abd3e2d5b6cdb0680d7179f95be222 from FSF:
+
+	2013-10-04  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	nptl/ChangeLog
+	* tst-mutex8.c (check_type) [ENABLE_PI]: Handle ENOTSUP failure
+	from pthread_mutex_init.
+
+2013-10-05  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	* test-skeleton.c (signal_handler): Send SIGKILL to the child's
+	process group rather than the child itself.
+
+2013-10-05  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	ports/ChangeLog.mips
+	* sysdeps/unix/sysv/linux/mips/configure.in: Bump 2008-NaN
+	arch_minimum_kernel requirement down to 3.5.4.
+	* sysdeps/unix/sysv/linux/mips/configure: Regenerate.
+
+2013-10-05  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	Merge the local part of "mips16 support" from SCB EGLIBC 2.17:
+
+	2012-09-27  Maxim Kuvyrkov  <maxim@codesourcery.com>
+	            Maciej W. Rozycki  <macro@codesourcery.com>
+
+	ports/ChangeLog.mips:
+	* sysdeps/mips/mips32/mips16/crti.S: New file.
+	* sysdeps/mips/mips32/mips16/crtn.S: New file.
+
+2013-10-05  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	Merge "AF_BUS socket support" from SCB EGLIBC 2.17:
+
+	2013-06-17  Meador Inge  <meadori@codesourcery.com>
+
+	CB-2411
+
+	* Makefile (installed_headers): Add socket/sys/bus.h.
+	* sysdeps/unix/sysv/linux/bits/socket.h (PF_BUS, AF_BUS): New
+	macros.
+	* include/sys/bus.h: New file.
+	* socket/sys/bus.h: Likewise.
+	* socket/sys/socket.h (__SOCKADDR_ALLTYPES): Add sockaddr_bus.
+	* socket/Makefile (headers): Add sys/bus.h.
+	* release-notes-csl.xml: Add a release note.
+
+2013-10-05  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	Backport commit 0007fc9bdd1d9efcd52d07837f2cd085b5a8f58b from FSF:
+
+	2013-08-29  Thomas Schwinge  <thomas@codesourcery.com>
+
+	[BZ #15522] strtod ("nan(N)") returning a sNaN in some cases
+
+	* stdlib/strtof_l.c (SET_MANTISSA): Rewrite.
+	* stdlib/strtod_l.c (SET_MANTISSA): Likewise.
+	* sysdeps/ieee754/ldbl-64-128/strtold_l.c (SET_MANTISSA):
+	Likewise.
+	* sysdeps/ieee754/ldbl-96/strtold_l.c (SET_MANTISSA): Likewise.
+	* sysdeps/ieee754/ldbl-128/strtold_l.c (SET_MANTISSA): Likewise.
+	* sysdeps/ieee754/ldbl-128ibm/strtold_l.c (SET_MANTISSA):
+	Likewise.
+	* sysdeps/ieee754/ldbl-128ibm/ieee754.h
+	(ibm_extended_long_double): Add ieee_nan member.
+	* stdlib/tst-strtod6.c (test): New function, renamed from do_test.
+	(do_test): New function.
+
+	* release-notes-csl.xml (GLIBC NaN string conversion bug fix):
+	New note.
+
+2013-10-05  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	Backport commit f1cc4c8654b6bc431273286d3562942c50975caf from FSF:
+
+	2013-08-29  Thomas Schwinge  <thomas@codesourcery.com>
+
+	* math/basic-test.c (TEST_CONVERT): New macro, renamed from
+	TEST_TRUNC.
+	(convert_dfsf_test, convert_tfsf_test, convert_tfdf_test): New
+	functions, renamed from truncdfsf_test, trunctfsf_test,
+	trunctfdf_test.
+	(convert_sfdf_test, convert_sftf_test, convert_dftf_test): New
+	functions.
+	(do_test): Run all these.
+
+2013-10-05  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	Backport commit 9c21573c02446b3d5cf6a34b67c8545e5be6a600 from FSF:
+
+	2013-09-18  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	ChangeLog
+	* config.h.in (HAVE_MIPS_NAN2008): New macro.
+	* elf/elf.h (EF_MIPS_NAN2008): Likewise.
+	* sysdeps/generic/ldconfig.h (FLAG_MIPS_LIB32_NAN2008): Likewise.
+	(FLAG_MIPS64_LIBN32_NAN2008): Likewise.
+	(FLAG_MIPS64_LIBN64_NAN2008): Likewise.
+	* elf/cache.c (print_entry): Handle the new cache flags.
+
+	2013-09-18  Maciej W. Rozycki  <macro@codesourcery.com>
+	            Thomas Schwinge  <thomas@codesourcery.com>
+
+	ports/ChangeLog.mips
+	* sysdeps/mips/dl-machine.h (ELF_MACHINE_NAN2008): New macro.
+	(elf_machine_matches_host): Reject objects that use a different
+	NaN encoding convention.
+	* sysdeps/mips/fpu_control.h: Document IEEE 754-2008 feature
+	control bits.
+	(_FPU_ABS2008, _FPU_NAN2008): New macros.
+	(_FPU_RESERVED): Clear bits #20 and #19.
+	(_FPU_DEFAULT) [__mips_nan2008]: Set bit #18.
+	(_FPU_IEEE) [__mips_nan2008]: Likewise.
+	* sysdeps/mips/math_private.h [__mips_nan2008]
+	(HIGH_ORDER_BIT_IS_SET_FOR_SNAN): Don't define.
+	* sysdeps/mips/bits/nan.h [__mips_nan2008] (__qnan_bytes): Define
+	appropriately.
+	* sysdeps/mips/mips64/soft-fp/sfp-machine.h [__mips_nan2008]
+	(_FP_NANFRAC_S, _FP_NANFRAC_D, _FP_NANFRAC_Q): Define 2008-NaN
+	payloads.
+	(_FP_QNANNEGATEDP): Set to 0.
+	* sysdeps/mips/soft-fp/sfp-machine.h [__mips_nan2008]
+	(_FP_NANFRAC_S, _FP_NANFRAC_D, _FP_NANFRAC_Q): Define 2008-NaN
+	payloads.
+	(_FP_QNANNEGATEDP): Set to 0.
+	* sysdeps/unix/sysv/linux/mips/dl-cache.h (_DL_CACHE_DEFAULT_ID):
+	Define 2008 NaN encoding values.
+	* sysdeps/unix/sysv/linux/mips/readelflib.c (process_elf_file):
+	Handle 2008-NaN libraries.
+	* sysdeps/mips/shlib-versions [HAVE_MIPS_NAN2008]: Set
+	ld=ld-linux-mipsn8.so.1.
+	* sysdeps/mips/configure.in: Define HAVE_MIPS_NAN2008 if the
+	2008 NaN encoding is used.
+	* sysdeps/unix/sysv/linux/mips/Makefile (abi-variants): Add
+	2008-NaN ABI variants.
+	(abi-o32_soft-options, abi-o32_soft-condition): Update with the
+	__mips_nan2008 macro.
+	(abi-o32_hard-options, abi-o32_hard-condition): Likewise.
+	(abi-n32_soft-options, abi-n32_soft-condition): Likewise.
+	(abi-n32_hard-options, abi-n32_hard-condition): Likewise.
+	(abi-n64_soft-options, abi-n64_soft-condition): Likewise.
+	(abi-n64_hard-options, abi-n64_hard-condition): Likewise.
+	(abi-o32_soft-ld-soname, abi-o32_hard-ld-soname): New macros.
+	(abi-n32_soft-ld-soname, abi-n32_hard-ld-soname): Likewise.
+	(abi-n64_soft-ld-soname, abi-n64_hard-ld-soname): Likewise.
+	(abi-o32_soft_2008-options): Likewise.
+	(abi-o32_soft_2008-condition): Likewise.
+	(abi-o32_hard_2008-options): Likewise.
+	(abi-o32_hard_2008-condition): Likewise.
+	(abi-n32_soft_2008-options): Likewise.
+	(abi-n32_soft_2008-condition): Likewise.
+	(abi-n32_hard_2008-options): Likewise.
+	(abi-n32_hard_2008-condition): Likewise.
+	(abi-n64_soft_2008-options): Likewise.
+	(abi-n64_soft_2008-condition): Likewise.
+	(abi-n64_hard_2008-options): Likewise.
+	(abi-n64_hard_2008-condition): Likewise.
+	(abi-o32_soft_2008-ld-soname): Likewise.
+	(abi-o32_hard_2008-ld-soname): Likewise.
+	(abi-n32_soft_2008-ld-soname): Likewise.
+	(abi-n32_hard_2008-ld-soname): Likewise.
+	(abi-n64_soft_2008-ld-soname): Likewise.
+	(abi-n64_hard_2008-ld-soname): Likewise.
+	* sysdeps/unix/sysv/linux/mips/configure.in: Include the NaN
+	encoding selection in default-abi.  Set arch_minimum_kernel to
+	10.0.0 if 2008 NaN encoding is used.
+	* sysdeps/mips/configure: Regenerate.
+	* sysdeps/unix/sysv/linux/mips/configure: Regenerate.
+
+2013-10-05  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	Backport commit b72ca61b71abd3e2d5b6cdb0680d7179f95be222 from FSF:
+
+	2013-08-22  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	ports/ChangeLog.mips
+	* sysdeps/mips/fpu_control.h: Document bits reserved for
+	architecture implementers.
+	(_FPU_RESERVED): Clear bit #21.
+	* sysdeps/mips/fpu/fedisblxcpt.c (fedisableexcept): Don't clear
+	reserved bits.
+	* sysdeps/mips/fpu/feenablxcpt.c (feenableexcept): Likewise.
+
+2013-10-05  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	Merge "CB-1356: Do not load dynamic linker twice" from SCB EGLIBC
+	2.17:
+
+	2012-10-05  Carlos O'Donell  <carlos_odonell@mentor.com>
+
+	CB-1356
+
+	* elf/dl-load.c (_dl_map_object): Treat ld-linux.so.3 as if
+	it was ld-linux-armhf.so.3.
+
+2013-10-05  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	* sysdeps/generic/sysdep.h [HAVE_ASM_CFI_DIRECTIVES]
+	(cfi_startproc, CFI_STARTPROC): Update definitions for compact
+	EH frame support.
+
+2013-10-05  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	Merge "Handle R_ARM_TLS_DESC relocation" from SCB EGLIBC 2.17:
+
+	2011-04-15  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	Issue #10231
+
+	ports/ChangeLog.arm
+	* sysdeps/arm/dl-machine.h (elf_machine_rela): Handle
+	R_ARM_TLS_DESC relocation.
+	(elf_machine_lazy_rel): Handle prelinked R_ARM_TLS_DESC entries.
+
+2013-10-05  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	Merge "Fix calculation of the value of symbol with R_ARM_TLS_DESC
+	reloc" from SCB EGLIBC 2.17:
+
+	2011-04-15  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	ports/ChangeLog.arm
+	* sysdeps/arm/dl-machine.h (elf_machine_rel) <R_ARM_TLS_DESC>:
+	Fix calculation of the symbol's value.
+
+2013-09-06  Maciej W. Rozycki  <macro@codesourcery.com>
+
+	* release-notes-csl.xml: New file.
+
+Local Variables:
+mode: change-log
+change-log-default-name: "ChangeLog.csl"
+End:

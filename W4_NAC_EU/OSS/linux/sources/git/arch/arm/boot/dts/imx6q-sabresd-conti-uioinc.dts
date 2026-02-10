@@ -1,0 +1,111 @@
+/*
+ * Copyright 2012 Freescale Semiconductor, Inc.
+ * Copyright 2011 Linaro Ltd.
+ *
+ * The code contained herein is licensed under the GNU General Public
+ * License. You may obtain a copy of the GNU General Public License
+ * Version 2 or later at the following locations:
+ *
+ * http://www.opensource.org/licenses/gpl-license.html
+ * http://www.gnu.org/copyleft/gpl.html
+ */
+
+#include "imx6q-sabresd-conti.dts"
+
+/ {
+	model = "Freescale i.MX6 Quad Conti SABRE Smart Device Board w/ INC-over-UIO";
+
+	gpio_helper {
+		compatible = "gpio-of-helper";
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_uio>;
+		status = "okay";
+
+		IncMrqOut {
+			output;
+			gpio = <&gpio4 26 0>;
+			init-high;
+		};
+	};
+
+	IncMrqIn {
+		compatible = "generic-uio";
+		status = "okay";
+
+		interrupt-parent =<&gpio4>;
+		interrupts = <25 8>;     /* gpio4-25, low-level */
+
+		reg-names = "Port:25";
+		reg = <0x020A8000 0x20>; /* GPIO4_BASE_ADDR */
+	};
+
+	IncReceive {
+		compatible = "generic-uio";
+		status = "okay";
+
+		interrupt-parent = <&intc>;
+		interrupts = <0 33 0x04>;     /* ECSPI3 */
+
+		reg-names = "ECSPI:3","CCM";
+		reg = <0x02010000 0x24>, /* MX6Q_ECSPI3_BASE_ADDR */
+		      <0x020c4000 0x8C>; /* CCM_BASE_ADDR */
+	};
+
+	IncTransmit {
+		compatible = "generic-uio";
+		status = "okay";
+
+		interrupt-parent = <&intc>;
+		interrupts = <0 32 0x04>;     /* ECSPI2 */
+
+		reg-names = "ECSPI:2","CCM";
+		reg = <0x0200c000 0x24>, /* MX6Q_ECSPI2_BASE_ADDR */
+		      <0x020c4000 0x8C>; /* CCM_BASE_ADDR */
+	};
+};
+
+&ecspi2 {
+	status = "disabled";
+};
+
+&ecspi3 {
+	status = "disabled";
+};
+
+&iomuxc {
+	uio {
+		pinctrl_uio: uiogrp {
+			fsl,pins = <
+
+				/**
+				 ** MASTER
+				 **/
+					/* INC_MRQIN */
+					MX6QDL_PAD_DISP0_DAT4__GPIO4_IO25    0x400100B1
+
+					/* INC_RCV */
+					MX6QDL_PAD_DISP0_DAT3__ECSPI3_SS0    0x100B1
+					MX6QDL_PAD_DISP0_DAT0__ECSPI3_SCLK   0x100B1
+					MX6QDL_PAD_DISP0_DAT1__ECSPI3_MOSI   0x100B1
+					MX6QDL_PAD_DISP0_DAT2__ECSPI3_MISO   0x100B1
+
+				/**
+				 ** SLAVE
+				 **/
+					/* INC_MRQOUT */
+					MX6QDL_PAD_DISP0_DAT5__GPIO4_IO26    0x400100B1
+
+					/* INC_TRA */
+					MX6QDL_PAD_DISP0_DAT18__ECSPI2_SS0   0x100B1
+					MX6QDL_PAD_DISP0_DAT19__ECSPI2_SCLK  0x100B1
+					MX6QDL_PAD_DISP0_DAT16__ECSPI2_MOSI  0x100B1
+					MX6QDL_PAD_DISP0_DAT17__ECSPI2_MISO  0x100B1
+
+/* 0x100B1=PAD_CTL_HYS+PAD_CTL_SPEED_MED+PAD_CTL_DSE_40ohm+PAD_CTL_SRE_FAST
+ * 0x400xxxxx=SION+...
+ */
+			>;
+		};
+	};
+};
+

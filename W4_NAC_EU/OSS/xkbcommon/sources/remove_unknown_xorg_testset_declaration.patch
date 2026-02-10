@@ -1,0 +1,27 @@
+Source: Mentor Graphics Corporation
+MR: COM-4117
+Type: bug-fix
+Disposition: Local
+Description:
+
+Originally added by the following SVN commit in XSe repos.
+
+------------------------------------------------------------------------
+r910 | cbruder | 2015-05-11 23:02:51 +0530 (Mon, 11 May 2015) | 1 line
+
+Updated from synergy. Update v4lcapture/xsg/video-framework. Rebuild binaries
+------------------------------------------------------------------------
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+--- libxkbcommon-0.2.0/configure.ac.org	2014-04-15 14:43:13.925375600 +0200
++++ libxkbcommon-0.2.0/configure.ac	2014-04-15 14:43:50.949376734 +0200
+@@ -71,7 +71,7 @@ fi
+ 
+ AC_CHECK_FUNCS([eaccess euidaccess])
+ 
+-XORG_TESTSET_CFLAG([CFLAGS], [-fvisibility=hidden])
++#XORG_TESTSET_CFLAG([CFLAGS], [-fvisibility=hidden])
+ 
+ # Define a configuration option for the XKB config root
+ xkb_base=`$PKG_CONFIG --variable=xkb_base xkeyboard-config`

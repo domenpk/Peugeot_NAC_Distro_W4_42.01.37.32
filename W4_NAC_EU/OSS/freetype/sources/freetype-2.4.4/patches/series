@@ -1,0 +1,3 @@
+no-hardcode.patch -p1
+libtool-tag.patch -p1
+fix-configure.patch -p1

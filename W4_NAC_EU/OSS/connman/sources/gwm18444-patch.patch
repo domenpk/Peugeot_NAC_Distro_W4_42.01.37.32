@@ -1,0 +1,49 @@
+#########################################################################
+# Copyright (c) [2017] Continental AG and subsidiaries
+#
+# Description:  Patch to address AP list update issue
+#########################################################################
+diff --git a/src/device.c b/src/device.c
+index 742b3c4..e1b2868 100644
+--- a/src/device.c
++++ b/src/device.c
+@@ -384,6 +384,9 @@ static void device_destruct(struct connman_device *device)
+ 
+ 	clear_pending_trigger(device);
+ 
++	g_hash_table_destroy(device->networks);
++	device->networks = NULL;
++
+ 	g_free(device->ident);
+ 	g_free(device->node);
+ 	g_free(device->name);
+@@ -393,9 +396,6 @@ static void device_destruct(struct connman_device *device)
+ 
+ 	g_free(device->last_network);
+ 
+-	g_hash_table_destroy(device->networks);
+-	device->networks = NULL;
+-
+ 	g_free(device);
+ }
+ 
+@@ -671,8 +671,7 @@ static void mark_network_unavailable(gpointer key, gpointer value,
+ 	struct connman_network *network = value;
+ 
+ 	if (connman_network_get_connected(network) ||
+-			connman_network_get_connecting(network) ||
+-			connman_network_get_connectable(network))
++			connman_network_get_connecting(network))
+ 		return;
+ 
+ 	connman_network_set_available(network, false);
+@@ -689,9 +688,6 @@ static gboolean remove_unavailable_network(gpointer key, gpointer value,
+ 	if (connman_network_get_available(network))
+ 		return FALSE;
+ 
+-	if (connman_network_get_connectable(network))
+-		return FALSE;
+-
+ 	return TRUE;
+ }
+ 

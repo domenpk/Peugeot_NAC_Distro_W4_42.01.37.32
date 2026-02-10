@@ -1,0 +1,7 @@
+fix-fnv64-declaration.patch -p1
+fix-makefile.patch -p1
+fnv-64BIT_LONG_LONG_YES.patch -p1
+makefile-shared-lib-creation.patch -p1
+fix-shared-object-parallel-make.patch -p1
+soname_missing.patch -p1
+001-correct-fpic-to-make.patch -p1

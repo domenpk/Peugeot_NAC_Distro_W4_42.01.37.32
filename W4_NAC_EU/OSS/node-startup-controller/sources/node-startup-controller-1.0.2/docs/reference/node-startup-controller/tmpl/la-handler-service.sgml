@@ -1,0 +1,73 @@
+<!-- ##### SECTION Title ##### -->
+la-handler-service
+
+<!-- ##### SECTION Short_Description ##### -->
+
+
+<!-- ##### SECTION Long_Description ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION See_Also ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION Stability_Level ##### -->
+
+
+<!-- ##### SECTION Image ##### -->
+
+
+<!-- ##### STRUCT LAHandlerService ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### STRUCT LAHandlerServiceClass ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### FUNCTION la_handler_service_deregister_consumers ##### -->
+<para>
+
+</para>
+
+@service: 
+
+
+<!-- ##### FUNCTION la_handler_service_get_nsm_consumer ##### -->
+<para>
+
+</para>
+
+@service: 
+@Returns: 
+
+
+<!-- ##### FUNCTION la_handler_service_new ##### -->
+<para>
+
+</para>
+
+@connection: 
+@job_manager: 
+@Returns: 
+
+
+<!-- ##### FUNCTION la_handler_service_start ##### -->
+<para>
+
+</para>
+
+@service: 
+@error: 
+@Returns: 
+
+

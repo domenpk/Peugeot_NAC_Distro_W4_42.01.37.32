@@ -1,0 +1,606 @@
+#########################################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# Description:  Add shim support for 9300 based supplicant(WiFi Direct)
+#########################################################################
+diff --git a/src/drivers/driver_wext.c b/src/drivers/driver_wext.c
+index 9733e01..37eea7b 100644
+--- a/src/drivers/driver_wext.c
++++ b/src/drivers/driver_wext.c
+@@ -48,6 +48,8 @@ int wpa_driver_wext_set_auth_param(struct wpa_driver_wext_data *drv,
+ 	struct iwreq iwr;
+ 	int ret = 0;
+ 
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
++
+ 	os_memset(&iwr, 0, sizeof(iwr));
+ 	os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
+ 	iwr.u.param.flags = idx & IW_AUTH_INDEX;
+@@ -103,6 +105,8 @@ int wpa_driver_wext_set_bssid(void *priv, const u8 *bssid)
+ 	struct iwreq iwr;
+ 	int ret = 0;
+ 
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
++
+ 	os_memset(&iwr, 0, sizeof(iwr));
+ 	os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
+ 	iwr.u.ap_addr.sa_family = ARPHRD_ETHER;
+@@ -173,6 +177,7 @@ int wpa_driver_wext_set_ssid(void *priv, const u8 *ssid, size_t ssid_len)
+ 
+ 	if (ssid_len > 32)
+ 		return -1;
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
+ 
+ 	os_memset(&iwr, 0, sizeof(iwr));
+ 	os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
+@@ -195,10 +200,10 @@ int wpa_driver_wext_set_ssid(void *priv, const u8 *ssid, size_t ssid_len)
+ 	}
+ 	iwr.u.essid.length = ssid_len;
+ 
+-	if (ioctl(drv->ioctl_sock, SIOCSIWESSID, &iwr) < 0) {
+-		perror("ioctl[SIOCSIWESSID]");
+-		ret = -1;
+-	}
++    if (ioctl(drv->ioctl_sock, SIOCSIWESSID, &iwr) < 0) {
++        perror("ioctl[SIOCSIWESSID]");
++        ret = -1;
++    }
+ 
+ 	return ret;
+ }
+@@ -216,6 +221,8 @@ int wpa_driver_wext_set_freq(void *priv, int freq)
+ 	struct iwreq iwr;
+ 	int ret = 0;
+ 
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
++
+ 	os_memset(&iwr, 0, sizeof(iwr));
+ 	os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
+ 	iwr.u.freq.m = freq * 100000;
+@@ -407,7 +414,8 @@ static void wpa_driver_wext_event_assoc_ies(struct wpa_driver_wext_data *drv)
+ {
+ 	union wpa_event_data data;
+ 
+-	if (drv->assoc_req_ies == NULL && drv->assoc_resp_ies == NULL)
++	if (drv->assoc_req_ies == NULL && drv->assoc_resp_ies == NULL &&
++						drv->scan_gen_ies == NULL)
+ 		return;
+ 
+ 	os_memset(&data, 0, sizeof(data));
+@@ -419,6 +427,10 @@ static void wpa_driver_wext_event_assoc_ies(struct wpa_driver_wext_data *drv)
+ 		data.assoc_info.resp_ies = drv->assoc_resp_ies;
+ 		data.assoc_info.resp_ies_len = drv->assoc_resp_ies_len;
+ 	}
++	if (drv->scan_gen_ies) {
++		data.assoc_info.beacon_ies = drv->scan_gen_ies;
++		data.assoc_info.beacon_ies_len = drv->scan_gen_ies_len;
++	}
+ 
+ 	wpa_supplicant_event(drv->ctx, EVENT_ASSOCINFO, &data);
+ 
+@@ -426,6 +438,46 @@ static void wpa_driver_wext_event_assoc_ies(struct wpa_driver_wext_data *drv)
+ 	drv->assoc_req_ies = NULL;
+ 	os_free(drv->assoc_resp_ies);
+ 	drv->assoc_resp_ies = NULL;
++	os_free(drv->scan_gen_ies);
++	drv->scan_gen_ies = NULL;
++}
++
++
++static void wpa_driver_wext_update_beacon_ies(struct wpa_driver_wext_data *drv,
++						const u8 *bssid)
++{
++	struct wpa_scan_results *scan_res;
++	struct wpa_scan_res *r;
++	int i;
++	const u8 *ie_pos;
++
++	scan_res = wpa_driver_wext_get_scan_results(drv);
++	if (scan_res == NULL) {
++		wpa_printf(MSG_DEBUG, "wpa_driver_wext_update_beacon_ies: "
++					"failed to get scan results");
++		return;
++	}
++
++	/* Search for the current BSSID */
++	for (i = 0; i < scan_res->num; i++) {
++           r = scan_res->res[i];
++		if (os_memcmp(r->bssid, bssid, ETH_ALEN) != 0)
++			continue;
++
++		ie_pos = (const u8 *) (r + 1);
++
++		wpa_hexdump(MSG_DEBUG, "wpa_driver_wext_update_beacon_ies:",
++							ie_pos, r->ie_len);
++		os_free(drv->scan_gen_ies);
++		drv->scan_gen_ies = os_malloc(r->ie_len);
++		if (drv->scan_gen_ies == NULL) {
++			drv->scan_gen_ies_len = 0;
++			return;
++		}
++
++		os_memcpy(drv->scan_gen_ies, ie_pos, r->ie_len);
++		drv->scan_gen_ies_len = r->ie_len;
++	}
+ }
+ 
+ 
+@@ -435,6 +487,16 @@ static void wpa_driver_wext_event_wireless(struct wpa_driver_wext_data *drv,
+ 	struct iw_event iwe_buf, *iwe = &iwe_buf;
+ 	char *pos, *end, *custom, *buf;
+ 
++#ifdef CONFIG_CSR_SHIM_CTRL
++	int csr_shim_is_p2p_started(void *ptr);
++
++	if (csr_shim_is_p2p_started(drv->ctx)) {
++		wpa_printf(MSG_DEBUG, "Wireless event: cmd=0x%x len=%d "
++			"ignored as P2P shim started", iwe->cmd, iwe->len);
++		return;
++	}
++#endif /* CONFIG_CSR_SHIM_CTRL */
++
+ 	pos = data;
+ 	end = data + len;
+ 
+@@ -480,8 +542,10 @@ static void wpa_driver_wext_event_wireless(struct wpa_driver_wext_data *drv,
+ 				drv->assoc_resp_ies = NULL;
+ 				wpa_supplicant_event(drv->ctx, EVENT_DISASSOC,
+ 						     NULL);
+-			
++
+ 			} else {
++				wpa_driver_wext_update_beacon_ies(drv,
++						(u8 *)iwe->u.ap_addr.sa_data);
+ 				wpa_driver_wext_event_assoc_ies(drv);
+ 				wpa_supplicant_event(drv->ctx, EVENT_ASSOC,
+ 						     NULL);
+@@ -556,6 +620,15 @@ static void wpa_driver_wext_event_link(struct wpa_driver_wext_data *drv,
+ {
+ 	union wpa_event_data event;
+ 
++#ifdef CONFIG_CSR_SHIM_CTRL
++	int csr_shim_is_p2p_started(void *ptr);
++
++	if (csr_shim_is_p2p_started(drv->ctx)) {
++		wpa_printf(MSG_DEBUG, "Link event ignored as P2P shim started");
++		return;
++	}
++#endif /* CONFIG_CSR_SHIM_CTRL */
++
+ 	os_memset(&event, 0, sizeof(event));
+ 	if (len > sizeof(event.interface_status.ifname))
+ 		len = sizeof(event.interface_status.ifname) - 1;
+@@ -798,6 +871,33 @@ static void wext_get_phy_name(struct wpa_driver_wext_data *drv)
+ 		   drv->ifname, drv->phyname);
+ }
+ 
++/**
++ *
++ *
++ */
++static int wpa_driver_wext_set_wps_mib(void *priv, const struct wps_info *wps_info,
++                        size_t wps_info_len)
++{
++    struct wpa_driver_wext_data *drv = priv;
++    struct iwreq iwr;
++    int ret = 0;
++
++    os_memset(&iwr, 0, sizeof(iwr));
++
++    os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
++    iwr.u.data.pointer = (caddr_t) wps_info;
++    iwr.u.data.length = wps_info_len;
++    iwr.u.data.flags = 0x5345;
++
++    wpa_printf(MSG_DEBUG, "wpa_driver_wext_set_wps_mib - len: %ld", wps_info_len);
++
++    if (ioctl(drv->ioctl_sock, SIOCSIWGENIE, &iwr) < 0) {
++        perror("ioctl[SIOCSIWGENIE]");
++        ret = -1;
++    }
++
++    return ret;
++}
+ 
+ /**
+  * wpa_driver_wext_init - Initialize WE driver interface
+@@ -813,6 +913,8 @@ void * wpa_driver_wext_init(void *ctx, const char *ifname)
+ 	struct rfkill_config *rcfg;
+ 	char path[128];
+ 	struct stat buf;
++        struct wps_info wps_info;
++        struct wps_info csr_shim_get_conf_wps_info(void *ptr);
+ 
+ 	drv = os_zalloc(sizeof(*drv));
+ 	if (drv == NULL)
+@@ -871,6 +973,15 @@ void * wpa_driver_wext_init(void *ctx, const char *ifname)
+ 
+ 	wpa_driver_wext_set_auth_param(drv, IW_AUTH_WPA_ENABLED, 1);
+ 
++       os_memset(&wps_info, 0, sizeof(wps_info));
++
++      wps_info = csr_shim_get_conf_wps_info(drv->ctx);
++
++      if (wpa_driver_wext_set_wps_mib(drv, &wps_info, sizeof(wps_info))  < 0) {
++          wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_wps_mib failed!",
++                     __FUNCTION__);
++      }
++
+ 	return drv;
+ 
+ err3:
+@@ -1010,6 +1121,29 @@ void wpa_driver_wext_scan_timeout(void *eloop_ctx, void *timeout_ctx)
+ 	wpa_supplicant_event(timeout_ctx, EVENT_SCAN_RESULTS, NULL);
+ }
+ 
++static int wpa_driver_wext_set_scan_gen_ie(void *priv, const u8 *ie,
++						size_t ie_len)
++{
++	struct wpa_driver_wext_data *drv = priv;
++	struct iwreq iwr;
++	int ret = 0;
++
++	os_memset(&iwr, 0, sizeof(iwr));
++
++	os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
++	iwr.u.data.pointer = (caddr_t)ie;
++	iwr.u.data.length = ie_len;
++	iwr.u.data.flags = 0x5343;
++
++	wpa_printf(MSG_DEBUG, "set_scan_gen_ie MF Scan - len: %ld", ie_len);
++
++	if (ioctl(drv->ioctl_sock, SIOCSIWGENIE, &iwr) < 0) {
++		perror("ioctl[SIOCSIWGENIE]");
++		ret = -1;
++	}
++
++	return ret;
++}
+ 
+ /**
+  * wpa_driver_wext_scan - Request the driver to initiate scan
+@@ -1032,6 +1166,13 @@ int wpa_driver_wext_scan(void *priv, struct wpa_driver_scan_params *params)
+ 		return -1;
+ 	}
+ 
++	if (wpa_driver_wext_set_scan_gen_ie(drv, params->extra_ies,
++						params->extra_ies_len)  < 0) {
++		wpa_printf(MSG_DEBUG, "%s: set_scan_gen_ie failed!",
++								__FUNCTION__);
++		ret = -1;
++	}
++
+ 	os_memset(&iwr, 0, sizeof(iwr));
+ 	os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
+ 
+@@ -1204,8 +1345,10 @@ static void wext_get_scan_qual(struct wpa_driver_wext_data *drv,
+ 			       struct wext_scan_data *res)
+ {
+ 	res->res.qual = iwe->u.qual.qual;
+-	res->res.noise = iwe->u.qual.noise;
+-	res->res.level = iwe->u.qual.level;
++	res->res.noise = (iwe->u.qual.noise > 63) ? iwe->u.qual.noise - 0x100 :
++				iwe->u.qual.noise;
++	res->res.level = (iwe->u.qual.level > 63) ? iwe->u.qual.level - 0x100 :
++				iwe->u.qual.level;
+ 	if (iwe->u.qual.updated & IW_QUAL_QUAL_INVALID)
+ 		res->res.flags |= WPA_SCAN_QUAL_INVALID;
+ 	if (iwe->u.qual.updated & IW_QUAL_LEVEL_INVALID)
+@@ -1582,6 +1725,9 @@ static int wpa_driver_wext_get_range(void *priv)
+ 			drv->capa.enc |= WPA_DRIVER_CAPA_ENC_CCMP;
+ 		if (range->enc_capa & IW_ENC_CAPA_4WAY_HANDSHAKE)
+ 			drv->capa.flags |= WPA_DRIVER_FLAGS_4WAY_HANDSHAKE;
++		/* CSR driver supports roaming (BSS selection) in NME */
++		drv->capa.flags |= WPA_DRIVER_FLAGS_BSS_SELECTION;
++
+ 		drv->capa.auth = WPA_DRIVER_AUTH_OPEN |
+ 			WPA_DRIVER_AUTH_SHARED |
+ 			WPA_DRIVER_AUTH_LEAP;
+@@ -1945,6 +2091,8 @@ static int wpa_driver_wext_set_gen_ie(void *priv, const u8 *ie,
+ 	struct iwreq iwr;
+ 	int ret = 0;
+ 
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
++
+ 	os_memset(&iwr, 0, sizeof(iwr));
+ 	os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
+ 	iwr.u.data.pointer = (caddr_t) ie;
+@@ -1961,6 +2109,8 @@ static int wpa_driver_wext_set_gen_ie(void *priv, const u8 *ie,
+ 
+ int wpa_driver_wext_cipher2wext(int cipher)
+ {
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
++
+ 	switch (cipher) {
+ 	case CIPHER_NONE:
+ 		return IW_AUTH_CIPHER_NONE;
+@@ -1980,6 +2130,8 @@ int wpa_driver_wext_cipher2wext(int cipher)
+ 
+ int wpa_driver_wext_keymgmt2wext(int keymgmt)
+ {
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
++
+ 	switch (keymgmt) {
+ 	case KEY_MGMT_802_1X:
+ 	case KEY_MGMT_802_1X_NO_WPA:
+@@ -2056,11 +2208,22 @@ int wpa_driver_wext_associate(void *priv,
+ 
+ 	if (wpa_driver_wext_set_drop_unencrypted(drv, params->drop_unencrypted)
+ 	    < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_drop_unencrypted failed", __FUNCTION__);
+ 		ret = -1;
++    }
++
+ 	if (wpa_driver_wext_set_auth_alg(drv, params->auth_alg) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_auth_alg failed", __FUNCTION__);
+ 		ret = -1;
++    }
++
+ 	if (wpa_driver_wext_set_mode(drv, params->mode) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_mode failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 
+ 	/*
+ 	 * If the driver did not support SIOCSIWAUTH, fallback to
+@@ -2068,18 +2231,27 @@ int wpa_driver_wext_associate(void *priv,
+ 	 */
+ 	if (drv->auth_alg_fallback &&
+ 	    wpa_driver_wext_auth_alg_fallback(drv, params) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_auth_alg_fallback failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 
+ 	if (!params->bssid &&
+ 	    wpa_driver_wext_set_bssid(drv, NULL) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_bssid failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 
+ 	/* TODO: should consider getting wpa version and cipher/key_mgmt suites
+ 	 * from configuration, not from here, where only the selected suite is
+ 	 * available */
+ 	if (wpa_driver_wext_set_gen_ie(drv, params->wpa_ie, params->wpa_ie_len)
+ 	    < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_gen_ie failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 	if (params->wpa_ie == NULL || params->wpa_ie_len == 0)
+ 		value = IW_AUTH_WPA_VERSION_DISABLED;
+ 	else if (params->wpa_ie[0] == WLAN_EID_RSN)
+@@ -2088,26 +2260,41 @@ int wpa_driver_wext_associate(void *priv,
+ 		value = IW_AUTH_WPA_VERSION_WPA;
+ 	if (wpa_driver_wext_set_auth_param(drv,
+ 					   IW_AUTH_WPA_VERSION, value) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: IW_AUTH_WPA_VERSION failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 	value = wpa_driver_wext_cipher2wext(params->pairwise_suite);
+ 	if (wpa_driver_wext_set_auth_param(drv,
+ 					   IW_AUTH_CIPHER_PAIRWISE, value) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: IW_AUTH_CIPHER_PAIRWISE failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 	value = wpa_driver_wext_cipher2wext(params->group_suite);
+ 	if (wpa_driver_wext_set_auth_param(drv,
+ 					   IW_AUTH_CIPHER_GROUP, value) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: IW_AUTH_CIPHER_GROUP failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 	value = wpa_driver_wext_keymgmt2wext(params->key_mgmt_suite);
+ 	if (wpa_driver_wext_set_auth_param(drv,
+ 					   IW_AUTH_KEY_MGMT, value) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: IW_AUTH_KEY_MGMT failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 	value = params->key_mgmt_suite != KEY_MGMT_NONE ||
+ 		params->pairwise_suite != CIPHER_NONE ||
+ 		params->group_suite != CIPHER_NONE ||
+ 		params->wpa_ie_len;
+ 	if (wpa_driver_wext_set_auth_param(drv,
+ 					   IW_AUTH_PRIVACY_INVOKED, value) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: IW_AUTH_PRIVACY_INVOKED  failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 
+ 	/* Allow unencrypted EAPOL messages even if pairwise keys are set when
+ 	 * not using WPA. IEEE 802.1X specifies that these frames are not
+@@ -2118,12 +2305,19 @@ int wpa_driver_wext_associate(void *priv,
+ 	else
+ 		allow_unencrypted_eapol = 1;
+ 
++
+ 	if (wpa_driver_wext_set_psk(drv, params->psk) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_psk failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 	if (wpa_driver_wext_set_auth_param(drv,
+ 					   IW_AUTH_RX_UNENCRYPTED_EAPOL,
+ 					   allow_unencrypted_eapol) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: IW_AUTH_RX_UNENCRYPTED_EAPOL failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ #ifdef CONFIG_IEEE80211W
+ 	switch (params->mgmt_frame_protection) {
+ 	case NO_MGMT_FRAME_PROTECTION:
+@@ -2137,19 +2331,36 @@ int wpa_driver_wext_associate(void *priv,
+ 		break;
+ 	};
+ 	if (wpa_driver_wext_set_auth_param(drv, IW_AUTH_MFP, value) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: IW_AUTH_MFP failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ #endif /* CONFIG_IEEE80211W */
+ 	if (params->freq && wpa_driver_wext_set_freq(drv, params->freq) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_freq failed", __FUNCTION__);
+ 		ret = -1;
+-	if (!drv->cfg80211 &&
+-	    wpa_driver_wext_set_ssid(drv, params->ssid, params->ssid_len) < 0)
+-		ret = -1;
+-	if (params->bssid &&
+-	    wpa_driver_wext_set_bssid(drv, params->bssid) < 0)
+-		ret = -1;
+-	if (drv->cfg80211 &&
+-	    wpa_driver_wext_set_ssid(drv, params->ssid, params->ssid_len) < 0)
+-		ret = -1;
++    }
++
++    if ((!drv->cfg80211 &&
++                wpa_driver_wext_set_ssid(drv, params->ssid, params->ssid_len) < 0))
++    {
++        wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_ssid failed", __FUNCTION__);
++        ret = -1;
++    }
++
++    if (params->bssid &&
++            wpa_driver_wext_set_bssid(drv, params->bssid) < 0)
++    {
++        wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_bssid failed", __FUNCTION__);
++        ret = -1;
++    }
++    if (drv->cfg80211 &&
++            wpa_driver_wext_set_ssid(drv, params->ssid, params->ssid_len) < 0)
++    {
++        wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_ssid failed", __FUNCTION__);
++        ret = -1;
++    }
+ 
+ 	return ret;
+ }
+@@ -2160,6 +2371,8 @@ static int wpa_driver_wext_set_auth_alg(void *priv, int auth_alg)
+ 	struct wpa_driver_wext_data *drv = priv;
+ 	int algs = 0, res;
+ 
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
++
+ 	if (auth_alg & WPA_AUTH_ALG_OPEN)
+ 		algs |= IW_AUTH_ALG_OPEN_SYSTEM;
+ 	if (auth_alg & WPA_AUTH_ALG_SHARED)
+@@ -2191,6 +2404,8 @@ int wpa_driver_wext_set_mode(void *priv, int mode)
+ 	int ret = -1;
+ 	unsigned int new_mode = mode ? IW_MODE_ADHOC : IW_MODE_INFRA;
+ 
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
++
+ 	os_memset(&iwr, 0, sizeof(iwr));
+ 	os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
+ 	iwr.u.mode = new_mode;
+diff --git a/src/drivers/driver_wext.h b/src/drivers/driver_wext.h
+index c4a5bc9..116ae2f 100644
+--- a/src/drivers/driver_wext.h
++++ b/src/drivers/driver_wext.h
+@@ -27,6 +27,8 @@ struct wpa_driver_wext_data {
+ 	size_t assoc_req_ies_len;
+ 	u8 *assoc_resp_ies;
+ 	size_t assoc_resp_ies_len;
++	u8 *scan_gen_ies;
++	size_t scan_gen_ies_len;
+ 	struct wpa_driver_capa capa;
+ 	int has_capability;
+ 	int we_version_compiled;
+@@ -52,6 +54,32 @@ struct wpa_driver_wext_data {
+ #endif /* ANDROID */
+ };
+ 
++#define S_UUID          16
++#define S_DEVICENAME    33
++#define S_MANUFACTURER  65
++#define S_MODELNAME     33
++#define S_MODELNUMBER   33
++#define S_SERIALNUMBER  33
++#define S_DEVICETYPE    8
++#define S_OSVERSION     4
++#define S_CONFIGMETHODS 64
++
++typedef struct wps_info
++{
++    u8      wps_version; /* Unused */
++    u8      wps_rf_band;
++    u8      uuid[S_UUID]; /* binary encoded */
++    char    device_name[S_DEVICENAME];
++    char    manufacturer[S_MANUFACTURER];
++    char    model_name[S_MODELNAME];
++    char    model_number[S_MODELNUMBER];
++    char    serial_number[S_SERIALNUMBER];
++    u8      primary_device_type[S_DEVICETYPE];
++    u8      secondary_device_type[S_DEVICETYPE];
++    u8      os_version[S_OSVERSION];
++    u16     config_methods;
++} wps_info;
++
+ int wpa_driver_wext_get_bssid(void *priv, u8 *bssid);
+ int wpa_driver_wext_set_bssid(void *priv, const u8 *bssid);
+ int wpa_driver_wext_get_ssid(void *priv, u8 *ssid);
+diff --git a/src/rsn_supp/pmksa_cache.c b/src/rsn_supp/pmksa_cache.c
+index df67583..cef6d81 100644
+--- a/src/rsn_supp/pmksa_cache.c
++++ b/src/rsn_supp/pmksa_cache.c
+@@ -58,6 +58,7 @@ static void pmksa_cache_expire(void *eloop_ctx, void *timeout_ctx)
+ 	os_get_time(&now);
+ 	while (pmksa->pmksa && pmksa->pmksa->expiration <= now.sec) {
+ 		struct rsn_pmksa_cache_entry *entry = pmksa->pmksa;
++		wpa_sm_remove_pmkid(pmksa->sm, entry->aa, entry->pmkid);
+ 		pmksa->pmksa = entry->next;
+ 		wpa_printf(MSG_DEBUG, "RSN: expired PMKSA cache entry for "
+ 			   MACSTR, MAC2STR(entry->aa));
+diff --git a/src/wps/wps.c b/src/wps/wps.c
+index 2575705..848d257 100644
+--- a/src/wps/wps.c
++++ b/src/wps/wps.c
+@@ -393,7 +393,7 @@ int wps_is_20(const struct wpabuf *msg)
+  *
+  * The caller is responsible for freeing the buffer.
+  */
+-struct wpabuf * wps_build_assoc_req_ie(enum wps_request_type req_type)
++struct wpabuf * wps_build_assoc_req_ie(u16 pw_id, enum wps_request_type req_type)
+ {
+ 	struct wpabuf *ie;
+ 	u8 *len;
+@@ -410,7 +410,8 @@ struct wpabuf * wps_build_assoc_req_ie(enum wps_request_type req_type)
+ 
+ 	if (wps_build_version(ie) ||
+ 	    wps_build_req_type(ie, req_type) ||
+-	    wps_build_wfa_ext(ie, 0, NULL, 0)) {
++	    wps_build_wfa_ext(ie, 0, NULL, 0) ||
++	    wps_build_dev_password_id(ie, pw_id)) {
+ 		wpabuf_free(ie);
+ 		return NULL;
+ 	}
+diff --git a/src/wps/wps.h b/src/wps/wps.h
+index c6b7099..291d679 100644
+--- a/src/wps/wps.h
++++ b/src/wps/wps.h
+@@ -229,7 +229,8 @@ int wps_is_addr_authorized(const struct wpabuf *msg, const u8 *addr,
+ const u8 * wps_get_uuid_e(const struct wpabuf *msg);
+ int wps_is_20(const struct wpabuf *msg);
+ 
+-struct wpabuf * wps_build_assoc_req_ie(enum wps_request_type req_type);
++struct wpabuf * wps_build_assoc_req_ie(u16 pw_id,
++					enum wps_request_type req_type);
+ struct wpabuf * wps_build_assoc_resp_ie(void);
+ struct wpabuf * wps_build_probe_req_ie(u16 pw_id, struct wps_device_data *dev,
+ 				       const u8 *uuid,
+@@ -807,6 +808,7 @@ char * wps_dev_type_bin2str(const u8 dev_type[WPS_DEV_TYPE_LEN], char *buf,
+ 			    size_t buf_len);
+ void uuid_gen_mac_addr(const u8 *mac_addr, u8 *uuid);
+ u16 wps_config_methods_str2bin(const char *str);
++u16 wps_fix_config_methods(u16 config_methods);
+ struct wpabuf * wps_build_nfc_pw_token(u16 dev_pw_id,
+ 				       const struct wpabuf *pubkey,
+ 				       const struct wpabuf *dev_pw);
+

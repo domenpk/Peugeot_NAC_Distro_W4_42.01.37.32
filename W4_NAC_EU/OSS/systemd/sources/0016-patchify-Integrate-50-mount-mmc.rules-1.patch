@@ -1,0 +1,69 @@
+From bf500ed79d20473f9eb2079840d4a52291a9e5a5 Mon Sep 17 00:00:00 2001
+From: Dean Jenkins <Dean_Jenkins@mentor.com>
+Date: Mon, 21 Oct 2013 11:19:48 +0100
+Subject: [PATCH 16/19] patchify: Integrate 50-mount-mmc.rules #1
+
+Source: Mentor Graphics, Inc
+MR: 54539
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate the 50-mount-mmc.rules change 1 into the package source.
+
+Original history from the recipe collection:
+commit 5709d052628cd42efe316595108fab8825ecb01e
+Author: Ashish Gupta <agupta@mvista.com>
+Date:   Thu Dec 13 21:13:43 2012 +0530
+
+    Automount rules for mmc and usb added
+
+    Source: MontaVista Software, LLC
+    MR: 53560
+    Type: Defect Fix
+    Disposition: Local
+    Description:
+
+    Added automount udev rule file for the mmc automount
+    and done modifications for the usb mount rules.
+
+    Signed-off-by: Ashish Gupta <agupta@mvista.com>
+Signed-off-by: Dean Jenkins <Dean_Jenkins@mentor.com>
+---
+ package-integration/50-mount-mmc.rules |   24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+ create mode 100644 package-integration/50-mount-mmc.rules
+
+diff --git a/package-integration/50-mount-mmc.rules b/package-integration/50-mount-mmc.rules
+new file mode 100644
+index 0000000..0893154
+--- /dev/null
++++ b/package-integration/50-mount-mmc.rules
+@@ -0,0 +1,24 @@
++KERNEL!="mmcblk[0-9]p[0-9]", GOTO="auto_mount_end"
++
++# Set environment
++ACTION=="add", IMPORT{builtin}="blkid %N"
++
++# Global mount options
++ACTION=="add", ENV{mount_options}="defaults"
++
++# Filesystem specific options 
++ACTION=="add", ENV{ID_FS_TYPE}=="vfat", ENV{mount_options}="%E{mount_options},showexec"
++ACTION=="add", ENV{ID_FS_TYPE}=="ntfs", ENV{mount_options}="%E{mount_options},utf8"
++ACTION=="add", ENV{ID_FS_TYPE}=="ext2|ext3|ext4", ENV{mount_options}="%E{mount_options}"
++
++# Get mount point : By UUID if not found then by LABEL else by usb-{devname}
++# use basename to correctly handle labels such as ../media/foo
++ACTION=="add", ENV{ID_FS_UUID}=="?*", PROGRAM="/usr/bin/basename '%E{ID_FS_UUID}'", ENV{dir_name}="%c"
++ACTION=="add", ENV{dir_name}!="?*", ENV{ID_FS_LABEL}=="?*", PROGRAM="/usr/bin/basename '%E{ID_FS_LABEL}", ENV{dir_name}="%c"
++ACTION=="add", ENV{dir_name}!="?*", ENV{dir_name}="usb-%k"
++
++# Main action
++ACTION=="add", RUN+="/bin/mkdir -p '/media/%E{dir_name}'", RUN+="/bin/mount -t %E{ID_FS_TYPE} -o %E{mount_options} /dev/%k '/media/%E{dir_name}'", TAG+="mounted"
++ACTION=="remove", RUN+="/bin/umount -l '/media/%E{dir_name}'", RUN+="/bin/rmdir '/media/%E{dir_name}'"
++
++LABEL="auto_mount_end"
+-- 
+1.7.9.5
+

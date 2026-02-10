@@ -1,0 +1,5 @@
+config BTRECOVERY
+	tristate "BT recovery module"
+	default m
+	help
+		This module is added in to give a start up sequence for BT/WiFi chip.

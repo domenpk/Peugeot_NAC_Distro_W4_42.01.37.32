@@ -1,0 +1,23 @@
+###############################################################################
+#
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+###############################################################################
+
+###############################################################################
+#
+# Changes: Remove bus name from service
+#
+###############################################################################
+
+diff -rupN node-startup-controller-1.0.2_org/node-startup-controller/node-startup-controller.service.in node-startup-controller-1.0.2/node-startup-controller/node-startup-controller.service.in
+--- node-startup-controller-1.0.2_org/node-startup-controller/node-startup-controller.service.in	2016-04-18 13:58:16.464025396 +0200
++++ node-startup-controller-1.0.2/node-startup-controller/node-startup-controller.service.in	2016-04-18 13:59:45.894799669 +0200
+@@ -7,7 +7,6 @@ OnFailure=recovery@%p:6.service
+ 
+ [Service]
+ Type = notify
+-BusName = org.genivi.NodeStartupController1
+ ExecStart = /usr/lib/node-startup-controller-1/node-startup-controller
+ WatchdogSec = 5
+ Environment="LUC_PATH=/var/lib/node-startup-controller/last-user-conext"

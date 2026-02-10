@@ -1,0 +1,5 @@
+# Force rebuild of package
+PR .= ".1"
+
+# Set the source directory
+SRC_URI   += "file://0001_add_after_focussed_target.patch"

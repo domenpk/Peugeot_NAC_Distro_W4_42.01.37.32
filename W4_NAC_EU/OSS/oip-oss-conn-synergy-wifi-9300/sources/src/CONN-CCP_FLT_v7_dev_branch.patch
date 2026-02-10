@@ -1,0 +1,62 @@
+--- a/csr/synergy/wifi/src/hip/hal/csr_wifi_hip_pdu_processing.c	2018-06-19 15:57:55.584723877 +0530
++++ b/csr/synergy/wifi/src/hip/hal/csr_wifi_hip_pdu_processing.c	2018-06-19 15:56:27.440722925 +0530
+@@ -240,7 +240,7 @@
+  * ---------------------------------------------------------------------------
+  */
+ static CsrResult updateMacHeader(CsrWifiHipHalPriv *priv, CsrWifiHipVifInstance *vif,
+-                                 CsrWifiHipBulkDataParam *bulkdata, CSR_PRIORITY priority,
++                                 CsrWifiHipBulkDataParam *bulkdata, CSR_PRIORITY *priority,
+                                  CsrUint8 macHeaderLength, CsrUint8 **dMac, CsrBool qosDestination)
+ {
+     CsrUint16 *frameCtrl = NULL;
+@@ -351,15 +351,16 @@
+                 }
+ 
+                 /* Prepare the QoS control field */
+-                if (priority >= 7)
++                if (*priority >= 7)
+                 {
+                     CSR_LOG_TEXT_DEBUG((CSR_WIFI_HIP_LOG_ID, CSR_WIFI_HIP_UDBG3, "unifi%d: updateMacHeader: Data packets priority is more than 7, priority = %x\n",
+-                                        priv ? priv->instance : 0,  priority));
+-                    *qosCtrl |= 0x0007;
++                                        priv ? priv->instance : 0,  *priority));
++                    *priority = 0x0007;
+                 }
+-                else
+-                {
+-                    *qosCtrl |= (CsrUint16) priority;
++                
++		if(*priority != (*qosCtrl & CSR_WIFI_HIP_IEEE80211_QOS_CTL_TID_MASK))
++		{
++                    *priority = *qosCtrl & CSR_WIFI_HIP_IEEE80211_QOS_CTL_TID_MASK;
+                 }
+ 
+                 bufPtr = (CsrUint8 *) bulkdata->d[0].os_data_ptr;
+@@ -378,15 +379,15 @@
+                                     priv ? priv->instance : 0));
+ 
+                 /* Prepare the qos control field */
+-                if (priority >= 7)
++                if (*priority >= 7)
+                 {
+                     CSR_LOG_TEXT_DEBUG((CSR_WIFI_HIP_LOG_ID, CSR_WIFI_HIP_UDBG3, "unifi%d: updateMacHeader: Data packets priority is more than 7, priority = %x\n",
+-                                        priv ? priv->instance : 0,  priority));
++                                        priv ? priv->instance : 0,  *priority));
+                     qosCtrl |= 0x0007;
+                 }
+                 else
+                 {
+-                    qosCtrl |= (CsrUint16) priority;
++                    qosCtrl |= (CsrUint16) *priority;
+                 }
+ 
+                 /* No Amsdu is in AP buffer */
+@@ -624,7 +625,7 @@
+         priority = csrWifiHipPacketPriorityGet(priv, vif, (CsrUint8 *) &(bulkDataToUnifi.d[0].os_data_ptr[pktOffset]), prot);
+     }
+     /* Packet is allowed to send to unifi, update the MAC header */
+-    if (updateMacHeader(priv, vif, &bulkDataToUnifi, (CSR_PRIORITY) priority, macHeaderLengthInBytes, &daddr, qosDestination) != CSR_RESULT_SUCCESS)
++    if (updateMacHeader(priv, vif, &bulkDataToUnifi, (CSR_PRIORITY*) &priority, macHeaderLengthInBytes, &daddr, qosDestination) != CSR_RESULT_SUCCESS)
+     {
+         CSR_LOG_TEXT_INFO((CSR_WIFI_HIP_LOG_ID, CSR_WIFI_HIP_LOG_DEF, "unifi%d: csrWifiHipApProcessDataPdu: Failed to update the Mac header\n", priv->instance));
+         vif->receiveStats.rxDropped++;

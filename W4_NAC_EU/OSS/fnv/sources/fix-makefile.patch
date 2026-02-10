@@ -1,0 +1,55 @@
+Source: Mentor Graphics Corporation
+MR: COM-3845
+Type: Integration
+Disposition: Local
+Description:
+
+Backported from the following patch
+
+	Source: MontaVista Software, LLC
+	MR: 48937
+	Type: Integration
+	Disposition: Local
+	Description:
+
+	FNV hashes are designed to be fast while maintaining a low collision
+	rate. The FNV speed allows one to quickly hash lots of data while
+	maintaining a reasonable collision rate. The high dispersion of the FNV
+	hashes makes them well suited for hashing nearly identical strings such
+	as URLs, hostnames, filenames, text, IP addresses, etc.
+
+	Signed-off-by: Srikanth Krishnakar <skrishna@mvista.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+Index: fnv-5.0.2/Makefile
+===================================================================
+--- fnv-5.0.2.orig/Makefile
++++ fnv-5.0.2/Makefile
+@@ -33,7 +33,7 @@ SHELL= /bin/sh
+ CFLAGS= -O3 -g3
+ #CFLAGS= -O2 -g3
+ #CC= cc
+-AR= ar
++#AR= ar
+ TAR= tar
+ EGREP= egrep
+ GZIP_BIN= gzip
+@@ -45,13 +45,13 @@ INSTALL= install
+ #	RANLIB= :
+ #
+ #RANLIB= ranlib
+-RANLIB= :
++#RANLIB= :
+ 
+ # where to install things
+ #
+-DESTBIN= /usr/local/bin
+-DESTLIB= /usr/local/lib
+-DESTINC= /usr/local/include
++DESTBIN= $(DESTDIR)/usr/bin
++DESTLIB= $(DESTDIR)/usr/lib
++DESTINC= $(DESTDIR)/usr/include
+ 
+ # what to build
+ #

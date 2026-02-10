@@ -1,0 +1,23 @@
+diff -rupN glib-2.30.3-org/gio/gdbusproxy.c glib-2.30.3/gio/gdbusproxy.c
+--- glib-2.30.3-org/gio/gdbusproxy.c	2015-03-11 16:15:23.068017246 +0100
++++ glib-2.30.3/gio/gdbusproxy.c	2015-03-11 16:15:54.884687158 +0100
+@@ -2625,10 +2625,15 @@ g_dbus_proxy_call_internal (GDBusProxy
+       destination = g_strdup (get_destination_for_call (proxy));
+       if (destination == NULL)
+         {
+-          g_simple_async_result_set_error (simple,
+-                                           G_IO_ERROR,
+-                                           G_IO_ERROR_FAILED,
+-                                           _("Cannot invoke method; proxy is for a well-known name without an owner and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag"));
++          if (simple != NULL)
++            {
++              g_simple_async_result_set_error (simple,
++                                               G_IO_ERROR,
++                                               G_IO_ERROR_FAILED,
++                                               _("Cannot invoke method; proxy is for a well-known name without an owner and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag"));
++              g_simple_async_result_complete_in_idle (simple);
++              g_object_unref (simple);
++            }
+           G_UNLOCK (properties_lock);
+           goto out;
+         }

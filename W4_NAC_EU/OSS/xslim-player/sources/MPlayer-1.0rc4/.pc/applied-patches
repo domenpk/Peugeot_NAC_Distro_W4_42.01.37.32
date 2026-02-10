@@ -1,0 +1,7 @@
+no_alsa_mixer.patch
+libaf_disable_bitrate_check.patch
+remove_bloat.patch
+mplayer-wayland.patch
+vo_fbdev_avoid_fb_reconfiguration.patch
+xslimplayer_select_codecs.patch
+xslimplayer_use_minimal_configuration.patch

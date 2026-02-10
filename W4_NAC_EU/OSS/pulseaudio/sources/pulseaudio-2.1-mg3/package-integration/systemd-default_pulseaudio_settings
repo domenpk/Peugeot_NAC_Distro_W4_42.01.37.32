@@ -1,0 +1,16 @@
+#!/bin/sh
+#
+# manage network interfaces and configure some networking options
+
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+
+amixer set Headphone 100%
+amixer set Headphone unmute
+amixer set 'MIXINR IN3R' 100%
+amixer set 'MIXINR IN3R' unmute
+amixer set 'MIXINL IN3L' 100%
+amixer set 'MIXINL IN3L' unmute
+amixer set Capture cap
+
+exit 0
+

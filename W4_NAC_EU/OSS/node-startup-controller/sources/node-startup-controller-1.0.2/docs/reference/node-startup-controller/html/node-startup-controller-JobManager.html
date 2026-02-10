@@ -1,0 +1,233 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>JobManager</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.76.1">
+<link rel="home" href="index.html" title="GENIVI Node Startup Controller Reference Manual">
+<link rel="up" href="main-classes.html" title="Part V. Main classes of the Node Startup Controller">
+<link rel="prev" href="node-startup-controller-NodeStartupControllerApplication.html" title="NodeStartupControllerApplication">
+<link rel="next" href="node-startup-controller-LAHandlerService.html" title="LAHandlerService">
+<meta name="generator" content="GTK-Doc V1.18 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="node-startup-controller-NodeStartupControllerApplication.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="main-classes.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GENIVI Node Startup Controller Reference Manual</th>
+<td><a accesskey="n" href="node-startup-controller-LAHandlerService.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#node-startup-controller-JobManager.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#node-startup-controller-JobManager.description" class="shortcut">Description</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="node-startup-controller-JobManager"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="node-startup-controller-JobManager.top_of_page"></a>JobManager</span></h2>
+<p>JobManager — Manages systemd jobs.</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsect1">
+<a name="node-startup-controller-JobManager.stability-level"></a><h2>Stability Level</h2>
+Internal, unless otherwise indicated
+</div>
+<div class="refsynopsisdiv">
+<a name="node-startup-controller-JobManager.synopsis"></a><h2>Synopsis</h2>
+<pre class="synopsis">                    <a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager">JobManager</a>;
+<span class="returnvalue">void</span>                (<a class="link" href="node-startup-controller-JobManager.html#JobManagerCallback" title="JobManagerCallback ()">*JobManagerCallback</a>)               (<em class="parameter"><code><a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> *manager</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *unit</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *result</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Error-Reporting.html#GError"><span class="type">GError</span></a> *error</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a> user_data</code></em>);
+                    <a class="link" href="node-startup-controller-JobManager.html#JobManagerClass" title="JobManagerClass">JobManagerClass</a>;
+<a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="returnvalue">JobManager</span></a> *        <a class="link" href="node-startup-controller-JobManager.html#job-manager-new" title="job_manager_new ()">job_manager_new</a>                     (<em class="parameter"><code><a href="http://library.gnome.org/devel/gio/unstable/GDBusConnection.html"><span class="type">GDBusConnection</span></a> *connection</code></em>,
+                                                         <em class="parameter"><code><span class="type">SystemdManager</span> *systemd_manager</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="node-startup-controller-JobManager.html#job-manager-start" title="job_manager_start ()">job_manager_start</a>                   (<em class="parameter"><code><a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> *manager</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *unit</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/gio/unstable/GCancellable.html"><span class="type">GCancellable</span></a> *cancellable</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="node-startup-controller-JobManager.html#JobManagerCallback" title="JobManagerCallback ()"><span class="type">JobManagerCallback</span></a> callback</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a> user_data</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="node-startup-controller-JobManager.html#job-manager-stop" title="job_manager_stop ()">job_manager_stop</a>                    (<em class="parameter"><code><a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> *manager</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *unit</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/gio/unstable/GCancellable.html"><span class="type">GCancellable</span></a> *cancellable</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="node-startup-controller-JobManager.html#JobManagerCallback" title="JobManagerCallback ()"><span class="type">JobManagerCallback</span></a> callback</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a> user_data</code></em>);
+</pre>
+</div>
+<div class="refsect1">
+<a name="node-startup-controller-JobManager.description"></a><h2>Description</h2>
+<p>
+The <a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> simplifies starting and stopping systemd units by handling all the
+D-Bus communication with the systemd manager internally. Units can be started and
+stopped using <a class="link" href="node-startup-controller-JobManager.html#job-manager-start" title="job_manager_start ()"><code class="function">job_manager_start()</code></a> and <a class="link" href="node-startup-controller-JobManager.html#job-manager-stop" title="job_manager_stop ()"><code class="function">job_manager_stop()</code></a> and will call the <em class="parameter"><code>callback</code></em>
+passed to the function when the unit is started or stopped.
+</p>
+<p>
+The <a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> contains an internal table which associates systemd job names with the
+necessary information about that job, e.g. the unit name.
+</p>
+<p>
+When the <a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> is told to start or stop a unit, it creates a job in systemd to
+start or stop that unit, stores the name of that job and waits until that job has
+finished before calling the <em class="parameter"><code>callback</code></em>.
+</p>
+<p>
+The <a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> finds out that a job has finished by listening to "JobRemoved" signals
+from systemd and looking for that job by its job name.
+</p>
+</div>
+<div class="refsect1">
+<a name="node-startup-controller-JobManager.details"></a><h2>Details</h2>
+<div class="refsect2">
+<a name="JobManager"></a><h3>JobManager</h3>
+<pre class="programlisting">typedef struct _JobManager JobManager;</pre>
+<p>
+</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="JobManagerCallback"></a><h3>JobManagerCallback ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                (*JobManagerCallback)               (<em class="parameter"><code><a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> *manager</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *unit</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *result</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Error-Reporting.html#GError"><span class="type">GError</span></a> *error</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a> user_data</code></em>);</pre>
+<p>
+The JobManagerCallback is called when <a class="link" href="node-startup-controller-JobManager.html#job-manager-start" title="job_manager_start ()"><code class="function">job_manager_start()</code></a> or <a class="link" href="node-startup-controller-JobManager.html#job-manager-stop" title="job_manager_stop ()"><code class="function">job_manager_stop()</code></a>
+finishes.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>manager</code></em> :</span></p></td>
+<td>The <a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> object.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>unit</code></em> :</span></p></td>
+<td>The name of the systemd unit to be started or stopped.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>result</code></em> :</span></p></td>
+<td>The result of trying to start or stop the unit. Usually <code class="literal">success</code> or <code class="literal">failed</code>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>error</code></em> :</span></p></td>
+<td>The error (if any) raised by the start or stop method. <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if none
+occurred.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>user_data</code></em> :</span></p></td>
+<td>The user_data passed into the start or stop methods.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="JobManagerClass"></a><h3>JobManagerClass</h3>
+<pre class="programlisting">typedef struct _JobManagerClass JobManagerClass;</pre>
+<p>
+</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="job-manager-new"></a><h3>job_manager_new ()</h3>
+<pre class="programlisting"><a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="returnvalue">JobManager</span></a> *        job_manager_new                     (<em class="parameter"><code><a href="http://library.gnome.org/devel/gio/unstable/GDBusConnection.html"><span class="type">GDBusConnection</span></a> *connection</code></em>,
+                                                         <em class="parameter"><code><span class="type">SystemdManager</span> *systemd_manager</code></em>);</pre>
+<p>
+Creates a new JobManager object.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>connection</code></em> :</span></p></td>
+<td>A connection to the system bus.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>systemd_manager</code></em> :</span></p></td>
+<td>An interface to the systemd manager created with
+<a class="link" href="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-proxy-new-for-bus-sync" title="systemd_manager_proxy_new_for_bus_sync ()"><code class="function">systemd_manager_proxy_new_for_bus_sync()</code></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>A new instance of the <a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="job-manager-start"></a><h3>job_manager_start ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                job_manager_start                   (<em class="parameter"><code><a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> *manager</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *unit</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/gio/unstable/GCancellable.html"><span class="type">GCancellable</span></a> *cancellable</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="node-startup-controller-JobManager.html#JobManagerCallback" title="JobManagerCallback ()"><span class="type">JobManagerCallback</span></a> callback</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a> user_data</code></em>);</pre>
+<p>
+Asynchronously starts <em class="parameter"><code>unit</code></em>, and calls <em class="parameter"><code>callback</code></em> with <em class="parameter"><code>user_data</code></em> when it is finished.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>unit</code></em> :</span></p></td>
+<td>The name of the systemd unit to start.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>callback</code></em> :</span></p></td>
+<td>a <a class="link" href="node-startup-controller-JobManager.html#JobManagerCallback" title="JobManagerCallback ()"><span class="type">JobManagerCallback</span></a> that is called after the job is started.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>user_data</code></em> :</span></p></td>
+<td>userdata that is available in the <a class="link" href="node-startup-controller-JobManager.html#JobManagerCallback" title="JobManagerCallback ()"><span class="type">JobManagerCallback</span></a>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="job-manager-stop"></a><h3>job_manager_stop ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                job_manager_stop                    (<em class="parameter"><code><a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> *manager</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *unit</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/gio/unstable/GCancellable.html"><span class="type">GCancellable</span></a> *cancellable</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="node-startup-controller-JobManager.html#JobManagerCallback" title="JobManagerCallback ()"><span class="type">JobManagerCallback</span></a> callback</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a> user_data</code></em>);</pre>
+<p>
+Asynchronously stops <em class="parameter"><code>unit</code></em>, and calls <em class="parameter"><code>callback</code></em> with <em class="parameter"><code>user_data</code></em> when it is finished.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>unit</code></em> :</span></p></td>
+<td>The name of the systemd unit to stop.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>callback</code></em> :</span></p></td>
+<td>a <a class="link" href="node-startup-controller-JobManager.html#JobManagerCallback" title="JobManagerCallback ()"><span class="type">JobManagerCallback</span></a> that is called after the job is stopped.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>user_data</code></em> :</span></p></td>
+<td>userdata that is available in the <a class="link" href="node-startup-controller-JobManager.html#JobManagerCallback" title="JobManagerCallback ()"><span class="type">JobManagerCallback</span></a>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.18</div>
+</body>
+</html>

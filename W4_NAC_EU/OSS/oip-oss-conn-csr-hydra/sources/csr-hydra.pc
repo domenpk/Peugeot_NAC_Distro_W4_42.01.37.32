@@ -1,0 +1,11 @@
+prefix=/usr
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib/oip/private/CONN
+includedir=${prefix}/lib/oip/private/CONN
+
+Name: hydra
+Description: CSR HydraCore
+Version: 1.0.1
+Requires:
+Cflags: -I${includedir}/hydra/include -I${includedir}/hydra/include/hydra -I${includedir}/oska/include -I${includedir}/oska
+Libs: -L${libdir}/hydra/linux/userspace -L${libdir}/oska/posix -lhydra_user -loska

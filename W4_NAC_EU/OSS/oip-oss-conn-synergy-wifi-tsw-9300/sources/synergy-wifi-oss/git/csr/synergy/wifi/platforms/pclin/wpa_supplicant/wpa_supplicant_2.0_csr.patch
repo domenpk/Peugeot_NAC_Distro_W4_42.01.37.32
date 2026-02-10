@@ -1,0 +1,2476 @@
+diff -urNB -X ./diff.exclude a/src/common/ieee802_11_defs.h b/src/common/ieee802_11_defs.h
+--- a/src/common/ieee802_11_defs.h	2013-01-12 21:12:53.000000000 +0530
++++ b/src/common/ieee802_11_defs.h	2016-01-27 13:31:15.379942541 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * IEEE 802.11 Frame type definitions
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ * 
+  * Copyright (c) 2002-2009, Jouni Malinen <j@w1.fi>
+  * Copyright (c) 2007-2008 Intel Corporation
+  *
+@@ -719,6 +724,7 @@
+ #define OUI_WFA 0x506f9a
+ #define P2P_IE_VENDOR_TYPE 0x506f9a09
+ #define WFD_IE_VENDOR_TYPE 0x506f9a0a
++#define ML_IE_VENDOR_TYPE  0x04df6910
+ #define WFD_OUI_TYPE 10
+ #define HS20_IE_VENDOR_TYPE 0x506f9a10
+ 
+diff -urNB -X ./diff.exclude a/src/common/version.h b/src/common/version.h
+--- a/src/common/version.h	2013-01-12 21:12:53.000000000 +0530
++++ b/src/common/version.h	2016-01-27 13:31:15.379942541 +0530
+@@ -2,7 +2,7 @@
+ #define VERSION_H
+ 
+ #ifndef VERSION_STR_POSTFIX
+-#define VERSION_STR_POSTFIX ""
++#define VERSION_STR_POSTFIX "-qualcomm"
+ #endif /* VERSION_STR_POSTFIX */
+ 
+ #define VERSION_STR "2.0" VERSION_STR_POSTFIX
+diff -urNB -X ./diff.exclude a/src/common/wpa_ctrl.h b/src/common/wpa_ctrl.h
+--- a/src/common/wpa_ctrl.h	2013-01-12 21:12:53.000000000 +0530
++++ b/src/common/wpa_ctrl.h	2016-01-27 13:31:15.379942541 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * wpa_supplicant/hostapd control interface library
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2004-2006, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -167,6 +172,7 @@
+ #define WPA_BSS_MASK_P2P_SCAN		BIT(14)
+ #define WPA_BSS_MASK_INTERNETW		BIT(15)
+ #define WPA_BSS_MASK_WIFI_DISPLAY	BIT(16)
++#define WPA_BSS_MASK_MIRRORLINK		BIT(17)
+ 
+ 
+ /* wpa_supplicant/hostapd control interface access */
+diff -urNB -X ./diff.exclude a/src/drivers/driver_wext.c b/src/drivers/driver_wext.c
+--- a/src/drivers/driver_wext.c	2013-01-12 21:12:53.000000000 +0530
++++ b/src/drivers/driver_wext.c	2016-01-27 13:31:15.383942685 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * Driver interaction with generic Linux Wireless Extensions
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2003-2010, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -48,6 +53,8 @@
+ 	struct iwreq iwr;
+ 	int ret = 0;
+ 
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
++
+ 	os_memset(&iwr, 0, sizeof(iwr));
+ 	os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
+ 	iwr.u.param.flags = idx & IW_AUTH_INDEX;
+@@ -103,6 +110,8 @@
+ 	struct iwreq iwr;
+ 	int ret = 0;
+ 
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
++
+ 	os_memset(&iwr, 0, sizeof(iwr));
+ 	os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
+ 	iwr.u.ap_addr.sa_family = ARPHRD_ETHER;
+@@ -173,6 +182,7 @@
+ 
+ 	if (ssid_len > 32)
+ 		return -1;
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
+ 
+ 	os_memset(&iwr, 0, sizeof(iwr));
+ 	os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
+@@ -195,10 +205,10 @@
+ 	}
+ 	iwr.u.essid.length = ssid_len;
+ 
+-	if (ioctl(drv->ioctl_sock, SIOCSIWESSID, &iwr) < 0) {
+-		perror("ioctl[SIOCSIWESSID]");
+-		ret = -1;
+-	}
++    if (ioctl(drv->ioctl_sock, SIOCSIWESSID, &iwr) < 0) {
++        perror("ioctl[SIOCSIWESSID]");
++        ret = -1;
++    }
+ 
+ 	return ret;
+ }
+@@ -216,6 +226,8 @@
+ 	struct iwreq iwr;
+ 	int ret = 0;
+ 
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
++
+ 	os_memset(&iwr, 0, sizeof(iwr));
+ 	os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
+ 	iwr.u.freq.m = freq * 100000;
+@@ -407,7 +419,8 @@
+ {
+ 	union wpa_event_data data;
+ 
+-	if (drv->assoc_req_ies == NULL && drv->assoc_resp_ies == NULL)
++	if (drv->assoc_req_ies == NULL && drv->assoc_resp_ies == NULL &&
++						drv->scan_gen_ies == NULL)
+ 		return;
+ 
+ 	os_memset(&data, 0, sizeof(data));
+@@ -419,6 +432,10 @@
+ 		data.assoc_info.resp_ies = drv->assoc_resp_ies;
+ 		data.assoc_info.resp_ies_len = drv->assoc_resp_ies_len;
+ 	}
++	if (drv->scan_gen_ies) {
++		data.assoc_info.beacon_ies = drv->scan_gen_ies;
++		data.assoc_info.beacon_ies_len = drv->scan_gen_ies_len;
++	}
+ 
+ 	wpa_supplicant_event(drv->ctx, EVENT_ASSOCINFO, &data);
+ 
+@@ -426,6 +443,46 @@
+ 	drv->assoc_req_ies = NULL;
+ 	os_free(drv->assoc_resp_ies);
+ 	drv->assoc_resp_ies = NULL;
++	os_free(drv->scan_gen_ies);
++	drv->scan_gen_ies = NULL;
++}
++
++
++static void wpa_driver_wext_update_beacon_ies(struct wpa_driver_wext_data *drv,
++						const u8 *bssid)
++{
++	struct wpa_scan_results *scan_res;
++	struct wpa_scan_res *r;
++	int i;
++	const u8 *ie_pos;
++
++	scan_res = wpa_driver_wext_get_scan_results(drv);
++	if (scan_res == NULL) {
++		wpa_printf(MSG_DEBUG, "wpa_driver_wext_update_beacon_ies: "
++					"failed to get scan results");
++		return;
++	}
++
++	/* Search for the current BSSID */
++	for (i = 0; i < scan_res->num; i++) {
++        	r = scan_res->res[i];
++		if (os_memcmp(r->bssid, bssid, ETH_ALEN) != 0)
++			continue;
++
++		ie_pos = (const u8 *) (r + 1);
++
++		wpa_hexdump(MSG_DEBUG, "wpa_driver_wext_update_beacon_ies:",
++							ie_pos, r->ie_len);
++		os_free(drv->scan_gen_ies);
++		drv->scan_gen_ies = os_malloc(r->ie_len);
++		if (drv->scan_gen_ies == NULL) {
++			drv->scan_gen_ies_len = 0;
++			return;
++		}
++
++		os_memcpy(drv->scan_gen_ies, ie_pos, r->ie_len);
++		drv->scan_gen_ies_len = r->ie_len;
++	}
+ }
+ 
+ 
+@@ -435,6 +492,16 @@
+ 	struct iw_event iwe_buf, *iwe = &iwe_buf;
+ 	char *pos, *end, *custom, *buf;
+ 
++#ifdef CONFIG_CSR_SHIM_CTRL
++	int csr_shim_is_p2p_started(void *ptr);
++
++	if (csr_shim_is_p2p_started(drv->ctx)) {
++		wpa_printf(MSG_DEBUG, "Wireless event: cmd=0x%x len=%d "
++			"ignored as P2P shim started", iwe->cmd, iwe->len);
++		return;
++	}
++#endif /* CONFIG_CSR_SHIM_CTRL */
++		
+ 	pos = data;
+ 	end = data + len;
+ 
+@@ -482,6 +549,8 @@
+ 						     NULL);
+ 			
+ 			} else {
++				wpa_driver_wext_update_beacon_ies(drv,
++						(u8 *)iwe->u.ap_addr.sa_data);
+ 				wpa_driver_wext_event_assoc_ies(drv);
+ 				wpa_supplicant_event(drv->ctx, EVENT_ASSOC,
+ 						     NULL);
+@@ -556,6 +625,15 @@
+ {
+ 	union wpa_event_data event;
+ 
++#ifdef CONFIG_CSR_SHIM_CTRL
++	int csr_shim_is_p2p_started(void *ptr);
++
++	if (csr_shim_is_p2p_started(drv->ctx)) {
++		wpa_printf(MSG_DEBUG, "Link event ignored as P2P shim started");
++		return;
++	}
++#endif /* CONFIG_CSR_SHIM_CTRL */
++
+ 	os_memset(&event, 0, sizeof(event));
+ 	if (len > sizeof(event.interface_status.ifname))
+ 		len = sizeof(event.interface_status.ifname) - 1;
+@@ -798,6 +876,33 @@
+ 		   drv->ifname, drv->phyname);
+ }
+ 
++/**
++ *
++ *
++ */
++static int wpa_driver_wext_set_wps_mib(void *priv, const struct wps_info *wps_info,
++                        size_t wps_info_len)
++{
++    struct wpa_driver_wext_data *drv = priv;
++    struct iwreq iwr;
++    int ret = 0;
++
++    os_memset(&iwr, 0, sizeof(iwr));
++
++    os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
++    iwr.u.data.pointer = (caddr_t) wps_info;
++    iwr.u.data.length = wps_info_len;
++    iwr.u.data.flags = 0x5345;
++
++    wpa_printf(MSG_DEBUG, "wpa_driver_wext_set_wps_mib - len: %d", wps_info_len);
++
++    if (ioctl(drv->ioctl_sock, SIOCSIWGENIE, &iwr) < 0) {
++        perror("ioctl[SIOCSIWGENIE]");
++        ret = -1;
++    }
++
++    return ret;
++}
+ 
+ /**
+  * wpa_driver_wext_init - Initialize WE driver interface
+@@ -813,6 +918,8 @@
+ 	struct rfkill_config *rcfg;
+ 	char path[128];
+ 	struct stat buf;
++        struct wps_info wps_info;
++        struct wps_info csr_shim_get_conf_wps_info(void *ptr);
+ 
+ 	drv = os_zalloc(sizeof(*drv));
+ 	if (drv == NULL)
+@@ -871,6 +978,15 @@
+ 
+ 	wpa_driver_wext_set_auth_param(drv, IW_AUTH_WPA_ENABLED, 1);
+ 
++       os_memset(&wps_info, 0, sizeof(wps_info));
++
++      wps_info = csr_shim_get_conf_wps_info(drv->ctx);
++
++      if (wpa_driver_wext_set_wps_mib(drv, &wps_info, sizeof(wps_info))  < 0) {
++          wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_wps_mib failed!",
++                     __FUNCTION__);
++      }
++
+ 	return drv;
+ 
+ err3:
+@@ -1010,6 +1126,29 @@
+ 	wpa_supplicant_event(timeout_ctx, EVENT_SCAN_RESULTS, NULL);
+ }
+ 
++static int wpa_driver_wext_set_scan_gen_ie(void *priv, const u8 *ie,
++						size_t ie_len)
++{
++	struct wpa_driver_wext_data *drv = priv;
++	struct iwreq iwr;
++	int ret = 0;
++ 
++	os_memset(&iwr, 0, sizeof(iwr));
++
++	os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
++	iwr.u.data.pointer = (caddr_t)ie;
++	iwr.u.data.length = ie_len;
++	iwr.u.data.flags = 0x5343;
++
++	wpa_printf(MSG_DEBUG, "set_scan_gen_ie MF Scan - len: %d", ie_len);
++ 
++	if (ioctl(drv->ioctl_sock, SIOCSIWGENIE, &iwr) < 0) {
++		perror("ioctl[SIOCSIWGENIE]");
++		ret = -1;
++	}
++ 
++	return ret;
++}
+ 
+ /**
+  * wpa_driver_wext_scan - Request the driver to initiate scan
+@@ -1032,6 +1171,13 @@
+ 		return -1;
+ 	}
+ 
++	if (wpa_driver_wext_set_scan_gen_ie(drv, params->extra_ies,
++						params->extra_ies_len)  < 0) {
++		wpa_printf(MSG_DEBUG, "%s: set_scan_gen_ie failed!",
++								__FUNCTION__);
++		ret = -1;
++	}
++
+ 	os_memset(&iwr, 0, sizeof(iwr));
+ 	os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
+ 
+@@ -1204,8 +1350,10 @@
+ 			       struct wext_scan_data *res)
+ {
+ 	res->res.qual = iwe->u.qual.qual;
+-	res->res.noise = iwe->u.qual.noise;
+-	res->res.level = iwe->u.qual.level;
++	res->res.noise = (iwe->u.qual.noise > 63) ? iwe->u.qual.noise - 0x100 :
++				iwe->u.qual.noise;
++	res->res.level = (iwe->u.qual.level > 63) ? iwe->u.qual.level - 0x100 :
++				iwe->u.qual.level;
+ 	if (iwe->u.qual.updated & IW_QUAL_QUAL_INVALID)
+ 		res->res.flags |= WPA_SCAN_QUAL_INVALID;
+ 	if (iwe->u.qual.updated & IW_QUAL_LEVEL_INVALID)
+@@ -1582,6 +1730,9 @@
+ 			drv->capa.enc |= WPA_DRIVER_CAPA_ENC_CCMP;
+ 		if (range->enc_capa & IW_ENC_CAPA_4WAY_HANDSHAKE)
+ 			drv->capa.flags |= WPA_DRIVER_FLAGS_4WAY_HANDSHAKE;
++		/* CSR driver supports roaming (BSS selection) in NME */
++		drv->capa.flags |= WPA_DRIVER_FLAGS_BSS_SELECTION;
++
+ 		drv->capa.auth = WPA_DRIVER_AUTH_OPEN |
+ 			WPA_DRIVER_AUTH_SHARED |
+ 			WPA_DRIVER_AUTH_LEAP;
+@@ -1945,6 +2096,8 @@
+ 	struct iwreq iwr;
+ 	int ret = 0;
+ 
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
++
+ 	os_memset(&iwr, 0, sizeof(iwr));
+ 	os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
+ 	iwr.u.data.pointer = (caddr_t) ie;
+@@ -1961,6 +2114,8 @@
+ 
+ int wpa_driver_wext_cipher2wext(int cipher)
+ {
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
++
+ 	switch (cipher) {
+ 	case CIPHER_NONE:
+ 		return IW_AUTH_CIPHER_NONE;
+@@ -1980,6 +2135,8 @@
+ 
+ int wpa_driver_wext_keymgmt2wext(int keymgmt)
+ {
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
++
+ 	switch (keymgmt) {
+ 	case KEY_MGMT_802_1X:
+ 	case KEY_MGMT_802_1X_NO_WPA:
+@@ -2056,11 +2213,22 @@
+ 
+ 	if (wpa_driver_wext_set_drop_unencrypted(drv, params->drop_unencrypted)
+ 	    < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_drop_unencrypted failed", __FUNCTION__);
+ 		ret = -1;
++    }
++
+ 	if (wpa_driver_wext_set_auth_alg(drv, params->auth_alg) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_auth_alg failed", __FUNCTION__);
+ 		ret = -1;
++    }
++
+ 	if (wpa_driver_wext_set_mode(drv, params->mode) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_mode failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 
+ 	/*
+ 	 * If the driver did not support SIOCSIWAUTH, fallback to
+@@ -2068,18 +2236,27 @@
+ 	 */
+ 	if (drv->auth_alg_fallback &&
+ 	    wpa_driver_wext_auth_alg_fallback(drv, params) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_auth_alg_fallback failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 
+ 	if (!params->bssid &&
+ 	    wpa_driver_wext_set_bssid(drv, NULL) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_bssid failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 
+ 	/* TODO: should consider getting wpa version and cipher/key_mgmt suites
+ 	 * from configuration, not from here, where only the selected suite is
+ 	 * available */
+ 	if (wpa_driver_wext_set_gen_ie(drv, params->wpa_ie, params->wpa_ie_len)
+ 	    < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_gen_ie failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 	if (params->wpa_ie == NULL || params->wpa_ie_len == 0)
+ 		value = IW_AUTH_WPA_VERSION_DISABLED;
+ 	else if (params->wpa_ie[0] == WLAN_EID_RSN)
+@@ -2088,26 +2265,41 @@
+ 		value = IW_AUTH_WPA_VERSION_WPA;
+ 	if (wpa_driver_wext_set_auth_param(drv,
+ 					   IW_AUTH_WPA_VERSION, value) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: IW_AUTH_WPA_VERSION failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 	value = wpa_driver_wext_cipher2wext(params->pairwise_suite);
+ 	if (wpa_driver_wext_set_auth_param(drv,
+ 					   IW_AUTH_CIPHER_PAIRWISE, value) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: IW_AUTH_CIPHER_PAIRWISE failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 	value = wpa_driver_wext_cipher2wext(params->group_suite);
+ 	if (wpa_driver_wext_set_auth_param(drv,
+ 					   IW_AUTH_CIPHER_GROUP, value) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: IW_AUTH_CIPHER_GROUP failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 	value = wpa_driver_wext_keymgmt2wext(params->key_mgmt_suite);
+ 	if (wpa_driver_wext_set_auth_param(drv,
+ 					   IW_AUTH_KEY_MGMT, value) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: IW_AUTH_KEY_MGMT failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 	value = params->key_mgmt_suite != KEY_MGMT_NONE ||
+ 		params->pairwise_suite != CIPHER_NONE ||
+ 		params->group_suite != CIPHER_NONE ||
+ 		params->wpa_ie_len;
+ 	if (wpa_driver_wext_set_auth_param(drv,
+ 					   IW_AUTH_PRIVACY_INVOKED, value) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: IW_AUTH_PRIVACY_INVOKED  failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 
+ 	/* Allow unencrypted EAPOL messages even if pairwise keys are set when
+ 	 * not using WPA. IEEE 802.1X specifies that these frames are not
+@@ -2118,12 +2310,19 @@
+ 	else
+ 		allow_unencrypted_eapol = 1;
+ 
++
+ 	if (wpa_driver_wext_set_psk(drv, params->psk) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_psk failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ 	if (wpa_driver_wext_set_auth_param(drv,
+ 					   IW_AUTH_RX_UNENCRYPTED_EAPOL,
+ 					   allow_unencrypted_eapol) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: IW_AUTH_RX_UNENCRYPTED_EAPOL failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ #ifdef CONFIG_IEEE80211W
+ 	switch (params->mgmt_frame_protection) {
+ 	case NO_MGMT_FRAME_PROTECTION:
+@@ -2137,19 +2336,36 @@
+ 		break;
+ 	};
+ 	if (wpa_driver_wext_set_auth_param(drv, IW_AUTH_MFP, value) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: IW_AUTH_MFP failed", __FUNCTION__);
+ 		ret = -1;
++    }
+ #endif /* CONFIG_IEEE80211W */
+ 	if (params->freq && wpa_driver_wext_set_freq(drv, params->freq) < 0)
++    {
++	    wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_freq failed", __FUNCTION__);
+ 		ret = -1;
+-	if (!drv->cfg80211 &&
+-	    wpa_driver_wext_set_ssid(drv, params->ssid, params->ssid_len) < 0)
+-		ret = -1;
+-	if (params->bssid &&
+-	    wpa_driver_wext_set_bssid(drv, params->bssid) < 0)
+-		ret = -1;
+-	if (drv->cfg80211 &&
+-	    wpa_driver_wext_set_ssid(drv, params->ssid, params->ssid_len) < 0)
+-		ret = -1;
++    }
++
++    if ((!drv->cfg80211 &&
++                wpa_driver_wext_set_ssid(drv, params->ssid, params->ssid_len) < 0))
++    {
++        wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_ssid failed", __FUNCTION__);
++        ret = -1;
++    }
++
++    if (params->bssid &&
++            wpa_driver_wext_set_bssid(drv, params->bssid) < 0)
++    {
++        wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_bssid failed", __FUNCTION__);
++        ret = -1;
++    }
++    if (drv->cfg80211 &&
++            wpa_driver_wext_set_ssid(drv, params->ssid, params->ssid_len) < 0)
++    {
++        wpa_printf(MSG_DEBUG, "%s: wpa_driver_wext_set_ssid failed", __FUNCTION__);
++        ret = -1;
++    }
+ 
+ 	return ret;
+ }
+@@ -2160,6 +2376,8 @@
+ 	struct wpa_driver_wext_data *drv = priv;
+ 	int algs = 0, res;
+ 
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
++
+ 	if (auth_alg & WPA_AUTH_ALG_OPEN)
+ 		algs |= IW_AUTH_ALG_OPEN_SYSTEM;
+ 	if (auth_alg & WPA_AUTH_ALG_SHARED)
+@@ -2191,6 +2409,8 @@
+ 	int ret = -1;
+ 	unsigned int new_mode = mode ? IW_MODE_ADHOC : IW_MODE_INFRA;
+ 
++    wpa_printf(MSG_DEBUG, "%s", __FUNCTION__);
++
+ 	os_memset(&iwr, 0, sizeof(iwr));
+ 	os_strlcpy(iwr.ifr_name, drv->ifname, IFNAMSIZ);
+ 	iwr.u.mode = new_mode;
+diff -urNB -X ./diff.exclude a/src/drivers/driver_wext.h b/src/drivers/driver_wext.h
+--- a/src/drivers/driver_wext.h	2013-01-12 21:12:53.000000000 +0530
++++ b/src/drivers/driver_wext.h	2016-01-27 13:31:15.383942685 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * WPA Supplicant - driver_wext exported functions
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2003-2005, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -27,6 +32,8 @@
+ 	size_t assoc_req_ies_len;
+ 	u8 *assoc_resp_ies;
+ 	size_t assoc_resp_ies_len;
++	u8 *scan_gen_ies;
++	size_t scan_gen_ies_len;
+ 	struct wpa_driver_capa capa;
+ 	int has_capability;
+ 	int we_version_compiled;
+@@ -52,6 +59,32 @@
+ #endif /* ANDROID */
+ };
+ 
++#define S_UUID          16
++#define S_DEVICENAME    33
++#define S_MANUFACTURER  65
++#define S_MODELNAME     33
++#define S_MODELNUMBER   33
++#define S_SERIALNUMBER  33
++#define S_DEVICETYPE    8
++#define S_OSVERSION     4
++#define S_CONFIGMETHODS 64
++
++typedef struct wps_info
++{
++    u8      wps_version; /* Unused */
++    u8      wps_rf_band;
++    u8      uuid[S_UUID]; /* binary encoded */
++    char    device_name[S_DEVICENAME];
++    char    manufacturer[S_MANUFACTURER];
++    char    model_name[S_MODELNAME];
++    char    model_number[S_MODELNUMBER];
++    char    serial_number[S_SERIALNUMBER];
++    u8      primary_device_type[S_DEVICETYPE];
++    u8      secondary_device_type[S_DEVICETYPE];
++    u8      os_version[S_OSVERSION];
++    u16     config_methods;
++} wps_info;
++
+ int wpa_driver_wext_get_bssid(void *priv, u8 *bssid);
+ int wpa_driver_wext_set_bssid(void *priv, const u8 *bssid);
+ int wpa_driver_wext_get_ssid(void *priv, u8 *ssid);
+diff -urNB -X ./diff.exclude a/src/rsn_supp/pmksa_cache.c b/src/rsn_supp/pmksa_cache.c
+--- a/src/rsn_supp/pmksa_cache.c	2013-01-12 21:12:53.000000000 +0530
++++ b/src/rsn_supp/pmksa_cache.c	2016-01-27 13:31:15.383942685 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * WPA Supplicant - RSN PMKSA cache
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2004-2009, 2011-2012, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -58,6 +63,7 @@
+ 	os_get_time(&now);
+ 	while (pmksa->pmksa && pmksa->pmksa->expiration <= now.sec) {
+ 		struct rsn_pmksa_cache_entry *entry = pmksa->pmksa;
++		wpa_sm_remove_pmkid(pmksa->sm, entry->aa, entry->pmkid);
+ 		pmksa->pmksa = entry->next;
+ 		wpa_printf(MSG_DEBUG, "RSN: expired PMKSA cache entry for "
+ 			   MACSTR, MAC2STR(entry->aa));
+diff -urNB -X ./diff.exclude a/src/wps/wps.c b/src/wps/wps.c
+--- a/src/wps/wps.c	2013-01-12 21:12:53.000000000 +0530
++++ b/src/wps/wps.c	2016-01-27 13:31:15.383942685 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * Wi-Fi Protected Setup
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2007-2009, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -393,7 +398,7 @@
+  *
+  * The caller is responsible for freeing the buffer.
+  */
+-struct wpabuf * wps_build_assoc_req_ie(enum wps_request_type req_type)
++struct wpabuf * wps_build_assoc_req_ie(u16 pw_id, enum wps_request_type req_type)
+ {
+ 	struct wpabuf *ie;
+ 	u8 *len;
+@@ -410,7 +415,8 @@
+ 
+ 	if (wps_build_version(ie) ||
+ 	    wps_build_req_type(ie, req_type) ||
+-	    wps_build_wfa_ext(ie, 0, NULL, 0)) {
++	    wps_build_wfa_ext(ie, 0, NULL, 0) ||
++	    wps_build_dev_password_id(ie, pw_id)) {
+ 		wpabuf_free(ie);
+ 		return NULL;
+ 	}
+diff -urNB -X ./diff.exclude a/src/wps/wps.h b/src/wps/wps.h
+--- a/src/wps/wps.h	2013-01-12 21:12:53.000000000 +0530
++++ b/src/wps/wps.h	2016-01-27 13:31:15.383942685 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * Wi-Fi Protected Setup
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2007-2012, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -229,7 +234,8 @@
+ const u8 * wps_get_uuid_e(const struct wpabuf *msg);
+ int wps_is_20(const struct wpabuf *msg);
+ 
+-struct wpabuf * wps_build_assoc_req_ie(enum wps_request_type req_type);
++struct wpabuf * wps_build_assoc_req_ie(u16 pw_id,
++					enum wps_request_type req_type);
+ struct wpabuf * wps_build_assoc_resp_ie(void);
+ struct wpabuf * wps_build_probe_req_ie(u16 pw_id, struct wps_device_data *dev,
+ 				       const u8 *uuid,
+@@ -807,6 +813,7 @@
+ 			    size_t buf_len);
+ void uuid_gen_mac_addr(const u8 *mac_addr, u8 *uuid);
+ u16 wps_config_methods_str2bin(const char *str);
++u16 wps_fix_config_methods(u16 config_methods);
+ struct wpabuf * wps_build_nfc_pw_token(u16 dev_pw_id,
+ 				       const struct wpabuf *pubkey,
+ 				       const struct wpabuf *dev_pw);
+diff -urNB -X ./diff.exclude a/wpa_supplicant/config.c b/wpa_supplicant/config.c
+--- a/wpa_supplicant/config.c	2013-01-12 21:12:53.000000000 +0530
++++ b/wpa_supplicant/config.c	2016-01-27 13:31:15.387942955 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * WPA Supplicant / Configuration parser and common functions
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2003-2012, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -3028,6 +3033,7 @@
+ 	{ STR(config_methods), CFG_CHANGED_CONFIG_METHODS },
+ 	{ INT_RANGE(wps_cred_processing, 0, 2), 0 },
+ 	{ FUNC(wps_vendor_ext_m1), CFG_CHANGED_VENDOR_EXTENSION },
++	{ STR(rf_bands), CFG_CHANGED_RF_BANDS },
+ #endif /* CONFIG_WPS */
+ #ifdef CONFIG_P2P
+ 	{ FUNC(sec_device_type), CFG_CHANGED_SEC_DEVICE_TYPE },
+@@ -3070,6 +3076,10 @@
+ 	{ INT_RANGE(auto_interworking, 0, 1), 0 },
+ 	{ INT(okc), 0 },
+ 	{ INT(pmf), 0 },
++#ifdef CONFIG_CSR_SHIM_DFS
++	{ INT_RANGE(csr_radar_test, 0, 0x001F), CFG_CHANGED_P2P_CSR_RADAR_TEST },
++	{ INT_RANGE(csr_dfs_nop_test_period, 0, 0xFFFF), CFG_CHANGED_P2P_CSR_DFS_NOP_TEST },
++#endif
+ };
+ 
+ #undef FUNC
+diff -urNB -X ./diff.exclude a/wpa_supplicant/config.h b/wpa_supplicant/config.h
+--- a/wpa_supplicant/config.h	2013-01-12 21:12:53.000000000 +0530
++++ b/wpa_supplicant/config.h	2016-01-27 13:31:15.387942955 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * WPA Supplicant / Configuration file structures
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2003-2012, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -220,6 +225,11 @@
+ #define CFG_CHANGED_P2P_OPER_CHANNEL BIT(12)
+ #define CFG_CHANGED_P2P_PREF_CHAN BIT(13)
+ #define CFG_CHANGED_EXT_PW_BACKEND BIT(14)
++#define CFG_CHANGED_RF_BANDS BIT(15)
++#ifdef CONFIG_CSR_SHIM_DFS
++#define CFG_CHANGED_P2P_CSR_RADAR_TEST BIT(16)
++#define CFG_CHANGED_P2P_CSR_DFS_NOP_TEST BIT(17)
++#endif
+ 
+ /**
+  * struct wpa_config - wpa_supplicant configuration data
+@@ -797,6 +807,15 @@
+ 	 * this default behavior.
+ 	 */
+ 	enum mfp_options pmf;
++       /**
++        * rf_bands - RF bands
++        * Valid values are a = 5G, b = 2.4G, g = 2.4G, ag = dual band
++        */
++    char *rf_bands;
++#ifdef CONFIG_CSR_SHIM_DFS
++    u16 csr_radar_test;
++    u8 csr_dfs_nop_test_period;
++#endif
+ };
+ 
+ 
+diff -urNB -X ./diff.exclude a/wpa_supplicant/csr_shim_ctrl.c b/wpa_supplicant/csr_shim_ctrl.c
+--- a/wpa_supplicant/csr_shim_ctrl.c	1970-01-01 05:30:00.000000000 +0530
++++ b/wpa_supplicant/csr_shim_ctrl.c	2016-02-01 14:17:01.016512240 +0530
+@@ -0,0 +1,683 @@
++/**
++	@file csr_shim_ctrl.c
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
++*/
++
++#include "includes.h"
++#include "common/wpa_ctrl.h"
++#include "utils/common.h"
++#include "utils/eloop.h"
++
++#include "wpa_supplicant_i.h"
++#include "ctrl_iface.h"
++
++#include "csr_shim_ctrl.h"
++
++/*
++	If a response starting with a '<' is received while waiting for a
++	command response this callback is called to process the response.
++
++	The main action over here is to forward the response to the monitor
++	interfaces.
++*/
++
++static struct wpa_global *copy_wpa_global;
++
++void csr_shim_msg_cb(char *msg, size_t len)
++{
++	wpa_printf(MSG_DEBUG, "%s: Unsolicited Message '%s'",
++						__FUNCTION__, msg);
++	if (copy_wpa_global && copy_wpa_global->ifaces) {
++		/* forward the events to the monitor interfaces */
++		wpa_msg(copy_wpa_global->ifaces, MSG_INFO, "%s", msg);
++	}
++}
++
++/*
++	Send a message to the SHIM interface.
++
++	Send a message to the shim and wait for a response in 10 seconds.
++	If response is not received in 10 seconds - timeout.
++	Responses are "OK" or "FAIL".
++	Responses starting with a "<" are sent to the callback which forwards
++	the message to the monitor interface.
++*/
++
++static int _csr_shim_ctrl_request(struct csr_shim_ctrl_iface *ctrliface,
++				const char *cmd, int cmdlen, char *reply,
++					int *reply_len, int reply_size)
++{
++	size_t	replylen;
++	int	ret;
++
++	if (ctrliface == NULL || ctrliface->ctrl_conn == NULL) {
++		wpa_printf(MSG_ERROR,
++			"Not connected to CSR SHIM - command dropped.\n");
++		return -1;
++	}
++
++	replylen = reply_size - 1;
++
++	/* want the global in the callback so setting it up here */
++	copy_wpa_global = ctrliface->global;
++	ret = wpa_ctrl_request(ctrliface->ctrl_conn, cmd, cmdlen, reply,
++						&replylen, csr_shim_msg_cb);
++	copy_wpa_global = NULL;
++
++	if (ret == -2) {
++		wpa_printf(MSG_ERROR, "'%s' command timed out.\n", cmd);
++		return -1;
++	} else if (ret < 0) {
++		wpa_printf(MSG_ERROR, "'%s' command failed.\n", cmd);
++		return -1;
++	}
++
++	reply[replylen] = '\0';
++
++	wpa_printf(MSG_DEBUG, "%s: reply '%s'", __FUNCTION__, reply);
++
++	*reply_len = replylen;
++
++	return 0;
++}
++
++static int csr_shim_p2p_forward(struct wpa_supplicant *wpa_s, const char *buf,
++		char *reply, int *reply_len, int reply_size)
++{
++	return _csr_shim_ctrl_request(wpa_s->global->csr_shim_ctrl_iface, buf,
++				os_strlen(buf), reply, reply_len, reply_size);
++}
++
++static void csr_shim_prepare_params(struct csr_shim_ctrl_iface *priv,
++						struct wpa_config *conf)
++{
++	int i;
++	struct csr_shim_params	*sparams = &priv->shim_params;
++
++	os_memset(sparams, 0, sizeof(struct csr_shim_params));
++
++	sparams->paramlength = sizeof(struct csr_shim_params);
++
++	/* WPS Parameters */
++	os_memcpy(sparams->uuid, conf->uuid, sizeof(sparams->uuid));
++	if (conf->device_name)
++		os_strncpy(sparams->device_name, conf->device_name,
++						sizeof(sparams->device_name));
++	if (conf->manufacturer)
++		os_strncpy(sparams->manufacturer, conf->manufacturer,
++						sizeof(sparams->manufacturer));
++	if (conf->model_name)
++		os_strncpy(sparams->model_name, conf->model_name,
++						sizeof(sparams->model_name));
++	if (conf->model_number)
++		os_strncpy(sparams->model_number, conf->model_number,
++						sizeof(sparams->model_number));
++	if (conf->serial_number)
++		os_strncpy(sparams->serial_number, conf->serial_number,
++						sizeof(sparams->serial_number));
++
++	os_memcpy(sparams->device_type, conf->device_type,
++						sizeof(sparams->device_type));
++	os_memcpy(sparams->os_version, conf->os_version,
++						sizeof(sparams->os_version));
++	if (conf->config_methods)
++		os_strncpy(sparams->config_methods, conf->config_methods,
++					sizeof(sparams->config_methods));
++
++	sparams->wps_cred_processing = conf->wps_cred_processing;
++
++	sparams->num_sec_device_types = conf->num_sec_device_types;
++
++	for (i = 0; i < sparams->num_sec_device_types; i++) {
++		os_memcpy(sparams->sec_device_type[i], conf->sec_device_type[i],
++				sizeof(sparams->sec_device_type[0]));
++	}
++
++	/* P2P device parameters */
++	sparams->p2p_listen_reg_class = conf->p2p_listen_reg_class;
++	sparams->p2p_listen_channel = conf->p2p_listen_channel;
++	sparams->p2p_oper_reg_class = conf->p2p_oper_reg_class;
++	sparams->p2p_oper_channel = conf->p2p_oper_channel;
++	sparams->p2p_go_intent = conf->p2p_go_intent;
++
++	if (conf->p2p_ssid_postfix)
++		os_strncpy(sparams->p2p_ssid_postfix, conf->p2p_ssid_postfix,
++					sizeof(sparams->p2p_ssid_postfix));
++
++	sparams->persistent_reconnect = conf->persistent_reconnect;
++	sparams->p2p_intra_bss = conf->p2p_intra_bss;
++	sparams->p2p_group_idle = conf->p2p_group_idle;
++	sparams->num_p2p_pref_chan = conf->num_p2p_pref_chan;
++
++	for (i = 0; i < sparams->num_p2p_pref_chan; i++) {
++		sparams->p2p_pref_chan[i] = conf->p2p_pref_chan[i];
++	}
++
++	sparams->p2p_go_ht40 = conf->p2p_go_ht40;
++	sparams->p2p_disabled = conf->p2p_disabled;
++	sparams->p2p_no_group_iface = conf->p2p_no_group_iface;
++#ifdef CONFIG_CSR_SHIM_DFS
++	sparams->csr_radar_test = conf->csr_radar_test;
++	sparams->csr_dfs_nop_test_period = conf->csr_dfs_nop_test_period;
++#endif
++	/* char wps_vendor_ext_m1[]; */
++}
++
++static int csr_shim_p2p_forward_params(struct wpa_supplicant *wpa_s,
++		const char *buf, char *reply, int *reply_len, int reply_size)
++{
++	struct csr_shim_params	*sparams =
++			&wpa_s->global->csr_shim_ctrl_iface->shim_params;
++
++	csr_shim_prepare_params(wpa_s->global->csr_shim_ctrl_iface,wpa_s->conf);
++
++	os_strncpy(sparams->command, buf, sizeof(sparams->command));
++
++	return _csr_shim_ctrl_request(wpa_s->global->csr_shim_ctrl_iface,
++			(const char *)sparams, sizeof(struct csr_shim_params),
++					reply, reply_len, reply_size);
++}
++
++static int csr_shim_p2p_start(struct wpa_supplicant *wpa_s, const char *buf,
++		char *reply, int *reply_len, int reply_size)
++{
++	int	ret;
++
++	if ((ret = csr_shim_p2p_forward_params(wpa_s, buf, reply,
++						reply_len, reply_size))) {
++		wpa_printf(MSG_DEBUG, "%s: Failed! (%s)", __func__, reply);
++		return ret;
++	}
++
++	wpa_s->global->csr_shim_ctrl_iface->p2p_started = 1;
++
++	wpa_printf(MSG_DEBUG, "%s: P2P Started!", __func__);
++
++	return 0;
++}
++
++/**
++	P2P_STOP command handler.
++
++	Forward the P2P_STOP command to the SHIM and return the reply
++	received.
++*/
++
++static int csr_shim_p2p_stop(struct wpa_supplicant *wpa_s, const char *buf,
++		char *reply, int *reply_len, int reply_size)
++{
++	int	ret;
++
++	if ((ret = csr_shim_p2p_forward(wpa_s, "P2P_STOP", reply,
++						reply_len, reply_size))) {
++		wpa_printf(MSG_DEBUG, "%s: Failed! (%s)", __func__, reply);
++		return ret;
++	}
++
++	wpa_s->global->csr_shim_ctrl_iface->p2p_started = 0;
++
++	wpa_printf(MSG_DEBUG, "%s: P2P Stopped!", __func__);
++
++	return 0;
++}
++
++static int csr_shim_p2p_reenter(struct wpa_supplicant *wpa_s, const char *buf,
++		char *reply, int *reply_len, int reply_size)
++{
++	wpa_s->global->csr_shim_ctrl_iface->p2p_started = 1;
++
++	wpa_printf(MSG_DEBUG, "%s: P2P REENTER'ed!", __func__);
++
++	return 0;
++}
++
++static int csr_shim_p2p_leave(struct wpa_supplicant *wpa_s, const char *buf,
++		char *reply, int *reply_len, int reply_size)
++{
++	wpa_s->global->csr_shim_ctrl_iface->p2p_started = 0;
++
++	wpa_printf(MSG_DEBUG, "%s: P2P LEAVE!", __func__);
++
++	return 0;
++}
++
++/**
++	Public API to check if the P2P Shim interface is started.
++*/
++
++int csr_shim_is_p2p_started(void *ptr)
++{
++	struct wpa_supplicant *wpa_s = ptr;
++
++	return wpa_s->global->csr_shim_ctrl_iface->p2p_started;
++}
++
++int csr_shim_get_rf_bands(char *rf_bands)
++{
++    int default_rf_bands = (WPS_RF_24GHZ | WPS_RF_50GHZ);
++	
++    if (rf_bands == NULL)
++    {
++        wpa_printf(MSG_DEBUG, "%s: pos == NULL", __func__);
++        return default_rf_bands;
++    }
++
++    if (os_strcmp(rf_bands, "a") == 0)
++    {
++        return WPS_RF_50GHZ;
++    }
++    else if ((os_strcmp(rf_bands, "g") == 0) || (os_strcmp(rf_bands, "b") == 0))
++    {
++        return WPS_RF_24GHZ;
++    }
++    else
++    {
++        return default_rf_bands;
++    }
++}
++
++/**
++	Public API to access the WPS_INFO.
++*/
++struct wps_info csr_shim_get_conf_wps_info(void *ptr)
++{
++    struct wpa_supplicant *wpa_s = ptr;
++    struct wps_info wps_info;
++    
++    os_memset(&wps_info, 0, sizeof(wps_info));
++
++    os_memcpy(wps_info.uuid, wpa_s->conf->uuid, sizeof(wps_info.uuid));
++
++    if (wpa_s->conf->device_name)
++        os_strncpy(wps_info.device_name, wpa_s->conf->device_name,
++                        sizeof(wps_info.device_name) - 1);
++    if (wpa_s->conf->manufacturer)
++        os_strncpy(wps_info.manufacturer, wpa_s->conf->manufacturer,
++                        sizeof(wps_info.manufacturer) - 1);
++    if (wpa_s->conf->model_name)
++        os_strncpy(wps_info.model_name, wpa_s->conf->model_name,
++                        sizeof(wps_info.model_name) - 1);
++    if (wpa_s->conf->model_number)
++        os_strncpy(wps_info.model_number, wpa_s->conf->model_number,
++                        sizeof(wps_info.model_number) - 1);
++    if (wpa_s->conf->serial_number)
++        os_strncpy(wps_info.serial_number, wpa_s->conf->serial_number,
++                        sizeof(wps_info.serial_number) - 1);
++
++    os_memcpy(wps_info.primary_device_type, wpa_s->conf->device_type,
++                        sizeof(wps_info.primary_device_type));
++
++    os_memcpy(wps_info.os_version, wpa_s->conf->os_version,
++                        sizeof(wps_info.os_version));
++
++    wps_info.config_methods = wps_config_methods_str2bin(wpa_s->conf->config_methods);
++    wps_info.config_methods = wps_fix_config_methods(wps_info.config_methods);
++
++    if (wps_info.config_methods == 0)
++    {
++        wps_info.config_methods |= WPS_CONFIG_PUSHBUTTON | WPS_CONFIG_DISPLAY | WPS_CONFIG_KEYPAD;
++    }
++
++    wps_info.wps_rf_band = csr_shim_get_rf_bands(wpa_s->conf->rf_bands);
++
++    return wps_info;
++}
++
++struct csr_shim_commands {
++	char	*cmd;
++	int	(*cmdhandler)(struct wpa_supplicant *wpa_s, const char *buf,
++				char *reply, int *reply_len, int reply_size);
++};
++
++enum P2P_COMMAND_INDEX {
++	/* Commands common between P2P and Station are at the top of the list */
++	CMD_SET,
++	CMD_WPS_PBC,
++	CMD_WPS_PIN,
++	CMD_STATUS,
++	CMD_ADD_NETWORK,
++	CMD_SET_NETWORK,
++	CMD_LIST_NETWORKS,
++	CMD_REMOVE_NETWORK,
++	/* P2P Commands start here */
++	CMD_P2P_START,
++	FIRST_P2P_COMMAND = CMD_P2P_START,
++	CMD_P2P_REENTER,
++	CMD_P2P_LEAVE,
++	CMD_P2P_FIND,
++	CMD_P2P_STOP_FIND,
++	CMD_P2P_CONNECT,
++	CMD_P2P_LISTEN,
++	CMD_P2P_STOP_LISTEN,
++	CMD_P2P_GROUP_REMOVE,
++	CMD_P2P_GROUP_ADD,
++	CMD_P2P_PROV_DISC,
++	CMD_P2P_GET_PASSPHRASE,
++	CMD_P2P_SERV_DISC_REQ,
++	CMD_P2P_SERV_DISC_CANCEL_REQ,
++	CMD_P2P_SERV_DISC_RESP,
++	CMD_P2P_SERVICE_UPDATE,
++	CMD_P2P_SERV_DISC_EXTERNAL,
++	CMD_P2P_SERVICE_FLUSH,
++	CMD_P2P_SERVICE_ADD,
++	CMD_P2P_SERVICE_DEL,
++	CMD_P2P_REJECT,
++	CMD_P2P_INVITE,
++	CMD_P2P_PEER,
++	CMD_P2P_SET,
++	CMD_P2P_FLUSH,
++	CMD_P2P_UNAUTHORIZE,
++	CMD_P2P_CANCEL,
++	CMD_P2P_PRESENCE_REQ,
++	CMD_P2P_EXT_LISTEN,
++	CMD_P2P_STOP,
++	CMD_PING,
++#ifdef CONFIG_WIFI_DISPLAY
++	CMD_WFD_SUBELEM_SET,
++	CMD_WFD_SUBELEM_GET,
++#endif
++	CMD_ML_SUBELEM_SET,
++	CMD_ML_SUBELEM_GET,
++#ifdef CONFIG_CSR_SHIM_DFS
++	CMD_CLEAR_NOL,
++	CMD_GET_CHANNEL_LIST,
++#endif
++	CMD_P2P_BLACKLIST,
++	P2P_MAX_COMMANDS
++};
++
++#define SHIM_CMD_ENTRY(x, y, z)	{ x, y, z }
++
++static const struct csr_shim_commands shimcmds[P2P_MAX_COMMANDS] = {
++	/* Commands common between P2P and Station are at the top of the list */
++	{ "SET", csr_shim_p2p_forward },
++	{ "WPS_PBC", csr_shim_p2p_forward },
++	{ "WPS_PIN", csr_shim_p2p_forward },
++	{ "STATUS", csr_shim_p2p_forward },
++	{ "ADD_NETWORK", csr_shim_p2p_forward },
++	{ "SET_NETWORK", csr_shim_p2p_forward },
++	{ "LIST_NETWORKS", csr_shim_p2p_forward},
++	{ "REMOVE_NETWORK", csr_shim_p2p_forward},
++	/* P2P Commands start here */
++	{ "P2P_START", csr_shim_p2p_start },
++	{ "P2P_REENTER", csr_shim_p2p_reenter },
++	{ "P2P_LEAVE", csr_shim_p2p_leave },
++	{ "P2P_FIND", csr_shim_p2p_forward },
++	{ "P2P_STOP_FIND", csr_shim_p2p_forward },
++	{ "P2P_CONNECT", csr_shim_p2p_forward },
++	{ "P2P_LISTEN", csr_shim_p2p_forward },
++	{ "P2P_STOP_LISTEN", csr_shim_p2p_forward },
++	{ "P2P_GROUP_REMOVE", csr_shim_p2p_forward },
++	{ "P2P_GROUP_ADD", csr_shim_p2p_forward },
++	{ "P2P_PROV_DISC", csr_shim_p2p_forward },
++	{ "P2P_GET_PASSPHRASE", csr_shim_p2p_forward },
++	{ "P2P_SERV_DISC_REQ", NULL },
++	{ "P2P_SERV_DISC_CANCEL_REQ", NULL },
++	{ "P2P_SERV_DISC_RESP", NULL },
++	{ "P2P_SERVICE_UPDATE", NULL },
++	{ "P2P_SERV_DISC_EXTERNAL", NULL },
++	{ "P2P_SERVICE_FLUSH", NULL },
++	{ "P2P_SERVICE_ADD", NULL },
++	{ "P2P_SERVICE_DEL", NULL },
++	{ "P2P_REJECT", NULL },
++	{ "P2P_INVITE", csr_shim_p2p_forward },
++	{ "P2P_PEER", csr_shim_p2p_forward },
++	{ "P2P_SET", csr_shim_p2p_forward },
++	{ "P2P_FLUSH", csr_shim_p2p_forward },
++	{ "P2P_UNAUTHORIZE", NULL },
++	{ "P2P_CANCEL", csr_shim_p2p_forward },
++	{ "P2P_PRESENCE_REQ", NULL },
++	{ "P2P_EXT_LISTEN", NULL },
++	{ "P2P_STOP", csr_shim_p2p_stop },
++	{ "PING", csr_shim_p2p_forward },
++#ifdef CONFIG_WIFI_DISPLAY
++	{ "WFD_SUBELEM_SET", csr_shim_p2p_forward },
++	{ "WFD_SUBELEM_GET", csr_shim_p2p_forward },
++#endif
++	{ "ML_SUBELEM_SET", csr_shim_p2p_forward },
++	{ "ML_SUBELEM_GET", csr_shim_p2p_forward },
++#ifdef CONFIG_CSR_SHIM_DFS
++	{ "CLEAR_NOL", csr_shim_p2p_forward },
++	{ "GET_CHANNEL_LIST", csr_shim_p2p_forward },
++#endif
++	{ "P2P_BLACKLIST", csr_shim_p2p_forward },
++};
++
++#define	NO_SHIM_CMDS	(sizeof(shimcmds)/sizeof(shimcmds[0]))
++
++int csr_shim_ctrl_isshimcmd(struct csr_shim_ctrl_iface *shim_ctrl_iface,
++							const char *buf)
++{
++	int	i;
++
++	if (shim_ctrl_iface && shim_ctrl_iface->p2p_started) {
++		/* P2P is started - start commands search at 0 */
++		i = 0;
++	} else {
++		i = FIRST_P2P_COMMAND;
++	}
++
++	for (; i < NO_SHIM_CMDS; i++) {
++		if (!os_strncmp(buf, shimcmds[i].cmd,
++						os_strlen(shimcmds[i].cmd))) {
++			return i;
++		}
++	}
++
++	return -1;
++}
++
++int csr_shim_ctrl_command(struct wpa_supplicant *wpa_s, const char *buf,
++				char *reply, int *reply_len, int reply_size)
++{
++	int	ret;
++	int	cmdno;
++
++	if ((cmdno = csr_shim_ctrl_isshimcmd(wpa_s->global->csr_shim_ctrl_iface,
++								buf)) < 0) {
++		/* Should never come in here as we have tested this before */
++		printf("ERROR %s: command not found!\n", __func__);
++		return -1;
++	}
++
++	if (shimcmds[cmdno].cmdhandler != NULL) {
++
++		ret = shimcmds[cmdno].cmdhandler(wpa_s, buf, reply, reply_len,
++								reply_size);
++	} else {
++		/* Unhandled command */
++		*reply_len = os_snprintf(reply, reply_size,
++					"csr_shim_ctrl: unhandled command");
++		ret = -1;
++	}
++
++	return ret;
++}
++
++
++/**
++	Send a "SET MIB <x,y.i,v>" command to the shim.
++
++	@return Return a 0 on success and a non-zero value on failure.
++*/
++
++int csr_shim_set_mib(struct wpa_supplicant *wpa_s, const char *buf)
++{
++	char	buffer[128];
++	char	reply[64];
++	int	reply_len;
++
++	wpa_printf(MSG_DEBUG, "%s: SET MIB %s", __FUNCTION__, buf);
++	os_snprintf(buffer, sizeof(buffer), "SET MIB %s", buf);
++
++	return csr_shim_p2p_forward(wpa_s, buffer, reply, &reply_len,
++							sizeof(reply));
++}
++
++
++#ifdef CONFIG_WIFI_DISPLAY
++
++/**
++	Wi-Fi Display Enable and Disable.
++
++	Send "SET wifi_display <status>" command to the shim
++	<status> 0 to disable, 1 to enable
++
++	@return Return 0 on success and a non-zero on failure
++*/
++
++int csr_shim_set_wifi_display(struct wpa_supplicant *wpa_s, const int status)
++{
++	char	buffer[32];
++	char	reply[32];
++	int	reply_len;
++
++	wpa_printf(MSG_DEBUG, "%s: SET wifi_display %d", __FUNCTION__, status);
++	os_snprintf(buffer, sizeof(buffer), "SET wifi_display %d", status);
++
++	return csr_shim_p2p_forward(wpa_s, buffer, reply, &reply_len,
++							sizeof(reply));
++}
++
++/**
++	Get Wi-Fi Display Status
++
++	Send "GET wifi_display" command to the shim
++
++	@return Return 0 on success and a non-zero on failure
++*/
++
++int csr_shim_get_wifi_display(struct wpa_supplicant *wpa_s, char *reply,
++					int *reply_len, int reply_size)
++{
++	char	buf[32];
++
++	wpa_printf(MSG_DEBUG, "%s: GET wifi_display", __FUNCTION__);
++
++	os_snprintf(buf, sizeof(buf), "%s", "GET wifi_display");
++
++	return csr_shim_p2p_forward(wpa_s, buf, reply, reply_len, reply_size);
++}
++
++#endif /* CONFIG_WIFI_DISPLAY */
++
++/**
++	Receive responses and events from the SHIM and forward them to
++	the monitor interfaces.
++*/
++
++static void csr_shim_ctrl_recvandsend(struct wpa_ctrl *shimctrl,
++						struct wpa_global *global)
++{
++	while (wpa_ctrl_pending(shimctrl)) {
++		char buf[512];
++		size_t len = sizeof(buf) - 1;
++
++		if (wpa_ctrl_recv(shimctrl, buf, &len) == 0) {
++			buf[len] = '\0';
++
++			wpa_printf(MSG_DEBUG, "recvandsend: '%s'", buf);
++
++			if (global && global->ifaces) {
++				/* forward the message to monitor interface */
++				wpa_msg(global->ifaces, MSG_INFO, "%s", buf);
++			}
++		}
++	}
++}
++
++/*
++	eloop receive callback.
++*/
++
++static void csr_shim_ctrl_iface_receive(int sock, void *eloop_ctx,
++					void *sock_ctx)
++{
++	struct wpa_global *global = eloop_ctx;
++
++#ifdef SUPPORT_MONITORS
++	csr_shim_ctrl_recvandsend(global->csr_shim_ctrl_iface->mon_conn,
++				global);
++#else
++	csr_shim_ctrl_recvandsend(global->csr_shim_ctrl_iface->ctrl_conn,
++				global);
++#endif
++}
++
++/**
++	Open connection to CSR SHIM interface.
++*/
++
++struct csr_shim_ctrl_iface *csr_shim_ctrl_iface_init(struct wpa_global *global)
++{
++	struct csr_shim_ctrl_iface *priv;
++
++	priv = os_zalloc(sizeof(*priv));
++	if (priv == NULL)
++		return NULL;
++
++	priv->global = global;
++	priv->ctrl_conn = NULL;
++	priv->mon_conn = NULL;
++
++	if (global->params.csr_shim_ctrl_interface == NULL) {
++		wpa_printf(MSG_DEBUG, "CSRSHIM: No control I/F specified");
++		return priv;
++	}
++
++	wpa_printf(MSG_DEBUG, "CSR SHIM control interface '%s'",
++			global->params.csr_shim_ctrl_interface);
++
++	/* open a control connection to the SHIM */
++	priv->ctrl_conn = wpa_ctrl_open(global->params.csr_shim_ctrl_interface);
++	if (priv->ctrl_conn == NULL) {
++		wpa_printf(MSG_DEBUG, "CSRSHIM: Cant open control I/F");
++		os_free(priv);
++		return NULL;
++	}
++
++	/* open a monitor connection to the SHIM */
++	priv->mon_conn = wpa_ctrl_open(global->params.csr_shim_ctrl_interface);
++	if (priv->mon_conn == NULL) {
++		wpa_printf(MSG_DEBUG, "CSRSHIM: Cant open monitor I/F");
++		wpa_ctrl_close(priv->ctrl_conn);
++		os_free(priv);
++		return NULL;
++	}
++
++#ifdef SUPPORT_MONITORS
++	eloop_register_read_sock(wpa_ctrl_get_fd(priv->mon_conn),
++				csr_shim_ctrl_iface_receive, global, NULL);
++#else
++	eloop_register_read_sock(wpa_ctrl_get_fd(priv->ctrl_conn),
++				csr_shim_ctrl_iface_receive, global, NULL);
++#endif
++
++	return priv;
++}
++
++/**
++	Close connection to CSR SHIM interface.
++*/
++
++void csr_shim_ctrl_iface_deinit(struct csr_shim_ctrl_iface *priv)
++{
++	if (priv == NULL)
++		return;
++
++	wpa_ctrl_close(priv->ctrl_conn);
++	priv->ctrl_conn = NULL;
++
++	if (priv->mon_conn) {
++		eloop_unregister_read_sock(wpa_ctrl_get_fd(priv->mon_conn));
++		wpa_ctrl_close(priv->mon_conn);
++		priv->mon_conn = NULL;
++	}
++
++	os_free(priv);
++}
++
+diff -urNB -X ./diff.exclude a/wpa_supplicant/csr_shim_ctrl.h b/wpa_supplicant/csr_shim_ctrl.h
+--- a/wpa_supplicant/csr_shim_ctrl.h	1970-01-01 05:30:00.000000000 +0530
++++ b/wpa_supplicant/csr_shim_ctrl.h	2016-01-27 13:31:15.387942955 +0530
+@@ -0,0 +1,197 @@
++/*
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
++ * CSR P2P / HOSTAPD Control Interface
++ *
++ * This interface is used to communication with the CSR Wi-Fi Stack to
++ * implement P2P and AP functionality.
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 as
++ * published by the Free Software Foundation.
++ *
++ * Alternatively, this software may be distributed under the terms of BSD
++ * license.
++ *
++ * See README and COPYING for more details.
++ */
++
++#ifdef CONFIG_CSR_SHIM_CTRL
++
++#ifndef CSR_SHIM_CTRL_H
++#define CSR_SHIM_CTRL_H
++
++#include	"config.h"
++#include	"../src/p2p/p2p.h"
++#include	"../src/wps/wps.h"
++
++#define MAX_PREF_CHANNELS	16
++
++#define S_UUID          16
++#define S_DEVICENAME    33
++#define S_MANUFACTURER  65
++#define S_MODELNAME     33
++#define S_MODELNUMBER   33
++#define S_SERIALNUMBER  33
++#define S_DEVICETYPE    8
++#define S_OSVERSION     4
++
++/**
++	Command structure used when sending the P2P_START command.
++*/
++
++struct csr_shim_params {
++	char command[16];
++	unsigned int guard;	/* set to 0 */
++	unsigned int paramlength;
++
++	char netif[32];
++	unsigned char macaddr[6];
++	unsigned short iftag;
++
++	/* Generic Wireless parameters */
++	char hw_mode[6];
++	unsigned short beacon_channel;
++
++	unsigned short rts;
++	unsigned short fragment;
++
++	unsigned short bcn_interval;
++	unsigned short dtim_rate;
++
++	unsigned int max_listen_interval;
++
++	unsigned char wme;
++	unsigned char ampdu;
++	unsigned char wps_enabled;
++	unsigned char wps_version;
++
++	/* basic capabilities MIB sets */
++	unsigned char basic_cap_mask_set[5];
++	unsigned char basic_cap_mask_clear[5];
++	/* HT capabilities MIB sets */
++	unsigned char ht_cap_mask_set[7];
++	unsigned char ht_cap_mask_clear[7];
++
++	/* WPS Parameters */
++	char uuid[16];
++	char device_name[32];
++	char manufacturer[64];
++	char model_name[32];
++	char model_number[32];
++	char serial_number[32];
++	char device_type[WPS_DEV_TYPE_LEN];	/* size=8 */
++	char os_version[4];
++	char config_methods[64];
++	int wps_cred_processing;
++
++	/* P2P Parameters */
++	/* size=[5][8]=40 */
++	unsigned char sec_device_type[MAX_SEC_DEVICE_TYPES][WPS_DEV_TYPE_LEN];
++	int num_sec_device_types;
++	int p2p_listen_reg_class;
++	int p2p_listen_channel;
++	int p2p_oper_reg_class;
++	int p2p_oper_channel;
++	int p2p_go_intent;
++	char p2p_ssid_postfix[32];
++	int persistent_reconnect;
++	int p2p_intra_bss;
++	int p2p_group_idle;
++	int num_p2p_pref_chan;
++	struct p2p_channel p2p_pref_chan[MAX_PREF_CHANNELS];
++	int p2p_go_ht40;
++	int p2p_disabled;
++	int p2p_no_group_iface;
++#ifdef CONFIG_CSR_SHIM_DFS
++    u16 csr_radar_test;
++    u8 csr_dfs_nop_test_period;
++#endif
++};
++
++struct csr_shim_ctrl_iface {
++	struct wpa_global *global;
++	struct wpa_ctrl	*ctrl_conn;
++	struct wpa_ctrl	*mon_conn;
++	int p2p_started;
++	struct csr_shim_params	shim_params;
++};
++
++typedef struct wps_info
++{
++    u8      wps_version; /* Unused */
++    u8      wps_rf_band;
++    u8      uuid[S_UUID]; /* binary encoded */
++    char    device_name[S_DEVICENAME];
++    char    manufacturer[S_MANUFACTURER];
++    char    model_name[S_MODELNAME];
++    char    model_number[S_MODELNUMBER];
++    char    serial_number[S_SERIALNUMBER];
++    u8      primary_device_type[S_DEVICETYPE];
++    u8      secondary_device_type[S_DEVICETYPE];
++    u8      os_version[S_OSVERSION];
++    u16     config_methods;
++} wps_info;
++
++#ifdef  __cplusplus
++extern "C" {
++#endif
++
++/* CSR WPA P2P/hostapd SHIM control interface - fixed message prefixes */
++
++/* CSR WPA P2P/hostapd control interface access */
++
++/**
++ * csr_shim_ctrl_open_connection - Open a control interface to CSR SHIM
++ * @ctrl_path: Path for UNIX domain sockets; ignored if UDP sockets are used.
++ * Returns: Pointer to abstract control interface data or %NULL on failure
++ *
++ * This function is used to open a control interface to CSR P2P/hostapd SHIM.
++ * ctrl_path is usually /var/run/csr_wpactrl. This path * is configured in
++ * wpa_supplicant/hostapd and other programs using the control
++ * interface need to use matching path configuration.
++ */
++struct csr_shim_ctrl_iface *csr_shim_ctrl_iface_init(struct wpa_global *global);
++
++
++/**
++ * csr_shim_ctrl_close_connection - Close a control interface to CSR SHIM
++ *     interface.
++ * @ctrl: Control interface data from wpa_ctrl_open()
++ *
++ * This function is used to close a control interface.
++ */
++void csr_shim_ctrl_iface_deinit(struct csr_shim_ctrl_iface *priv);
++
++
++
++/**
++ * csr_shim_ctrl_isshimcmd - check if the commands specified is to be
++ * 	handled by the CSR SHIM.
++ */
++
++int csr_shim_ctrl_isshimcmd(struct csr_shim_ctrl_iface *shimctrliface,
++							const char *buf);
++
++struct wpa_supplicant;
++
++int csr_shim_ctrl_command(struct wpa_supplicant *wpa_s, const char *buf,
++			char *reply, int *reply_len, const int reply_size);
++
++int csr_shim_set_mib(struct wpa_supplicant *wpa_s, const char *buf);
++int csr_shim_set_wifi_display(struct wpa_supplicant *wpa_s, const int status);
++int csr_shim_get_wifi_display(struct wpa_supplicant *wpa_s, char *reply,
++				int *reply_len, int reply_size);
++int csr_shim_get_rf_bands(char *rf_bands);
++
++#ifdef  __cplusplus
++}
++#endif
++
++#endif /* CSR_SHIM_CTRL_H */
++
++#endif /* CONFIG_CSR_SHIM_CTRL */
++
+diff -urNB -X ./diff.exclude a/wpa_supplicant/ctrl_iface.c b/wpa_supplicant/ctrl_iface.c
+--- a/wpa_supplicant/ctrl_iface.c	2013-01-12 21:12:53.000000000 +0530
++++ b/wpa_supplicant/ctrl_iface.c	2016-01-27 13:31:15.391943153 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * WPA Supplicant / Control interface (shared code for all backends)
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2004-2012, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -418,9 +423,22 @@
+ 		}
+ 	} else if (os_strcasecmp(cmd, "ps") == 0) {
+ 		ret = wpa_drv_set_p2p_powersave(wpa_s, atoi(value), -1, -1);
++#ifdef CONFIG_CSR_SHIM_CTRL
++	} else if (os_strcasecmp(cmd, "mib") == 0) {
++		wpa_printf(MSG_DEBUG, "csrshim: set mib %s", value);
++		ret = csr_shim_set_mib(wpa_s, value);
++#endif /* CONFIG_CSR_SHIM_CTRL */
+ #ifdef CONFIG_WIFI_DISPLAY
+ 	} else if (os_strcasecmp(cmd, "wifi_display") == 0) {
++#ifdef CONFIG_CSR_SHIM_CTRL
++		wpa_printf(MSG_DEBUG, "csrshim: set wifi_display %d",
++								!!atoi(value));
++		wpa_s->global->wifi_display = !!atoi(value);
++		ret = csr_shim_set_wifi_display(wpa_s,
++					wpa_s->global->wifi_display);
++#else
+ 		wifi_display_enable(wpa_s->global, !!atoi(value));
++#endif
+ #endif /* CONFIG_WIFI_DISPLAY */
+ 	} else if (os_strcasecmp(cmd, "bssid_filter") == 0) {
+ 		ret = set_bssid_filter(wpa_s, value);
+@@ -455,11 +473,21 @@
+ 					  wpa_s->conf->country[1]);
+ #ifdef CONFIG_WIFI_DISPLAY
+ 	} else if (os_strcasecmp(cmd, "wifi_display") == 0) {
++#ifdef CONFIG_CSR_SHIM_CTRL
++		wpa_printf(MSG_DEBUG, "csrshim: get wifi_display");
++		if (csr_shim_get_wifi_display(wpa_s, buf, &res, buflen) ||
++								res < 0) {
++			return -1;
++		}
++
++		return res;
++#else
+ 		res = os_snprintf(buf, buflen, "%d",
+ 				  wpa_s->global->wifi_display);
+ 		if (res < 0 || (unsigned int) res >= buflen)
+ 			return -1;
+ 		return res;
++#endif /* CONFIG_CSR_SHIM_CTRL */
+ #endif /* CONFIG_WIFI_DISPLAY */
+ 	}
+ 
+@@ -3118,6 +3146,29 @@
+ 	}
+ #endif /* CONFIG_WIFI_DISPLAY */
+ 
++	if (mask & WPA_BSS_MASK_MIRRORLINK) {
++		struct wpabuf *ml;
++		ie = (const u8 *) (bss + 1);
++		ml = ieee802_11_vendor_ie_concat(ie, bss->ie_len,
++						 ML_IE_VENDOR_TYPE);
++		if (ml) {
++			ret = os_snprintf(pos, end - pos, "ml_subelems=");
++			if (ret < 0 || ret >= end - pos)
++				return pos - buf;
++			pos += ret;
++
++			pos += wpa_snprintf_hex(pos, end - pos,
++						wpabuf_head(ml),
++						wpabuf_len(ml));
++			wpabuf_free(ml);
++
++			ret = os_snprintf(pos, end - pos, "\n");
++			if (ret < 0 || ret >= end - pos)
++				return pos - buf;
++			pos += ret;
++		}
++	}
++
+ #ifdef CONFIG_INTERWORKING
+ 	if ((mask & WPA_BSS_MASK_INTERNETW) && bss->anqp) {
+ 		struct wpa_bss_anqp *anqp = bss->anqp;
+@@ -3382,6 +3433,7 @@
+ 
+ 
+ #ifdef CONFIG_P2P
++#ifndef CONFIG_CSR_SHIM_CTRL
+ static int p2p_ctrl_find(struct wpa_supplicant *wpa_s, char *cmd)
+ {
+ 	unsigned int timeout = atoi(cmd);
+@@ -4373,6 +4425,7 @@
+ 	return wpas_p2p_ext_listen(wpa_s, period, interval);
+ }
+ 
++#endif /* CONFIG_CSR_SHIM_CTRL */
+ #endif /* CONFIG_P2P */
+ 
+ 
+@@ -4654,6 +4707,11 @@
+ 	struct wpa_supplicant *wpa_s, char *cmd)
+ {
+ 	wpa_s->auto_reconnect_disabled = atoi(cmd) == 0 ? 1 : 0;
++    if (!wpa_s->auto_reconnect_disabled)
++    {
++        wpa_s->disconnected = 0;
++        wpa_s->reassociate = 1;
++    }
+ 	return 0;
+ }
+ 
+@@ -4813,8 +4871,15 @@
+ 	reply_len = 3;
+ 
+ 	if (os_strcmp(buf, "PING") == 0) {
++#ifdef CONFIG_CSR_SHIM_CTRL
++		if (csr_shim_ctrl_command(wpa_s, buf, reply, &reply_len,
++								reply_size)) {
++			reply_len = -1;
++		}
++#else
+ 		os_memcpy(reply, "PONG\n", 5);
+ 		reply_len = 5;
++#endif
+ 	} else if (os_strcmp(buf, "IFNAME") == 0) {
+ 		reply_len = os_strlen(wpa_s->ifname);
+ 		os_memcpy(reply, wpa_s->ifname, reply_len);
+@@ -4823,6 +4888,14 @@
+ 			reply_len = -1;
+ 	} else if (os_strncmp(buf, "NOTE ", 5) == 0) {
+ 		wpa_printf(MSG_INFO, "NOTE: %s", buf + 5);
++#ifdef CONFIG_CSR_SHIM_CTRL
++	} else if (csr_shim_ctrl_isshimcmd(wpa_s->global->csr_shim_ctrl_iface,
++								buf) >= 0) {
++		if (csr_shim_ctrl_command(wpa_s, buf, reply, &reply_len,
++								reply_size)) {
++			reply_len = -1;
++		}
++#endif
+ 	} else if (os_strcmp(buf, "MIB") == 0) {
+ 		reply_len = wpa_sm_get_mib(wpa_s->wpa, reply, reply_size);
+ 		if (reply_len >= 0) {
+@@ -4984,6 +5057,7 @@
+ 			reply_len = -1;
+ #endif /* CONFIG_IBSS_RSN */
+ #ifdef CONFIG_P2P
++#ifndef CONFIG_CSR_SHIM_CTRL
+ 	} else if (os_strncmp(buf, "P2P_FIND ", 9) == 0) {
+ 		if (p2p_ctrl_find(wpa_s, buf + 9))
+ 			reply_len = -1;
+@@ -5072,6 +5146,7 @@
+ 	} else if (os_strcmp(buf, "P2P_EXT_LISTEN") == 0) {
+ 		if (p2p_ctrl_ext_listen(wpa_s, "") < 0)
+ 			reply_len = -1;
++#endif /* CONFIG_CSR_SHIM_CTRL */
+ #endif /* CONFIG_P2P */
+ #ifdef CONFIG_WIFI_DISPLAY
+ 	} else if (os_strncmp(buf, "WFD_SUBELEM_SET ", 16) == 0) {
+@@ -5081,6 +5156,8 @@
+ 		reply_len = wifi_display_subelem_get(wpa_s->global, buf + 16,
+ 						     reply, reply_size);
+ #endif /* CONFIG_WIFI_DISPLAY */
++	} else if (os_strncmp(buf, "ML_SUBELEM_SET ", 16) == 0) {
++	} else if (os_strncmp(buf, "ML_SUBELEM_GET ", 16) == 0) {
+ #ifdef CONFIG_INTERWORKING
+ 	} else if (os_strcmp(buf, "FETCH_ANQP") == 0) {
+ 		if (interworking_fetch_anqp(wpa_s) < 0)
+diff -urNB -X ./diff.exclude a/wpa_supplicant/defconfig b/wpa_supplicant/defconfig
+--- a/wpa_supplicant/defconfig	2013-01-12 21:12:53.000000000 +0530
++++ b/wpa_supplicant/defconfig	2016-01-27 13:31:15.391943153 +0530
+@@ -1,3 +1,8 @@
++# Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++# All Rights Reserved.
++# Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++# Notifications and licenses are retained for attribution purposes only.
++#
+ # Example wpa_supplicant build time configuration
+ #
+ # This file lists the configuration options that are used when building the
+@@ -86,7 +91,7 @@
+ CONFIG_DRIVER_WEXT=y
+ 
+ # Driver interface for Linux drivers using the nl80211 kernel interface
+-CONFIG_DRIVER_NL80211=y
++#CONFIG_DRIVER_NL80211=y
+ 
+ # Driver interface for FreeBSD net80211 layer (e.g., Atheros driver)
+ #CONFIG_DRIVER_BSD=y
+@@ -196,9 +201,9 @@
+ #CONFIG_EAP_TNC=y
+ 
+ # Wi-Fi Protected Setup (WPS)
+-#CONFIG_WPS=y
++CONFIG_WPS=y
+ # Enable WSC 2.0 support
+-#CONFIG_WPS2=y
++CONFIG_WPS2=y
+ # Enable WPS external registrar functionality
+ #CONFIG_WPS_ER=y
+ # Disable credentials for an open network by default when acting as a WPS
+@@ -242,11 +247,11 @@
+ # When building a wpa_cli binary for distribution, please note that these
+ # libraries are licensed under GPL and as such, BSD license may not apply for
+ # the resulting binary.
+-#CONFIG_READLINE=y
++CONFIG_READLINE=y
+ 
+ # Include internal line edit mode in wpa_cli. This can be used as a replacement
+ # for GNU Readline to provide limited command line editing and history support.
+-#CONFIG_WPA_CLI_EDIT=y
++CONFIG_WPA_CLI_EDIT=y
+ 
+ # Remove debugging code that is printing out debug message to stdout.
+ # This can be used to reduce the size of the wpa_supplicant considerably
+@@ -502,7 +507,7 @@
+ # P2P (Wi-Fi Direct)
+ # This can be used to enable P2P support in wpa_supplicant. See README-P2P for
+ # more information on P2P operations.
+-#CONFIG_P2P=y
++CONFIG_P2P=y
+ 
+ # Autoscan
+ # This can be used to enable automatic scan support in wpa_supplicant.
+@@ -521,3 +526,17 @@
+ #
+ # External password backend for testing purposes (developer use)
+ #CONFIG_EXT_PASSWORD_TEST=y
++
++# Bring in support for Wi-Fi Display
++CONFIG_WIFI_DISPLAY=y
++
++# CSR SHIM Interface
++#
++# Enable the use of CSR SHIM Control interface for P2P and AP control.
++CONFIG_CSR_SHIM_CTRL=y
++
++# Enable IEEE 802.11h. This enables radar detection and DFS support.
++# DFS support is required on outdoor 5 GHz channels in most countries
++# of the world. This can only be used with CONFIG_CSR_SHIM_CTRL=y 
++CONFIG_IEEE80211H=y
++
+diff -urNB -X ./diff.exclude a/wpa_supplicant/events.c b/wpa_supplicant/events.c
+--- a/wpa_supplicant/events.c	2013-01-12 21:12:53.000000000 +0530
++++ b/wpa_supplicant/events.c	2016-01-27 13:31:15.391943153 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * WPA Supplicant - Driver event processing
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2003-2012, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -2290,6 +2295,16 @@
+ 	u16 reason_code = 0;
+ 	int locally_generated = 0;
+ 
++#ifdef CONFIG_CSR_SHIM_CTRL
++	/* Don't allow supplicant to process events when P2P shim is started */
++	if (wpa_s->global->csr_shim_ctrl_iface->p2p_started) {
++		wpa_dbg(wpa_s, MSG_DEBUG,
++			"Ignore event %s (%d) while P2P shim is started",
++			event_to_string(event), event);
++		return;
++	}
++#endif
++
+ 	if (wpa_s->wpa_state == WPA_INTERFACE_DISABLED &&
+ 	    event != EVENT_INTERFACE_ENABLED &&
+ 	    event != EVENT_INTERFACE_STATUS &&
+diff -urNB -X ./diff.exclude a/wpa_supplicant/main.c b/wpa_supplicant/main.c
+--- a/wpa_supplicant/main.c	2013-01-12 21:12:53.000000000 +0530
++++ b/wpa_supplicant/main.c	2016-01-27 13:31:15.391943153 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * WPA Supplicant / main() function for UNIX like OSes and MinGW
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2003-2007, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -31,6 +36,9 @@
+ 	       "\\\n"
+ 	       "        [-o<override driver>] [-O<override ctrl>] \\\n"
+ 	       "        [-N -i<ifname> -c<conf> [-C<ctrl>] "
++#ifdef CONFIG_CSR_SHIM_CTRL
++	       "[-S <shim ifname>]\\\n"
++#endif
+ 	       "[-D<driver>] \\\n"
+ 	       "        [-p<driver_param>] [-b<br_ifname>] ...]\n"
+ 	       "\n"
+@@ -139,6 +147,11 @@
+ 	int iface_count, exitcode = -1;
+ 	struct wpa_params params;
+ 	struct wpa_global *global;
++#ifdef CONFIG_CSR_SHIM_CTRL
++	static const char *opts = "b:Bc:C:D:de:f:g:hi:KLNo:O:p:P:qsS:TtuvW";
++#else
++	static const char *opts = "b:Bc:C:D:de:f:g:hi:KLNo:O:p:P:qsTtuvW";
++#endif
+ 
+ 	if (os_program_init())
+ 		return -1;
+@@ -154,8 +167,7 @@
+ 	wpa_supplicant_fd_workaround(1);
+ 
+ 	for (;;) {
+-		c = getopt(argc, argv,
+-			   "b:Bc:C:D:de:f:g:hi:KLNo:O:p:P:qsTtuvW");
++		c = getopt(argc, argv, opts);
+ 		if (c < 0)
+ 			break;
+ 		switch (c) {
+@@ -230,6 +242,11 @@
+ 			params.wpa_debug_syslog++;
+ 			break;
+ #endif /* CONFIG_DEBUG_SYSLOG */
++#ifdef CONFIG_CSR_SHIM_CTRL
++		case 'S':
++			params.csr_shim_ctrl_interface = optarg;
++			break;
++#endif
+ #ifdef CONFIG_DEBUG_LINUX_TRACING
+ 		case 'T':
+ 			params.wpa_debug_tracing++;
+diff -urNB -X ./diff.exclude a/wpa_supplicant/Makefile b/wpa_supplicant/Makefile
+--- a/wpa_supplicant/Makefile	2013-01-12 21:12:53.000000000 +0530
++++ b/wpa_supplicant/Makefile	2016-01-27 13:31:15.391943153 +0530
+@@ -218,6 +218,16 @@
+ endif
+ 
+ ifdef CONFIG_P2P
++ifdef CONFIG_CSR_SHIM_CTRL
++OBJS += csr_shim_ctrl.o ../src/common/wpa_ctrl.o
++
++CFLAGS += -DCONFIG_CSR_SHIM_CTRL
++endif
++
++ifeq ($(CONFIG_IEEE80211H),y)
++CFLAGS += -DCONFIG_CSR_SHIM_DFS
++endif
++
+ OBJS += p2p_supplicant.o
+ OBJS += ../src/p2p/p2p.o
+ OBJS += ../src/p2p/p2p_utils.o
+diff -urNB -X ./diff.exclude a/wpa_supplicant/scan.c b/wpa_supplicant/scan.c
+--- a/wpa_supplicant/scan.c	2013-01-12 21:12:53.000000000 +0530
++++ b/wpa_supplicant/scan.c	2016-01-27 13:31:15.391943153 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * WPA Supplicant - Scanning
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2003-2012, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -78,6 +83,13 @@
+ 
+ 	return wps;
+ }
++
++int wpas_wps_in_use_get(struct wpa_supplicant *wpa_s)
++{
++	enum wps_request_type req_type = WPS_REQ_ENROLLEE_INFO;
++
++	return wpas_wps_in_use(wpa_s, &req_type);
++}
+ #endif /* CONFIG_WPS */
+ 
+ 
+@@ -533,11 +545,11 @@
+ 		return;
+ 	}
+ 
+-	if (wpa_s->disconnected && wpa_s->scan_req == NORMAL_SCAN_REQ) {
+-		wpa_dbg(wpa_s, MSG_DEBUG, "Disconnected - do not scan");
+-		wpa_supplicant_set_state(wpa_s, WPA_DISCONNECTED);
+-		return;
+-	}
++    if (wpa_s->disconnected && wpa_s->scan_req == NORMAL_SCAN_REQ) {
++        wpa_dbg(wpa_s, MSG_DEBUG, "Disconnected - do not scan");
++        wpa_supplicant_set_state(wpa_s, WPA_DISCONNECTED);
++        return;
++    }
+ 
+ 	if (!wpa_supplicant_enabled_networks(wpa_s) &&
+ 	    wpa_s->scan_req == NORMAL_SCAN_REQ) {
+diff -urNB -X ./diff.exclude a/wpa_supplicant/scan.h b/wpa_supplicant/scan.h
+--- a/wpa_supplicant/scan.h	2013-01-12 21:12:53.000000000 +0530
++++ b/wpa_supplicant/scan.h	2016-01-27 13:31:15.391943153 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * WPA Supplicant - Scanning
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2003-2010, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -32,5 +37,6 @@
+ 					     u32 vendor_type);
+ int wpa_supplicant_filter_bssid_match(struct wpa_supplicant *wpa_s,
+ 				      const u8 *bssid);
++int wpas_wps_in_use_get(struct wpa_supplicant *wpa_s);
+ 
+ #endif /* SCAN_H */
+diff -urNB -X ./diff.exclude a/wpa_supplicant/sme.c b/wpa_supplicant/sme.c
+--- a/wpa_supplicant/sme.c	2013-01-12 21:12:53.000000000 +0530
++++ b/wpa_supplicant/sme.c	2016-01-27 13:31:15.391943153 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * wpa_supplicant - SME
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2009-2010, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -211,7 +216,11 @@
+ #ifdef CONFIG_WPS
+ 	} else if (ssid->key_mgmt & WPA_KEY_MGMT_WPS) {
+ 		struct wpabuf *wps_ie;
+-		wps_ie = wps_build_assoc_req_ie(wpas_wps_get_req_type(ssid));
++		int wps = 0;
++		enum wps_request_type req_type = WPS_REQ_ENROLLEE_INFO;
++		wps = wpas_wps_in_use(wpa_s, &req_type);
++		wps_ie = wps_build_assoc_req_ie(wps == 2 ? DEV_PW_PUSHBUTTON :\
++				DEV_PW_DEFAULT, &req_type);
+ 		if (wps_ie && wpabuf_len(wps_ie) <=
+ 		    sizeof(wpa_s->sme.assoc_req_ie)) {
+ 			wpa_s->sme.assoc_req_ie_len = wpabuf_len(wps_ie);
+Binary files a/wpa_supplicant/wpa_cli and b/wpa_supplicant/wpa_cli differ
+diff -urNB -X ./diff.exclude a/wpa_supplicant/wpa_cli.c b/wpa_supplicant/wpa_cli.c
+--- a/wpa_supplicant/wpa_cli.c	2013-01-12 21:12:53.000000000 +0530
++++ b/wpa_supplicant/wpa_cli.c	2016-01-27 14:05:19.457222354 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * WPA Supplicant - command line interface for wpa_supplicant daemon
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2004-2012, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -1666,6 +1671,34 @@
+ 	return wpa_cli_cmd(ctrl, "ROAM", 1, argc, argv);
+ }
+ 
++#ifdef CONFIG_CSR_SHIM_CTRL
++
++static int wpa_cli_cmd_p2p_start(struct wpa_ctrl *ctrl, int argc, char *argv[])
++{
++	return wpa_cli_cmd(ctrl, "P2P_START", 0, argc, argv);
++}
++
++static int wpa_cli_cmd_p2p_stop(struct wpa_ctrl *ctrl, int argc, char *argv[])
++{
++	return wpa_ctrl_command(ctrl, "P2P_STOP");
++}
++
++static int wpa_cli_cmd_p2p_reenter(struct wpa_ctrl *ctrl, int argc,char *argv[])
++{
++	return wpa_ctrl_command(ctrl, "P2P_REENTER");
++}
++
++static int wpa_cli_cmd_p2p_leave(struct wpa_ctrl *ctrl, int argc, char *argv[])
++{
++	return wpa_ctrl_command(ctrl, "P2P_LEAVE");
++}
++
++static int wpa_cli_cmd_p2p_blacklist(struct wpa_ctrl *ctrl, int argc, char *argv[])
++{
++	return wpa_cli_cmd(ctrl, "P2P_BLACKLIST", 0, argc, argv);
++}
++
++#endif /* CONFIG_CSR_SHIM_CTRL */
+ 
+ #ifdef CONFIG_P2P
+ 
+@@ -1703,6 +1736,11 @@
+ 	return res;
+ }
+ 
++static int wpa_cli_cmd_p2p_stop_listen(struct wpa_ctrl *ctrl, int argc,
++				     char *argv[])
++{
++	return wpa_ctrl_command(ctrl, "P2P_STOP_LISTEN");
++}
+ 
+ static int wpa_cli_cmd_p2p_stop_find(struct wpa_ctrl *ctrl, int argc,
+ 				     char *argv[])
+@@ -2104,6 +2142,59 @@
+ }
+ #endif /* CONFIG_WIFI_DISPLAY */
+ 
++static int wpa_cli_cmd_ml_subelem_set(struct wpa_ctrl *ctrl, int argc,
++				       char *argv[])
++{
++	char cmd[100];
++	int res;
++
++	if (argc != 1 && argc != 2) {
++		printf("Invalid ML_SUBELEM_SET command: needs one or two "
++		       "arguments (subelem, hexdump)\n");
++		return -1;
++	}
++
++	res = os_snprintf(cmd, sizeof(cmd), "ML_SUBELEM_SET %s %s",
++			  argv[0], argc > 1 ? argv[1] : "");
++	if (res < 0 || (size_t) res >= sizeof(cmd))
++		return -1;
++	cmd[sizeof(cmd) - 1] = '\0';
++	return wpa_ctrl_command(ctrl, cmd);
++}
++
++static int wpa_cli_cmd_ml_subelem_get(struct wpa_ctrl *ctrl, int argc,
++				       char *argv[])
++{
++	char cmd[100];
++	int res;
++
++	if (argc != 1) {
++		printf("Invalid ML_SUBELEM_GET command: needs one "
++		       "argument (subelem)\n");
++		return -1;
++	}
++
++	res = os_snprintf(cmd, sizeof(cmd), "ML_SUBELEM_GET %s",
++			  argv[0]);
++	if (res < 0 || (size_t) res >= sizeof(cmd))
++		return -1;
++	cmd[sizeof(cmd) - 1] = '\0';
++	return wpa_ctrl_command(ctrl, cmd);
++}
++
++#ifdef CONFIG_CSR_SHIM_DFS
++static int wpa_cli_cmd_clear_nol(struct wpa_ctrl *ctrl, int argc,
++				       char *argv[])
++{
++	return wpa_ctrl_command(ctrl, "CLEAR_NOL");
++}
++
++static int wpa_cli_cmd_get_channel_list(struct wpa_ctrl *ctrl, int argc,
++				       char *argv[])
++{
++	return wpa_ctrl_command(ctrl, "GET_CHANNEL_LIST");
++}
++#endif
+ 
+ #ifdef CONFIG_INTERWORKING
+ static int wpa_cli_cmd_fetch_anqp(struct wpa_ctrl *ctrl, int argc,
+@@ -2558,6 +2649,31 @@
+ 	{ "roam", wpa_cli_cmd_roam, wpa_cli_complete_bss,
+ 	  cli_cmd_flag_none,
+ 	  "<addr> = roam to the specified BSS" },
++#ifdef CONFIG_CSR_SHIM_CTRL
++	{ "p2p_start", wpa_cli_cmd_p2p_start, NULL,
++	  cli_cmd_flag_none,
++	  "Start P2P mode command processing" },
++	{ "p2p_stop", wpa_cli_cmd_p2p_stop, NULL,
++	  cli_cmd_flag_none,
++	  "Stop P2P mode command processing" },
++	{ "p2p_reenter", wpa_cli_cmd_p2p_reenter, NULL,
++	  cli_cmd_flag_none,
++	  "Reenter P2P mode after previously leaving it" },
++	{ "p2p_leave", wpa_cli_cmd_p2p_leave, NULL,
++	  cli_cmd_flag_none,
++	  "Leave P2P mode with p2p state unchanged" },
++	{ "p2p_blacklist", wpa_cli_cmd_p2p_blacklist, NULL,
++	  cli_cmd_flag_none,
++	  "Blackist devices" },
++#ifdef CONFIG_CSR_SHIM_DFS
++	{ "clear_nol", wpa_cli_cmd_clear_nol, NULL,
++	  cli_cmd_flag_none,
++	  "= clear non-occupancy list" },
++	{ "get_channel_list", wpa_cli_cmd_get_channel_list, NULL,
++	  cli_cmd_flag_none,
++	  "= get supported channel list" },
++#endif
++#endif /* CONFIG_CSR_SHIM_CTRL */
+ #ifdef CONFIG_P2P
+ 	{ "p2p_find", wpa_cli_cmd_p2p_find, wpa_cli_complete_p2p_find,
+ 	  cli_cmd_flag_none,
+@@ -2569,6 +2685,8 @@
+ 	  "<addr> <\"pbc\"|PIN> [ht40] = connect to a P2P Device" },
+ 	{ "p2p_listen", wpa_cli_cmd_p2p_listen, NULL, cli_cmd_flag_none,
+ 	  "[timeout] = listen for P2P Devices for up-to timeout seconds" },
++	{ "p2p_stop_listen", wpa_cli_cmd_p2p_stop_listen, NULL, cli_cmd_flag_none,
++	  "= stop listening to P2P Devices" },
+ 	{ "p2p_group_remove", wpa_cli_cmd_p2p_group_remove,
+ 	  wpa_cli_complete_p2p_group_remove, cli_cmd_flag_none,
+ 	  "<ifname> = remove P2P group interface (terminate group if GO)" },
+@@ -2643,6 +2761,12 @@
+ 	  cli_cmd_flag_none,
+ 	  "<subelem> = get Wi-Fi Display subelement" },
+ #endif /* CONFIG_WIFI_DISPLAY */
++	{ "ml_subelem_set", wpa_cli_cmd_ml_subelem_set, NULL,
++	  cli_cmd_flag_none,
++	  "<subelem> [contents] = set Wi-Fi Display subelement" },
++	{ "ml_subelem_get", wpa_cli_cmd_ml_subelem_get, NULL,
++	  cli_cmd_flag_none,
++	  "<subelem> = get Wi-Fi Display subelement" },
+ #ifdef CONFIG_INTERWORKING
+ 	{ "fetch_anqp", wpa_cli_cmd_fetch_anqp, NULL, cli_cmd_flag_none,
+ 	  "= fetch ANQP information for all APs" },
+Binary files a/wpa_supplicant/wpa_passphrase and b/wpa_supplicant/wpa_passphrase differ
+Binary files a/wpa_supplicant/wpa_supplicant and b/wpa_supplicant/wpa_supplicant differ
+diff -urNB -X ./diff.exclude a/wpa_supplicant/wpa_supplicant.c b/wpa_supplicant/wpa_supplicant.c
+--- a/wpa_supplicant/wpa_supplicant.c	2013-01-12 21:12:53.000000000 +0530
++++ b/wpa_supplicant/wpa_supplicant.c	2016-01-27 13:31:15.395943247 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * WPA Supplicant
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2003-2012, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -450,6 +455,10 @@
+ #endif /* CONFIG_AP */
+ 
+ #ifdef CONFIG_P2P
++#ifdef CONFIG_CSR_SHIM_CTRL
++	csr_shim_ctrl_iface_deinit(wpa_s->global->csr_shim_ctrl_iface);
++	wpa_s->global->csr_shim_ctrl_iface = NULL;
++#endif
+ 	wpas_p2p_deinit(wpa_s);
+ #endif /* CONFIG_P2P */
+ 
+@@ -1425,7 +1434,11 @@
+ #ifdef CONFIG_WPS
+ 	} else if (ssid->key_mgmt & WPA_KEY_MGMT_WPS) {
+ 		struct wpabuf *wps_ie;
+-		wps_ie = wps_build_assoc_req_ie(wpas_wps_get_req_type(ssid));
++		int wps = 0;
++		enum wps_request_type req_type = WPS_REQ_ENROLLEE_INFO;
++		wps = wpas_wps_in_use_get(wpa_s);
++		wps_ie = wps_build_assoc_req_ie(wps == 2 ? DEV_PW_PUSHBUTTON :
++						DEV_PW_DEFAULT, req_type);
+ 		if (wps_ie && wpabuf_len(wps_ie) <= sizeof(wpa_ie)) {
+ 			wpa_ie_len = wpabuf_len(wps_ie);
+ 			os_memcpy(wpa_ie, wpabuf_head(wps_ie), wpa_ie_len);
+@@ -1664,10 +1677,10 @@
+ 		/* Timeout for IEEE 802.11 authentication and association */
+ 		int timeout = 60;
+ 
+-		if (assoc_failed) {
+-			/* give IBSS a bit more time */
+-			timeout = ssid->mode == WPAS_MODE_IBSS ? 10 : 5;
+-		} else if (wpa_s->conf->ap_scan == 1) {
++        if (assoc_failed) {
++            /* give IBSS a bit more time */
++            timeout = ssid->mode == WPAS_MODE_IBSS ? 10 : 5;
++        } else if (wpa_s->conf->ap_scan == 1) {
+ 			/* give IBSS a bit more time */
+ 			timeout = ssid->mode == WPAS_MODE_IBSS ? 20 : 10;
+ 		}
+@@ -3233,6 +3246,11 @@
+ 	if (params->ctrl_interface)
+ 		global->params.ctrl_interface =
+ 			os_strdup(params->ctrl_interface);
++#ifdef CONFIG_CSR_SHIM_CTRL
++	if (params->csr_shim_ctrl_interface)
++		global->params.csr_shim_ctrl_interface =
++			os_strdup(params->csr_shim_ctrl_interface);
++#endif
+ 	if (params->override_driver)
+ 		global->params.override_driver =
+ 			os_strdup(params->override_driver);
+@@ -3262,6 +3280,14 @@
+ 		return NULL;
+ 	}
+ 
++#ifdef CONFIG_CSR_SHIM_CTRL
++	global->csr_shim_ctrl_iface = csr_shim_ctrl_iface_init(global);
++	if (global->csr_shim_ctrl_iface == NULL) {
++		wpa_supplicant_deinit(global);
++		return NULL;
++	}
++#endif
++
+ 	if (wpas_notify_supplicant_initialized(global)) {
+ 		wpa_supplicant_deinit(global);
+ 		return NULL;
+@@ -3352,6 +3378,11 @@
+ 	if (global->ctrl_iface)
+ 		wpa_supplicant_global_ctrl_iface_deinit(global->ctrl_iface);
+ 
++#ifdef CONFIG_CSR_SHIM_CTRL
++	if (global->csr_shim_ctrl_iface)
++		csr_shim_ctrl_iface_deinit(global->csr_shim_ctrl_iface);
++#endif
++
+ 	wpas_notify_supplicant_deinitialized(global);
+ 
+ 	eap_peer_unregister_methods();
+@@ -3375,6 +3406,9 @@
+ 		os_free(global->params.pid_file);
+ 	}
+ 	os_free(global->params.ctrl_interface);
++#ifdef CONFIG_CSR_SHIM_CTRL
++	os_free(global->params.csr_shim_ctrl_interface);
++#endif
+ 	os_free(global->params.override_driver);
+ 	os_free(global->params.override_ctrl_interface);
+ 
+diff -urNB -X ./diff.exclude a/wpa_supplicant/wpa_supplicant_i.h b/wpa_supplicant/wpa_supplicant_i.h
+--- a/wpa_supplicant/wpa_supplicant_i.h	2013-01-12 21:12:53.000000000 +0530
++++ b/wpa_supplicant/wpa_supplicant_i.h	2016-01-27 13:31:15.395943247 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * wpa_supplicant - Internal definitions
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2003-2012, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -13,6 +18,10 @@
+ #include "common/defs.h"
+ #include "config_ssid.h"
+ 
++#ifdef CONFIG_CSR_SHIM_CTRL
++#include "csr_shim_ctrl.h"
++#endif
++
+ extern const char *wpa_supplicant_version;
+ extern const char *wpa_supplicant_license;
+ #ifndef CONFIG_NO_STDOUT_DEBUG
+@@ -146,6 +155,13 @@
+ 	char *ctrl_interface;
+ 
+ 	/**
++	 * csr_shim_ctrl_interface - Global CSR SHIM ctrl_iface path/parameter
++	 */
++#ifdef CONFIG_CSR_SHIM_CTRL
++	char *csr_shim_ctrl_interface;
++#endif
++
++	/**
+ 	 * dbus_ctrl_interface - Enable the DBus control interface
+ 	 */
+ 	int dbus_ctrl_interface;
+@@ -220,6 +236,9 @@
+ 	struct wpa_supplicant *ifaces;
+ 	struct wpa_params params;
+ 	struct ctrl_iface_global_priv *ctrl_iface;
++#ifdef CONFIG_CSR_SHIM_CTRL
++	struct csr_shim_ctrl_iface *csr_shim_ctrl_iface;
++#endif
+ 	struct wpas_dbus_priv *dbus;
+ 	void **drv_priv;
+ 	size_t drv_count;
+diff -urNB -X ./diff.exclude a/wpa_supplicant/wps_supplicant.c b/wpa_supplicant/wps_supplicant.c
+--- a/wpa_supplicant/wps_supplicant.c	2013-01-12 21:12:53.000000000 +0530
++++ b/wpa_supplicant/wps_supplicant.c	2016-01-27 13:31:15.395943247 +0530
+@@ -1,5 +1,10 @@
+ /*
+  * wpa_supplicant / WPS integration
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2008-2012, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -1116,7 +1121,7 @@
+ }
+ 
+ 
+-static u16 wps_fix_config_methods(u16 config_methods)
++u16 wps_fix_config_methods(u16 config_methods)
+ {
+ #ifdef CONFIG_WPS2
+ 	if ((config_methods &
+@@ -1241,7 +1246,7 @@
+ 		 * Default to claiming support for both bands if the driver
+ 		 * does not provide support for fetching supported bands.
+ 		 */
+-		wps->dev.rf_bands = WPS_RF_24GHZ | WPS_RF_50GHZ;
++		wps->dev.rf_bands = csr_shim_get_rf_bands(wpa_s->conf->rf_bands);
+ 	}
+ 	os_memcpy(wps->dev.mac_addr, wpa_s->own_addr, ETH_ALEN);
+ 	wpas_wps_set_uuid(wpa_s, wps);

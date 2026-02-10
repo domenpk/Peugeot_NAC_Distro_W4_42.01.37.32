@@ -1,0 +1,36 @@
+commit e06ba3135c2f95ea5fac726e60d8deee97aed359
+Author: Brian Pomerantz <brian_pomerantz@mentor.com>
+Date:   Mon Nov 14 21:08:59 2016 -0800
+
+    Build fix
+    
+    Source: Mentor Graphics Corporation
+    MR: COM-3976
+    Type: Defect Fix
+    Disposition: Local
+    Description:
+    
+    The build was failing in the ubuntu chroot on the build server because
+    types.h and stat.h were not being included, removing the condition
+    inclusion of these files, they will always be there in our
+    environments.
+    
+    Signed-off-by: Brian Pomerantz <brian_pomerantz@mentor.com>
+
+diff --git a/util/subst.c b/util/subst.c
+index e745d86..70dc0bc 100644
+--- a/util/subst.c
++++ b/util/subst.c
+@@ -19,12 +19,8 @@
+ #ifdef HAVE_SYS_TIME_H
+ #include <sys/time.h>
+ #endif
+-#ifdef HAVE_SYS_TYPES_H
+ #include <sys/types.h>
+-#endif
+-#ifdef HAVE_SYS_STAT_H
+ #include <sys/stat.h>
+-#endif
+ #include <fcntl.h>
+ #include <time.h>
+ #include <utime.h>

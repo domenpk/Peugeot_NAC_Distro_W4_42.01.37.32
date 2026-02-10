@@ -1,0 +1,283 @@
+<!--
+*
+* Copyright (C) 2015 Continental Automotive Systems, Inc.
+*
+* Author: Jean-Pierre.Bogler@continental-corporation.com
+*
+* Describes the "Shutdown" interface of the NodeStateManager
+*
+* This Source Code Form is subject to the terms of the Mozilla Public
+* License, v. 2.0. If a copy of the MPL was not distributed with this
+* file, You can obtain one at http://mozilla.org/MPL/2.0/.
+*
+* Date          Author             Reason
+* 18th Jan 2015 Jean-Pierre Bogler Initial creation
+*
+-->
+
+<node>
+  <interface name="org.genivi.NodeStateManager.Shutdown">
+    <annotation name="org.gtk.GDBus.DocString.Short" 
+      value="Shutdown handling of the NodeStateManager."
+    />
+    <annotation name="org.gtk.GDBus.Since" value="2.1.0"/>
+    <annotation name="org.gtk.GDBus.DocString" value="
+      &lt;para&gt;
+      This interface has evolved from the previous implementation of the NSM.
+      The methods defined here replace the following deprecated methods from
+      the &quot;org.genivi.NodeStateManager.Consumer&quot; interface:
+      &lt;itemizedlist&gt;
+      &lt;listitem&gt;RegisterShutdownClient&lt;/listitem&gt;
+	  &lt;listitem&gt;UnRegisterShutdownClient&lt;/listitem&gt;
+	  &lt;listitem&gt;LifecycleRequestComplete&lt;/listitem&gt;
+	  &lt;/itemizedlist&gt;
+	  New implementations of shutdown clients shall only use the methods
+	  defined in this interface.
+	  &lt;/para&gt;"
+	/>
+
+    <method name="RegisterShutdownClient">
+
+	  <annotation name="org.gtk.GDBus.DocString" value="
+	    &lt;para&gt;
+	    The method is used to register a shutdown client. Depending on the 
+	    group and shutdown mode, the NSM will send a dbus signal when the 
+	    client should shut down or run up. If the client receives the signal, 
+	    it should get ready for power-off (e. g. close file handles, in case 
+	    of a shutdown) or continue working on a run up.
+	    &lt;/para&gt;"
+	  />
+
+      <arg name="GroupName" direction="in" type="s">
+        <annotation name="org.gtk.GDBus.DocString" value="
+          &lt;para&gt;
+          The name of the group that the shutdown client shall belong to, as 
+          defined in the config file nsm-shutdown-groups.conf. 
+          Note that the &quot;default&quot; value is reserved. If used, 
+          the method will fail with ErrorCode set to NsmErrorStatus_Parameter 
+          and the ClientId set to an empty string.
+          &lt;/para&gt;"
+        />
+      </arg>
+
+      <arg name="ShutdownMode" direction="in"  type="u">
+        <annotation name="org.gtk.GDBus.DocString" value="
+          &lt;para&gt;
+          A bit mask defining the shutdown modes for which the client wants to
+          be informed, e. g. NSM_SHUTDOWNTYPE_NORMAL or NSM_SHUTDOWNTYPE_FAST 
+          (or a combination of them). Independent from the registered shutdown 
+          mode, there will always be a signal send for a shut down client, if 
+          it should run up again.
+          &lt;/para&gt;"
+        />
+      </arg>
+
+      <arg name="TimeoutMs" direction="in" type="u">
+        <annotation name="org.gtk.GDBus.DocString" value="
+          &lt;para&gt;
+          The time in [ms] that the NodeStateManager waits for a client to 
+          confirm a shutdown request. In case the client does not call 
+          &quot;LifecycleRequestComplete&quot; within the given time, the NSM 
+          assumes that the client failed and proceeds with the next client.
+          &lt;/para&gt;"
+        />
+      </arg>
+
+      <arg name="ClientId" direction="out" type="s">
+        <annotation name="org.gtk.GDBus.DocString" value="
+          &lt;para&gt;
+          The client will obtain a unique &quot;ClientId&quot; from the call to 
+          &quot;RegisterLifecycleClient&quot;, which is a string that has to be 
+          used to register for the dbus signal &quot;LifecycleRequest&quot;.
+          The &quot;ClientId&quot; string has a special path-like format, that 
+          is created from the groupname and a numeric handle for the client (e. 
+          g. &quot;/persistence/0x12345678&quot;). A client that registered for 
+          the &quot;LifecycleRequest&quot; signal with the &quot;ClientId&quot; 
+          as first parameter will be called by the dbus in multiple cases (see 
+          arg0path handling in dbus specification). 
+          When the &quot;ClientId&quot; string of the signal is:
+          &lt;itemizedlist&gt; 
+            &lt;listitem&gt;
+            &quot;/groupname/:&quot; The client is called because there was 
+            broadcast to the entire group (parallel shutdown).
+            &lt;/listitem&gt;
+
+		    &lt;listitem&gt;
+            &quot;/groupname/handle&quot;: The request is specific to this 
+            client (sequential shutdown).
+            &lt;/listitem&gt;
+          &lt;/itemizedlist&gt;
+          There is also the possibility to call all clients in all groups by 
+          sending &quot;/&quot;, but this will not be used.
+          &lt;/para&gt;
+          
+          &lt;para&gt;
+          A listener for the Lifecycle signal using the ClientId might be 
+          installed in the following way:
+          &lt;/para&gt;
+          
+          &lt;programlisting&gt;&lt;![CDATA[
+          (void) nsm_register_shutdown_client_sync(..., &amp;client_id, ...);
+          ]]&gt;&lt;/programlisting&gt;
+
+          &lt;programlisting&gt;&lt;![CDATA[
+          g_dbus_connection_signal_subscribe(..., client_id, ..., G_DBUS_SIGNAL_FLAGS_MATCH_ARG0_PATH, ...);
+          ]]&gt;&lt;/programlisting&gt;"
+        />
+      </arg>
+
+      <arg name="ErrorCode" direction="out" type="i">
+        <annotation name="org.gtk.GDBus.DocString" value="
+          &lt;para&gt;
+          This is the status of the call. The valid responses are 
+          &lt;itemizedlist&gt;
+            &lt;listitem&gt; 
+            NsmErrorStatus_Ok: The client registered sucessfully.
+            &lt;/listitem&gt;
+            &lt;listitem&gt; 
+            NsmErrorStatus_Parameter: Client not registered. 
+            There was an invalid paramter.
+            &lt;/listitem&gt;
+          &lt;/itemizedlist&gt;
+          &lt;/para&gt;"
+        />
+      </arg>
+    </method>
+
+    <signal name="LifecycleRequest">
+        <annotation name="org.gtk.GDBus.DocString" value="
+          &lt;para&gt;
+          This signal is sent on dbus when a Lifecycle request is ongoing. 
+          There will be at least one signal for every active shutdown group. 
+          In case the clients in a group need to be shut down sequentially 
+          (configured in nsm-shutdown-groups.conf), there will be a signal 
+          for every registered client. 
+          The first paramter &quot;ClientId&quot; shall be used by the clients 
+          to only have a dbus match for their specific signal. The 
+          &quot;ClientId&quot; returned by &quot;RegisterShutdownClient&quot; 
+          should be used to register for this signal. For details, please refer 
+          to the decription of &quot;RegisterShutdownClient&quot;.
+          &lt;/para&gt;"
+        />
+
+      <arg name="ClientPath" type="s">
+        <annotation name="org.gtk.GDBus.DocString" value="
+          &lt;para&gt;
+          A path-like string identifier that is used by the client to filter 
+          for its particular signal. The &quot;ClientPath&quot; at least 
+          contains the group name (e. g. &quot;/persistence/&quot;) if an 
+          entire group is triggered by one signal (parallel shutdown). In case 
+          the signal is only for a specific client (sequential shutdown), the 
+          &quot;ClientPath&quot; is a combination of the group name and a 
+          unique handle (e. g. &quot;/persistence/0x12345678&quot;).
+          &lt;/para&gt;"
+        />
+      </arg>
+
+      <arg name="ShutdownMode" type="u">
+        <annotation name="org.gtk.GDBus.DocString" value="
+          &lt;para&gt;
+	      The type of the life cycle request. Can be NSM_SHUTDOWNTYPE_RUNUP, 
+	      NSM_SHUTDOWNTYPE_NORMAL or NSM_SHUTDOWNTYPE_FAST.
+	      &lt;/para&gt;"
+	    />
+      </arg>
+    </signal>
+
+    <method name="LifecycleRequestComplete">
+      <annotation name="org.gtk.GDBus.DocString" value="
+        &lt;para&gt;
+        The function has to be called by a shutdown client to confirm the 
+        reception of the &quot;LifecycleRequest&quot; signal and provide 
+        a status for the processed request.
+	    &lt;/para&gt;"
+	  />
+
+      <arg name="ClientId"  direction="in" type="s">
+        <annotation name="org.gtk.GDBus.DocString" value="
+          &lt;para&gt;
+          The identifier for the client that was returned by 
+          RegisterShutdownClient.
+          &lt;/para&gt;"
+        />
+      </arg>
+
+      <arg name="Status"    direction="in" type="i">
+        <annotation name="org.gtk.GDBus.DocString" value="
+	      &lt;para&gt;
+          The result of processing the &quot;LifecycleRequest&quot; signal:
+          &lt;itemizedlist&gt;
+            &lt;listitem&gt;
+            NsmErrorStatus_Ok: Request successfully processed.
+            &lt;/listitem&gt;
+            &lt;listitem&gt; 
+            NsmErrorStatus_Error: An error occured while processing the 
+            &quot;LifecycleRequest&quot;.
+            &lt;/listitem&gt;
+          &lt;/itemizedlist&gt;
+          &lt;/para&gt;"
+        />
+      </arg>
+
+      <arg name="ErrorCode" direction="out" type="i">
+        <annotation name="org.gtk.GDBus.DocString" value="
+          &lt;para&gt;
+          This is the status of the call. The valid responses are 
+          &lt;itemizedlist&gt;
+            &lt;listitem&gt; 
+            NsmErrorStatus_Ok: Client status successfully processed.
+            &lt;/listitem&gt;
+            &lt;listitem&gt; 
+            NsmErrorStatus_InvalidParameter: Unknown ClientId or Status.
+            &lt;/listitem&gt;
+          &lt;/itemizedlist&gt;
+          &lt;/para&gt;"
+        />
+      </arg>
+    </method>
+
+    <method name="UnRegisterShutdownClient">
+      <annotation name="org.gtk.GDBus.DocString" value="
+        &lt;para&gt;
+        The method is used by other applications to unregister themselves as a 
+        shutdown client.
+        &lt;/para&gt;"
+      />
+
+      <arg name="ClientId" direction="in"  type="s">
+        <annotation name="org.gtk.GDBus.DocString" value="
+          &lt;para&gt;
+          The unique ID for the client that was returned by 
+          &quot;RegisterShutdownClient.&quot;
+	      &lt;/para&gt;"
+	    />
+      </arg>
+
+      <arg name="ShutdownMode" direction="in"  type="u">
+        <annotation name="org.gtk.GDBus.DocString" value="
+          &lt;para&gt;
+          The modes for which the client wants to unregister. 
+          NSM_SHUTDOWNTYPE_NONE can be used to unregister from all modes 
+          (unregister the client).
+          &lt;/para&gt;"
+        />
+      </arg>
+
+      <arg name="ErrorCode" direction="out" type="i">
+        <annotation name="org.gtk.GDBus.DocString" value="
+          &lt;para&gt;
+          This is the status of the call. The valid responses are 
+          &lt;itemizedlist&gt;
+            &lt;listitem&gt; 
+            NsmErrorStatus_Ok: The client unregistered sucessfully.
+            &lt;/listitem&gt;
+            &lt;listitem&gt; 
+            NsmErrorStatus_InvalidParameter: Unknown ClientId.
+            &lt;/listitem&gt;
+          &lt;/itemizedlist&gt;
+          &lt;/para&gt;"
+        />
+      </arg>
+    </method>
+  </interface>
+</node>

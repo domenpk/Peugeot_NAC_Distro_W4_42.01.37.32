@@ -1,0 +1,328 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Tests for target startup monitoring</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.76.1">
+<link rel="home" href="index.html" title="GENIVI Node Startup Controller Reference Manual">
+<link rel="up" href="testing.html" title="Part III. Testing">
+<link rel="prev" href="test-legacy-app-handling.html" title="Tests for legacy application handling">
+<link rel="next" href="public-api.html" title="Part IV. Public API">
+<meta name="generator" content="GTK-Doc V1.18 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2"><tr valign="middle">
+<td><a accesskey="p" href="test-legacy-app-handling.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="testing.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GENIVI Node Startup Controller Reference Manual</th>
+<td><a accesskey="n" href="public-api.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr></table>
+<div class="refentry">
+<a name="test-target-startup-monitoring"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle">Tests for target startup monitoring</span></h2>
+<p>Tests for target startup monitoring — 
+      How to verify that the target startup monitoring functionality of the
+      NSC correctly identifies targets have started, and sets the node state
+      accordingly via the NSM.
+    </p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsect1">
+<a name="id542374"></a><h2>Test environment and setup</h2>
+<div class="refsect2">
+<a name="id516141"></a><h3>Target units</h3>
+<p>
+        This testing requires the existence of focussed.target, unfocussed.target and
+        lazy.target units.
+
+        If they do not exist, they can be created by executing the following:
+        </p>
+<pre class="programlisting">cp /lib/systemd/system/{graphical,focussed}.target
+cp /lib/systemd/system/{graphical,unfocussed}.target
+cp /lib/systemd/system/{graphical,lazy}.target</pre>
+<p>
+      </p>
+</div>
+</div>
+<div class="refsect1">
+<a name="id533303"></a><h2>Test cases</h2>
+<div class="note" style="margin-left: 0.5in; margin-right: 0.5in;">
+<h3 class="title">Note</h3>
+      The node state is defined by the <a class="link" href="node-startup-controller-nsm-enum-types.html#NSMNodeState" title="enum NSMNodeState">NSMNodeState</a>
+      enumeration. When the node state is set, the DLT log refers to it by its number.
+    </div>
+<p>
+      The following test cases for Target Startup Monitoring are described in this document:
+      </p>
+<div class="itemizedlist"><ul class="itemizedlist" type="disc">
+<li class="listitem"><p><a class="xref" href="test-target-startup-monitoring.html#test-tsm-start-nsc" title="1. Node state is set to BASE_RUNNING after Node Startup Controller is started">1. Node state is set to BASE_RUNNING after Node Startup Controller is started</a></p></li>
+<li class="listitem"><p><a class="xref" href="test-target-startup-monitoring.html#test-tsm-start-focussed" title="2. Node state is set to LUC_RUNNING after focussed.target is started">2. Node state is set to LUC_RUNNING after focussed.target is started</a></p></li>
+<li class="listitem"><p><a class="xref" href="test-target-startup-monitoring.html#test-tsm-start-unfocussed" title="3. Node state is set to FULLY_RUNNING after unfocussed.target is started">3. Node state is set to FULLY_RUNNING after unfocussed.target is started</a></p></li>
+<li class="listitem"><p><a class="xref" href="test-target-startup-monitoring.html#test-tsm-start-lazy" title="4. Node state is set to FULLY_OPERATIONAL after lazy.target is started">4. Node state is set to FULLY_OPERATIONAL after lazy.target is started</a></p></li>
+<li class="listitem"><p><a class="xref" href="test-target-startup-monitoring.html#test-tsm-stop" title="5. Stopping a target unit will not try to change the node state">5. Stopping a target unit will not try to change the node state</a></p></li>
+</ul></div>
+<p>
+    </p>
+</div>
+<div class="refsect1">
+<a name="test-tsm-start-nsc"></a><h2>1. Node state is set to BASE_RUNNING after Node Startup Controller is started</h2>
+<div class="refsect2">
+<a name="id525219"></a><h3>Description</h3>
+<p>
+        Starts the NSM dummy and the Node Startup Controller and verifies that it attempts
+        to set the node state.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id525231"></a><h3>Test commands</h3>
+<pre class="programlisting">systemctl start nsm-dummy.service
+systemctl start node-startup-controller.service</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id525244"></a><h3>Desired behaviour and output</h3>
+<p>
+        The DLT log should now contain the following log messages:
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody><tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Node state 2 applied: yes]</td>
+</tr></tbody>
+</table></div>
+</div>
+</div>
+<div class="refsect1">
+<a name="test-tsm-start-focussed"></a><h2>2. Node state is set to LUC_RUNNING after focussed.target is started</h2>
+<div class="refsect2">
+<a name="id532323"></a><h3>Description</h3>
+<p>
+        Starts the focussed.target systemd unit and verifies that it attempts to set the
+        node state.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id532335"></a><h3>Test commands</h3>
+<pre class="programlisting">systemctl start focussed.target
+systemctl start focussed.target</pre>
+</div>
+<div class="note" style="margin-left: 0.5in; margin-right: 0.5in;">
+<h3 class="title">Note</h3>
+<code class="literal">systemctl start focussed.target</code> is called twice because the NSM
+      dummy rejects every other call to set the node state.
+    </div>
+<hr>
+<div class="refsect2">
+<a name="id515511"></a><h3>Desired behaviour and output</h3>
+<p>
+        The DLT log should now contain the following log messages:
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody><tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Node state 3 applied: yes]</td>
+</tr></tbody>
+</table></div>
+</div>
+</div>
+<div class="refsect1">
+<a name="test-tsm-start-unfocussed"></a><h2>3. Node state is set to FULLY_RUNNING after unfocussed.target is started</h2>
+<div class="refsect2">
+<a name="id534965"></a><h3>Description</h3>
+<p>
+        Starts the unfocussed.target systemd unit and verifies that it attempts to set the
+        node state.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id534977"></a><h3>Test commands</h3>
+<pre class="programlisting">systemctl start unfocussed.target
+systemctl start unfocussed.target</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id534990"></a><h3>Desired Behaviour and output</h3>
+<p>
+        The DLT log should now contain the following log messages:
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody><tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Node state 4 applied: yes]</td>
+</tr></tbody>
+</table></div>
+</div>
+</div>
+<div class="refsect1">
+<a name="test-tsm-start-lazy"></a><h2>4. Node state is set to FULLY_OPERATIONAL after lazy.target is started</h2>
+<div class="refsect2">
+<a name="id535057"></a><h3>Description</h3>
+<p>
+        Starts the lazy.target systemd unit and verifies that it attempts to set the
+        node state.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id535069"></a><h3>Test commands</h3>
+<pre class="programlisting">systemctl start lazy.target
+systemctl start lazy.target</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id535082"></a><h3>Desired behaviour and output</h3>
+<p>
+        The DLT log should now contain the following log messages:
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody><tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Node state 5 applied: yes]</td>
+</tr></tbody>
+</table></div>
+</div>
+</div>
+<div class="refsect1">
+<a name="test-tsm-stop"></a><h2>5. Stopping a target unit will not try to change the node state</h2>
+<div class="refsect2">
+<a name="id547327"></a><h3>Description</h3>
+<p>
+        Stops a systemd unit and verifies that the Node Startup Controller doesn't try to
+        set the node state.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id547339"></a><h3>Test commands</h3>
+<pre class="programlisting">systemctl stop focussed.target</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id547352"></a><h3>Desired behaviour and output</h3>
+<p>
+        The DLT log should now contain the following log messages:
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Creating D-Bus proxy for unit "/org/freedesktop/systemd1/unit/focussed_2etarget"]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Active state of unit "focussed.target" changed to inactive]</td>
+</tr>
+</tbody>
+</table></div>
+<p>
+        The DLT log should <span class="emphasis"><em>not</em></span> contain the following log message:
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody><tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Node state 3 applied: yes]</td>
+</tr></tbody>
+</table></div>
+<p>
+        or
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody><tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Node state 3 applied: no]</td>
+</tr></tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.18</div>
+</body>
+</html>

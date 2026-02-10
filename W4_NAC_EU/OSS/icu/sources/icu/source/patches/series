@@ -1,0 +1,2 @@
+icu-pkgdata-large-cmd.patch -p1
+0001-MRNEVSgp-24958-icu-remove-compiler-options-nodefault.patch -p1

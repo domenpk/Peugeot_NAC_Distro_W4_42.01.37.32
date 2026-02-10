@@ -1,0 +1,39 @@
+From b308de9f44666b5edf336d78324ca66469093b27 Mon Sep 17 00:00:00 2001
+From: Omveer Chaudhary <Omveer_Chaudhary@mentor.com>
+Date: Mon, 20 Jan 2014 14:30:51 +0530
+Subject: [part of PATCH] CSP_WZ#6884: Changes to pulseaudio (socket activateable,
+ user/group related)
+
+Source: Mentor Graphics, Inc
+MR: COM-2861
+Type: Enhancement
+Disposition: Local
+Description:
+
+pulseaudio:
+sd_notify added to pulseaudio main.c
+Makefile.am changed to link with systemd-daemon
+
+Signed-off-by: Omveer Chaudhary <Omveer_Chaudhary@mentor.com>
+
+diff -Naur a/src/daemon/main.c b/src/daemon/main.c
+--- a/src/daemon/main.c	2014-01-09 12:44:36.076286000 +0530
++++ b/src/daemon/main.c	2014-01-09 12:59:53.725912000 +0530
+@@ -58,6 +58,8 @@
+ #include <dbus/dbus.h>
+ #endif
+ 
++#include <systemd/sd-daemon.h>
++
+ #include <pulse/client-conf.h>
+ #ifdef HAVE_X11
+ #include <pulse/client-conf-x11.h>
+@@ -1131,6 +1133,8 @@
+ 
+     pa_log_info(_("Daemon startup complete."));
+ 
++    sd_notify(0, "READY=1");
++
+     retval = 0;
+     if (pa_mainloop_run(mainloop, &retval) < 0)
+         goto finish;

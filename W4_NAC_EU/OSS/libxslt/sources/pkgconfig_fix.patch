@@ -1,0 +1,45 @@
+Source: openembedded
+MR: COM-3848
+Type: Defect Fix
+Disposition: Backported from https://github.com/openembedded/openembedded-core/commit/960ad0998a9edbefe57d08b6f587682f0dc9d768
+Description:
+
+Backported from the following openembedded commit
+
+	commit 960ad0998a9edbefe57d08b6f587682f0dc9d768
+	Author: Constantin Musca <constantinx.musca@intel.com>
+	Date:   Fri Nov 9 12:00:41 2012 +0200
+
+	    libxslt: upgrade to 1.1.27
+
+	    pkgconfig_fix.patch: adapted to the new version
+
+	    Signed-off-by: Constantin Musca <constantinx.musca@intel.com>
+	    Signed-off-by: Richard Purdie <richard.purdie@linuxfoundation.org>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+Upstream-Status: Inappropriate [configuration]
+
+Index: libxslt-1.1.27/libexslt.pc.in
+===================================================================
+--- libxslt-1.1.27.orig/libexslt.pc.in
++++ libxslt-1.1.27/libexslt.pc.in
+@@ -8,5 +8,5 @@ Name: libexslt
+ Version: @LIBEXSLT_VERSION@
+ Description: EXSLT Extension library
+ Requires: libxml-2.0
+-Libs: @EXSLT_LIBDIR@ @EXSLT_LIBS@
++Libs: -lexslt @EXSLT_LIBDIR@ @EXSLT_LIBS@
+ Cflags: @EXSLT_INCLUDEDIR@
+Index: libxslt-1.1.27/libxslt.pc.in
+===================================================================
+--- libxslt-1.1.27.orig/libxslt.pc.in
++++ libxslt-1.1.27/libxslt.pc.in
+@@ -8,5 +8,5 @@ Name: libxslt
+ Version: @VERSION@
+ Description: XSLT library version 2.
+ Requires: libxml-2.0
+-Libs: @XSLT_LIBDIR@ @XSLT_LIBS@ @EXTRA_LIBS@
++Libs: -lxslt @XSLT_LIBDIR@ @XSLT_LIBS@ @EXTRA_LIBS@
+ Cflags: @XSLT_INCLUDEDIR@

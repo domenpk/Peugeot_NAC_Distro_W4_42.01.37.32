@@ -1,0 +1,19 @@
+Copyright (c) 2017 Continental AG and subsidiaries
+
+Fix update of installation time
+
+diff -git original/opkg-0.2.4/libopkg/pkg.c opkg-0.2.4/libopkg/pkg.c
+--- original/opkg-0.2.4/libopkg/pkg.c	2014-11-14 16:47:32.000000000 +0200
++++ opkg-0.2.4/libopkg/pkg.c	2015-10-01 14:03:29.000000000 +0300
+@@ -400,6 +400,11 @@ pkg_merge(pkg_t *oldpkg, pkg_t *newpkg)
+ 	  newpkg->replaces = NULL;
+      }
+ 
++     /* AMC: fix for installed_time not logged for all packages from a repository */
++     /* always update the installed_time of the old package in case e.g. a force-reinstall option is used */
++     if (newpkg->installed_time)
++	  oldpkg->installed_time = newpkg->installed_time;
++     
+      if (!oldpkg->filename)
+ 	  oldpkg->filename = xstrdup(newpkg->filename);
+      if (!oldpkg->local_filename)

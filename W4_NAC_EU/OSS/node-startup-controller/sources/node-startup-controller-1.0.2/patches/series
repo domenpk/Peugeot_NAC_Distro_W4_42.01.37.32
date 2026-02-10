@@ -1,0 +1,13 @@
+remove_the_type_from_the_service_file.patch -p1
+0001_oip_dbus_policy.patch -p1
+0002_restore_type_add_luc_path.patch -p1
+0003_check_empty_luc_file.patch -p1
+0004_change_dbus_activation_file_exec_to_bin_false.patch -p1
+0005_remove_unregister_shutdown_consumer.patch -p1
+0006_before_oip_cpi_mandatory_target.patch -p1
+0007_add_recovery.patch -p1
+0008_check_null_lc_proxy.patch -p1
+0009_add_after_recovery.patch -p1
+0010-additional-timeout-for-nsm-registration.patch -p1
+0011-remove-incorrect-dbus-name-service-setting.patch -p1
+0012_remove_empty_groups_from_luc.patch -p1

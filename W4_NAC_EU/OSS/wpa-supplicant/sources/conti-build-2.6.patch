@@ -1,0 +1,91 @@
+########################################################################
+# Copyright (C) 2017 Continental Automotive Systems, Inc.
+#
+# Description:  Conti build
+#########################################################################
+--- a/wpa_supplicant/systemd/wpa_supplicant.service.in	2017-11-29 15:43:12.000000000 -0600
++++ b/wpa_supplicant/systemd/wpa_supplicant.service.in	2017-11-30 10:16:02.060327163 -0600
+@@ -2,12 +2,11 @@
+ Description=WPA supplicant
+ Before=network.target
+ Wants=network.target
++After=udev.service
+
+ [Service]
+ Type=dbus
+ BusName=@DBUS_INTERFACE@
+-ExecStart=@BINDIR@/wpa_supplicant -u
+-
+-[Install]
+-WantedBy=multi-user.target
+-Alias=dbus-@DBUS_INTERFACE@.service
++ExecStart=@BINDIR@/wpa_supplicant -u -dddt
++Restart=always
++# No installation, wpa_supplicant is started via dbus activation.
+--- a/wpa_supplicant/dbus/dbus-wpa_supplicant.conf	2017-11-29 15:43:12.000000000 -0600
++++ b/wpa_supplicant/dbus/dbus-wpa_supplicant.conf        2017-11-30 10:26:59.964000104 -0600
+@@ -2,7 +2,13 @@
+  "-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN"
+  "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+ <busconfig>
+-        <policy user="root">
++<!--
++ Some configuration allow the default context method_calls.
++ This way wpa_supplicant can start up when connman introspects wpa_supplicant.
++ When removed, this is not working anymore.
++ XXX: Needs to be fixed as this voids our security stuff
++-->
++        <policy user="conwf">
+                 <allow own="fi.epitest.hostap.WPASupplicant"/>
+
+                 <allow send_destination="fi.epitest.hostap.WPASupplicant"/>
+@@ -14,6 +20,18 @@
+                 <allow send_interface="fi.w1.wpa_supplicant1"/>
+                 <allow receive_sender="fi.w1.wpa_supplicant1" receive_type="signal"/>
+         </policy>
++        <policy group="conwf">
++                <allow send_destination="fi.epitest.hostap.WPASupplicant"/>
++                <allow send_interface="fi.epitest.hostap.WPASupplicant"/>
++
++                <allow send_destination="fi.w1.wpa_supplicant1"/>
++                <allow send_interface="fi.w1.wpa_supplicant1"/>
++                <allow receive_sender="fi.w1.wpa_supplicant1" receive_type="signal"/>
++        </policy>
++<!--
++Default wpa_supplicant set's below deny rules.
++Unclear why this is needed ony system bus (paranoid?)
++
+         <policy context="default">
+                 <deny own="fi.epitest.hostap.WPASupplicant"/>
+                 <deny send_destination="fi.epitest.hostap.WPASupplicant"/>
+@@ -22,4 +40,5 @@
+                 <deny send_interface="fi.w1.wpa_supplicant1"/>
+                 <deny receive_sender="fi.w1.wpa_supplicant1" receive_type="signal"/>
+         </policy>
++-->
+ </busconfig>
+--- /dev/null
++++ a/wpa_supplicant/systemd/restrict.conf	2017-01-26 13:42:54.000000000 -0600
+@@ -0,0 +1,4 @@
++[Service]
++User=conwf
++
++SupplementaryGroups=conwf
+--- a/wpa_supplicant/dbus/fi.epitest.hostap.WPASupplicant.service.in	2017-02-01 15:06:50.382559307 -0600
++++ b/wpa_supplicant/dbus/fi.epitest.hostap.WPASupplicant.service.in	2017-02-01 15:32:27.420439791 -0600
+@@ -1,5 +1,4 @@
+ [D-BUS Service]
+ Name=fi.epitest.hostap.WPASupplicant
+-Exec=@BINDIR@/wpa_supplicant -u
+-User=root
++Exec=/bin/false
+ SystemdService=wpa_supplicant.service
+--- a/wpa_supplicant/dbus/fi.w1.wpa_supplicant1.service.in	2013-01-12 09:42:53.000000000 -0600
++++ b/wpa_supplicant/dbus/fi.w1.wpa_supplicant1.service.in	2017-02-01 15:30:30.507139643 -0600
+@@ -1,5 +1,4 @@
+ [D-BUS Service]
+ Name=fi.w1.wpa_supplicant1
+-Exec=@BINDIR@/wpa_supplicant -u
+-User=root
++Exec=/bin/false
+ SystemdService=wpa_supplicant.service

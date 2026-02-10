@@ -1,0 +1,65 @@
+From 07064898c2386d3da74472bfd3e4f7353f6fca00 Mon Sep 17 00:00:00 2001
+From: Brian Pomerantz <brian_pomerantz@mentor.com>
+Date: Thu, 3 Mar 2016 20:00:10 -0800
+Subject: [PATCH] GVariant: add preconditions to ref. counting functions
+
+Source: upstream glib-2.0
+MR: COM-3814
+Type: Defect Fix
+Disposition: Backport from https://git.gnome.org/browse/glib/patch/?id=22da18fa706c685da015c9b9a786d810270b3a5f
+Description:
+
+These prevent GVariants from accidentally being brought back to life
+after being freed, and should make it easier to track down ref.
+counting issues.
+
+Closes: bgo#665184
+
+Signed-off-by: Brian Pomerantz <brian_pomerantz@mentor.com>
+---
+ glib/gvariant-core.c | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/glib/gvariant-core.c b/glib/gvariant-core.c
+index 01554a8..91284a4 100644
+--- a/glib/gvariant-core.c
++++ b/glib/gvariant-core.c
+@@ -615,6 +615,7 @@ void
+ g_variant_unref (GVariant *value)
+ {
+   g_return_if_fail (value != NULL);
++  g_return_if_fail (value->ref_count > 0);
+ 
+   if (g_atomic_int_dec_and_test (&value->ref_count))
+     {
+@@ -648,6 +649,9 @@ g_variant_unref (GVariant *value)
+ GVariant *
+ g_variant_ref (GVariant *value)
+ {
++  g_return_val_if_fail (value != NULL, NULL);
++  g_return_val_if_fail (value->ref_count > 0, NULL);
++
+   g_atomic_int_inc (&value->ref_count);
+ 
+   return value;
+@@ -686,6 +690,9 @@ g_variant_ref (GVariant *value)
+ GVariant *
+ g_variant_ref_sink (GVariant *value)
+ {
++  g_return_val_if_fail (value != NULL, NULL);
++  g_return_val_if_fail (value->ref_count > 0, NULL);
++
+   g_variant_lock (value);
+ 
+   if (~value->state & STATE_FLOATING)
+@@ -740,6 +747,7 @@ GVariant *
+ g_variant_take_ref (GVariant *value)
+ {
+   g_return_val_if_fail (value != NULL, NULL);
++  g_return_val_if_fail (value->ref_count > 0, NULL);
+ 
+   g_atomic_int_and (&value->state, ~STATE_FLOATING);
+ 
+-- 
+2.4.3
+

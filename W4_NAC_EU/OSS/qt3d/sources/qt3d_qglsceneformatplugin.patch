@@ -1,0 +1,11 @@
+diff -Naur orig/git/src/threed/scene/qglsceneformatplugin.h dest/git/src/threed/scene/qglsceneformatplugin.h
+--- qt3d/src/threed/scene/qglsceneformatplugin.h	2014-01-13 17:06:48.000000000 +0100
++++ qt3d/src/threed/scene/qglsceneformatplugin.h	2016-12-15 14:03:25.303970987 +0100
+@@ -47,6 +47,7 @@
+ #include <QtCore/qfactoryinterface.h>
+ #include <QtCore/qurl.h>
+ #include <QObject>
++#include <QIODevice>
+ 
+ QT_BEGIN_NAMESPACE
+ 

@@ -1,0 +1,10 @@
+# Copyright (C) 2016 Continental Automotive GmbH
+SUMMARY = "Persistence gpt for eMMC - Continental patches"
+DESCRIPTION = "patches for lseek64 compilation and Continental proprietary GUID"
+MAINTAINER = "Continental I IC SW SSW ISB"
+
+PR .= ".p1"
+
+BUILDROOT = "${BUILDROOT_CPI_OSS}"
+SRC_URI += "file://0001-gpt-lseek64.patch"
+SRC_URI += "file://0002-gpt-GUID.patch"

@@ -1,0 +1,38 @@
+#! /bin/sh
+###########################################################################
+#
+# Copyright (c) 2010-2015 Qualcomm Technologies International, Ltd.
+#
+# All Rights Reserved.
+#
+###########################################################################/
+# sdioemb-reload-modules -- reload the sdioemb kernel modules
+
+# Function to check if we have any open handle to any driver before trying to unload them
+check_unload(){
+driver_name=$1
+VAR1=$(lsmod | grep -i $driver_name | awk -v dn=$driver_name '{if (($1== dn)&&($3 !=0)) print $3}');
+if [ "$VAR1" ]; then
+	echo -e "ERROR $driver_name has $VAR1 handles opened to it.\nCannot unload driver"
+	exit 1
+fi
+}
+
+check_unload sdhci-pci
+modprobe -rq sdhci-pci
+check_unload ushc
+modprobe -rq ushc
+check_unload sdio_uif
+modprobe -r sdio_uif
+check_unload slot_shc
+modprobe -r slot_shc
+check_unload slot_ushc
+modprobe -r slot_ushc
+check_unload sdio
+modprobe -r sdio
+check_unload oska
+modprobe -r oska
+
+modprobe slot_shc
+modprobe slot_ushc
+modprobe sdio_uif

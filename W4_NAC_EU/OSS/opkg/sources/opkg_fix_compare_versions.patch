@@ -1,0 +1,29 @@
+Copyright (c) 2017 Continental AG and subsidiaries
+
+Avoid comparison using uninitialized buffers
+
+diff -git trunk/libopkg_orig/opkg_cmd.c trunk/libopkg/opkg_cmd.c
+--- trunk/libopkg_orig/opkg_cmd.c	2015-12-16 14:14:46.804764800 +0200
++++ trunk/libopkg/opkg_cmd.c	2015-12-17 10:28:25.570984572 +0200
+@@ -1277,11 +1277,16 @@ static int
+ opkg_compare_versions_cmd(int argc, char **argv)
+ {
+      if (argc == 3) {
+-	  /* this is a bit gross */
+-	  struct pkg p1, p2;
+-	  parse_version(&p1, argv[0]);
+-	  parse_version(&p2, argv[2]);
+-	  return pkg_version_satisfied(&p1, &p2, argv[1]);
++      /* this is a bit gross */
++      struct pkg p1, p2;
++      /* AMC: reset to avoid comparisons based on uninitialized values */
++      memset(&p1, 0, sizeof(struct pkg));
++      memset(&p2, 0, sizeof(struct pkg));
++      
++      parse_version(&p1, argv[0]);
++      parse_version(&p2, argv[2]);
++      
++      return pkg_version_satisfied(&p1, &p2, argv[1]);
+      } else {
+ 	  opkg_msg(ERROR,
+ 		       "opkg compare_versions <v1> <op> <v2>\n"

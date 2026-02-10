@@ -1,0 +1,19 @@
+The following adaptions have been made to the Profile Manager based on the PoC of Martin Leisener:
+1.) Initialization of member variables before usage
+2.) The access to the internal client container has been synchronized. This had been necessary, because the usage of asynchronuous communication (e.g. DBUS)
+resulted in parallel access to the client container changing the iterator in a unpredictable way.
+3.) Synchronization of SetUser(), i.e. the function return either all stopp/synchronize messages 
+have been sent to all clients or a timeout of 1 min is reached.
+4.) The log functionality has been extended.
+
+### Build ###
+A shared library libProfileManagerADKbased is generated. 
+At compilation the CXXFLAG -DPRF_MGR_CONFIG_FILE=\"${CONFIGFILE}\" has to be given, where CONFIGFILE 
+contains the location of the configuration file of the Profile Manager.
+Setting EXTRA_OECONF = "--enable-gbt" causes the build of the testexecutable ProfileManagerADKBased of Martin Leisener. 
+
+
+
+
+
+

@@ -1,0 +1,1 @@
+obj-$(CONFIG_SEM)	+= shm_crash.o

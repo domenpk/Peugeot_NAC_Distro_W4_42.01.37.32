@@ -1,0 +1,107 @@
+diff -Naur orig/git/demos/quick3d/robo_bounce/qml/PushButton.qml dest/git/demos/quick3d/robo_bounce/qml/PushButton.qml
+--- qt3d/demos/quick3d/robo_bounce/qml/PushButton.qml	2014-01-13 17:06:47.000000000 +0100
++++ qt3d/demos/quick3d/robo_bounce/qml/PushButton.qml	2016-12-15 14:15:58.653658752 +0100
+@@ -55,7 +55,7 @@
+         running: theButton.bounce && Qt.application.active
+         NumberAnimation {target: theButton; property: "scale"; duration: 50; to: 0.8;}
+         NumberAnimation {target: theButton; property: "scale"; duration: 50; to: 1;}
+-        onCompleted: {theButton.bounce = false}
++        Component.onCompleted: {theButton.bounce = false}
+     }
+ 
+     MouseArea {
+diff -Naur orig/git/demos/quick3d/robo_bounce/qml/RoboBounce.qml dest/git/demos/quick3d/robo_bounce/qml/RoboBounce.qml
+--- qt3d/demos/quick3d/robo_bounce/qml/RoboBounce.qml	2014-01-13 17:06:47.000000000 +0100
++++ qt3d/demos/quick3d/robo_bounce/qml/RoboBounce.qml	2016-12-15 14:15:12.386550275 +0100
+@@ -269,7 +269,7 @@
+                     NumberAnimation {target: roboInfo; property: "opacity"; to: 0.7; duration: 500}
+                     PauseAnimation {duration: 3000}
+                     NumberAnimation {target: roboInfo; property: "opacity"; to: 0.0; duration: 500}
+-                    onCompleted: {roboInfo.showVisible=false}
++                    Component.onCompleted: {roboInfo.showVisible=false}
+                 }
+             }
+ 
+@@ -291,7 +291,7 @@
+                     running: qt3dButton.bounce && Qt.application.active
+                     NumberAnimation {target: qt3dButton; property: "scale"; duration: 100; to: 1.2;}
+                     NumberAnimation {target: qt3dButton; property: "scale"; duration: 100; to: 1;}
+-                    onCompleted: {qt3dButton.bounce = false}
++                    Component.onCompleted: {qt3dButton.bounce = false}
+                 }
+ 
+                 MouseArea {
+@@ -439,7 +439,7 @@
+                         to: 360
+                         duration: 3000
+                         easing.type: "InOutQuad"
+-                        onCompleted: {
++                        Component.onCompleted: {
+                             room.spinning=false
+                             roomSpin.angle=0
+                         }
+@@ -462,7 +462,7 @@
+ 
+                         SequentialAnimation {
+                             running: smallCube.fallingCubeAnimation && Qt.application.active
+-                            onCompleted: {smallCube.fallingCubeAnimation=false;}
++                            Component.onCompleted: {smallCube.fallingCubeAnimation=false;}
+                             ParallelAnimation {
+                                 NumberAnimation {target: spinSmallCube; property: "angle"; to: 360; easing.type: "InOutQuad"; duration: 1750}
+                                 SequentialAnimation {
+diff -Naur orig/git/demos/quick3d/tea_service/qml/Teacup.qml dest/git/demos/quick3d/tea_service/qml/Teacup.qml
+--- qt3d/demos/quick3d/tea_service/qml/Teacup.qml	2014-01-13 17:06:47.000000000 +0100
++++ qt3d/demos/quick3d/tea_service/qml/Teacup.qml	2016-12-15 14:16:32.325010995 +0100
+@@ -62,6 +62,6 @@
+         running: top.bounce
+         NumberAnimation { to : 1; duration: 300; easing.type:"OutQuad" }
+         NumberAnimation { to : 0; duration: 300; easing.type:"OutBounce" }
+-        onCompleted: top.bounce = false
++        Component.onCompleted: top.bounce = false
+     }
+ }
+diff -Naur orig/git/demos/quick3d/tea_service/qml/TeaService.qml dest/git/demos/quick3d/tea_service/qml/TeaService.qml
+--- qt3d/demos/quick3d/tea_service/qml/TeaService.qml	2014-01-13 17:06:47.000000000 +0100
++++ qt3d/demos/quick3d/tea_service/qml/TeaService.qml	2016-12-15 14:17:17.872136181 +0100
+@@ -150,7 +150,7 @@
+             running: teapot.bounce && Qt.application.active
+             NumberAnimation { to : 1.0; duration: 300; easing.type: "OutQuad" }
+             NumberAnimation { to : 0.0; duration: 300; easing.type: "OutBounce" }
+-            onCompleted: teapot.bounce = false
++            Component.onCompleted: teapot.bounce = false
+         }
+ 
+         states: [
+diff -Naur orig/git/demos/quick3d/tea_service/qml/Teaspoon.qml dest/git/demos/quick3d/tea_service/qml/Teaspoon.qml
+--- qt3d/demos/quick3d/tea_service/qml/Teaspoon.qml	2014-01-13 17:06:47.000000000 +0100
++++ qt3d/demos/quick3d/tea_service/qml/Teaspoon.qml	2016-12-15 14:17:51.715487196 +0100
+@@ -65,7 +65,7 @@
+             running: teaspoon1.bounce
+             NumberAnimation { to : 1; duration: 300; easing.type:"OutQuad" }
+             NumberAnimation { to : 0; duration: 300; easing.type:"OutBounce" }
+-            onCompleted: teaspoon1.bounce = false
++            Component.onCompleted: teaspoon1.bounce = false
+         }
+     }
+ }
+diff -Naur orig/git/examples/quick3d/positional_lighting/qml/PositionalLighting.qml dest/git/examples/quick3d/positional_lighting/qml/PositionalLighting.qml
+--- qt3d/examples/quick3d/positional_lighting/qml/PositionalLighting.qml	2014-01-13 17:06:47.000000000 +0100
++++ qt3d/examples/quick3d/positional_lighting/qml/PositionalLighting.qml	2016-12-15 14:19:08.942009557 +0100
+@@ -117,7 +117,7 @@
+                     to: maze.zDestination;
+                 }
+                 // It seems like we need this indirection to load the new values
+-                onCompleted: maze.calculateNewLightDestination()
++                Component.onCompleted: maze.calculateNewLightDestination()
+             }
+         }
+ 
+@@ -135,7 +135,7 @@
+         from: 0
+         to: lightPulse.upperBound
+         duration: 1500
+-        onCompleted: lightPulse.running = true;
++        Component.onCompleted: lightPulse.running = true;
+     }
+ 
+     // Animating the lighting attenuation to make the light pulse.

@@ -1,0 +1,231 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>NodeStartupControllerService</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.76.1">
+<link rel="home" href="index.html" title="GENIVI Node Startup Controller Reference Manual">
+<link rel="up" href="main-classes.html" title="Part V. Main classes of the Node Startup Controller">
+<link rel="prev" href="node-startup-controller-LUCStarter.html" title="LUCStarter">
+<link rel="next" href="node-startup-controller-TargetStartupMonitor.html" title="TargetStartupMonitor">
+<meta name="generator" content="GTK-Doc V1.18 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="node-startup-controller-LUCStarter.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="main-classes.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GENIVI Node Startup Controller Reference Manual</th>
+<td><a accesskey="n" href="node-startup-controller-TargetStartupMonitor.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#node-startup-controller-NodeStartupControllerService.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#node-startup-controller-NodeStartupControllerService.description" class="shortcut">Description</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="node-startup-controller-NodeStartupControllerService"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="node-startup-controller-NodeStartupControllerService.top_of_page"></a>NodeStartupControllerService</span></h2>
+<p>NodeStartupControllerService — Implements the <a class="link" href="gdbus-org.genivi.NodeStartupController1.NodeStartupController.html" title="org.genivi.NodeStartupController1.NodeStartupController">public D-Bus interface</a>
+                    of the Node Startup Controller.</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsect1">
+<a name="node-startup-controller-NodeStartupControllerService.stability-level"></a><h2>Stability Level</h2>
+Internal, unless otherwise indicated
+</div>
+<div class="refsynopsisdiv">
+<a name="node-startup-controller-NodeStartupControllerService.synopsis"></a><h2>Synopsis</h2>
+<pre class="synopsis">                    <a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService">NodeStartupControllerService</a>;
+                    <a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerServiceClass" title="NodeStartupControllerServiceClass">NodeStartupControllerServiceClass</a>;
+<a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="returnvalue">NodeStartupControllerService</span></a> * <a class="link" href="node-startup-controller-NodeStartupControllerService.html#node-startup-controller-service-new" title="node_startup_controller_service_new ()">node_startup_controller_service_new</a>
+                                                        (<em class="parameter"><code><a href="http://library.gnome.org/devel/gio/unstable/GDBusConnection.html"><span class="type">GDBusConnection</span></a> *connection</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-GVariant.html#GVariant"><span class="returnvalue">GVariant</span></a> *          <a class="link" href="node-startup-controller-NodeStartupControllerService.html#node-startup-controller-service-read-luc" title="node_startup_controller_service_read_luc ()">node_startup_controller_service_read_luc</a>
+                                                        (<em class="parameter"><code><a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="type">NodeStartupControllerService</span></a> *service</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="node-startup-controller-NodeStartupControllerService.html#node-startup-controller-service-start-up" title="node_startup_controller_service_start_up ()">node_startup_controller_service_start_up</a>
+                                                        (<em class="parameter"><code><a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="type">NodeStartupControllerService</span></a> *service</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="node-startup-controller-NodeStartupControllerService.html#node-startup-controller-service-write-luc" title="node_startup_controller_service_write_luc ()">node_startup_controller_service_write_luc</a>
+                                                        (<em class="parameter"><code><a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="type">NodeStartupControllerService</span></a> *service</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);
+</pre>
+</div>
+<div class="refsect1">
+<a name="node-startup-controller-NodeStartupControllerService.description"></a><h2>Description</h2>
+<p>
+The <a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="type">NodeStartupControllerService</span></a> implements the methods of the
+org.genivi.NodeStartupController1.NodeStartupController D-Bus interface which is
+represented by the <a class="link" href="node-startup-controller-NodeStartupControllerSkeleton.html#NodeStartupControllerSkeleton" title="struct NodeStartupControllerSkeleton"><span class="type">NodeStartupControllerSkeleton</span></a> class. It does this by implementing
+handlers for the signals:
+</p>
+<p>
+ * "handle-register-with-luc" which represents the <code class="literal">RegisterWithLUC</code> method.
+</p>
+<p>
+ * "handle-begin-lucregistration" which represents the <code class="literal">BeginLUCRegistration</code> method.
+</p>
+<p>
+ * "handle-finish-lucregistration" which represents the <code class="literal">FinishLUCRegistration</code> method.
+</p>
+<p>
+The specification for the D-Bus interface can be found at
+<a class="link" href="gdbus-org.genivi.NodeStartupController1.NodeStartupController.html" title="org.genivi.NodeStartupController1.NodeStartupController"><span class="type">gdbus-org.genivi.NodeStartupController1.NodeStartupController</span></a>.
+</p>
+<p>
+When the <a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="type">NodeStartupControllerService</span></a> receives a "handle-begin-luc-registration"
+signal, it creates an empty <a href="http://library.gnome.org/devel/glib/unstable/glib-GVariant.html#GVariant"><span class="type">GVariant</span></a> (of type "a{ias}", a dictionary of LUC types as
+integers to groups of units as string arrays) which it uses to contain the new
+candidate for the Last User Context, and allows other methods to be called
+successfully.
+</p>
+<p>
+When it receives a "handle-register-with-luc" signal and it has already handled
+"handle-begin-lucregistration", it adds the <a href="http://library.gnome.org/devel/glib/unstable/glib-GVariant.html#GVariant"><span class="type">GVariant</span></a> that it received with the signal
+to the new candidate. If a new LUC type is specified, it will add the whole group,
+and if new units are added to an existing group, they get added at the end. If a unit
+exists in both the received <a href="http://library.gnome.org/devel/glib/unstable/glib-GVariant.html#GVariant"><span class="type">GVariant</span></a> and in the new candidate then the unit will be
+added at the end.
+</p>
+<p>
+When it receives a "handle-finish-lucregistration" and it has already handled
+"handle-begin-lucregistration", it writes the new candidate by calling
+<a class="link" href="node-startup-controller-NodeStartupControllerService.html#node-startup-controller-service-write-luc" title="node_startup_controller_service_write_luc ()"><code class="function">node_startup_controller_service_write_luc()</code></a>, then deletes the candidate so that
+"handle-begin-lucregistration" can be called again.
+</p>
+</div>
+<div class="refsect1">
+<a name="node-startup-controller-NodeStartupControllerService.details"></a><h2>Details</h2>
+<div class="refsect2">
+<a name="NodeStartupControllerService"></a><h3>NodeStartupControllerService</h3>
+<pre class="programlisting">typedef struct _NodeStartupControllerService NodeStartupControllerService;</pre>
+<p>
+</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="NodeStartupControllerServiceClass"></a><h3>NodeStartupControllerServiceClass</h3>
+<pre class="programlisting">typedef struct _NodeStartupControllerServiceClass NodeStartupControllerServiceClass;</pre>
+<p>
+</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="node-startup-controller-service-new"></a><h3>node_startup_controller_service_new ()</h3>
+<pre class="programlisting"><a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="returnvalue">NodeStartupControllerService</span></a> * node_startup_controller_service_new
+                                                        (<em class="parameter"><code><a href="http://library.gnome.org/devel/gio/unstable/GDBusConnection.html"><span class="type">GDBusConnection</span></a> *connection</code></em>);</pre>
+<p>
+Creates a new <a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="type">NodeStartupControllerService</span></a> object.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>connection</code></em> :</span></p></td>
+<td>A connection to the system bus.</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>A new <a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="type">NodeStartupControllerService</span></a>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="node-startup-controller-service-read-luc"></a><h3>node_startup_controller_service_read_luc ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-GVariant.html#GVariant"><span class="returnvalue">GVariant</span></a> *          node_startup_controller_service_read_luc
+                                                        (<em class="parameter"><code><a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="type">NodeStartupControllerService</span></a> *service</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);</pre>
+<p>
+Reads the Last User Context from the file whose location is defined by the environment
+variable <code class="literal">LUC_PATH</code>, or if not, the build-time definition of <code class="literal">LUC_PATH</code>.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>service</code></em> :</span></p></td>
+<td>A <a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="type">NodeStartupControllerService</span></a>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>error</code></em> :</span></p></td>
+<td>The location of the error raised, or <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>A <a href="http://library.gnome.org/devel/glib/unstable/glib-GVariant.html#GVariant"><span class="type">GVariant</span></a> of the form "a{ias}" which contains the Last User Context if
+successfully read. In case of failure, <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> is returned and the error is set.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="node-startup-controller-service-start-up"></a><h3>node_startup_controller_service_start_up ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            node_startup_controller_service_start_up
+                                                        (<em class="parameter"><code><a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="type">NodeStartupControllerService</span></a> *service</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);</pre>
+<p>
+Exports the <span class="type">NodeStartupController</span> interface skeleton on the system bus, which makes
+the <code class="literal">BeginLUCRegistration</code>, <code class="literal">FinishLUCRegistration</code> and <code class="literal">RegisterWithLUC</code> methods
+available.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>service</code></em> :</span></p></td>
+<td>A <a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="type">NodeStartupControllerService</span></a>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>error</code></em> :</span></p></td>
+<td>The location of an error (if raised), <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> otherwise.</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if it successfully started up and exported its interface skeleton,
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwise.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="node-startup-controller-service-write-luc"></a><h3>node_startup_controller_service_write_luc ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                node_startup_controller_service_write_luc
+                                                        (<em class="parameter"><code><a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="type">NodeStartupControllerService</span></a> *service</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);</pre>
+<p>
+Atomically writes the Last User Context stored in <em class="parameter"><code>service</code></em> to the file whose location
+is defined by the environment variable <code class="literal">LUC_PATH</code>, or if not, the build-time definition
+of <code class="literal">LUC_PATH</code>.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>service</code></em> :</span></p></td>
+<td>A <a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="type">NodeStartupControllerService</span></a>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>error</code></em> :</span></p></td>
+<td>The location of the error raised, or <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.18</div>
+</body>
+</html>

@@ -1,0 +1,620 @@
+###############################################################################
+#
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+###############################################################################
+
+###############################################################################
+#
+# Changes: Check null lc proxy
+#
+###############################################################################
+
+diff -rupN orig/node-startup-controller/luc-starter.c mod/node-startup-controller/luc-starter.c
+--- orig/node-startup-controller/luc-starter.c	2012-10-16 17:57:43.000000000 +0300
++++ mod/node-startup-controller/luc-starter.c	2015-03-05 14:28:07.000000000 +0200
+@@ -205,6 +205,8 @@ luc_starter_init (LUCStarter *starter)
+   /* allocate a mapping of app names to correspoding cancellables */
+   starter->cancellables = g_hash_table_new_full (g_str_hash, g_str_equal,
+                                                  g_free, (GDestroyNotify) g_object_unref);
++
++  starter->nsm_lifecycle_control = NULL;
+ }
+ 
+ 
+@@ -218,6 +220,7 @@ luc_starter_constructed (GObject *object
+   guint       n;
+   gint        type;
+ 
++
+   /* connect to the node state manager */
+   starter->nsm_lifecycle_control =
+     nsm_lifecycle_control_proxy_new_for_bus_sync (G_BUS_TYPE_SYSTEM,
+@@ -226,22 +229,33 @@ luc_starter_constructed (GObject *object
+                                                   "/org/genivi/NodeStateManager/LifecycleControl",
+                                                   NULL, &error);
+   if (error != NULL)
++  {
++    DLT_LOG (controller_context, DLT_LOG_ERROR,
++             DLT_STRING ("Failed to connect to the NSM lifecycle control:"),
++             DLT_STRING (error->message));
++    g_error_free (error);
++  }
++  else
++  {
++    if(NULL != (starter->nsm_lifecycle_control))
+     {
+-      DLT_LOG (controller_context, DLT_LOG_ERROR,
+-               DLT_STRING ("Failed to connect to the NSM lifecycle control:"),
+-               DLT_STRING (error->message));
+-      g_error_free (error);
++      /* parse the prioritised LUC types defined at build-time */
++      types = g_strsplit (PRIORITISED_LUC_TYPES, ",", -1);
++      starter->prioritised_types = g_array_new (FALSE, TRUE, sizeof (gint));
++      for (n = 0; types != NULL && types[n] != NULL; n++)
++        {
++          type = strtol (types[n], NULL, 10);
++          g_array_append_val (starter->prioritised_types, type);
++        }
++      g_strfreev (types);
+     }
+-
+-  /* parse the prioritised LUC types defined at build-time */
+-  types = g_strsplit (PRIORITISED_LUC_TYPES, ",", -1);
+-  starter->prioritised_types = g_array_new (FALSE, TRUE, sizeof (gint));
+-  for (n = 0; types != NULL && types[n] != NULL; n++)
++    else
+     {
+-      type = strtol (types[n], NULL, 10);
+-      g_array_append_val (starter->prioritised_types, type);
++      DLT_LOG (controller_context, DLT_LOG_ERROR,
++              DLT_STRING(__FILE__); DLT_STRING(__FUNCTION__);
++              DLT_STRING (": Failed to connect to the NSM lifecycle control: nsm_lifecycle_control is NULL, but no error returned!"));
+     }
+-  g_strfreev (types);
++  }
+ }
+ 
+ 
+@@ -253,23 +267,44 @@ luc_starter_finalize (GObject *object)
+ 
+   /* release NSMLifecycleControl */
+   if (starter->nsm_lifecycle_control != NULL)
++  {
+     g_object_unref (starter->nsm_lifecycle_control);
++  }
+ 
+   /* release start order, and groups */
+-  g_array_free (starter->start_order, TRUE);
+-  g_hash_table_unref (starter->start_groups);
++  if(starter->start_order)
++  {
++    g_array_free (starter->start_order, TRUE);
++  }
++
++  if(NULL != starter->start_groups)
++  {
++    g_hash_table_unref (starter->start_groups);
++  }
+ 
+   /* release the cancellables */
+-  g_hash_table_unref (starter->cancellables);
++  if(NULL != starter->cancellables)
++  {
++    g_hash_table_unref (starter->cancellables);
++  }
+ 
+   /* free the prioritised types array */
+-  g_array_free (starter->prioritised_types, TRUE);
++  if(NULL != starter->prioritised_types)
++  {
++    g_array_free (starter->prioritised_types, TRUE);
++  }
+ 
+   /* release the job manager */
+-  g_object_unref (starter->job_manager);
++  if(NULL != starter->job_manager)
++  {
++    g_object_unref (starter->job_manager);
++  }
+ 
+   /* release the node startup controller service */
+-  g_object_unref (starter->node_startup_controller);
++  if(NULL != starter->node_startup_controller)
++  {
++    g_object_unref (starter->node_startup_controller);
++  }
+ 
+   (*G_OBJECT_CLASS (luc_starter_parent_class)->finalize) (object);
+ }
+@@ -669,13 +704,28 @@ LUCStarter *
+ luc_starter_new (JobManager                   *job_manager,
+                  NodeStartupControllerService *node_startup_controller)
+ {
++
++  LUCStarter *retVal = NULL;
++
+   g_return_val_if_fail (IS_JOB_MANAGER (job_manager), NULL);
+   g_return_val_if_fail (IS_NODE_STARTUP_CONTROLLER_SERVICE (node_startup_controller), NULL);
+ 
+-  return g_object_new (TYPE_LUC_STARTER,
++
++  retVal = g_object_new (TYPE_LUC_STARTER,
+                        "job-manager", job_manager,
+                        "node-startup-controller", node_startup_controller,
+                        NULL);
++
++  if(NULL == retVal->nsm_lifecycle_control)
++  {
++    DLT_LOG (controller_context, DLT_LOG_ERROR,
++            DLT_STRING(__FILE__); DLT_STRING(__FUNCTION__);
++            DLT_STRING (": retVal->nsm_lifecycle_control NULL"));
++    luc_starter_finalize((GObject*)retVal);
++    retVal = NULL;
++  }
++
++  return retVal;
+ }
+ 
+ 
+diff -rupN orig/node-startup-controller/main.c mod/node-startup-controller/main.c
+--- orig/node-startup-controller/main.c	2012-09-26 17:29:51.000000000 +0300
++++ mod/node-startup-controller/main.c	2015-03-05 14:41:59.000000000 +0200
+@@ -170,11 +170,41 @@ main (int    argc,
+   /* create the target startup monitor */
+   target_startup_monitor = target_startup_monitor_new (systemd_manager);
+ 
++  if(NULL == target_startup_monitor)
++  {
++      DLT_LOG (controller_context, DLT_LOG_FATAL,
++      DLT_STRING ("NSC main: Failed to create target_startup_monitor"));
++
++    g_main_loop_unref (main_loop);
++      g_object_unref (la_handler_service);
++      g_object_unref (job_manager);
++      g_object_unref (node_startup_controller);
++      g_object_unref (systemd_manager);
++      g_object_unref (connection);
++    return EXIT_FAILURE;
++
++  }
++
+   /* create and run the main application */
+   application = node_startup_controller_application_new (main_loop, connection,
+                                                          job_manager, la_handler_service,
+                                                          node_startup_controller);
+ 
++
++  if(NULL == application)
++  {
++    DLT_LOG (controller_context, DLT_LOG_FATAL,
++      DLT_STRING ("NSC main: Failed to create node_startup_controller_application."));
++    g_main_loop_unref (main_loop);
++
++    g_object_unref (target_startup_monitor);
++    g_object_unref (systemd_manager);
++    g_object_unref (job_manager);
++    g_object_unref (node_startup_controller);
++    g_object_unref (connection);
++    return EXIT_FAILURE;
++  }
++
+   /* run the main loop */
+   g_main_loop_run (main_loop);
+   g_main_loop_unref (main_loop);
+diff -rupN orig/node-startup-controller/node-startup-controller-application.c mod/node-startup-controller/node-startup-controller-application.c
+--- orig/node-startup-controller/node-startup-controller-application.c	2015-03-06 10:26:24.000000000 +0200
++++ mod/node-startup-controller/node-startup-controller-application.c	2015-03-06 10:23:03.000000000 +0200
+@@ -280,6 +280,8 @@ node_startup_controller_application_init
+     g_unix_signal_add (SIGTERM,
+                        node_startup_controller_application_handle_sigterm,
+                        application);
++
++  application->luc_starter = NULL;
+ }
+ 
+ 
+@@ -291,42 +293,72 @@ node_startup_controller_application_fina
+   ShutdownConsumer                 *consumer;
+ 
+   /* disconnect from the shutdown consumer */
+-  consumer = shutdown_client_get_consumer (application->client);
+-  g_signal_handlers_disconnect_matched (consumer, G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL,
+-                                        application);
++
++  if (NULL != application->client)
++  {
++    consumer = shutdown_client_get_consumer (application->client);
++    g_signal_handlers_disconnect_matched (consumer, G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL,
++                                          application);
++  }
+ 
+   /* release the shutdown client */
+-  g_object_unref (application->client);
++  if (NULL != application->client)
++  {
++    g_object_unref (application->client);
++  }
+ 
+   /* release the bus name */
++
+   g_bus_unown_name (application->bus_name_id);
+ 
+   /* release the D-Bus connection object */
+   if (application->connection != NULL)
++  {
+     g_object_unref (application->connection);
++  }
+ 
+   /* release the watchdog client */
+   if (application->watchdog_client != NULL)
++  {
+     g_object_unref (application->watchdog_client);
++  }
+ 
+   /* release the node startup controller */
+-  g_object_unref (application->node_startup_controller);
++
++  if (NULL != application->node_startup_controller)
++  {
++    g_object_unref (application->node_startup_controller);
++  }
+ 
+   /* release the LUC starter */
+-  g_object_unref (application->luc_starter);
++  if (NULL != application->luc_starter)
++  {
++    g_object_unref (application->luc_starter);
++  }
+ 
+   /* release the legacy app handler */
+-  g_object_unref (application->la_handler);
++  if (NULL != application->la_handler)
++  {
++    g_object_unref (application->la_handler);
++  }
+ 
+   /* release the job manager */
+-  g_object_unref (application->job_manager);
++  if (NULL != application->job_manager)
++  {
++    g_object_unref (application->job_manager);
++  }
+ 
+   /* release the main loop */
+-  g_main_loop_unref (application->main_loop);
++  if (NULL != application->main_loop)
++  {
++    g_main_loop_unref (application->main_loop);
++  }
+ 
+   /* remove the SIGTERM handler source */
+   if (application->sigterm_id > 0)
++  {
+     g_source_remove (application->sigterm_id);
++  }
+ 
+   (*G_OBJECT_CLASS (node_startup_controller_application_parent_class)->finalize) (object);
+ }
+@@ -349,56 +381,65 @@ node_startup_controller_application_cons
+   application->luc_starter = luc_starter_new (application->job_manager,
+                                               application->node_startup_controller);
+ 
+-  /* be notified when LUC groups have started so that we can hand
+-   * control over to systemd again */
+-  g_signal_connect (application->luc_starter, "luc-groups-started",
+-                    G_CALLBACK (node_startup_controller_application_luc_groups_started),
+-                    application);
+-
+-  /* restore the LUC if desired */
+-  luc_starter_start_groups (application->luc_starter);
+-
+-  /* get a bus name on the given connection */
+-  application->bus_name_id =
+-    g_bus_own_name_on_connection (application->connection, "org.genivi.NodeStartupController1",
+-                                  G_BUS_NAME_OWNER_FLAGS_NONE,
+-                                  node_startup_controller_application_bus_name_acquired,
+-                                  node_startup_controller_application_bus_name_lost, NULL,
+-                                  NULL);
+-
+-  /* create a shutdown client for the node startup controller itself */
+-  object_path = "/org/genivi/NodeStartupController1/ShutdownConsumer/0";
+-  shutdown_mode = NSM_SHUTDOWN_TYPE_NORMAL;
+-  timeout = 1000;
+-  application->client = shutdown_client_new (bus_name, object_path, shutdown_mode,
+-                                             timeout);
+-
+-  /* create a shutdown consumer and implement its LifecycleRequest method */
+-  consumer = shutdown_consumer_skeleton_new ();
+-  shutdown_client_set_consumer (application->client, consumer);
+-  g_signal_connect (consumer, "handle-lifecycle-request",
+-                    G_CALLBACK (node_startup_controller_application_handle_lifecycle_request),
+-                    application);
+-
+-  /* export the shutdown consumer on the bus */
+-  if (!g_dbus_interface_skeleton_export (G_DBUS_INTERFACE_SKELETON (consumer),
+-                                         application->connection, object_path, &error))
+-    {
+-      DLT_LOG (controller_context, DLT_LOG_ERROR,
+-               DLT_STRING ("Failed to export shutdown consumer on the bus:"),
+-               DLT_STRING (error->message));
+-      g_clear_error (&error);
+-    }
+-
+-  /* register node startup controller as a shutdown consumer */
+-  nsm_consumer = la_handler_service_get_nsm_consumer (application->la_handler);
+-  nsm_consumer_call_register_shutdown_client (nsm_consumer, bus_name, object_path,
+-                                              shutdown_mode, timeout, NULL,
+-                                              node_startup_controller_application_handle_register_finish,
+-                                              NULL);
+-
+-  /* release the shutdown consumer */
+-  g_object_unref (consumer);
++  if(NULL != application->luc_starter)
++  {
++	  /* be notified when LUC groups have started so that we can hand
++	   * control over to systemd again */
++	  g_signal_connect (application->luc_starter, "luc-groups-started",
++						G_CALLBACK (node_startup_controller_application_luc_groups_started),
++						application);
++
++	  /* restore the LUC if desired */
++	  luc_starter_start_groups (application->luc_starter);
++
++	  /* get a bus name on the given connection */
++	  application->bus_name_id =
++		g_bus_own_name_on_connection (application->connection, "org.genivi.NodeStartupController1",
++									  G_BUS_NAME_OWNER_FLAGS_NONE,
++									  node_startup_controller_application_bus_name_acquired,
++									  node_startup_controller_application_bus_name_lost, NULL,
++									  NULL);
++
++	  /* create a shutdown client for the node startup controller itself */
++	  object_path = "/org/genivi/NodeStartupController1/ShutdownConsumer/0";
++	  shutdown_mode = NSM_SHUTDOWN_TYPE_NORMAL;
++	  timeout = 1000;
++	  application->client = shutdown_client_new (bus_name, object_path, shutdown_mode,
++												 timeout);
++
++	  /* create a shutdown consumer and implement its LifecycleRequest method */
++	  consumer = shutdown_consumer_skeleton_new ();
++	  shutdown_client_set_consumer (application->client, consumer);
++	  g_signal_connect (consumer, "handle-lifecycle-request",
++						G_CALLBACK (node_startup_controller_application_handle_lifecycle_request),
++						application);
++
++	  /* export the shutdown consumer on the bus */
++	  if (!g_dbus_interface_skeleton_export (G_DBUS_INTERFACE_SKELETON (consumer),
++											 application->connection, object_path, &error))
++		{
++		  DLT_LOG (controller_context, DLT_LOG_ERROR,
++				   DLT_STRING ("Failed to export shutdown consumer on the bus:"),
++				   DLT_STRING (error->message));
++		  g_clear_error (&error);
++		}
++
++	  /* register node startup controller as a shutdown consumer */
++	  nsm_consumer = la_handler_service_get_nsm_consumer (application->la_handler);
++	  nsm_consumer_call_register_shutdown_client (nsm_consumer, bus_name, object_path,
++												  shutdown_mode, timeout, NULL,
++												  node_startup_controller_application_handle_register_finish,
++												  NULL);
++
++	  /* release the shutdown consumer */
++	  g_object_unref (consumer);
++  }
++  else
++  {
++	  DLT_LOG (controller_context, DLT_LOG_ERROR,
++		   DLT_STRING(__FUNCTION__);
++		   DLT_STRING ("Failed to connect to the NSM lifecycle control:"));
++  }
+ }
+ 
+ 
+@@ -686,17 +727,37 @@ node_startup_controller_application_new
+                                          LAHandlerService             *la_handler,
+                                          NodeStartupControllerService *node_startup_controller)
+ {
++  NodeStartupControllerApplication* app = NULL;
++
+   g_return_val_if_fail (main_loop != NULL, NULL);
+   g_return_val_if_fail (G_IS_DBUS_CONNECTION (connection), NULL);
+   g_return_val_if_fail (IS_JOB_MANAGER (job_manager), NULL);
+   g_return_val_if_fail (LA_HANDLER_IS_SERVICE (la_handler), NULL);
+   g_return_val_if_fail (IS_NODE_STARTUP_CONTROLLER_SERVICE (node_startup_controller), NULL);
+ 
+-  return g_object_new (TYPE_NODE_STARTUP_CONTROLLER_APPLICATION,
++
++
++  app = g_object_new (TYPE_NODE_STARTUP_CONTROLLER_APPLICATION,
+                        "connection", connection,
+                        "node-startup-controller", node_startup_controller,
+                        "job-manager", job_manager,
+                        "la-handler", la_handler,
+                        "main-loop", main_loop,
+                        NULL);
++
++  if(NULL == app->luc_starter)
++  {
++    DLT_LOG (controller_context, DLT_LOG_ERROR,
++       DLT_STRING(__FUNCTION__);
++       DLT_STRING (":app->luc_starter is NULL, returning NULL"));
++    node_startup_controller_application_finalize((GObject*)app);
++    app = NULL;
++  }
++  else
++  {
++    DLT_LOG (controller_context, DLT_LOG_INFO,
++           DLT_STRING(__FUNCTION__);
++           DLT_STRING (":created NodeStartupControllerApplication* obj"));
++  }
++  return app;
+ }
+diff -rupN orig/node-startup-controller/target-startup-monitor.c mod/node-startup-controller/target-startup-monitor.c
+--- orig/node-startup-controller/target-startup-monitor.c	2012-10-12 16:14:08.000000000 +0300
++++ mod/node-startup-controller/target-startup-monitor.c	2015-03-06 09:48:36.000000000 +0200
+@@ -160,6 +160,9 @@ target_startup_monitor_init (TargetStart
+ {
+   GError *error = NULL;
+ 
++  monitor->nsm_lifecycle_control = NULL;
++  monitor->targets_to_states = NULL;
++
+   /* create proxy to talk to the Node State Manager's lifecycle control */
+   monitor->nsm_lifecycle_control =
+     nsm_lifecycle_control_proxy_new_for_bus_sync (G_BUS_TYPE_SYSTEM,
+@@ -168,26 +171,42 @@ target_startup_monitor_init (TargetStart
+                                                   "/org/genivi/NodeStateManager/LifecycleControl",
+                                                   NULL, &error);
+   if (error != NULL)
++  {
++    DLT_LOG (controller_context, DLT_LOG_ERROR,
++        DLT_STRING(__FUNCTION__);
++        DLT_STRING ("Failed to connect to the NSM lifecycle control:"),
++        DLT_STRING (error->message));
++    g_error_free (error);
++  }
++  else
++  {
++    if(NULL != monitor -> nsm_lifecycle_control)
++    {
++      DLT_LOG (controller_context, DLT_LOG_INFO,
++          DLT_STRING(__FUNCTION__);
++          DLT_STRING (": Connected to the NSM lifecycle control:"));
++
++      /* set the initial state to base running, which means that
++       * the mandatory.target has been started (this is done before the
++       * node startup controller itself is brought up) */
++      target_startup_monitor_set_node_state (monitor, NSM_NODE_STATE_BASE_RUNNING);
++
++      /* create the table of targets and their node states */
++      monitor->targets_to_states = g_hash_table_new (g_str_hash, g_str_equal);
++      g_hash_table_insert (monitor->targets_to_states, "focussed.target",
++                           GUINT_TO_POINTER (NSM_NODE_STATE_LUC_RUNNING));
++      g_hash_table_insert (monitor->targets_to_states, "unfocussed.target",
++                           GUINT_TO_POINTER (NSM_NODE_STATE_FULLY_RUNNING));
++      g_hash_table_insert (monitor->targets_to_states, "lazy.target",
++                           GUINT_TO_POINTER (NSM_NODE_STATE_FULLY_OPERATIONAL));
++    }
++    else
+     {
+       DLT_LOG (controller_context, DLT_LOG_ERROR,
+-               DLT_STRING ("Failed to connect to the NSM lifecycle control:"),
+-               DLT_STRING (error->message));
+-      g_error_free (error);
++          DLT_STRING(__FILE__); DLT_STRING(__FUNCTION__);
++          DLT_STRING (": Failed to connect to the NSM lifecycle control: nsm_lifecycle_control is NULL, but no error returned!"));
+     }
+-
+-  /* set the initial state to base running, which means that
+-   * the mandatory.target has been started (this is done before the
+-   * node startup controller itself is brought up) */
+-  target_startup_monitor_set_node_state (monitor, NSM_NODE_STATE_BASE_RUNNING);
+-
+-  /* create the table of targets and their node states */
+-  monitor->targets_to_states = g_hash_table_new (g_str_hash, g_str_equal);
+-  g_hash_table_insert (monitor->targets_to_states, "focussed.target",
+-                       GUINT_TO_POINTER (NSM_NODE_STATE_LUC_RUNNING));
+-  g_hash_table_insert (monitor->targets_to_states, "unfocussed.target",
+-                       GUINT_TO_POINTER (NSM_NODE_STATE_FULLY_RUNNING));
+-  g_hash_table_insert (monitor->targets_to_states, "lazy.target",
+-                       GUINT_TO_POINTER (NSM_NODE_STATE_FULLY_OPERATIONAL));
++  }
+ }
+ 
+ 
+@@ -197,28 +216,46 @@ target_startup_monitor_constructed (GObj
+ {
+   TargetStartupMonitor *monitor = TARGET_STARTUP_MONITOR (object);
+ 
+-  g_signal_connect (monitor->systemd_manager, "job-removed",
+-                    G_CALLBACK (target_startup_monitor_job_removed), monitor);
++  if(NULL != (monitor->nsm_lifecycle_control))
++  {
++    g_signal_connect (monitor->systemd_manager, "job-removed",
++        G_CALLBACK (target_startup_monitor_job_removed), monitor);
++  }
++  else
++  {
++    DLT_LOG (controller_context, DLT_LOG_ERROR,
++        DLT_STRING (__FUNCTION__); DLT_STRING (": monitor->nsm_lifecycle_control is NULL!"));
++  }
+ }
+ 
+-
+-
+ static void
+ target_startup_monitor_finalize (GObject *object)
+ {
+   TargetStartupMonitor *monitor = TARGET_STARTUP_MONITOR (object);
+ 
+   /* release the mapping of systemd targets to node states */
+-  g_hash_table_destroy (monitor->targets_to_states);
++  if(NULL != (monitor->targets_to_states))
++  {
++    g_hash_table_destroy (monitor->targets_to_states);
++  }
+ 
+   /* release the systemd manager */
+-  g_signal_handlers_disconnect_matched (monitor->systemd_manager,
+-                                        G_SIGNAL_MATCH_DATA,
+-                                        0, 0, NULL, NULL, monitor);
+-  g_object_unref (monitor->systemd_manager);
++  if(NULL != monitor->systemd_manager)
++  {
++    g_signal_handlers_disconnect_matched (monitor->systemd_manager,
++                    G_SIGNAL_MATCH_DATA,
++                    0, 0, NULL, NULL, monitor);
++  }
++
++  if(NULL != monitor->systemd_manager)
++  {
++    g_object_unref (monitor->systemd_manager);
++  }
+ 
+   if (monitor->nsm_lifecycle_control != NULL)
++  {
+     g_object_unref (monitor->nsm_lifecycle_control);
++  }
+ 
+   (*G_OBJECT_CLASS (target_startup_monitor_parent_class)->finalize) (object);
+ }
+@@ -417,6 +454,7 @@ target_startup_monitor_set_node_state (T
+                                        NSMNodeState          state)
+ {
+   g_return_if_fail (IS_TARGET_STARTUP_MONITOR (monitor));
++  g_return_if_fail (NULL != monitor->nsm_lifecycle_control);
+ 
+   /* set node state in the Node State Manager */
+   nsm_lifecycle_control_call_set_node_state (monitor->nsm_lifecycle_control,
+@@ -472,9 +510,28 @@ target_startup_monitor_set_node_state_fi
+ TargetStartupMonitor *
+ target_startup_monitor_new (SystemdManager *systemd_manager)
+ {
++  TargetStartupMonitor *monitor = NULL;
++
+   g_return_val_if_fail (IS_SYSTEMD_MANAGER (systemd_manager), NULL);
+ 
+-  return g_object_new (TYPE_TARGET_STARTUP_MONITOR,
++  monitor = g_object_new (TYPE_TARGET_STARTUP_MONITOR,
+                        "systemd-manager", systemd_manager,
+                        NULL);
++
++  if(NULL != monitor->nsm_lifecycle_control)
++  {
++    DLT_LOG (controller_context, DLT_LOG_INFO,
++        DLT_STRING (__FUNCTION__);
++        DLT_STRING (": returning monitor"));
++  }
++  else
++  {
++    DLT_LOG (controller_context, DLT_LOG_ERROR,
++        DLT_STRING (__FUNCTION__);
++        DLT_STRING (":  monitor->nsm_lifecycle_control is NULL"));
++
++    target_startup_monitor_finalize((GObject*)monitor);
++    monitor = NULL;
++  }
++  return monitor;
+ }

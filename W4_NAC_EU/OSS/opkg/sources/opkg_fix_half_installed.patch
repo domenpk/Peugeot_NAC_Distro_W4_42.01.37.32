@@ -1,0 +1,53 @@
+Copyright (c) 2017 Continental AG and subsidiaries
+
+Handle partially installed packages correctly
+
+diff -git trunk/libopkg_orig/opkg_install.c trunk/libopkg/opkg_install.c
+--- trunk/libopkg_orig/opkg_install.c	2014-11-14 16:47:32.000000000 +0200
++++ trunk/libopkg/opkg_install.c	2016-02-01 15:01:47.685590150 +0200
+@@ -1628,7 +1628,9 @@ pkg_is_hosed:
+ 	  /* Set the package flags to something consistent which indicates a
+ 	   * failed install.
+ 	   */
+-	  pkg->state_flag = SF_REINSTREQ;
++	   
++	  /* AMC: maintain SF_FILELIST_CHANGED so that opkg knows & provides information about half-installed pkgs & where their debris are located */ 
++	  pkg->state_flag = SF_REINSTREQ | SF_FILELIST_CHANGED; 
+ 	  pkg->state_status = SS_HALF_INSTALLED;
+ 
+ 	  /* Print some advice for the user. */
+diff -git trunk/libopkg_orig/pkg.c trunk/libopkg/pkg.c
+--- trunk/libopkg_orig/pkg.c	2016-01-19 19:24:33.771413000 +0200
++++ trunk/libopkg/pkg.c	2016-02-01 15:00:12.284312892 +0200
+@@ -1273,7 +1273,7 @@ pkg_run_script(pkg_t *pkg, const char *s
+ 
+      /* Installed packages have scripts in pkg->dest->info_dir, uninstalled packages
+ 	have scripts in pkg->tmp_unpack_dir. */
+-     if (pkg->state_status == SS_INSTALLED || pkg->state_status == SS_UNPACKED) {
++     if (pkg->state_status == SS_INSTALLED || pkg->state_status == SS_UNPACKED || pkg->state_status == SS_HALF_INSTALLED /* AMC: retrieve script files for half-installed pkgs */) {
+ 	  if (pkg->dest == NULL) {
+ 	       opkg_msg(ERROR, "Internal error: %s has a NULL dest.\n",
+ 		       pkg->name);
+diff -git trunk/libopkg_orig/pkg_hash.c trunk/libopkg/pkg_hash.c
+--- trunk/libopkg_orig/pkg_hash.c	2014-11-14 16:47:32.000000000 +0200
++++ trunk/libopkg/pkg_hash.c	2016-01-29 10:17:10.211041270 +0200
+@@ -600,7 +600,8 @@ pkg_hash_fetch_installed_by_name(const c
+ 
+ 	for (i = 0; i < vec->len; i++) {
+ 		if (vec->pkgs[i]->state_status == SS_INSTALLED
+-				|| vec->pkgs[i]->state_status == SS_UNPACKED) {
++				|| vec->pkgs[i]->state_status == SS_UNPACKED 
++				|| vec->pkgs[i]->state_status == SS_HALF_INSTALLED /* AMC: needed to remove half-installed packages */) {
+ 			return vec->pkgs[i];
+         	}
+ 	}
+@@ -647,7 +648,8 @@ pkg_hash_fetch_all_installed_helper(cons
+ 	for (j = 0; j < pkg_vec->len; j++) {
+ 		pkg_t *pkg = pkg_vec->pkgs[j];
+ 		if (pkg->state_status == SS_INSTALLED
+-				|| pkg->state_status == SS_UNPACKED)
++				|| pkg->state_status == SS_UNPACKED
++				|| pkg->state_status == SS_HALF_INSTALLED /* AMC: needed to list/status half-installed packages */)
+ 			pkg_vec_insert(all, pkg);
+ 	}
+ }

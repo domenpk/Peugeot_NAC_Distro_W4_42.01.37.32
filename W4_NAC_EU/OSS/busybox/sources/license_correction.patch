@@ -1,0 +1,107 @@
+Source: Mentor Graphics Corporation
+MR: COM-3985
+Type: Integration
+Disposition: Local
+Description:
+
+Added in following commit. Refer ticket CSP_WZ#3570.
+
+	commit 0fcce1fd74943ba64956173194057a3927611366
+	Author: Puneet <Puneet_Gupta@mentor.com>
+	Date:   Fri Aug 9 11:35:52 2013 +0530
+
+	    Change problematic files in sourcecode of busybox
+
+	    Source: Mentor Graphics Inc.
+	    MR: 54504
+	    Type: Enhancement
+	    Disposition: Local
+	    Description:
+	    Changed the licence in the file. Removed inetd from compilation.
+	    also changed licence in files busybox-1.19.3/util-linux/fdisk_osf.c and
+	    busybox-1.19.3/networking/inetd.c.
+
+	    Signed-off-by: Puneet <Puneet_Gupta@mentor.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Naur busybox-1.19.3/networking/inetd.c busybox-1.19.3-new/networking/inetd.c
+--- busybox-1.19.3/networking/inetd.c	2011-10-29 17:13:01.000000000 +0530
++++ busybox-1.19.3-new/networking/inetd.c	2013-05-27 16:15:15.351028234 +0530
+@@ -9,20 +9,15 @@
+  * All rights reserved.
+  *
+  * Redistribution and use in source and binary forms, with or without
+- * modification, are permitted provided that the following conditions
+- * are met:
+- * 1. Redistributions of source code must retain the above copyright
+- *    notice, this list of conditions and the following disclaimer.
+- * 2. Redistributions in binary form must reproduce the above copyright
+- *    notice, this list of conditions and the following disclaimer in the
+- *    documentation and/or other materials provided with the distribution.
+- * 3. All advertising materials mentioning features or use of this software
+- *    must display the following acknowledgement:
+- *      This product includes software developed by the University of
+- *      California, Berkeley and its contributors.
+- * 4. Neither the name of the University nor the names of its contributors
+- *    may be used to endorse or promote products derived from this software
+- *    without specific prior written permission.
++ * modification, are permitted provided that the following conditions are met:
++    * Redistributions of source code must retain the above copyright
++      notice, this list of conditions and the following disclaimer.
++    * Redistributions in binary form must reproduce the above copyright
++      notice, this list of conditions and the following disclaimer in the
++      documentation and/or other materials provided with the distribution.
++    * Neither the name of the <organization> nor the
++      names of its contributors may be used to endorse or promote products
++      derived from this software without specific prior written permission.
+  *
+  * THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS "AS IS" AND
+  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+diff -Naur busybox-1.19.3/util-linux/fdisk_osf.c busybox-1.19.3-new/util-linux/fdisk_osf.c
+--- busybox-1.19.3/util-linux/fdisk_osf.c	2011-09-06 08:05:17.000000000 +0530
++++ busybox-1.19.3-new/util-linux/fdisk_osf.c	2013-05-27 16:15:35.119028232 +0530
+@@ -1,24 +1,19 @@
+ /*
+- * Copyright (c) 1987, 1988 Regents of the University of California.
++ * Copyright (c) 1987, 1988 The Regents of the University of California.
+  * All rights reserved.
+  *
+  * Redistribution and use in source and binary forms, with or without
+- * modification, are permitted provided that the following conditions
+- * are met:
+- * 1. Redistributions of source code must retain the above copyright
+- *    notice, this list of conditions and the following disclaimer.
+- * 2. Redistributions in binary form must reproduce the above copyright
+- *    notice, this list of conditions and the following disclaimer in the
+- *    documentation and/or other materials provided with the distribution.
+- * 3. All advertising materials mentioning features or use of this software
+- *    must display the following acknowledgment:
+- *      This product includes software developed by the University of
+- *      California, Berkeley and its contributors.
+- * 4. Neither the name of the University nor the names of its contributors
+- *    may be used to endorse or promote products derived from this software
+- *    without specific prior written permission.
++ * modification, are permitted provided that the following conditions are met:
++    * Redistributions of source code must retain the above copyright
++      notice, this list of conditions and the following disclaimer.
++    * Redistributions in binary form must reproduce the above copyright
++      notice, this list of conditions and the following disclaimer in the
++      documentation and/or other materials provided with the distribution.
++    * Neither the name of the <organization> nor the
++      names of its contributors may be used to endorse or promote products
++      derived from this software without specific prior written permission.
+  *
+- * THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
++ * THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS "AS IS" AND
+  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+  * ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
+@@ -29,6 +24,7 @@
+  * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+  * SUCH DAMAGE.
++ *
+  */
+ 
+ #if ENABLE_FEATURE_OSF_LABEL

@@ -1,0 +1,29 @@
+Source: Openembedded
+MR: COM-3869
+Type: Defect Fix
+Disposition: Backport from http://git.openembedded.org/openembedded/diff/recipes/xkeyboard-config/files/abnt2-fixes.patch?id=709c4d66e0b107ca606941b988bad717c0b45d9b
+Description:
+
+This patch is backported from following openembedded commit:
+
+commit 2fe38e26dd4dc4b0cea235057a28b1af3b290181
+Author: Otavio Salvador <otavio@ossystems.com.br>
+Date:   Fri Dec 19 17:52:29 2008 -0200
+
+    xkeyboard-config: fix abnt2 keycodes (when using evdev)
+
+    This patch has been taken from GIT and will be included in 1.5.
+
+Signed-off-by: Sandeep Gupta <sandeep_gupta2@mentor.com>
+
+
+--- a/keycodes/evdev
++++ b/keycodes/evdev
+@@ -311,6 +311,7 @@ xkb_keycodes "jp106" {
+ // For brazilian ABNT2 keyboard.
+ xkb_keycodes "abnt2" {
+     include "evdev(evdev)"
++    <KPPT> = 129;
+ };
+ 
+ // PC98

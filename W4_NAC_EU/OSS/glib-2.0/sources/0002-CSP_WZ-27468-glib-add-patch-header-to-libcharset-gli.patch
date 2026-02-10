@@ -1,0 +1,59 @@
+From e1508c5df0483b682fee55fd3e82b4e0c811c7a7 Mon Sep 17 00:00:00 2001
+From: Sunder Singh Negi <sunder_negi@mentor.com>
+Date: Tue, 12 Dec 2017 11:49:41 +0530
+Subject: [PATCH 2/2] CSP_WZ#27468: glib: add patch header to
+ 'libcharset-glib.patch'
+
+Source: upstream
+MR: COM-4117
+Type: integration
+Disposition: https://github.com/GNOME/glib/commit/64e1b6d
+Description:
+
+Add source information to patch 'libcharset-glib.patch'.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+---
+ glib/libcharset/libcharset-glib.patch | 29 +++++++++++++++++++++++++++++
+ 1 file changed, 29 insertions(+)
+
+diff --git a/glib/libcharset/libcharset-glib.patch b/glib/libcharset/libcharset-glib.patch
+index 358d774..7a8f37a 100644
+--- a/glib/libcharset/libcharset-glib.patch
++++ b/glib/libcharset/libcharset-glib.patch
+@@ -1,3 +1,32 @@
++From 64e1b6d84fd729b3f2489837acd05821794094ff Mon Sep 17 00:00:00 2001
++From: Behdad Esfahbod <behdad@gnome.org>
++Date: Tue, 20 May 2008 22:49:16 +0000
++Subject: [part of PATCH] Bug 501651 – Update glib/libcharset
++
++2008-05-20  Behdad Esfahbod  <behdad@gnome.org>
++
++        Bug 501651 – Update glib/libcharset
++
++        * configure.in:
++        * glib/libcharset/Makefile.am:
++        * glib/libcharset/README:
++        * glib/libcharset/codeset.m4:
++        * glib/libcharset/config.charset:
++        * glib/libcharset/glibc21.m4:
++        * glib/libcharset/libcharset-glib.patch:
++        * glib/libcharset/libcharset.h:
++        * glib/libcharset/localcharset.c (_g_locale_get_charset_aliases),
++        (_g_locale_charset_raw):
++        * glib/libcharset/localcharset.h:
++        * glib/libcharset/make-patch.sh:
++        * glib/libcharset/ref-add.sin:
++        * glib/libcharset/ref-del.sin:
++        * glib/libcharset/update.sh:
++        Update libcharset to the one shipped with libiconv-0.12.
++
++
++svn path=/trunk/; revision=6921
++
+ # Patch against libcharset version 1.4
+ --- libiconv-1.12/libcharset//lib/localcharset.c	2006-10-18 07:55:49.000000000 -0400
+ +++ localcharset.c	2008-05-20 18:36:24.000000000 -0400
+-- 
+2.7.4
+

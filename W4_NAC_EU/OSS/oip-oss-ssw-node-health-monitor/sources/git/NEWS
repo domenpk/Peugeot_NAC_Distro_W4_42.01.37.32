@@ -1,0 +1,125 @@
+2.2.9
+====
+  * Check if dbus list is still valid when connection_cb is called.
+
+2.2.8
+====
+  * Increased NSM client timeout to 3s.
+
+2.2.7
+=====
+  * Increased dbus timeouts for NSM and Systemd connections to 10s.
+
+2.2.6
+=====
+  * Added nhm_data_lock_persistence to lock/unlock access to persistence during
+    shutdown/cancel shutdown.
+  * Changed pcl init type from normal to none.
+
+2.2.5
+=====
+* Added nhm_main_exit_mainloop, in new file nhm-main.h,
+  to quit main loop and set main exit value.
+* Call this function if communication with NSM fails due to a DBUS error.
+
+2.2.4
+=====
+* Adapted to new PCL requirements. Pass service name to pclInitialize.
+
+2.2.3
+=====
+* Added traces at critical places for debugging hangs.
+  Fixed some Klocwork issues.
+
+2.2.2
+=====
+* Added new interface "ReadAppStatistics" to allow applications to retrieve  
+  application fail counts for each Lifecycle.
+* Improved the binding to systemd. Since recent systemd versions send 
+  the PropertiesChanged signal with values, the new ActiveState value 
+  is directly obtained in the callback and not requested anylonger.
+* Improved the systemd registartion sequence to avoid race conditions 
+  that could lead to creashes and lost ActiveStates.
+
+2.1.2
+=====
+* Userland checks are stopped at a shutdown request and only restarted 
+  at a run-up, to avoid invalid test results and avoid system load.
+
+2.1.1
+=====
+* Introduced asynchronous dbus communication and userland checks 
+  for better responsiveness. Adapted internal design for better 
+  maintenance.
+
+2.0.1
+=====
+* Bugfix for loading previous Lifecycle data
+
+2.0.0
+=====
+* Adapted NHM public header after review
+
+1.5.1
+=====
+* Fix to install service file for dbus activation
+
+1.5.0
+=====
+* Moved NHM to system dbus
+
+1.4.4
+=====
+* Merge of vers. 1.3.4 into vers. 1.4.3
+
+1.4.3
+=====
+* NHM stores data using PCL
+
+1.3.5
+=====
+* Documentation improved after code review
+* Removed compiler warning for glib >= 2.36.0
+
+1.3.4
+=====
+* Bugfix for memory leak in systemd observation
+
+1.3.3
+=====
+* Two bugfixes for start up and error cases
+* Improvement of systemd watchdog support
+
+1.3.2
+=====
+* The handling of "restart_apps" has changed. Before this was a white list. 
+  Only apps on the listed were allowed to restart the target. Now every app  
+  is allowed to request a restart and only those on the list are blocked.
+
+1.3.1
+=====
+* The NHM can now observe failing units via systemd. Furthermore, it catches the
+* SIGTERM signal to properly shut down on systemd requests.   
+
+1.2.1
+=====
+* Adaption of NHM to the new interface of the persistence client library.
+
+1.2.0
+=====
+* The NHM can now observe the D-Bus. Observed busses can be configured
+* as "monitored_dbus" in the conf file. Observation is done by calling
+* the "GetId" method of the org.freedesktop.DBus default bus memeber, 
+* every "ul_chk_interval".
+
+1.1.0
+=====
+* The "shutdown flag" will now be stored via the GENIVI Persistency,
+* instead of using the file "${datdir}/lib/shutdownflag"
+
+1.0.0
+=====
+* First release of the NodeHealthMonitor (NHM)
+* D-Bus interfaces: All currently specified dbus interfaces are provided
+* Userland checks:  NHM can check if: files are present, processes are running
+                    and if processes return valid (see node-health-monitor.conf)

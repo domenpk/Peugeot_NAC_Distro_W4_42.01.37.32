@@ -1,0 +1,124 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>TargetStartupMonitor</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.76.1">
+<link rel="home" href="index.html" title="GENIVI Node Startup Controller Reference Manual">
+<link rel="up" href="main-classes.html" title="Part V. Main classes of the Node Startup Controller">
+<link rel="prev" href="node-startup-controller-NodeStartupControllerService.html" title="NodeStartupControllerService">
+<link rel="next" href="generated-classes.html" title="Part VI. Generated D-Bus classes">
+<meta name="generator" content="GTK-Doc V1.18 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="node-startup-controller-NodeStartupControllerService.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="main-classes.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GENIVI Node Startup Controller Reference Manual</th>
+<td><a accesskey="n" href="generated-classes.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#node-startup-controller-TargetStartupMonitor.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#node-startup-controller-TargetStartupMonitor.description" class="shortcut">Description</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="node-startup-controller-TargetStartupMonitor"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="node-startup-controller-TargetStartupMonitor.top_of_page"></a>TargetStartupMonitor</span></h2>
+<p>TargetStartupMonitor — Listens to JobRemoved signals and sets the node state.</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsect1">
+<a name="node-startup-controller-TargetStartupMonitor.stability-level"></a><h2>Stability Level</h2>
+Internal, unless otherwise indicated
+</div>
+<div class="refsynopsisdiv">
+<a name="node-startup-controller-TargetStartupMonitor.synopsis"></a><h2>Synopsis</h2>
+<pre class="synopsis">                    <a class="link" href="node-startup-controller-TargetStartupMonitor.html#TargetStartupMonitor" title="TargetStartupMonitor">TargetStartupMonitor</a>;
+                    <a class="link" href="node-startup-controller-TargetStartupMonitor.html#TargetStartupMonitorClass" title="TargetStartupMonitorClass">TargetStartupMonitorClass</a>;
+<a class="link" href="node-startup-controller-TargetStartupMonitor.html#TargetStartupMonitor" title="TargetStartupMonitor"><span class="returnvalue">TargetStartupMonitor</span></a> * <a class="link" href="node-startup-controller-TargetStartupMonitor.html#target-startup-monitor-new" title="target_startup_monitor_new ()">target_startup_monitor_new</a>       (<em class="parameter"><code><span class="type">SystemdManager</span> *systemd_manager</code></em>);
+</pre>
+</div>
+<div class="refsect1">
+<a name="node-startup-controller-TargetStartupMonitor.description"></a><h2>Description</h2>
+<p>
+The <a class="link" href="node-startup-controller-TargetStartupMonitor.html#TargetStartupMonitor" title="TargetStartupMonitor"><span class="type">TargetStartupMonitor</span></a> class is responsible for setting the state of the
+Node State Manager using states from <a class="link" href="node-startup-controller-nsm-enum-types.html#NSMNodeState" title="enum NSMNodeState"><span class="type">NSMNodeState</span></a>. It sets the node state
+under the following circumstances:
+</p>
+<p>
+1. The Node Startup Controller is starting up. In the GENIVI lifecycle subsystem,
+   this means that all mandatory applications have been started - set the state to
+   <a class="link" href="node-startup-controller-nsm-enum-types.html#NSM-NODE-STATE-BASE-RUNNING:CAPS"><code class="literal">NSM_NODE_STATE_BASE_RUNNING</code></a>.
+</p>
+<p>
+2. The <a class="link" href="node-startup-controller-TargetStartupMonitor.html#TargetStartupMonitor" title="TargetStartupMonitor"><span class="type">TargetStartupMonitor</span></a> receives a "JobRemoved" signal from "focussed.target",
+   "unfocussed.target" or "lazy.target" indicating that this unit has changed its
+    active state to "active" then:
+</p>
+<p>
+    - If the systemd unit "focussed.target" has started - set the state to
+      <a class="link" href="node-startup-controller-nsm-enum-types.html#NSM-NODE-STATE-LUC-RUNNING:CAPS"><code class="literal">NSM_NODE_STATE_LUC_RUNNING</code></a>.
+</p>
+<p>
+    - If the systemd unit "unfocussed.target" has started - set the state to
+      <a class="link" href="node-startup-controller-nsm-enum-types.html#NSM-NODE-STATE-FULLY-RUNNING:CAPS"><code class="literal">NSM_NODE_STATE_FULLY_RUNNING</code></a>.
+</p>
+<p>
+    - If the systemd unit "lazy.target" has started - set the state to
+      <a class="link" href="node-startup-controller-nsm-enum-types.html#NSM-NODE-STATE-FULLY-OPERATIONAL:CAPS"><code class="literal">NSM_NODE_STATE_FULLY_OPERATIONAL</code></a>.
+</p>
+</div>
+<div class="refsect1">
+<a name="node-startup-controller-TargetStartupMonitor.details"></a><h2>Details</h2>
+<div class="refsect2">
+<a name="TargetStartupMonitor"></a><h3>TargetStartupMonitor</h3>
+<pre class="programlisting">typedef struct _TargetStartupMonitor TargetStartupMonitor;</pre>
+<p>
+</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="TargetStartupMonitorClass"></a><h3>TargetStartupMonitorClass</h3>
+<pre class="programlisting">typedef struct _TargetStartupMonitorClass TargetStartupMonitorClass;</pre>
+<p>
+</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="target-startup-monitor-new"></a><h3>target_startup_monitor_new ()</h3>
+<pre class="programlisting"><a class="link" href="node-startup-controller-TargetStartupMonitor.html#TargetStartupMonitor" title="TargetStartupMonitor"><span class="returnvalue">TargetStartupMonitor</span></a> * target_startup_monitor_new       (<em class="parameter"><code><span class="type">SystemdManager</span> *systemd_manager</code></em>);</pre>
+<p>
+Creates a new target startup monitor and begins listening to <code class="literal">JobRemoved</code> signals from
+systemd.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>systemd_manager</code></em> :</span></p></td>
+<td>An interface to the systemd manager created with
+<a class="link" href="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-proxy-new-for-bus-sync" title="systemd_manager_proxy_new_for_bus_sync ()"><code class="function">systemd_manager_proxy_new_for_bus_sync()</code></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>A new instance of the <a class="link" href="node-startup-controller-TargetStartupMonitor.html#TargetStartupMonitor" title="TargetStartupMonitor"><span class="type">TargetStartupMonitor</span></a>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.18</div>
+</body>
+</html>

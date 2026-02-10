@@ -1,0 +1,18 @@
+#########################################################
+#
+# Copyright (c) 2015 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+diff -rupN a/src/core/manager.c b/src/core/manager.c
+--- a/src/core/manager.c	2015-06-29 16:09:00.000000000 +0200
++++ b/src/core/manager.c	2015-08-04 15:40:42.000000000 +0200
+@@ -2766,7 +2766,7 @@ int manager_read_pack_file(Manager *m, c
+ 
+ 	ret = stat(filename, &sb);
+ 	if (ret == -1) {
+-		log_error("Failed to search for unit_pack_file");
++		log_info("No unit_pack_file available");
+ 		return -1;
+ 	}
+ 

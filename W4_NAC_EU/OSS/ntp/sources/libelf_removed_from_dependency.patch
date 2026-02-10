@@ -1,0 +1,81 @@
+Source: Mentor Graphics Corporation
+MR: COM-3848
+Type: Defect Fix
+Disposition: Local
+Description:
+
+Backported from the following mvl commit
+
+	commit 016f59c02065e8590825a824d1f5bea54fd3e592
+	Author: Manish Gupta <mgupta@mvista.com>
+	Date:   Fri Oct 12 15:33:16 2012 +0530
+
+	    libelf dependency over ntp package is removed
+
+	    Source: MontaVista Software, LLC
+	    MR: 52992
+	    Type: Defect Fix
+	    Disposition: Local
+	    Description:
+
+	    libelf dependency over ntp package is removed
+
+	    Signed-off-by: Manish Gupta <mgupta@mvista.com>
+
+Refer CSP_WZ#1196  for details.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Naur 1//configure.ac 2//configure.ac
+--- 1//configure.ac	2012-10-04 16:41:59.170099480 +0530
++++ 2//configure.ac	2012-10-04 16:42:21.314099484 +0530
+@@ -272,11 +272,23 @@
+     AC_CHECK_LIB(advapi32, main)
+     ;;
+ esac
+-AC_CHECK_LIB(elf, nlist)	dnl Only needed for tickadj...
++
++
++if [ "$HAVE_ADJTIMEX" != 1 ]; then
++    AC_CHECK_LIB([elf], [nlist],
++       [TICKADJ_LIBS="-lelf"; AC_CHECK_LIB([kvm], [main], [TICKADJ_LIBS="$TICKADJ_LIBS -lkvm"], , [-lelf])],
++       [AC_CHECK_LIB([ld], [nlist], [TICKADJ_LIBS="-lld"],
++       [AC_CHECK_LIB([mld], [nlist], [TICKADJ_LIBS="-lmld"])])])   dnl Only needed for tickadj...
++ 
++fi
++AC_SUBST([TICKADJ_LIBS])
++
++dnl AC_CHECK_LIB(elf, nlist)	dnl Only needed for tickadj...
+ dnl AC_CHECK_LIB(kvm, main, , , -lelf)
+-AC_CHECK_LIB(kvm, main)		dnl We already know about -lelf here...
+-AC_CHECK_LIB(ld, nlist)
+-AC_CHECK_LIB(mld, nlist)
++dnl AC_CHECK_LIB(kvm, main)		dnl We already know about -lelf here...
++dnl AC_CHECK_LIB(ld, nlist)
++dnl AC_CHECK_LIB(mld, nlist)
++
+ AC_CHECK_FUNC(gethostent, , AC_CHECK_LIB(nsl, gethostent, , , -lsocket))
+ AC_CHECK_FUNC(openlog, , 
+   AC_CHECK_LIB(gen, openlog, , 
+@@ -891,6 +903,9 @@
+ 
+ case "$host" in
+  *-*-linux*)
++    AC_DEFINE([HAVE_ADJTIMEX], [1], [via __adjtimex])
++    HAVE_ADJTIMEX=1
++
+     AC_CHECK_FUNCS(__adjtimex __ntp_gettime)
+     ;;
+ esac
+diff -Naur 1//Makefile.am 2//Makefile.am
+--- 1//Makefile.am	2012-10-04 16:41:59.170099480 +0530
++++ 2//Makefile.am	2012-10-04 16:42:21.314099484 +0530
+@@ -39,6 +39,8 @@
+ 	util
+ DISTCHECK_CONFIGURE_FLAGS=	--with-arlib --with-sntp
+ 
++tickadj_LDADD = $(TICKADJ_LIBS)
++
+ EXTRA_DIST = \
+ 	COPYRIGHT \
+ 	ChangeLog \

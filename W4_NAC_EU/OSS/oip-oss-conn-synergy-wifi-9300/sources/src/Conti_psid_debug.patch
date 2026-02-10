@@ -1,0 +1,30 @@
+#########################################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# Description:  Add debug for PSID decode failure
+#########################################################################
+--- a/csr/synergy/wifi/src/interfaces/mib/csr_wifi_mib.c	2016-03-07 15:57:21.509781558 +0000
++++ b/csr/synergy/wifi/src/interfaces/mib/csr_wifi_mib.c	2016-03-07 17:42:01.729990691 +0000
+@@ -375,19 +375,19 @@
+                     {
+                         value->value.type = type;
+                         value->value.u.uintValue = v;
+-                        CSR_LOG_TEXT_CONDITIONAL_ERROR(decodedLength != 4 + length, (CSR_WIFI_MIB_LOG_ID, TR_MIB, "CsrWifiMibDecode() Uint Decode length:%d != expected:%d", (CsrUint32) decodedLength, (CsrUint32) (4 + length)));
++                        CSR_LOG_TEXT_CONDITIONAL_ERROR(decodedLength != 4 + length, (CSR_WIFI_MIB_LOG_ID, TR_MIB, "CsrWifiMibDecode(SR64912 PSID:0x%.4X) Uint Decode length:%d != expected:%d", value->psid, (CsrUint32) decodedLength, (CsrUint32) (4 + length)));
+                     }
+                     break;
+                 }
+                 case CSR_WIFI_MIB_TYPE_INT:
+                     value->value.type = type;
+                     decodedLength += CsrWifiMibDecodeInt32(&buffer[decodedLength], &value->value.u.intValue);
+-                    CSR_LOG_TEXT_CONDITIONAL_ERROR(decodedLength != 4 + length, (CSR_WIFI_MIB_LOG_ID, TR_MIB, "CsrWifiMibDecode() Int Decode length:%d != expected:%d", (CsrUint32) decodedLength, (CsrUint32) (4 + length)));
++                    CSR_LOG_TEXT_CONDITIONAL_ERROR(decodedLength != 4 + length, (CSR_WIFI_MIB_LOG_ID, TR_MIB, "CsrWifiMibDecode(SR64912 PSID:0x%.4X) Int Decode length:%d != expected:%d", value->psid, (CsrUint32) decodedLength, (CsrUint32) (4 + length)));
+                     break;
+                 case CSR_WIFI_MIB_TYPE_OCTET:
+                     value->value.type = type;
+                     decodedLength += CsrWifiMibDecodeOctetString(&buffer[decodedLength], &value->value.u.octetValue);
+-                    CSR_LOG_TEXT_CONDITIONAL_ERROR(decodedLength != 4 + length, (CSR_WIFI_MIB_LOG_ID, TR_MIB, "CsrWifiMibDecode() Octet Decode length:%d != expected:%d", (CsrUint32) decodedLength, (CsrUint32) (4 + length)));
++                    CSR_LOG_TEXT_CONDITIONAL_ERROR(decodedLength != 4 + length, (CSR_WIFI_MIB_LOG_ID, TR_MIB, "CsrWifiMibDecode(SR64912 PSID:0x%.4X) Octet Decode length:%d != expected:%d", value->psid, (CsrUint32) decodedLength, (CsrUint32) (4 + length)));
+                     break;
+                 default:
+                     /* This cannot happen */

@@ -1,0 +1,27 @@
+diff -rupN glib-2.30.3_org/gthread/gthread-posix.c glib-2.30.3/gthread/gthread-posix.c
+--- glib-2.30.3_org/gthread/gthread-posix.c	2015-08-28 11:08:04.240361598 +0200
++++ glib-2.30.3/gthread/gthread-posix.c	2015-08-28 11:09:10.425283560 +0200
+@@ -98,6 +98,14 @@ static gboolean posix_check_cmd_prio_war
+ #endif
+ 
+ #if defined (POSIX_MIN_PRIORITY) && defined (POSIX_MAX_PRIORITY)
++
++#if 0
++ /*
++  * The priority support in glib has been disabled because of OvipRbt#40996.
++  * Like newer versions (>= 2.31), this glib does no longer support priority
++  * setting (see https://bugzilla.gnome.org/show_bug.cgi?id=599079).
++  */
++
+ # define HAVE_PRIORITIES 1
+ static gint priority_normal_value;
+ # ifdef __FreeBSD__
+@@ -113,6 +121,8 @@ static gint priority_normal_value;
+ #  define PRIORITY_URGENT_VALUE   POSIX_MAX_PRIORITY
+ # endif /* !__FreeBSD__ */
+ # define PRIORITY_NORMAL_VALUE    priority_normal_value
++#endif
++
+ #endif /* POSIX_MIN_PRIORITY && POSIX_MAX_PRIORITY */
+ 
+ static gulong g_thread_min_stack_size = 0;

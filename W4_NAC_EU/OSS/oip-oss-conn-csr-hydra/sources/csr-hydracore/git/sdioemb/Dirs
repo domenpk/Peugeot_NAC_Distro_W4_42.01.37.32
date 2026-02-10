@@ -1,0 +1,6 @@
+DIRS = \
+     core \
+     slots \
+     cards \
+     windows\
+     tools

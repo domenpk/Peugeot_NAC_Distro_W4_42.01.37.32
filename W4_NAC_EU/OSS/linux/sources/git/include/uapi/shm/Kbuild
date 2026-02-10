@@ -1,0 +1,3 @@
+# Shm proc driver header export list
+
+header-y += oip-ssw-os-shm-access.h

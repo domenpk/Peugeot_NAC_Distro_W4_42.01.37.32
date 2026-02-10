@@ -1,0 +1,42 @@
+From f602e23a5a5cfad3a2d18690dae70ff83de660b2 Mon Sep 17 00:00:00 2001
+From: sandeepg <sandeep_gupta2@mentor.com>
+Date: Mon, 4 Apr 2016 15:04:17 +0530
+Subject: [PATCH] connman: Change visibility to default for debug symbols
+
+Source: https://github.com/redoop/yocto-poky/commit/e90c0574bf2e4429f35831ccd7b64d4b1a4e0634
+
+MR: COM-3842
+Type: Defect Fix
+Disposition: Backport from https://github.com/redoop/yocto-poky/commit/e90c0574bf2e4429f35831ccd7b64d4b1a4e0634
+Description:
+
+This patch is backported from Openembedded:
+https://github.com/redoop/yocto-poky/blob/master/meta/recipes-connectivity/connman/connman/0001-plugin.h-Change-visibility-to-default-for-debug-symb.patch
+
+gold refuses to link in undefined weak symbols which
+have hidden visibility
+
+Signed-off-by: Khem Raj <raj.khem@gmail.com>
+---
+ include/plugin.h |    4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/include/plugin.h b/include/plugin.h
+index 8d2bb08..a12a6be 100644
+--- a/include/plugin.h
++++ b/include/plugin.h
+@@ -89,9 +89,9 @@ struct connman_plugin_desc {
+ #else
+ #define CONNMAN_PLUGIN_DEFINE(name, description, version, priority, init, exit) \
+ 		extern struct connman_debug_desc __start___debug[] \
+-				__attribute__ ((weak, visibility("hidden"))); \
++				__attribute__ ((weak, visibility("default"))); \
+ 		extern struct connman_debug_desc __stop___debug[] \
+-				__attribute__ ((weak, visibility("hidden"))); \
++				__attribute__ ((weak, visibility("default"))); \
+ 		extern struct connman_plugin_desc connman_plugin_desc \
+ 				__attribute__ ((visibility("default"))); \
+ 		struct connman_plugin_desc connman_plugin_desc = { \
+-- 
+1.7.9.5
+

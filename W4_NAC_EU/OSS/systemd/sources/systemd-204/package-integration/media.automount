@@ -1,0 +1,8 @@
+[Unit]
+Description=/media automount
+
+[Automount]
+Where=/media
+
+[Install]
+WantedBy=local-fs.target

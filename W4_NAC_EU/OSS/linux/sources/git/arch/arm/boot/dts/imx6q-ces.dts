@@ -1,0 +1,323 @@
+/*
+ * Copyright 2012 Freescale Semiconductor, Inc.
+ * Copyright 2011 Linaro Ltd.
+ *
+ * The code contained herein is licensed under the GNU General Public
+ * License. You may obtain a copy of the GNU General Public License
+ * Version 2 or later at the following locations:
+ *
+ * http://www.opensource.org/licenses/gpl-license.html
+ * http://www.gnu.org/copyleft/gpl.html
+ */
+
+/dts-v1/;
+#include "imx6q.dtsi"
+
+/ {
+	model = "Continental CES Board";
+	compatible = "fsl,imx6q-sabreauto", "fsl,imx6q";
+
+	aliases {
+		mxcfb0 = &mxcfb1;
+		mxcfb1 = &mxcfb2;
+	};
+
+	memory {
+		reg = <0x10000000 0x40000000>;
+	};
+
+	clocks {
+		codec_osc: anaclk2 {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <24576000>;
+		};
+	};
+
+	mxcfb1: fb@0 {
+		compatible = "fsl,mxc_sdc_fb";
+		disp_dev = "ldb";
+		interface_pix_fmt = "RGB24";
+		default_bpp = <32>;
+		int_clk = <0>;
+		late_init = <0>;
+		status = "okay";
+	};
+
+	mxcfb2: fb@1 {
+		compatible = "fsl,mxc_sdc_fb";
+		disp_dev = "ldb";
+		interface_pix_fmt = "RGB24";
+		default_bpp = <32>;
+		int_clk = <0>;
+		late_init = <0>;
+		status = "okay";
+	};
+
+	regulators {
+		compatible = "simple-bus";
+
+		reg_3p3v: 3p3v {
+			compatible = "regulator-fixed";
+			regulator-name = "3P3V";
+			regulator-min-microvolt = <3300000>;
+			regulator-max-microvolt = <3300000>;
+			regulator-always-on;
+		};
+
+		reg_usb_otg_vbus: usb_otg_vbus {
+			compatible = "regulator-fixed";
+			regulator-name = "usb_otg_vbus";
+			regulator-min-microvolt = <5000000>;
+			regulator-max-microvolt = <5000000>;
+			regulator-always-on;
+		};
+	};
+
+	aliases {
+		mmc0 = &usdhc3; /* eMMC = mmcblk0 */
+	};
+
+	v4l2_cap_0 {
+		compatible = "fsl,imx6q-v4l2-capture";
+		ipu_id = <0>;
+		csi_id = <0>;
+		mclk_source = <0>;
+		status = "okay";
+	};
+
+	v4l2_out {
+		compatible = "fsl,mxc_v4l2_output";
+		status = "okay";
+	};
+
+	codec_bt: ovipbt@0 {
+		compatible = "fsl,ovipbt";
+	};
+
+	sound_bt {
+		compatible = "fsl,imx6q-arm2-ovipbt",
+			     "fsl,imx-audio-ovipbt";
+		model = "ovipbt-audio";
+		ssi-controller = <&ssi1>;
+		audio-codec = <&codec_bt>;
+		mux-int-port = <1>;
+		mux-ext-port = <6>;
+	};
+
+	sound-tdm {
+		compatible = "fsl,imx6-arm2-esaitdm",
+			     "fsl,imx-audio-esaitdm";
+		model = "imx-esaitdm";
+		esai-controller = <&esai>;
+
+		/* esai tdm configuration */
+		slots = <8>; /* valid values: 1 to 8. 9 and above are currently broken */
+		periods = <2>; /* valid values: 2 to 16. keep it low to minimize the latencies */
+		samplesperperiod = <2205>; /* 441*5 is 50ms @ 44.1 KHz */
+		bytespersample = <2>; /* valid value: 2. Don't change this */
+		framerate = <44100>; /* valid values: 44100 or 48000 */
+		slotsize = <16>; /* valid values: 16 or 32 */
+		txpin = <2>; /* valid values: 0 = TX0 to 5 = TX5 */
+		rxpin = <0>; /* valid values: 0 = RX0 to 3 = RX3 */
+		fsearly = <1>; /* early frame sync: 0 = disabled, 1 = enabled */
+		fs1bit = <1>; /* frame sync length: 0 = fs is slot length, 1 = fs is bit length */
+		msbfirst = <1>; /* 0 = transmit lsb first, 1 = transmit msb first */
+		master = <0> ; /* 0 = esai is slave, 1 = esai is master (testing only) */
+
+		/* alsa interface configuration */
+		buffersizemax = <262144>; /* 256 KByte */
+		periodsmin = <2>; /* this one should not be changed */
+		         /*   OUTPUTS       INPUTS   */
+		         /* SLOTS START  SLOTS START */
+		interfaces = < 6   0        0   0 >, /* hw:0,0   six channel output at slots 0 to 5 (MAIN) */
+		             < 0   0        2   0 >, /* hw:0,1   stereo input at slots 0 to 1 (AUX1) */
+		             < 0   0        2   2 >, /* hw:0,2   stereo input at slots 2 to 3 (AUX2) */
+		             < 0   0        2   4 >, /* hw:0,3   stereo input at slots 4 to 5 (RADIO) */
+		             < 0   0        1   6 >, /* hw:0,4   mono input at slot 6 (PHONE) */
+		             < 1   6        0   0 >, /* hw:0,5   mono output at slot 6 (SECONDARY) */
+		             < 0   0        1   7 >, /* hw:0,6   mono input at slot 7 (MICRO) */
+		             < 1   7        0   0 >; /* hw:0,7   mono output at slot 7 (SPARE) */
+	};
+};
+
+&uart1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&uart2 {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&ecspi2 {
+	fsl,spi-num-chipselects = <1>;
+	// cs-gpios = <&gpio3 19 0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+
+	flash: m25p80@0 {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		compatible = "st,m25p32";
+		spi-max-frequency = <20000000>;
+		reg = <0>;
+		partition@0 {
+			label = "nand.bootloader";
+			reg = <0x00000000 0x00040000>;
+		};
+	};
+};
+
+&i2c3 {
+	clock-frequency = <400000>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+
+	ads7828@48 {
+		compatible = "ads7828";
+		reg = <0x48>;
+	};
+
+	ads7828@4a {
+		compatible = "ads7828";
+		reg = <0x4a>;
+	};
+
+};
+
+&flexcan1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&flexcan2 {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&usbotg {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&usdhc3 { /* eMMC */
+	vmmc-supply = <&reg_3p3v>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	bus-width = <8>;
+	no-1-8-v;
+	non-removable;
+	enable-sdio-wakeup;
+	keep-power-in-suspend;
+	status = "okay";
+};
+
+&gpmi {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+	gpmikeepclocked    = <1>;
+	gpmisequentialread = <1>;
+	gpmicachedread     = <1>;
+	gpmisubpageread    = <1>;
+	// gpmierasethreshold = <25>;
+	gpmimetadatasize   = <1>;
+	partition@0 {
+		label = "nba";
+		reg = <0x00000000 0x01800000>;
+	};
+	partition@1 {
+		label = "oops";
+		reg = <0x01800000 0x00800000>;
+	};
+	partition@2 {
+		label = "ubi";
+		reg = <0x02000000 0x3e000000>;
+	};
+};
+
+&ldb {
+	status = "okay";
+
+	lvds-channel@0 {
+		fsl,data-mapping = "spwg";
+		fsl,data-width = <24>;
+		crtc = "ipu1-di0";
+		primary;
+		status = "okay";
+
+		display-timings {
+			native-mode = <&timing0>;
+			timing0: mitsubishi {
+				clock-frequency = <39552268>;
+				hactive = <640>;
+				vactive = <640>;
+				hback-porch = <38>;
+				hfront-porch = <38>;
+				vback-porch = <6>;
+				vfront-porch = <6>;
+				hsync-len = <77>;
+				vsync-len = <13>;
+				linux,phandle = <&timing0>;
+			};
+		};
+	};
+
+	lvds-channel@1 {
+		fsl,data-mapping = "spwg";
+		fsl,data-width = <24>;
+		crtc = "ipu2-di0";
+		status = "okay";
+
+		display-timings {
+			native-mode = <&timing1>;
+			timing1: mitsubishi {
+				clock-frequency = <39552268>;
+				hactive = <640>;
+				vactive = <640>;
+				hback-porch = <38>;
+				hfront-porch = <38>;
+				vback-porch = <6>;
+				vfront-porch = <6>;
+				hsync-len = <77>;
+				vsync-len = <13>;
+				linux,phandle = <&timing1>;
+			};
+		};
+	};
+};
+
+&audmux {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&ssi1 {
+	fsl,mode = "i2s-slave";
+	status = "okay";
+};
+
+&esai {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	dmas = <&sdma 23 21 0>, <&sdma 24 21 0>;
+	dma-names = "rx", "tx";
+	status = "okay";
+};
+
+&gpc {
+	fsl,cpu_pupscr_sw2iso = <0xf>;
+	fsl,cpu_pupscr_sw = <0xf>;
+	fsl,cpu_pdnscr_iso2sw = <0x1>;
+	fsl,cpu_pdnscr_iso = <0x1>;
+};

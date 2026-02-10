@@ -1,0 +1,323 @@
+diff --git a/include/network.h b/include/network.h
+index bb9647f..d772699 100644
+--- a/include/network.h
++++ b/include/network.h
+@@ -102,11 +102,6 @@ bool connman_network_get_connected(struct connman_network *network);
+ 
+ bool connman_network_get_associating(struct connman_network *network);
+ 
+-bool connman_network_get_connectable(struct connman_network *network);
+-
+-int connman_network_set_connectable(struct connman_network *network,
+-		bool connectable);
+-
+ void connman_network_clear_hidden(void *user_data);
+ int connman_network_connect_hidden(struct connman_network *network,
+ 			char *identity, char* passphrase, void *user_data);
+diff --git a/plugins/wifi.c b/plugins/wifi.c
+index a251ba0..d233813 100644
+--- a/plugins/wifi.c
++++ b/plugins/wifi.c
+@@ -64,7 +64,8 @@
+ #define FAVORITE_MAXIMUM_RETRIES 2
+ 
+ #define BGSCAN_DEFAULT "simple:30:-45:300"
+-#define AUTOSCAN_DEFAULT "exponential:3:300"
++#define AUTOSCAN_EXPONENTIAL "exponential:3:300"
++#define AUTOSCAN_SINGLE "single:3"
+ 
+ #define P2P_FIND_TIMEOUT 30
+ #define P2P_CONNECTION_TIMEOUT 100
+@@ -81,6 +82,12 @@ enum wifi_ap_capability{
+ 	WIFI_AP_NOT_SUPPORTED 	= 2,
+ };
+ 
++enum wifi_scanning_type {
++	WIFI_SCANNING_UNKNOWN	= 0,
++	WIFI_SCANNING_PASSIVE	= 1,
++	WIFI_SCANNING_ACTIVE	= 2,
++};
++
+ struct hidden_params {
+ 	char ssid[32];
+ 	unsigned int ssid_len;
+@@ -136,7 +143,7 @@ struct wifi_data {
+ 	 * autoscan "emulation".
+ 	 */
+ 	struct autoscan_params *autoscan;
+-
++	enum wifi_scanning_type scanning_type;
+ 	GSupplicantScanParams *scan_params;
+ 	unsigned int p2p_find_timeout;
+ 	unsigned int p2p_connection_timeout;
+@@ -820,13 +827,13 @@ static void reset_autoscan(struct connman_device *device)
+ 
+ 	autoscan = wifi->autoscan;
+ 
+-	if (autoscan->timeout == 0 && autoscan->interval == 0)
++	autoscan->interval = 0;
++
++	if (autoscan->timeout == 0)
+ 		return;
+ 
+ 	g_source_remove(autoscan->timeout);
+-
+ 	autoscan->timeout = 0;
+-	autoscan->interval = 0;
+ 
+ 	connman_device_unref(device);
+ }
+@@ -1352,6 +1359,21 @@ static gboolean autoscan_timeout(gpointer data)
+ 
+ 	throw_wifi_scan(wifi->device, scan_callback_hidden);
+ 
++	/*
++	 * In case BackgroundScanning is disabled, interval will reach the
++	 * limit exactly after the very first passive scanning. It allows
++	 * to ensure at most one passive scan is performed in such cases.
++	 */
++	if (!connman_setting_get_bool("BackgroundScanning") &&
++					interval == autoscan->limit) {
++		g_source_remove(autoscan->timeout);
++		autoscan->timeout = 0;
++
++		connman_device_unref(device);
++
++		return FALSE;
++	}
++
+ set_interval:
+ 	DBG("interval %d", interval);
+ 
+@@ -1398,19 +1420,25 @@ static struct autoscan_params *parse_autoscan_params(const char *params)
+ 	int limit;
+ 	int base;
+ 
+-	DBG("Emulating autoscan");
++	DBG("");
+ 
+ 	list_params = g_strsplit(params, ":", 0);
+ 	if (list_params == 0)
+ 		return NULL;
+ 
+-	if (g_strv_length(list_params) < 3) {
++	if (!g_strcmp0(list_params[0], "exponential") &&
++				g_strv_length(list_params) == 3) {
++		base = atoi(list_params[1]);
++		limit = atoi(list_params[2]);
++	} else if (!g_strcmp0(list_params[0], "single") &&
++				g_strv_length(list_params) == 2)
++		base = limit = atoi(list_params[1]);
++	else {
+ 		g_strfreev(list_params);
+ 		return NULL;
+ 	}
+ 
+-	base = atoi(list_params[1]);
+-	limit = atoi(list_params[2]);
++	DBG("Setup %s autoscanning", list_params[0]);
+ 
+ 	g_strfreev(list_params);
+ 
+@@ -1429,10 +1457,37 @@ static struct autoscan_params *parse_autoscan_params(const char *params)
+ 
+ static void setup_autoscan(struct wifi_data *wifi)
+ {
+-	if (!wifi->autoscan)
+-		wifi->autoscan = parse_autoscan_params(AUTOSCAN_DEFAULT);
++	/*
++	 * If BackgroundScanning is enabled, setup exponential
++	 * autoscanning if it has not been previously done.
++	 */
++	if (connman_setting_get_bool("BackgroundScanning")) {
++		wifi->autoscan = parse_autoscan_params(AUTOSCAN_EXPONENTIAL);
++		return;
++	}
+ 
+-	start_autoscan(wifi->device);
++	/*
++	 * On the contrary, if BackgroundScanning is disabled, update autoscan
++	 * parameters based on the type of scanning that is being performed.
++	 */
++	if (wifi->autoscan) {
++		g_free(wifi->autoscan);
++		wifi->autoscan = NULL;
++	}
++
++	switch (wifi->scanning_type) {
++	case WIFI_SCANNING_PASSIVE:
++		/* Do not setup autoscan. */
++		break;
++	case WIFI_SCANNING_ACTIVE:
++		/* Setup one single passive scan after active. */
++		wifi->autoscan = parse_autoscan_params(AUTOSCAN_SINGLE);
++		break;
++	case WIFI_SCANNING_UNKNOWN:
++		/* Setup autoscan in this case but we should never fall here. */
++		wifi->autoscan = parse_autoscan_params(AUTOSCAN_SINGLE);
++		break;
++	}
+ }
+ 
+ static void finalize_interface_creation(struct wifi_data *wifi)
+@@ -1446,13 +1501,13 @@ static void finalize_interface_creation(struct wifi_data *wifi)
+ 
+ 	connman_device_set_powered(wifi->device, true);
+ 
+-	if (!connman_setting_get_bool("BackgroundScanning"))
+-		return;
+-
+ 	if (wifi->p2p_device)
+ 		return;
+ 
+-	setup_autoscan(wifi);
++	if (!wifi->autoscan)
++		setup_autoscan(wifi);
++
++	start_autoscan(wifi->device);
+ }
+ 
+ static void interface_create_callback(int result,
+@@ -1680,10 +1735,29 @@ static int get_latest_connections(int max_ssids,
+ 	return num_ssids;
+ }
+ 
++static void wifi_update_scanner_type(struct wifi_data *wifi,
++					enum wifi_scanning_type new_type)
++{
++	DBG("");
++
++	if (!wifi || wifi->scanning_type == new_type)
++		return;
++
++	wifi->scanning_type = new_type;
++
++	setup_autoscan(wifi);
++}
++
+ static int wifi_scan_simple(struct connman_device *device)
+ {
++	struct wifi_data *wifi = connman_device_get_data(device);
++
+ 	reset_autoscan(device);
+ 
++	/* Distinguish between devices performing passive and active scanning */
++	if (wifi)
++		wifi_update_scanner_type(wifi, WIFI_SCANNING_PASSIVE);
++
+ 	return throw_wifi_scan(device, scan_callback_hidden);
+ }
+ 
+@@ -1876,6 +1950,9 @@ static int wifi_scan(enum connman_service_type type,
+ 		}
+ 	}
+ 
++	/* Distinguish between devices performing passive and active scanning */
++	wifi_update_scanner_type(wifi, WIFI_SCANNING_ACTIVE);
++
+ 	connman_device_ref(device);
+ 
+ 	reset_autoscan(device);
+@@ -2097,20 +2174,8 @@ static int network_connect(struct connman_network *network)
+ 		g_free(ssid);
+ 	} else {
+ 
+-		/*
+-		 * This is the network that is going to get plumbed into wpa_s
+-		 * Mark the previous network that is plumbed in wpa_s as not
+-		 * connectable and then the current one as connectable.
+-		 * This flag will be used to ensure that the network that is
+-		 * sitting in wpa_s never gets marked unavailable even though
+-		 * the scan did not find this network.
+-		 */
+-		if (wifi->network) {
+-			connman_network_set_connectable(wifi->network, false);
+-		}
+ 
+ 		wifi->network = connman_network_ref(network);
+-		connman_network_set_connectable(wifi->network, true);
+ 		wifi->retries = 0;
+ 
+ 		return g_supplicant_interface_connect(interface, ssid,
+@@ -2134,12 +2199,12 @@ static void disconnect_callback(int result, GSupplicantInterface *interface,
+ 	}
+ 
+ 	if (wifi->network) {
+-		connman_network_set_connectable(wifi->network, false);
+ 		connman_network_set_connected(wifi->network, false);
+ 		wifi->network = NULL;
+ 	}
+ 
+ 	wifi->disconnecting = false;
++        wifi->connected = false;
+ 
+ 	if (wifi->pending_network) {
+ 		network_connect(wifi->pending_network);
+@@ -2730,23 +2795,6 @@ static void network_removed(GSupplicantNetwork *network)
+ 	if (!connman_network)
+ 		return;
+ 
+-	/*
+-	 * wpa_s did not find this network in last scan and hence it generated
+-	 * this callback. In case if this is the network with which device
+-	 * was connected to, even though network_removed was called, wpa_s
+-	 * will keep trying to connect to the same network and once the
+-	 * network is back, it will proceed with the connection. Now if
+-	 * connman would have removed this network from network hash table,
+-	 * on a successful connection complete indication service state
+-	 * machine will not move. End result would be only a L2 level
+-	 * connection and no IP address. This check ensures that even if the
+-	 * network_removed gets called for the previously connected network
+-	 * do not remove it from network hash table.
+-	 */
+-	if (wifi->network == connman_network)
+-		return;
+-
+-
+ 	wifi->networks = g_slist_remove(wifi->networks, connman_network);
+ 
+ 	connman_device_remove_network(wifi->device, connman_network);
+diff --git a/src/network.c b/src/network.c
+index 980f94b..1b2fb5d 100644
+--- a/src/network.c
++++ b/src/network.c
+@@ -50,7 +50,6 @@ struct connman_network {
+ 	bool available;
+ 	bool connected;
+ 	bool roaming;
+-	bool connectable;
+ 	uint8_t strength;
+ 	uint16_t frequency;
+ 	char *identifier;
+@@ -826,18 +825,6 @@ static gint compare_priority(gconstpointer a, gconstpointer b)
+ 	return driver2->priority - driver1->priority;
+ }
+ 
+-int connman_network_set_connectable(struct connman_network *network,
+-		bool connectable)
+-{
+-	network->connectable = connectable;
+-	return 0;
+-}
+-
+-bool connman_network_get_connectable(struct connman_network *network)
+-{
+-	return network->connectable;
+-}
+-
+ /**
+  * connman_network_driver_register:
+  * @driver: network driver definition
+diff --git a/src/service.c b/src/service.c
+index 1efd7c7..f8476d2 100644
+--- a/src/service.c
++++ b/src/service.c
+@@ -38,7 +38,7 @@
+ 
+ #include "connman.h"
+ 
+-#define CONNECT_TIMEOUT		120
++#define CONNECT_TIMEOUT		60
+ 
+ static DBusConnection *connection = NULL;
+ 

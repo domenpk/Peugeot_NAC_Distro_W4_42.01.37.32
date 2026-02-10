@@ -1,0 +1,60 @@
+Source: Mentor Graphics Corporation
+MR: COM-3985
+Type: Integration
+Disposition: Local
+Description:
+
+Added in following commit. Refer ticket CSP_WZ#15141.
+
+	commit ca093242f24472b5b17325ee1e6cd6eb37b2985d
+	Author: Deepak Singal <deepak_singal@mentor.com>
+	Date:   Fri Jul 31 17:00:11 2015 +0530
+
+	    busybox: disable busybox-udhcpd and busybox-udhcpc
+
+	    Source: Mentor Graphics, Inc
+	    MR: COM-3683
+	    Type: Integration
+	    Disposition: Local
+	    Description:
+
+	    Disable configuring udhcpd and udhcpc.
+
+	    Signed-off-by: Deepak Singal <deepak_singal@mentor.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
++++ ./defconfig	2014-01-27 11:18:58.828973376 +0530
+@@ -835,21 +835,21 @@
+ CONFIG_FEATURE_TRACEROUTE_USE_ICMP=y
+ CONFIG_TUNCTL=y
+ CONFIG_FEATURE_TUNCTL_UG=y
+-CONFIG_UDHCPD=y
+-CONFIG_DHCPRELAY=y
+-CONFIG_DUMPLEASES=y
++# CONFIG_UDHCPD is not set
++# CONFIG_DHCPRELAY is not set
++# CONFIG_DUMPLEASES is not set
+ # CONFIG_FEATURE_UDHCPD_WRITE_LEASES_EARLY is not set
+ # CONFIG_FEATURE_UDHCPD_BASE_IP_ON_MAC is not set
+-CONFIG_DHCPD_LEASES_FILE="/var/lib/misc/udhcpd.leases"
+-CONFIG_UDHCPC=y
+-CONFIG_FEATURE_UDHCPC_ARPING=y
++CONFIG_DHCPD_LEASES_FILE=""
++# CONFIG_UDHCPC is not set
++# CONFIG_FEATURE_UDHCPC_ARPING is not set
+ # CONFIG_FEATURE_UDHCP_PORT is not set
+-CONFIG_UDHCP_DEBUG=9
++CONFIG_UDHCP_DEBUG=0
+ # CONFIG_FEATURE_UDHCP_RFC3397 is not set
+-CONFIG_FEATURE_UDHCP_8021Q=y
+-CONFIG_UDHCPC_DEFAULT_SCRIPT="/usr/share/udhcpc/default.script"
+-CONFIG_UDHCPC_SLACK_FOR_BUGGY_SERVERS=80
+-CONFIG_IFUPDOWN_UDHCPC_CMD_OPTIONS="-R -n"
++# CONFIG_FEATURE_UDHCP_8021Q is not set
++CONFIG_UDHCPC_DEFAULT_SCRIPT=""
++CONFIG_UDHCPC_SLACK_FOR_BUGGY_SERVERS=0
++CONFIG_IFUPDOWN_UDHCPC_CMD_OPTIONS=""
+ # CONFIG_UDPSVD is not set
+ # CONFIG_VCONFIG is not set
+ CONFIG_WGET=y

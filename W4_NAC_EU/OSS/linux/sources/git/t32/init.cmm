@@ -1,0 +1,30 @@
+system.mode down
+reset
+system.cpu imx6quad         
+SYSTEM.JTAGCLOCK 21MHZ    
+system.option resbreak off 
+system.option waitreset 12ms
+system.option mmuspaces  off
+core.number 1
+core.assign 1
+;; system.option enreset off
+;; boot CPU
+
+winclear
+;; system.mode prepare
+
+tronchip.set dabort off
+tronchip.set pabort off
+tronchip.set undef off
+system.mode attach
+WINPOS 123.71 23.538 71. 19. 0. 0. W000
+area
+WINPOS 123.71 0.0 71. 19. 0. 0. W001
+hist
+WINPOS  123.71 47.077 64. 16. 0. 0. W006
+SYStem
+if run()
+    break
+while run()
+ 	wait 1s
+do ~/git/linux/t32/set_cpus.cmm

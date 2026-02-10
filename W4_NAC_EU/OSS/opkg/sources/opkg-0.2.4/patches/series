@@ -1,0 +1,10 @@
+no-install-recommends.patch -p1
+add-exclude.patch -p1
+remove-ACLOCAL_AMFLAGS-I-shave-I-m4.patch -p1
+0001-opkg-key-Backport-improvements.patch -p1
+0002-Regress-install-feature.patch -p1
+propagate_unarchive_errors.patch -p1
+opkglibdir.patch -p1
+opkg_fix_installed_time.patch -p1
+opkg_fix_compare_versions.patch -p1
+opkg_fix_half_installed.patch -p1

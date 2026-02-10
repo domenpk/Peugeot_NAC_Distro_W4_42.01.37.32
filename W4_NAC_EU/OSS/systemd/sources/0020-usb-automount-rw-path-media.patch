@@ -1,0 +1,41 @@
+From 1849626f38756bc2a76bbded7c5901ea3b143107 Mon Sep 17 00:00:00 2001
+From: Vaibhav Gupta <vgupta@officedesktop.com>
+Date: Mon, 23 Dec 2013 18:04:24 +0530
+Subject: [PATCH] CSP_WZ#5472: RO rootfs - USB automount does not work Source:
+ Mentor Graphics, Inc MR: COM-2857 Type: Defect Fix
+ Disposition: Local Description:
+
+As recommened in bug desciption to automount USB in RO file system following
+tasks are done.
+1. Create the /media directory
+2. Copy the two files on the target
+3. Ensure that media.automount gets enabled via \"systemctl enable\"
+4. systemd-mediamount package added in task-oip-base.bb
+
+Signed-off-by: Vaibhav Gupta <vaibhav_gupta2@mentor.com>
+
+diff -Naur a/package-integration/media.automount b/package-integration/media.automount
+--- a/package-integration/media.automount	1970-01-01 05:30:00.000000000 +0530
++++ b/package-integration/media.automount	2013-12-23 14:36:42.000000000 +0530
+@@ -0,0 +1,8 @@
++[Unit]
++Description=/media automount
++
++[Automount]
++Where=/media
++
++[Install]
++WantedBy=local-fs.target
+diff -Naur a/package-integration/media.mount b/package-integration/media.mount
+--- a/package-integration/media.mount	1970-01-01 05:30:00.000000000 +0530
++++ b/package-integration/media.mount	2013-12-23 14:36:55.000000000 +0530
+@@ -0,0 +1,8 @@
++[Unit]
++Description=/media mount
++
++[Mount]
++What=tmpfs
++Type=tmpfs
++Where=/media
++Options=size=50000,rw,nodev,noexec,nosuid
+

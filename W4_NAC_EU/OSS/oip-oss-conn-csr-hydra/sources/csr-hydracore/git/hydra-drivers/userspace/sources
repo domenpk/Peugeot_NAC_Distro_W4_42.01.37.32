@@ -1,0 +1,42 @@
+#############################################################################
+#
+# Copyright (c) 2011-2015 Qualcomm Technologies International, Ltd.
+#
+# All Rights Reserved.
+#
+#############################################################################
+!include $(HYDRADIR)\windows\Sources.common
+
+TARGETNAME=hydra_user
+TARGETTYPE=DYNLINK
+DLLDEF=hydra_user.def
+DLLENTRY=_DllMainCRTStartup
+_NT_TARGET_VERSION= $(_NT_TARGET_VERSION_WINXP)
+
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+
+386_STDCALL=0
+
+USE_MSVCRT=1
+
+INCLUDES = $(HYDRADIR)\include;$(OSKADIR)\windows\user\include;$(HYDRADIR)\..\common\interface\gen\host;$(OSKADIR)\include;$(SDIOEMBDIR)\include
+
+LINKLIBS=\
+         $(OSKADIR)\windows\user\_builds\$(BUILD_ALT_DIR)\*\oska_lib.lib \
+		 $(OSKADIR)\windows\user\_builds\$(BUILD_ALT_DIR)\*\oska.lib  \
+		 $(HYDRADIR)\windows\_builds\user\$(BUILD_ALT_DIR)\*\libhydra_user.lib \
+		 $(HYDRADIR)\windows\_builds\user\$(BUILD_ALT_DIR)\*\hydra_user_lib.lib
+
+TARGETLIBS=\
+        $(SDK_LIB_PATH)\advapi32.lib  \
+        $(SDK_LIB_PATH)\kernel32.lib  \
+        $(SDK_LIB_PATH)\ntdll.lib     \
+        $(SDK_LIB_PATH)\ole32.lib     \
+        $(SDK_LIB_PATH)\setupapi.lib  \
+        $(SDK_LIB_PATH)\shell32.lib   \
+        $(SDK_LIB_PATH)\user32.lib
+
+SOURCES = \
+          isp_client_user_space.c \
+          service_driver_user_space.c \
+		  hydra_user.rc

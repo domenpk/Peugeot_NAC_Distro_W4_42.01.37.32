@@ -1,0 +1,56 @@
+###############################################################################
+#
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+###############################################################################
+
+###############################################################################
+#
+# Changes: Add a check for an empty luc file
+#
+###############################################################################
+
+diff -rupN node-startup-controller/node-startup-controller/node-startup-controller-service.c node-startup-controller-fix/node-startup-controller/node-startup-controller-service.c
+--- node-startup-controller/node-startup-controller/node-startup-controller-service.c	2012-09-26 16:29:51.000000000 +0200
++++ node-startup-controller-fix/node-startup-controller/node-startup-controller-service.c	2014-07-18 12:39:33.000000000 +0200
+@@ -543,6 +543,10 @@ node_startup_controller_service_read_luc
+   if (luc_path == NULL)
+     luc_path = LUC_PATH;
+ 
++  DLT_LOG (controller_context, DLT_LOG_INFO,
++               DLT_STRING ("LUC_PATH:"),
++               DLT_STRING (luc_path));
++
+   /* initialize the GFile */
+   luc_file = g_file_new_for_path (luc_path);
+ 
+@@ -552,6 +556,17 @@ node_startup_controller_service_read_luc
+       g_object_unref (luc_file);
+       return NULL;
+     }
++
++  /* if file is empty, do not continue, set eror */
++  if(0 == data_len)
++  {
++	  g_set_error(error,
++				  READ_LUC_FILE_ERROR_QUARK,
++				  READ_LUC_FILE_EMPTY_ERROR_CODE,
++				  "Empty file");
++      g_object_unref (luc_file);
++      return NULL;
++    }
+ 
+   /* store the contents of the file in a GVariant */
+   context = g_variant_new_from_data (G_VARIANT_TYPE ("a{ias}"), data, data_len,
+diff -rupN node-startup-controller/node-startup-controller/node-startup-controller-service.h node-startup-controller-fix/node-startup-controller/node-startup-controller-service.h
+--- node-startup-controller/node-startup-controller/node-startup-controller-service.h	2012-09-26 16:29:51.000000000 +0200
++++ node-startup-controller-fix/node-startup-controller/node-startup-controller-service.h	2014-07-18 12:40:14.000000000 +0200
+@@ -26,7 +26,8 @@ G_BEGIN_DECLS
+ typedef struct _NodeStartupControllerServiceClass NodeStartupControllerServiceClass;
+ typedef struct _NodeStartupControllerService      NodeStartupControllerService;
+ 
+-
++#define READ_LUC_FILE_ERROR_QUARK                 g_quark_from_static_string("node_startup_controller_service_read_luc")
++#define READ_LUC_FILE_EMPTY_ERROR_CODE            -1
+ 
+ GType                         node_startup_controller_service_get_type  (void) G_GNUC_CONST;

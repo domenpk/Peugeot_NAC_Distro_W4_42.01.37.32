@@ -1,0 +1,18 @@
+#########################################################################
+# Copyright (c) [2018] Continental AG and subsidiaries
+#
+# Description:  Change autoconnect timeout to delay autoconnect by 1 sec
+#########################################################################
+diff --git a/src/service.c b/src/service.c
+index 1efd7c7..1e9f7d9 100644
+--- a/src/service.c
++++ b/src/service.c
+@@ -4035,7 +4035,7 @@ void __connman_service_auto_connect(enum connman_service_connect_reason reason)
+ 	if (!__connman_session_policy_autoconnect(reason))
+ 		return;
+ 
+-	autoconnect_timeout = g_timeout_add_seconds(0, run_auto_connect,
++	autoconnect_timeout = g_timeout_add_seconds(1, run_auto_connect,
+ 						GUINT_TO_POINTER(reason));
+ }
+ 

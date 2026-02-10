@@ -1,0 +1,23 @@
+###############################################################################
+#
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+###############################################################################
+
+###############################################################################
+#
+# Changes: Add OnFailure action to service
+#
+###############################################################################
+
+diff -rupN orig/node-startup-controller/node-startup-controller.service.in fix/node-startup-controller/node-startup-controller.service.in
+--- orig/node-startup-controller/node-startup-controller.service.in	2015-02-18 11:17:42.000000000 +0100
++++ fix/node-startup-controller/node-startup-controller.service.in	2015-02-19 08:11:15.921962392 +0100
+@@ -2,6 +2,7 @@
+ Description=Node Startup Controller (NSC)
+ DefaultDependencies=no
+ Before=oip-cpi-mandatory.target
++OnFailure=recovery@%p:6.service
+ 
+ [Service]
+ Type = notify

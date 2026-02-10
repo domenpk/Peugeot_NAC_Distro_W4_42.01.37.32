@@ -1,0 +1,57 @@
+From e7aa7a292bf62629a4e6d376ddec4f02d66a5fb3 Mon Sep 17 00:00:00 2001
+From: Sunder Singh Negi <sunder_negi@mentor.com>
+Date: Tue, 12 Dec 2017 11:47:13 +0530
+Subject: [PATCH 1/2] CSP_WZ#27468: glib: add patch header to 'memory.patch'
+
+Source: upstream
+MR: COM-4117
+Type: integration
+Disposition: https://github.com/GNOME/glib/commit/0196d63
+Description:
+
+Add source information to patch 'memory.patch'.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+---
+ glib/update-pcre/memory.patch | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)
+
+diff --git a/glib/update-pcre/memory.patch b/glib/update-pcre/memory.patch
+index e74a399..91d93bc 100644
+--- a/glib/update-pcre/memory.patch
++++ b/glib/update-pcre/memory.patch
+@@ -1,3 +1,31 @@
++From 0196d639753247cb0d8aca289155154ef6daa561 Mon Sep 17 00:00:00 2001
++From: Marco Barisione <marco@barisione.org>
++Date: Thu, 15 Mar 2007 13:01:31 +0000
++Subject: [part of PATCH] Add GRegex for regular expression matching. (#50075)
++
++2007-03-15  Marco Barisione <marco@barisione.org>
++
++	Add GRegex for regular expression matching.  (#50075)
++
++	* configure.in: Handle GRegex compilation.
++
++	* glib/gregex.c:
++	* glib/gregex.h: Code for GRegex.
++
++	* glib/Makefile.am:
++	* glib/makefile.msc.in: Updated makefiles.
++
++	* glib/pcre/*: Internal copy of PCRE.
++
++	* glib/update-pcre/*: Stuff to automatically update the internal PCRE
++	to a newer version.
++
++	* tests/regex-test.c:
++	* tests/Makefile.am:
++	* tests/makefile.msc.in: Add tests for GRegex.
++
++svn path=/trunk/; revision=5408
++
+ diff -r 0f4042339eb5 pcre/pcre.h
+ --- pcre/pcre.h	Tue Jul 25 22:39:16 2006 +0200
+ +++ pcre/pcre.h	Tue Jul 25 22:52:10 2006 +0200
+-- 
+2.7.4
+

@@ -1,0 +1,26 @@
+######################################################################
+#
+# Author:  Sascha Philipp <sascha.philipp@continental-corporation.com>
+# Date:    Tue, 7 Oct 2014 13:25:29 +0200
+# Change:  Ensure libopcode is not used in the build process
+#
+# Copyright (C) 2014 Continental Automotive GmbH
+#
+######################################################################
+
+diff --git git/configure.ac git/configure.ac
+index e999417..e2345e5 100644
+--- git/configure.ac
++++ git/configure.ac
+@@ -12,7 +12,7 @@ AC_CHECK_TOOL(INSTALL, install)
+ # Checks for header files.
+ AC_CHECK_HEADERS([fcntl.h stdlib.h string.h unistd.h sys/procfs.h asm/ptrace.h sys/stat.h], [], [AC_MSG_ERROR(["some header are missing."], [1])])
+ AC_CHECK_HEADERS([elf.h], [], [AC_MSG_ERROR(["missing libc development files."], [1])])
+-AC_CHECK_HEADERS([dis-asm.h], [libopcodes=-lopcodes], [AC_MSG_WARN(["missing binutils development files: disable disassemble support."], [1])])
++#AC_CHECK_HEADERS([dis-asm.h], [libopcodes=-lopcodes], [AC_MSG_WARN(["missing binutils development files: disable disassemble support."], [1])])
+ 
+ # customize system type
+ AC_ARG_VAR([BFD_MACH], [bfd_mach used when disassembling code. See bfd.h for a list. (guessed if empty)])
+-- 
+2.7.4
+

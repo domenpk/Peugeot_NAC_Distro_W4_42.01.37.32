@@ -1,0 +1,2 @@
+001-Prevent-potential-divide-by-zero.patch -p1
+002-fix-buffer-overflow-vulnerabilities.patch -p1

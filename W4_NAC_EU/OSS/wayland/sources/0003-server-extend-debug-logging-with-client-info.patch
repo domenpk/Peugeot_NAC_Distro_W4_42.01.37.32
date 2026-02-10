@@ -1,0 +1,128 @@
+From c7f6f7758bc430dc9b80ac5f31b77a4dc964ef96 Mon Sep 17 00:00:00 2001
+From: Mathias Fiedler <mathias_fiedler@mentor.com>
+Date: Fri, 26 Aug 2016 12:08:53 +0200
+Subject: [PATCH 3/5] server: extend debug logging with client info
+
+---
+ src/wayland-server.c | 77 ++++++++++++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 74 insertions(+), 3 deletions(-)
+
+diff --git a/src/wayland-server.c b/src/wayland-server.c
+index f6e7173..3ad30de 100644
+--- a/src/wayland-server.c
++++ b/src/wayland-server.c
+@@ -42,6 +42,8 @@
+ #include <fcntl.h>
+ #include <sys/file.h>
+ #include <sys/stat.h>
++#include <ffi.h>
++#include <time.h>
+ 
+ #include "wayland-private.h"
+ #include "wayland-server.h"
+@@ -129,6 +131,75 @@ log_full_socket(struct wl_client *client)
+ 	wl_log("failed to send event to process %u\n", client->ucred.pid);
+ }
+ 
++static void
++print_closure(struct wl_closure *closure, struct wl_client *client,
++              struct wl_object *target, int send)
++{
++	int i;
++	struct argument_details arg;
++	const char *signature = closure->message->signature;
++	struct timespec tp;
++	unsigned int time;
++
++	clock_gettime(CLOCK_REALTIME, &tp);
++	time = (tp.tv_sec * 1000000L) + (tp.tv_nsec / 1000);
++
++	fprintf(stderr, "[%10.3f] %u(%p): %s%s@%u.%s(",
++		time / 1000.0,
++		client->ucred.pid, client->connection,
++		send ? " -> " : "",
++		target->interface->name, target->id,
++		closure->message->name);
++
++	for (i = 0; i < closure->count; i++) {
++		signature = get_next_argument(signature, &arg);
++		if (i > 0)
++			fprintf(stderr, ", ");
++
++		switch (arg.type) {
++		case 'u':
++			fprintf(stderr, "%u", closure->args[i].u);
++			break;
++		case 'i':
++			fprintf(stderr, "%d", closure->args[i].i);
++			break;
++		case 'f':
++			fprintf(stderr, "%f",
++				wl_fixed_to_double(closure->args[i].f));
++			break;
++		case 's':
++			fprintf(stderr, "\"%s\"", closure->args[i].s);
++			break;
++		case 'o':
++			if (closure->args[i].o)
++				fprintf(stderr, "%s@%u",
++					closure->args[i].o->interface->name,
++					closure->args[i].o->id);
++			else
++				fprintf(stderr, "nil");
++			break;
++		case 'n':
++			fprintf(stderr, "new id %s@",
++				(closure->message->types[i]) ?
++				 closure->message->types[i]->name :
++				  "[unknown]");
++			if (closure->args[i].n != 0)
++				fprintf(stderr, "%u", closure->args[i].n);
++			else
++				fprintf(stderr, "nil");
++			break;
++		case 'a':
++			fprintf(stderr, "array");
++			break;
++		case 'h':
++			fprintf(stderr, "fd %d", closure->args[i].h);
++			break;
++		}
++	}
++
++	fprintf(stderr, ")\n");
++}
++
+ WL_EXPORT void
+ wl_resource_post_event_array(struct wl_resource *resource, uint32_t opcode,
+ 			     union wl_argument *args)
+@@ -151,7 +222,7 @@ wl_resource_post_event_array(struct wl_resource *resource, uint32_t opcode,
+ 	}
+ 
+ 	if (debug_server)
+-		wl_closure_print(closure, object, true);
++		print_closure(closure, resource->client, object, true);
+ 
+ 	wl_closure_destroy(closure);
+ }
+@@ -194,7 +265,7 @@ wl_resource_queue_event_array(struct wl_resource *resource, uint32_t opcode,
+ 	}
+ 
+ 	if (debug_server)
+-		wl_closure_print(closure, object, true);
++		print_closure(closure, resource->client, object, true);
+ 
+ 	wl_closure_destroy(closure);
+ }
+@@ -348,7 +419,7 @@ wl_client_connection_data(int fd, uint32_t mask, void *data)
+ 		}
+ 
+ 		if (debug_server)
+-			wl_closure_print(closure, object, false);
++			print_closure(closure, client, object, false);
+ 
+ 		if ((resource_flags & WL_MAP_ENTRY_LEGACY) ||
+ 		    resource->dispatcher == NULL) {
+-- 
+1.9.1
+

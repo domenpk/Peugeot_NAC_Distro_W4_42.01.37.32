@@ -1,0 +1,55 @@
+ource: https://github.com/ntp-project/ntp
+MR: COM-3829
+Type: Defect Fix
+Disposition: Backport from https://github.com/ntp-project/ntp/commit/3611fb295128e6551c7e756bdc18a61b2d123f4d
+Description:
+
+This patch is backported from upstream ntp commit
+"3611fb2 [Bug 918] Only use a native md5.h if MD5Init() is available".
+
+	commit 3611fb295128e6551c7e756bdc18a61b2d123f4d
+	Author:  <stenn@whimsy.udel.edu>
+	Date:   Tue Dec 18 04:02:42 2007 -0500
+
+	    [Bug 918] Only use a native md5.h if MD5Init() is available
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+Copyright (c) 2009 MontaVista Software, Inc.  All rights reserved.
+
+---
+ configure.ac      |   11 -----------
+ include/ntp_md5.h |    2 +-
+ 2 files changed, 1 insertion(+), 12 deletions(-)
+
+--- ntp-4.2.2p3.orig/configure.ac
++++ ntp-4.2.2p3/configure.ac
+@@ -339,17 +339,6 @@ case "$ac_cv_lib_dns_sd_DNSServiceRegist
+ esac
+ AC_CHECK_HEADERS(errno.h fcntl.h ieeefp.h math.h)
+ 
+-# HMS: Lame, but fast.
+-if test -f /etc/redhat-release
+-then
+-    :
+-else
+-    AC_CHECK_HEADERS(md5.h, [], [],
+-[#if HAVE_SYS_TYPES_H
+-#include <sys/types.h>
+-#endif
+-])
+-fi
+ AC_CHECK_HEADERS(memory.h netdb.h poll.h)
+ AC_CHECK_HEADERS(sched.h sgtty.h stdlib.h string.h termio.h)
+ AC_CHECK_HEADERS(termios.h timepps.h timex.h unistd.h)
+--- ntp-4.2.2p3.orig/include/ntp_md5.h
++++ ntp-4.2.2p3/include/ntp_md5.h
+@@ -2,7 +2,7 @@
+  * ntp_md5.h: deal with md5.h headers
+  */
+ 
+-#ifdef HAVE_MD5_H
++#ifdef HAVE_MD5INIT
+ # include <md5.h>
+ #else
+ # include "rsa_md5.h"

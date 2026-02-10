@@ -1,0 +1,2 @@
+libsamplerate-0.1.7-macro-quoting.patch -p0
+libsamplerate-0.1.7-tests.patch -p1

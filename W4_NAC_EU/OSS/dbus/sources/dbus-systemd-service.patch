@@ -1,0 +1,32 @@
+#########################################################
+#
+# Copyright (c) 2016 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+diff -upr dbus-1.8.20/bus/dbus.service.in dbus-1.8.20modifdbuspath/bus/dbus.service.in
+--- dbus-1.8.20/bus/dbus.service.in	2015-05-14 14:23:04.000000000 +0200
++++ dbus-1.8.20modifdbuspath/bus/dbus.service.in	2016-07-12 16:00:12.854338800 +0200
+@@ -1,6 +1,10 @@
+ [Unit]
+ Description=D-Bus System Message Bus
+ Documentation=man:dbus-daemon(1)
++DefaultDependencies=false
++Conflicts= shutdown.target
++Before=shutdown.target
++Conflicts=emergency.service emergency.target
+ Requires=dbus.socket
+ 
+ [Service]
+diff -upr dbus-1.8.20/bus/dbus.socket.in dbus-1.8.20/modifdbuspath/bus/dbus.socket.in
+--- dbus-1.8.20/bus/dbus.socket.in	2015-05-14 14:23:04.000000000 +0200
++++ dbus-1.8.20modifdbuspath/bus/dbus.socket.in	2016-07-12 16:27:53.000000000 +0200
+@@ -1,5 +1,8 @@
+ [Unit]
+ Description=D-Bus System Message Bus Socket
++DefaultDependencies=false
++Conflicts= shutdown.target
++Before=shutdown.target
+ 
+ [Socket]
+ ListenStream=@DBUS_SYSTEM_SOCKET@

@@ -1,0 +1,40 @@
+diff -rupN systemd-204_org/package-integration/50-mount-usb.rules systemd-204/package-integration/50-mount-usb.rules
+--- systemd-204_org/package-integration/50-mount-usb.rules	2015-06-10 14:57:40.898447733 +0200
++++ systemd-204/package-integration/50-mount-usb.rules	2015-06-10 14:58:04.578865861 +0200
+@@ -1,3 +1,27 @@
++###############################################################################
++#
++# Description:
++#
++# This udev rule mounts USB mass storage devices to "/media/<UUID>".
++#
++#
++#
++#
++#
++#
++#
++#
++#
++# Copyright (C) 2015, Continental Automotive Systems, Inc.
++#
++#
++#
++#
++#
++#
++#
++###############################################################################
++
+ KERNEL!="sd[a-z]*", GOTO="auto_mount_end"
+ 
+ # Set environment
+@@ -7,7 +31,7 @@ ACTION=="add", IMPORT{builtin}="blkid %N
+ ENV{ID_FS_USAGE}!="filesystem", GOTO="auto_mount_end"
+ 
+ # Global mount options
+-ACTION=="add", ENV{mount_options}="defaults"
++ACTION=="add", ENV{mount_options}="defaults,ro"
+ 
+ # Filesystem specific options 
+ ACTION=="add", ENV{ID_FS_TYPE}=="vfat", ENV{mount_options}="%E{mount_options},showexec,iocharset=utf8"

@@ -1,0 +1,53 @@
+Source: Mentor Graphics Corporation
+MR: COM-3848
+Type: Integration
+Disposition: Local
+Description:
+
+Backported from local commit
+
+	commit b7a49ed9c5103891bb72b59515fb8526b26d4f18
+	Author: Puneet Gupta <Puneet_Gupta@mentor.com>
+	Date:   Tue May 6 12:52:08 2014 +0530
+
+	    Replace NSC systemd service file with the own fixed version
+
+	    Source: Mentor Graphics, Inc
+	    MR: COM-3057
+	    Type: Integration
+	    Disposition: Local
+	    Description:
+
+	    The official version of the NSC has an issue: In the
+	    systemd service file a "BusName" is configured altough the
+	    "Type" is set to "dbus".
+
+	    This was giving a warning at the startup of the service:
+	    "node-startup-controller.service has a D-Bus service name specified,
+	    but is not of type dbus. Ignoring."
+
+	    Removing the type from the service file will solve the issue.
+
+	    Signed-off-by: Puneet Gupta <Puneet_Gupta@mentor.com>
+
+Refer CSP_WZ#9139 for details.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi2mentor.com>
+
+diff -Naur node-startup-controller-1.0.2.org/node-startup-controller/node-startup-controller.service.in node-startup-controller-1.0.2/node-startup-controller/node-startup-controller.service.in
+--- node-startup-controller-1.0.2.org/node-startup-controller/node-startup-controller.service.in	2014-05-05 16:13:42.849597510 +0530
++++ node-startup-controller-1.0.2/node-startup-controller/node-startup-controller.service.in	2014-05-05 16:14:25.261598867 +0530
+@@ -1,5 +1,11 @@
++[Unit]
++Description=Node Startup Controller (NSC)
++After=oip-cpi-mandatory.target
++
+ [Service]
+-Type = notify
+ BusName = org.genivi.NodeStartupController1
+-ExecStart = @libdir@/node-startup-controller-@NODE_STARTUP_CONTROLLER_VERSION_API@/node-startup-controller
++ExecStart = /usr/lib/node-startup-controller-1/node-startup-controller
+ WatchdogSec = 5
++   
++[Install]
++WantedBy=focussed.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=WPA supplicant
+Before=network.target
+Wants=network.target
+After=udev.service
+
+[Service]
+Type=dbus
+BusName=@DBUS_INTERFACE@
+ExecStart=@BINDIR@/wpa_supplicant -u -dddt
+Restart=always
+# No installation, wpa_supplicant is started via dbus activation.

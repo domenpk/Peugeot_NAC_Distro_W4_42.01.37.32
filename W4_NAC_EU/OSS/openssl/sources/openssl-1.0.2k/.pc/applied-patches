@@ -1,0 +1,17 @@
+0001-openssl-configure-target.patch
+0002-openssl-1.0.1m-shared-libs.patch
+0003-openssl-oe-ldflags-update.patch
+0004-openssl-engines-install-in-libdir-ssl.patch
+0006-openssl-debian-pic-patch.patch
+0007-openssl-debian-create-old-hash-compatibility.patch
+0008-openssl-debian-make-target.patch
+0009-openssl-debian-no-rpath.patch
+0010-openssl-debian-man-dir-path.patch
+0011-openssl-debian-add-man-section.patch
+0012-openssl-debian-remove-symbolic-option.patch
+0013-openssl-debian-Add-debian-targets.patch
+0014-openssl-fix-cipher-des-ede3-cfb1.patch
+0015-openssl-avoid-NULL-pointer-dereference-in-EVP_Digest.patch
+0016-openssl-fix-pod2man-des.pod-error.patch
+0017-openssl-remove-ptest-dependency.patch
+0018-openssl-version-script-v2.patch

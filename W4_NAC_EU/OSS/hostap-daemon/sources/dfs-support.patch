@@ -1,0 +1,489 @@
+#########################################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# Description:  Add 7.1.4 based SHIM support for DFS/WAPI
+#########################################################################
+diff --git a/hostapd/Makefile b/hostapd/Makefile
+index 8bb50d4..f29d884 100644
+--- a/hostapd/Makefile
++++ b/hostapd/Makefile
+@@ -71,6 +71,10 @@ OBJS += hostapd_shim_if.o
+ #../src/common/wpa_ctrl.o
+ endif
+ 
++ifeq ($(CONFIG_IEEE80211H),y)
++CFLAGS += -DCONFIG_CSR_SHIM_DFS
++endif
++
+ ifdef CONFIG_WPA_TRACE
+ CFLAGS += -DWPA_TRACE
+ OBJS += ../src/utils/trace.o
+diff --git a/hostapd/config_file.c b/hostapd/config_file.c
+index bd6d0c0..4be3eba 100644
+--- a/hostapd/config_file.c
++++ b/hostapd/config_file.c
+@@ -642,6 +642,8 @@ static int hostapd_config_parse_key_mgmt(int line, const char *value)
+ 		else if (os_strcmp(start, "FT-SAE") == 0)
+ 			val |= WPA_KEY_MGMT_FT_SAE;
+ #endif /* CONFIG_SAE */
++		else if (os_strcmp(start, "WAPI-PSK") == 0)
++                   val |= WPA_KEY_MGMT_WAPI_PSK;
+ 		else {
+ 			wpa_printf(MSG_ERROR, "Line %d: invalid key_mgmt '%s'",
+ 				   line, start);
+@@ -697,6 +699,9 @@ static int hostapd_config_parse_cipher(int line, const char *value)
+ 			val |= WPA_CIPHER_WEP40;
+ 		else if (os_strcmp(start, "NONE") == 0)
+ 			val |= WPA_CIPHER_NONE;
++		else if (os_strcmp(start, "SMS4") == 0) {
++			val |= WPA_CIPHER_SMS4;
++		}
+ 		else {
+ 			wpa_printf(MSG_ERROR, "Line %d: invalid cipher '%s'.",
+ 				   line, start);
+@@ -2143,8 +2148,11 @@ static int hostapd_config_fill(struct hostapd_config *conf,
+ 		} else if (os_strcmp(buf, "wpa") == 0) {
+ 			CSR_SET_CONFIG(SHIM_CONFIG_WPA);
+ 			bss->wpa = atoi(pos);
++		} else if (os_strcmp(buf, "wapi") == 0) {
++			CSR_SET_CONFIG(SHIM_CONFIG_WAPI);
++			bss->wapi = atoi(pos);
+ 		} else if (os_strcmp(buf, "wpa_group_rekey") == 0) {
+-            CSR_SET_CONFIG(SHIM_CONFIG_WPA_GROUP_REKEY);
++                  CSR_SET_CONFIG(SHIM_CONFIG_WPA_GROUP_REKEY);
+ 			bss->wpa_group_rekey = atoi(pos);
+ 		} else if (os_strcmp(buf, "wpa_strict_rekey") == 0) {
+ 			bss->wpa_strict_rekey = atoi(pos);
+@@ -2166,6 +2174,20 @@ static int hostapd_config_fill(struct hostapd_config *conf,
+ 				os_free(bss->ssid.wpa_psk);
+ 				bss->ssid.wpa_psk = NULL;
+ 			}
++		} else if (os_strcmp(buf, "wapi_passphrase") == 0) {
++			CSR_SET_CONFIG(SHIM_CONFIG_WAPI_PASSPHRASE);
++			int len = os_strlen(pos);
++			if (len < 8 || len > 63) {
++				wpa_printf(MSG_ERROR, "Line %d: invalid WPA "
++					   "passphrase length %d (expected "
++					   "8..63)", line, len);
++				errors++;
++			} else {
++				os_free(bss->ssid.wapi_passphrase);
++				bss->ssid.wapi_passphrase = os_strdup(pos);
++				os_free(bss->ssid.wapi_psk);
++				bss->ssid.wapi_psk = NULL;
++			}
+ 		} else if (os_strcmp(buf, "wpa_psk") == 0) {
+ 			os_free(bss->ssid.wpa_psk);
+ 			bss->ssid.wpa_psk =
+@@ -2183,6 +2205,23 @@ static int hostapd_config_fill(struct hostapd_config *conf,
+ 				os_free(bss->ssid.wpa_passphrase);
+ 				bss->ssid.wpa_passphrase = NULL;
+ 			}
++		} else if (os_strcmp(buf, "wapi_psk") == 0) {
++			os_free(bss->ssid.wapi_psk);
++			bss->ssid.wapi_psk =
++				os_zalloc(sizeof(struct hostapd_wapi_psk));
++			if (bss->ssid.wapi_psk == NULL)
++				errors++;
++			else if (hexstr2bin(pos, bss->ssid.wapi_psk->psk,
++					    PMK_LEN) ||
++				 pos[PMK_LEN * 2] != '\0') {
++				wpa_printf(MSG_ERROR, "Line %d: Invalid PSK "
++					   "'%s'.", line, pos);
++				errors++;
++			} else {
++				bss->ssid.wapi_psk->group = 1;
++				os_free(bss->ssid.wapi_passphrase);
++				bss->ssid.wapi_passphrase = NULL;
++			}
+ 		} else if (os_strcmp(buf, "wpa_psk_file") == 0) {
+ 			os_free(bss->ssid.wpa_psk_file);
+ 			bss->ssid.wpa_psk_file = os_strdup(pos);
+@@ -2196,6 +2235,11 @@ static int hostapd_config_fill(struct hostapd_config *conf,
+ 				hostapd_config_parse_key_mgmt(line, pos);
+ 			if (bss->wpa_key_mgmt == -1)
+ 				errors++;
++		} else if (os_strcmp(buf, "wapi_key_mgmt") == 0) {
++			bss->wapi_key_mgmt =
++				hostapd_config_parse_key_mgmt(line, pos);
++			if (bss->wapi_key_mgmt == -1)
++				errors++;
+ 		} else if (os_strcmp(buf, "wpa_psk_radius") == 0) {
+ 			bss->wpa_psk_radius = atoi(pos);
+ 			if (bss->wpa_psk_radius != PSK_RADIUS_IGNORED &&
+@@ -2221,6 +2265,21 @@ static int hostapd_config_fill(struct hostapd_config *conf,
+ 					   bss->wpa_pairwise, pos);
+ 				errors++;
+ 			}
++		} else if (os_strcmp(buf, "wapi_pairwise") == 0) {
++			CSR_SET_CONFIG(SHIM_CONFIG_WAPI_PAIRWISE);
++			bss->wapi_pairwise =
++				hostapd_config_parse_cipher(line, pos);
++			if (bss->wapi_pairwise == -1 ||
++			    bss->wapi_pairwise == 0)
++				errors++;
++			else if (bss->wapi_pairwise &
++				 (WPA_CIPHER_NONE | WPA_CIPHER_WEP40 |
++				  WPA_CIPHER_WEP104)) {
++				wpa_printf(MSG_ERROR, "Line %d: unsupported "
++					   "pairwise cipher suite '%s'",
++					   bss->wapi_pairwise, pos);
++				errors++;
++			}
+ 		} else if (os_strcmp(buf, "rsn_pairwise") == 0) {
+ 			bss->rsn_pairwise =
+ 				hostapd_config_parse_cipher(line, pos);
+@@ -3000,6 +3059,19 @@ static int hostapd_config_fill(struct hostapd_config *conf,
+ 
+ 			wpabuf_free(bss->vendor_elements);
+ 			bss->vendor_elements = elems;
++#ifdef CONFIG_CSR_SHIM_CTRL
++#ifdef CONFIG_CSR_SHIM_DFS
++        } else if (os_strcmp(buf, "csr_radar_test") == 0) {
++            conf->csr_radar_test = atoi(pos);
++            CSR_SET_CONFIG(SHIM_CONFIG_CSR_RADAR_TEST);
++        } else if (os_strcmp(buf, "csr_dfs_nop_test_period") == 0) {
++            conf->csr_dfs_nop_test_period = atoi(pos);
++            CSR_SET_CONFIG(SHIM_CONFIG_CSR_DFS_NOP_TEST_PERIOD);
++        } else if (os_strcmp(buf, "csr_dfs_channel_sel_flag") == 0) {
++            conf->csr_dfs_channel_sel_flag = atoi(pos);
++            CSR_SET_CONFIG(SHIM_CONFIG_CSR_DFS_CHANNEL_SEL_FLAGS);
++#endif
++#endif
+ 		} else {
+ 			wpa_printf(MSG_ERROR, "Line %d: unknown configuration "
+ 				   "item '%s'", line, buf);
+diff --git a/hostapd/defconfig b/hostapd/defconfig
+index 610bb30..44c5829 100644
+--- a/hostapd/defconfig
++++ b/hostapd/defconfig
+@@ -270,3 +270,9 @@ CONFIG_IEEE80211N=y
+ 
+ # Enable the use of CSR SHIM Control interface for AP control from hostapd.
+ CONFIG_CSR_SHIM_CTRL=y
++
++# Enable IEEE 802.11h. This enables radar detection and DFS support.
++# DFS support is required on outdoor 5 GHz channels in most countries
++# of the world. This can only be used with CONFIG_CSR_SHIM_CTRL=y
++##disabling it for now as 5GHz is not planned to be used
++CONFIG_IEEE80211H=n
+diff --git a/hostapd/hostapd_cli.c b/hostapd/hostapd_cli.c
+index 9770dcb..cd106d4 100644
+--- a/hostapd/hostapd_cli.c
++++ b/hostapd/hostapd_cli.c
+@@ -326,6 +326,33 @@ static int hostapd_cli_cmd_bss_start(struct wpa_ctrl *ctrl, int argc,
+ 	return wpa_ctrl_command(ctrl, buf);
+ }
+ 
++#ifdef CONFIG_CSR_SHIM_DFS
++static int hostapd_cli_cmd_clear_nol(struct wpa_ctrl *ctrl, int argc,
++                   char *argv[])
++{
++    char buf[64];
++    snprintf(buf, sizeof(buf), "CLEAR_NOL");
++    return wpa_ctrl_command(ctrl, buf);
++}
++
++
++static int hostapd_cli_cmd_get_channel_list(struct wpa_ctrl *ctrl, int argc,
++                   char *argv[])
++{
++    char buf[64];
++    snprintf(buf, sizeof(buf), "GET_CHANNEL_LIST");
++    return wpa_ctrl_command(ctrl, buf);
++}
++
++
++static int hostapd_cli_cmd_get_radar_count(struct wpa_ctrl *ctrl, int argc,
++                   char *argv[])
++{
++    char buf[64];
++    snprintf(buf, sizeof(buf), "GET_RADAR_COUNT");
++    return wpa_ctrl_command(ctrl, buf);
++}
++#endif /* CONFIG_CSR_SHIM_DFS */
+ #endif /* CONFIG_CSR_SHIM_CTRL */
+ 
+ static int hostapd_cli_cmd_deauthenticate(struct wpa_ctrl *ctrl, int argc,
+@@ -849,6 +876,11 @@ static struct hostapd_cli_cmd hostapd_cli_commands[] = {
+ 	{ "reconfigure", hostapd_cli_cmd_reconfigure },
+ 	{ "bss-stop", hostapd_cli_cmd_bss_stop },
+ 	{ "bss-start", hostapd_cli_cmd_bss_start },
++#ifdef CONFIG_CSR_SHIM_DFS
++    { "clear_nol", hostapd_cli_cmd_clear_nol },
++    { "get_channel_list", hostapd_cli_cmd_get_channel_list },
++    { "get_radar_count", hostapd_cli_cmd_get_radar_count },
++#endif /* CONFIG_CSR_SHIM_DFS */
+ #endif /* CONFIG_CSR_SHIM_CTRL */
+ 	{ NULL, NULL }
+ };
+diff --git a/hostapd/hostapd_shim_if.c b/hostapd/hostapd_shim_if.c
+index ed8919c..fb666c1 100644
+--- a/hostapd/hostapd_shim_if.c
++++ b/hostapd/hostapd_shim_if.c
+@@ -1,7 +1,7 @@
+ /*
+  * hostapd_shim_if - interface modile to communicate with CSR Wi-Fi Shim
+  * Copyright (c) 2004-2012, Jouni Malinen <j@w1.fi>
+- * Copyright (c) 2011-2013, Cambridge Silicon Radio Limited
++ * Copyright (c) 2011-2015, Cambridge Silicon Radio Limited
+  *
+  * This software may be distributed under the terms of the BSD license.
+  * See README for more details.
+@@ -576,6 +576,13 @@ int hostapd_to_nme_config(struct hostapd_config *hapd_cfg,
+ 		wpa_printf(MSG_DEBUG, "passphrase=%s", nme_cfg->passphrase);
+ 	}
+ 
++	if (csr_is_config_set(SHIM_CONFIG_WAPI_PASSPHRASE)) {
++		os_memcpy(nme_cfg->passphrase,
++				hapd_cfg->bss->ssid.wapi_passphrase,
++					sizeof(nme_cfg->passphrase));
++		wpa_printf(MSG_DEBUG, "wapi_passphrase=%s", nme_cfg->passphrase);
++	}
++
+ 	if (csr_is_config_set(SHIM_CONFIG_AUTH_ALGS)) {
+ 		nme_cfg->ap_credentials.auth_type = hapd_cfg->bss->auth_algs;
+ 		wpa_printf(MSG_DEBUG, "ap_credentials.auth_type=%d",
+@@ -635,6 +642,27 @@ int hostapd_to_nme_config(struct hostapd_config *hapd_cfg,
+ 		}
+ 	}
+ 
++	if (csr_is_config_set(SHIM_CONFIG_WAPI)) {
++			nme_cfg->ap_credentials.ap_pers.auth_support_mask =
++							AP_AUTH_SUPPORT_WAPI;
++
++		if (csr_is_config_set(SHIM_CONFIG_WAPI_PASSPHRASE)) {
++			nme_cfg->ap_credentials.ap_pers.psk_passphrase =
++						AP_CREDENTIAL_PASSPHRASE;
++
++			os_memcpy(nme_cfg->ap_credentials.ap_pers.
++			auh_pers_credential_type.ap_passphrase.passphrase,
++				hapd_cfg->bss->ssid.wapi_passphrase,
++				os_strlen(hapd_cfg->bss->ssid.wapi_passphrase));
++		} else {
++			nme_cfg->ap_credentials.ap_pers.psk_passphrase =
++							AP_CREDENTIAL_PSK;
++			os_memcpy(nme_cfg->ap_credentials.
++				ap_pers.auh_pers_credential_type.ap_psk.psk,
++				hapd_cfg->bss->ssid.wapi_psk->psk, PMK_LEN);
++		}
++	}
++
+ 	if (csr_is_config_set(SHIM_CONFIG_MAX_NUM_STA)) {
+ 		nme_cfg->max_num_sta = hapd_cfg->bss->max_num_sta;
+ 		wpa_printf(MSG_DEBUG, "max_num_sta=%d", nme_cfg->max_num_sta);
+@@ -656,6 +684,14 @@ int hostapd_to_nme_config(struct hostapd_config *hapd_cfg,
+ 		}
+ 	}
+ 
++	if (csr_is_config_set(SHIM_CONFIG_WAPI_PAIRWISE)
++			&& (hapd_cfg->bss->wapi_pairwise & WPA_CIPHER_SMS4)) {
++			nme_cfg->ap_credentials.ap_pers.
++				auh_pers_credential_type.
++				ap_passphrase.encryption_mode |=
++						AP_ENCRYPTION_MODE_SMS4;
++	}
++
+ 	if (csr_is_config_set(SHIM_CONFIG_WMM_ENABLED)) {
+ 		nme_cfg->wmm_enabled = hapd_cfg->bss->wmm_enabled;
+ 		wpa_printf(MSG_DEBUG, "wmm_enabled=%d", nme_cfg->wmm_enabled);
+@@ -813,7 +849,22 @@ int hostapd_to_nme_config(struct hostapd_config *hapd_cfg,
+ 		wpa_printf(MSG_DEBUG, "config_is_set[%d]=%d", i,
+ 						nme_cfg->config_set[i]);
+ 	}
++#ifdef CONFIG_CSR_SHIM_DFS
++    if (csr_is_config_set(SHIM_CONFIG_CSR_RADAR_TEST)) {
++        nme_cfg->csr_radar_test = hapd_cfg->csr_radar_test;
++        wpa_printf(MSG_DEBUG, "csr_radar_test=%d", nme_cfg->csr_radar_test);
++    }
+ 
++    if (csr_is_config_set(SHIM_CONFIG_CSR_DFS_NOP_TEST_PERIOD)) {
++        nme_cfg->csr_dfs_nop_test_period = hapd_cfg->csr_dfs_nop_test_period;
++        wpa_printf(MSG_DEBUG, "csr_dfs_nop_test_period=%d", nme_cfg->csr_dfs_nop_test_period);
++    }
++
++    if (csr_is_config_set(SHIM_CONFIG_CSR_DFS_CHANNEL_SEL_FLAGS)) {
++        nme_cfg->csr_dfs_channel_sel_flag = hapd_cfg->csr_dfs_channel_sel_flag;
++        wpa_printf(MSG_DEBUG, "csr_dfs_channel_sel_flag=%d", nme_cfg->csr_dfs_channel_sel_flag);
++    }
++#endif /* CONFIG_CSR_SHIM_DFS */
+ 	return 0;
+ }
+ 
+@@ -926,7 +977,7 @@ static void nme_ctrl_iface_receive(int sock_id, void *ctrl_data, void *userdata)
+ 	int res;
+ 	int cmd_len = 0;
+ 	char *reply;
+-	const int reply_size = 128;
++	int reply_size = 128;
+ 	int reply_len = 0;
+ 	int level = MSG_DEBUG;
+ 	static struct sockaddr_un from;
+@@ -989,6 +1040,19 @@ static void nme_ctrl_iface_receive(int sock_id, void *ctrl_data, void *userdata)
+ 							sizeof(nmecfg->cmd));
+ 			cmd_len = sizeof(hostapd_nme_config);
+ 		}
++#ifdef CONFIG_CSR_SHIM_DFS
++    } else if (os_strcmp(nmecfg->cmd, "CLEAR_NOL") == 0) {
++        cmd_len = os_strlen(nmecfg->cmd);
++    } else if (os_strcmp(nmecfg->cmd, "GET_CHANNEL_LIST") == 0) {
++        reply_size = 512;
++        reply = os_realloc(reply, reply_size);
++        os_memset(reply, 0, reply_size);
++        os_strncpy(reply, "OK\n", reply_size);
++        reply_len = 3;
++        cmd_len = os_strlen(nmecfg->cmd);
++    } else if (os_strcmp(nmecfg->cmd, "GET_RADAR_COUNT") == 0) {
++        cmd_len = os_strlen(nmecfg->cmd);
++#endif /* CONFIG_CSR_SHIM_DFS */
+ 	} else {
+ 		os_memcpy(reply, "UNKNOWN COMMAND\n", 16);
+ 		reply_len = 16;
+diff --git a/hostapd/hostapd_shim_if.h b/hostapd/hostapd_shim_if.h
+index f69131e..8e1b1d2 100644
+--- a/hostapd/hostapd_shim_if.h
++++ b/hostapd/hostapd_shim_if.h
+@@ -1,7 +1,7 @@
+ /*
+  * hostapd_shim_if - interface modile to communicate with CSR Wi-Fi Shim
+  * Copyright (c) 2004-2012, Jouni Malinen <j@w1.fi>
+- * Copyright (c) 2011-2013, Cambridge Silicon Radio Limited
++ * Copyright (c) 2011-2015, Cambridge Silicon Radio Limited
+  *
+  * This software may be distributed under the terms of the BSD license.
+  * See README for more details.
+@@ -67,7 +67,15 @@ enum CSR_WIFI_CONFIGS {
+ 	SHIM_CONFIG_FRAGM_THRESHOLD,
+ 	SHIM_CONFIG_CSR_AMPDU,
+ 	SHIM_CONFIG_WPA_GROUP_REKEY,
+-	MAX_CSR_WIFI_CONFIGS		= 32,
++	SHIM_CONFIG_WAPI_PASSPHRASE,
++	SHIM_CONFIG_WAPI,
++	SHIM_CONFIG_WAPI_PAIRWISE,
++#ifdef CONFIG_CSR_SHIM_DFS
++    SHIM_CONFIG_CSR_RADAR_TEST,
++    SHIM_CONFIG_CSR_DFS_NOP_TEST_PERIOD,
++    SHIM_CONFIG_CSR_DFS_CHANNEL_SEL_FLAGS,
++#endif
++	MAX_CSR_WIFI_CONFIGS,
+ };
+ 
+ #define offsetof(type, member) ((long) &((type *) 0)->member)
+@@ -122,10 +130,12 @@ typedef u8 personal_credential_type;
+ typedef u8 auth_suport_type;
+ #define AP_AUTH_SUPPORT_WPA		0x00
+ #define AP_AUTH_SUPPORT_WPA2		0x01
++#define AP_AUTH_SUPPORT_WAPI		0x02
+ 
+ #define AP_ENCRYPTION_MODE_NONE		0x0000
+ #define AP_ENCRYPTION_MODE_TKIP		0x0001
+ #define AP_ENCRYPTION_MODE_CCMP		0x0002
++#define AP_ENCRYPTION_MODE_SMS4		0x0004
+ 
+ #define MAX_PASSPHRASE_LEN		64
+ #define	COUNTRY_CODE_LEN		4
+@@ -187,7 +197,7 @@ typedef struct nme_ap_cred {
+ #define S_SERIALNUMBER	33
+ #define S_DEVICETYPE	8
+ #define S_OSVERSION	4
+-#define S_CONFIGMETHODS	64
++#define S_CONFIGMETHODS	128
+ #define	S_APPIN		16
+ #define S_FRIENDLYNAME	64
+ #define	S_WPSRFBANDS	4
+@@ -261,7 +271,12 @@ typedef struct hostapd_nme_config {
+ 	u8 country[COUNTRY_CODE_LEN];
+ 	u8 csr_ampdu;
+     int wpa_group_rekey;
+-	u8 config_set[32];
++#ifdef CONFIG_CSR_SHIM_DFS
++    u16 csr_radar_test;
++    u8 csr_dfs_nop_test_period;
++    u16 csr_dfs_channel_sel_flag;
++#endif
++	u8 config_set[MAX_CSR_WIFI_CONFIGS];
+ } hostapd_nme_config;
+ 
+ typedef struct {
+diff --git a/src/ap/ap_config.h b/src/ap/ap_config.h
+index b627c71..eb792e0 100644
+--- a/src/ap/ap_config.h
++++ b/src/ap/ap_config.h
+@@ -58,7 +58,9 @@ struct hostapd_ssid {
+ 	secpolicy security_policy;
+ 
+ 	struct hostapd_wpa_psk *wpa_psk;
++	struct hostapd_wapi_psk *wapi_psk;
+ 	char *wpa_passphrase;
++	char *wapi_passphrase;
+ 	char *wpa_psk_file;
+ 
+ 	struct hostapd_wep_keys wep;
+@@ -109,6 +111,13 @@ struct hostapd_wpa_psk {
+ 	u8 addr[ETH_ALEN];
+ };
+ 
++struct hostapd_wapi_psk {
++	struct hostapd_wapi_psk *next;
++	int group;
++	u8 psk[PMK_LEN];
++	u8 addr[ETH_ALEN];
++};
++
+ struct hostapd_eap_user {
+ 	struct hostapd_eap_user *next;
+ 	u8 *identity;
+@@ -248,6 +257,8 @@ struct hostapd_bss_config {
+ 
+ 	int wpa; /* bitfield of WPA_PROTO_WPA, WPA_PROTO_RSN */
+ 	int wpa_key_mgmt;
++	int wapi; /* bitfield of WAPI_PROTO_WAPI, WAPI_PROTO_RSN */
++	int wapi_key_mgmt;
+ #ifdef CONFIG_IEEE80211W
+ 	enum mfp_options ieee80211w;
+ 	/* dot11AssociationSAQueryMaximumTimeout (in TUs) */
+@@ -261,6 +272,7 @@ struct hostapd_bss_config {
+ 		PSK_RADIUS_REQUIRED = 2
+ 	} wpa_psk_radius;
+ 	int wpa_pairwise;
++	int wapi_pairwise;
+ 	int wpa_group;
+ 	int wpa_group_rekey;
+ 	int wpa_strict_rekey;
+@@ -470,6 +482,11 @@ struct hostapd_config {
+ 	int fragm_threshold;
+ #ifdef CONFIG_CSR_SHIM_CTRL
+ 	int csr_ampdu;		/* AMPDU enable / disable */
++#ifdef CONFIG_CSR_SHIM_DFS
++    int csr_radar_test;
++    int csr_dfs_nop_test_period;
++    int csr_dfs_channel_sel_flag;
++#endif /* CONFIG_CSR_SHIM_DFS */
+ #endif
+ 	u8 send_probe_response;
+ 	u8 channel;
+diff --git a/src/common/wpa_ctrl.c b/src/common/wpa_ctrl.c
+index 58cbe6a..ab03485 100644
+--- a/src/common/wpa_ctrl.c
++++ b/src/common/wpa_ctrl.c
+@@ -429,8 +429,18 @@ retry_send:
+ 	os_free(cmd_buf);
+ 
+ 	for (;;) {
+-		tv.tv_sec = 10;
+-		tv.tv_usec = 0;
++        tv.tv_sec = 10;
++#ifdef CONFIG_CSR_SHIM_CTRL
++#ifdef CONFIG_CSR_SHIM_DFS
++        /*
++         * Timeout increased to allow for DFS scanning. This ensures that
++         * the BSS-START command doesn't timeout while a DFS channel is
++         * being selected while starting up the AP.
++         */
++        tv.tv_sec = 100;
++#endif /* CONFIG_CSR_SHIM_DFS */
++#endif /* CONFIG_CSR_SHIM_CTRL */
++        tv.tv_usec = 0;
+ 		FD_ZERO(&rfds);
+ 		FD_SET(ctrl->s, &rfds);
+ 		res = select(ctrl->s + 1, &rfds, NULL, NULL, &tv);

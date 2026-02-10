@@ -1,0 +1,56 @@
+Source: Mentor Graphics Corporation
+MR: COM-3848
+Type: Defect Fix
+Disposition: local
+Description:
+
+Backported from the following commit
+
+	commit 1e19717e10b92066e916a8ee079a305cd5417c70
+	Author: Sandeep Gupta <Sandeep_Gupta2@mentor.com>
+	Date:   Mon Dec 2 17:11:44 2013 +0530
+
+	    CSP_WZ#5624: hostapd-2.0: Upgrade hostapd to version 2.0
+
+	    Source: Mentor Graphics Inc.
+	    MR: COM-2310
+	    Type: Integration
+	    Disposition: Local
+	    Description:
+
+	    Adding the recipe files for hostapd-2.0 version.
+
+	    Signed-off-by: Sandeep Gupta <sandeep_gupta2@mentor.com>
+
+Refer CSP_WZ#5624 for more information.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Naur hostapd-2.0_org/Makefile hostapd-2.0/Makefile
+--- hostapd-2.0_org/Makefile	2013-11-29 15:09:59.145331353 +0530
++++ hostapd-2.0/Makefile	2013-11-29 15:14:53.693326304 +0530
+@@ -1,5 +1,5 @@
+ ifndef CC
+-CC=gcc
++CC?=gcc
+ endif
+ 
+ ifndef CFLAGS
+@@ -9,6 +9,8 @@
+ CFLAGS += -I../src
+ CFLAGS += -I../src/utils
+ 
++TARGET_PREFIX ?= /usr/local/bin/
++
+ # Uncomment following line and set the path to your kernel tree include
+ # directory if your C library does not include all header files.
+ # CFLAGS += -DUSE_KERNEL_HEADERS -I/usr/src/linux/include
+@@ -843,7 +845,7 @@
+ 
+ install: all
+ 	mkdir -p $(DESTDIR)/usr/local/bin
+-	for i in $(ALL); do cp -f $$i $(DESTDIR)/usr/local/bin/$$i; done
++	for i in $(ALL); do cp -f $$i $(TARGET_PREFIX)/$$i; done
+ 
+ ../src/drivers/build.hostapd:
+ 	@if [ -f ../src/drivers/build.wpa_supplicant ]; then \

@@ -1,0 +1,96 @@
+#include <dt-bindings/i2c-api/i2c-api-device-enum.h>
+
+/ {
+	i2c-config {
+		i2c-config-info	= "SGM358 v1.0";
+
+		i2c-config-data@0 {
+			device = <DIRANA_W>;
+			timeout = <1100>;
+			gpio = <255>;
+			deviceid = <0x1C>;
+			busname = "/dev/i2c-1";
+			adrsize = <255>;
+			trigger-level = <255>;
+			sys-irq = <255>;
+			flags = <0>;
+		};
+		i2c-config-data@1 {
+			device = <DIRANA_R>;
+			timeout = <1100>;
+			gpio = <255>;
+			deviceid = <0x1C>;
+			busname = "/dev/i2c-1";
+			adrsize = <255>;
+			trigger-level = <255>;
+			sys-irq = <255>;
+			flags = <0>;
+		};		
+		i2c-config-data@2 {
+			device = <BBPROCESSOR_W>;
+			timeout = <1100>;
+			gpio = <255>;
+			deviceid = <0x0B>;
+			busname = "/dev/i2c-1";
+			adrsize = <255>;
+			trigger-level = <255>;
+			sys-irq = <255>;
+			flags = <0>;
+		};
+		i2c-config-data@3 {
+			device = <BBPROCESSOR_R>;
+			timeout = <1100>;
+			gpio = <255>;
+			deviceid = <0x0B>;
+			busname = "/dev/i2c-1";
+			adrsize = <255>;
+			trigger-level = <255>;
+			sys-irq = <255>;
+			flags = <0>;
+		};
+		i2c-config-data@4 {
+			device = <HERO_W>;
+			timeout = <1100>;
+			gpio = <255>;
+			deviceid = <0x63>;
+			busname = "/dev/i2c-1";
+			adrsize = <255>;
+			trigger-level = <255>;
+			sys-irq = <255>;
+			flags = <0>;
+		};
+		i2c-config-data@5 {
+			device = <HERO_R>;
+			timeout = <1100>;
+			gpio = <255>;
+			deviceid = <0x63>;
+			busname = "/dev/i2c-1";
+			adrsize = <255>;
+			trigger-level = <255>;
+			sys-irq = <255>;
+			flags = <0>;
+		};
+		i2c-config-data@6{
+			device = <NXPEVALRESET_W>;
+			timeout = <1100>;
+			gpio = <255>;
+			deviceid = <0x23>;
+			busname = "/dev/i2c-1";
+			adrsize = <255>;
+			trigger-level = <255>;
+			sys-irq = <255>;
+			flags = <0>;
+		};
+		i2c-config-data@7 {
+			device = <NXPEVALRESET_R>;
+			timeout = <1100>;
+			gpio = <255>;
+			deviceid = <0x23>;
+			busname = "/dev/i2c-1";
+			adrsize = <255>;
+			trigger-level = <255>;
+			sys-irq = <255>;
+			flags = <0>;
+		};
+	};
+};

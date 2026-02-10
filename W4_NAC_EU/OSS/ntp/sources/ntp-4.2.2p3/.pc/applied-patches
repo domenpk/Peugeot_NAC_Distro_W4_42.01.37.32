@@ -1,0 +1,16 @@
+tickadj.c.patch
+ipv6only-workaround.patch
+libelf_removed_from_dependency.patch
+ntpd.patch
+ntp.conf.patch
+ntpdate.patch
+md5.patch
+ntp-4.2.2_p3-nano.patch
+CVE-2009-0021.patch
+CVE-2009-0159.patch
+CVE-2009-1252.patch
+CVE-2009-3563.patch
+ntpdate.service.patch
+ntpd.service.patch
+remove_adjtimex.c_ntif.h.patch
+0001-CSP_WZ-20735-ntp-CVE-2014-9295-buffer-overflows-in-n.patch

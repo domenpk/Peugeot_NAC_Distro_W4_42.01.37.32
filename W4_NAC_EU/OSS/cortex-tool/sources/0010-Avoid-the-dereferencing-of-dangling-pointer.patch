@@ -1,0 +1,120 @@
+######################################################################
+#
+# Author:  Paula Grosu <paula.grosu@continental-corporation.com>
+# Date:    Tue, 14 Feb 2017 17:25:58 +0200
+# Change:  Avoid the dereferencing of dangling pointers to fix a
+#          segmentation violation arisen from 'cortex_arm_unwind_next'
+# Copyright (C) 2017 Continental Automotive Romania SRL
+#
+######################################################################
+
+diff --git git/src/arch/cortex_arm.c git/src/arch/cortex_arm.c
+index 3573ef5..7fbd4fe 100644
+--- git/src/arch/cortex_arm.c
++++ git/src/arch/cortex_arm.c
+@@ -129,7 +129,10 @@ static long cortex_arm_unwind_next(struct cortex_proc_info *info,
+ 	struct cortex_stack_frame next;
+ 	ElfN_Addr *lr = (ElfN_Addr *) data;
+ 
+-	if (frame->bp == 0)
++	if ((NULL == info) || (NULL == frame) || (NULL == data))
++		return 0;
++
++	if (0 == frame->bp)
+ 		return 0;
+ 
+ 	if (frame->bp < frame->sp)
+@@ -138,24 +141,24 @@ static long cortex_arm_unwind_next(struct cortex_proc_info *info,
+ 	next.pc = *lr;
+ 	next.sp = frame->bp - info->word_size;
+ 
+-	if (next.pc == (unsigned long)info->cpu_regs[reg_id_lr].value) {
++	if (next.pc == (ElfN_Addr)info->cpu_regs[reg_id_lr].value) {
+ 		next.bp =
+-		    *(unsigned long *)(info->stack->d_buf + next.sp -
++		    (ElfN_Addr)(info->stack->d_buf + next.sp -
+ 				       info->sp_segm->p_vaddr);
+ 	} else {
+ 		next.bp =
+-		    *(unsigned long *)(info->stack->d_buf + next.sp -
++		    (ElfN_Addr)(info->stack->d_buf + next.sp -
+ 				       info->word_size -
+ 				       info->sp_segm->p_vaddr);
+ 	}
+ 
+ 	*lr =
+-	    *(unsigned long *)(info->stack->d_buf + frame->bp +
++	    (ElfN_Addr)(info->stack->d_buf + frame->bp +
+ 			       info->word_size - info->sp_segm->p_vaddr);
+ 
+ 	memcpy(frame, &next, sizeof(struct cortex_stack_frame));
+ 
+-	if (next.pc == 0)
++	if (0 == next.pc)
+ 		return 0;
+ 	return 1;
+ }
+diff --git git/src/arch/cortex_i386.c git/src/arch/cortex_i386.c
+index c020db5..4e9ee45 100644
+--- git/src/arch/cortex_i386.c
++++ git/src/arch/cortex_i386.c
+@@ -117,20 +117,23 @@ static long cortex_i386_unwind_next(struct cortex_proc_info *info,
+ {
+ 	struct cortex_stack_frame next;
+ 
++	if ((NULL == info) || (NULL == frame))
++		return 0;
++
+ 	next.pc =
+-	    *(unsigned long *)(info->stack->d_buf + frame->bp -
++	    (ElfN_Addr)(info->stack->d_buf + frame->bp -
+ 			       info->sp_segm->p_vaddr + info->word_size);
+ 	next.sp = frame->bp - info->word_size;
+ 	next.bp =
+-	    *(unsigned long *)(info->stack->d_buf + frame->bp -
++	    (ElfN_Addr)(info->stack->d_buf + frame->bp -
+ 			       info->sp_segm->p_vaddr);
+ 
+ 	memcpy(frame, &next, sizeof(struct cortex_stack_frame));
+ 
+-	if (frame->bp == 0)
++	if (0 == frame->bp)
+ 		return 0;
+ 	if (info->threads[0]->pr_pid == info->threads[0]->pr_pgrp)
+-		if (*(unsigned long *)
++		if ((ElfN_Addr)
+ 		    (info->stack->d_buf + frame->bp - info->sp_segm->p_vaddr) ==
+ 		    0)
+ 			return 0;
+diff --git git/src/arch/cortex_x86_64.c git/src/arch/cortex_x86_64.c
+index e4dbc79..87b33ac 100644
+--- git/src/arch/cortex_x86_64.c
++++ git/src/arch/cortex_x86_64.c
+@@ -129,20 +129,20 @@ static long cortex_x86_64_unwind_next(struct cortex_proc_info *info,
+ {
+ 	struct cortex_stack_frame next;
+ 
+-	if (frame->bp == 0)
++	if ((NULL == info) || (NULL == frame) || (0 == frame->bp))
+ 		return 0;
+ 
+ 	next.pc =
+-	    *(unsigned long *)(info->stack->d_buf + frame->bp -
++	    (ElfN_Addr)(info->stack->d_buf + frame->bp -
+ 			       info->sp_segm->p_vaddr + info->word_size);
+ 	next.sp = frame->bp - info->word_size;
+ 	next.bp =
+-	    *(unsigned long *)(info->stack->d_buf + frame->bp -
++	    (ElfN_Addr)(info->stack->d_buf + frame->bp -
+ 			       info->sp_segm->p_vaddr);
+ 
+ 	memcpy(frame, &next, sizeof(struct cortex_stack_frame));
+ 
+-	if (frame->bp == 0)
++	if (0 == frame->bp)
+ 		return 0;
+ 	return 1;
+ }
+-- 
+2.7.4
+

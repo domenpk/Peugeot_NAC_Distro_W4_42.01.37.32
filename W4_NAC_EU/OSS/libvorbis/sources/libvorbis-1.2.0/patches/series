@@ -1,0 +1,4 @@
+r14598-CVE-2008-1420.patch -p1
+r14602-CVE-2008-1419.patch -p1
+r14602-CVE-2008-1423.patch -p1
+get-rid-of-multiple-install.patch -p1

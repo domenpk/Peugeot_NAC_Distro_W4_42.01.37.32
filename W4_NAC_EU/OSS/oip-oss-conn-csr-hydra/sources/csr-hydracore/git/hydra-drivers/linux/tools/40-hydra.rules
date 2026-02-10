@@ -1,0 +1,14 @@
+###########################################################################
+#
+# Copyright (c) 2011-2015 Qualcomm Technologies International, Ltd.
+#
+# All Rights Reserved.
+#
+###########################################################################/
+# udev(7) rules for the Hydra driver's packet tap interface.
+
+# NOTE: This default mode of 0666 is suitable for test or development
+# systems ONLY.  Do NOT include this rules file in a production
+# system.
+
+KERNEL=="ptap", MODE="0666"

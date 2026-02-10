@@ -1,0 +1,5 @@
+configure-sbindir.patch -p1
+ptest.patch -p1
+display_testname_for_subtest.patch -p1
+uuid-test-error-api.patch -p1
+0001-libblkid-don-t-check-for-size-on-UBI-char-dev.patch -p1

@@ -1,0 +1,54 @@
+From 39b1c777e747e7b96a51341aa6e419878bb03901 Mon Sep 17 00:00:00 2001
+From: Brian Pomerantz <brian_pomerantz@mentor.com>
+Date: Fri, 20 Nov 2015 10:58:00 -0800
+Subject: [PATCH] Modify serial-getty to match separate package
+
+Source: Mentor Graphics Corporation
+MR: COM-3753
+Type: Defect Fix
+Disposition: Local
+Description:
+
+It was requested that the separate serial-getty package get merged
+with the systemd recipe.  This makes modifications to work with
+busybox getty matching the changes that had been made to the
+systemd-serialgetty service file.
+
+Signed-off-by: Brian Pomerantz <brian_pomerantz@mentor.com>
+---
+ units/serial-getty@.service.m4 | 11 ++++-------
+ 1 file changed, 4 insertions(+), 7 deletions(-)
+
+diff --git a/units/serial-getty@.service.m4 b/units/serial-getty@.service.m4
+index 60d7737..8b732c2 100644
+--- a/units/serial-getty@.service.m4
++++ b/units/serial-getty@.service.m4
+@@ -7,13 +7,9 @@
+ 
+ [Unit]
+ Description=Serial Getty on %I
+-Documentation=man:agetty(8) man:systemd-getty-generator(8)
+-Documentation=http://0pointer.de/blog/projects/serial-console.html
++Documentation=man:getty(8) man:systemd-getty-generator(8)
+ BindsTo=dev-%i.device
+-After=dev-%i.device systemd-user-sessions.service plymouth-quit-wait.service
+-m4_ifdef(`HAVE_SYSV_COMPAT',
+-After=rc-local.service
+-)m4_dnl
++After= systemd-user-sessions.service httpd.service
+ 
+ # If additional gettys are spawned during boot then we should make
+ # sure that this is synchronized before getty.target, even though
+@@ -22,7 +18,8 @@ Before=getty.target
+ IgnoreOnIsolate=yes
+ 
+ [Service]
+-ExecStart=-/sbin/agetty -s %I 115200,38400,9600 vt102
++Environment=TERM=vt102
++ExecStart=-/sbin/getty -s %I 115200,38400,9600
+ Type=idle
+ Restart=always
+ RestartSec=0
+-- 
+2.4.3
+

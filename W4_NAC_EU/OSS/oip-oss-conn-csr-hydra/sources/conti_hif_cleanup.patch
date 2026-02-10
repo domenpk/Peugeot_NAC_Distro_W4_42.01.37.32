@@ -1,0 +1,28 @@
+#########################################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# Description:  Patch for GWM_Sha#12640
+#########################################################################
+--- csr-hydra/hydra-drivers/chip/hif.c
++++ csr-hydra/hydra-drivers/chip/hif.c
+@@ -381,15 +381,18 @@ out:
+  */
+ void hydra_hif_shutdown(struct hydra_hif *hif, struct hydra_service *service)
+ {
++	if (NULL != hif)
++	{
+ 	os_mutex_lock(&hif->mutex);
+ 
+-	if (service->setup) {
+-		if (hif->shutdown)
++	if ((service->setup) &&  (NULL != service->hif)) {
++		if (hif->shutdown ) 
+ 			hif->shutdown(hif, service);
+ 		service->setup = false;
+ 	}
+ 
+ 	os_mutex_unlock(&hif->mutex);
++	}
+ }
+ 
+ /**

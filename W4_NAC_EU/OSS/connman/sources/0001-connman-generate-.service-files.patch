@@ -1,0 +1,33 @@
+From d35bd4ed11744655dd4a9083ff025989f4c94493 Mon Sep 17 00:00:00 2001
+From: Sunder Singh Negi <sunder_negi@mentor.com>
+Date: Thu, 20 Apr 2017 11:35:45 +0530
+Subject: [PATCH] connman: generate '.service' files
+
+Source: Mentor Graphics Corporation
+MR: COM-4052
+Type: bug-fix
+Disposition: local
+Description:
+
+The '.service' files need to be generated.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+---
+ configure.ac |    4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/configure.ac b/configure.ac
+index 6e66ab3..8a8c97c 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -405,4 +405,6 @@ AM_CONDITIONAL(VPN, test "${enable_openconnect}" != "no" -o \
+ 			"${enable_l2tp}" != "no" -o \
+ 			"${enable_pptp}" != "no")
+ 
+-AC_OUTPUT(Makefile include/version.h connman.pc)
++AC_OUTPUT(Makefile include/version.h connman.pc src/connman.service
++		vpn/connman-vpn.service	vpn/net.connman.vpn.service
++		scripts/connman src/net.connman.service)
+-- 
+1.7.9.5
+

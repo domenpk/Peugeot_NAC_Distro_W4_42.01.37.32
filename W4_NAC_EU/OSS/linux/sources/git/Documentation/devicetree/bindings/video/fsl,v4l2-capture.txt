@@ -1,0 +1,211 @@
+* Freescale V4L2 Capture for i.MX6DQ/i.MX6SDL
+
+Required board properties for IPUv3 capture:
+- clocks: should include the clock provided by i.MX6 to sensor
+- clock-names: sensor clock's name should be "ipux_csiy"
+  x should be 1 or 2 for i.MX6DQ; should be 1 for i.MX6SDL
+  y is 0 or 1 for i.MX6DQ/i.MX6SDL
+Note: other detailed information for IPUv3, please refer to
+Documentation/devicetree/bindings/fb/fsl_ipuv3_fb.txt
+
+Required properties for v4l2_capture
+- compatible: should be "fsl,imx6q-v4l2-capture"
+- ipu_id: ipu id for v4l2 capture device
+  should be 0 or 1 for i.MX6DQ; should be 0 for i.MX6SDL
+- csi_id: csi id for v4l2 capture device
+  should be 0 or 1 for i.MX6DQ/i.MX6SDL
+- mclk_source: should be 0 or 1. two mclk sources at most now
+- status: should be set to "okay" to enable this device
+Optional properties for v4l2_capture
+- rolling_slow_threshold: lower rolling video detection time in us
+  default value <33320> 
+- rolling_fast_threshold: upper rolling video detection time in us
+  default value <41000>
+- rolling_trigger: minimum number of wrongly timed frames that
+  trigger the rolling video detection, default value <5>
+
+Required properties for sensor
+- compatible:  "<vendor>,<sensor>"
+  please check the supported sensor in the Supported Sensor fields.
+- reg: sensor I2C slave address
+- pinctrl-names: should be "default" for parallel sensor
+- pinctrl-0: should depend on the connection between sensor and i.MX
+  connection between sensor and i.MX could be MIPI-CSI2 or legacy parallel
+- clocks: should be the clock source provided to sensor.
+- clock-names: should be "csi_mclk"
+- DOVDD-supply: set according to the board.
+- AVDD-supply: set according to the board.
+- DVDD-supply: set according to the board.
+- pwn-gpios: set according to the board.
+- rst-gpios: set according to the board.
+- csi_id: csi id for v4l2 capture device
+  should be 0 or 1 for i.MX6DQ/i.MX6SDL.
+- mclk: should the value of mclk clock send out the sensor. unit is Hz.
+- mclk_source: should be 0 or 1 and should be the same as the setting in
+  v4l2_capture.
+- cvbs: 1 for CVBS input, 0 YPbPr input. This property is only needed for
+  adv7180 tv decoder.
+
+Supported Sensor
+- ov5640
+- ov5642
+- ov5640_mipi
+- adv7180
+
+CCIR codes
+The capture driver uses built-in CCIR codes for progressive scan,
+pal interlace and ntsc interlace that should be suitable for most
+video codecs. However, occasionally it may be necessary to supply
+custom CCIR codes. This can be done with the below device tree
+entries (if an entry is missing, then then default is used, silently):
+
+		/* progressive ccir codes (CCIR_CODE_2 not used) */
+		progressive_ccir_code_1 = <0x00040030>;
+		progressive_ccir_code_3 = <0x00ff0000>;
+
+		/* pal interlace ccir codes */
+		pal_ccir_code_1 = <0x00040596>;
+		pal_ccir_code_2 = <0x000d07df>;
+		pal_ccir_code_3 = <0x00ff0000>;
+
+		/* ntsc interlace ccir codes */
+		ntsc_ccir_code_1 = <0x000d07df>;
+		ntsc_ccir_code_2 = <0x00040596>;
+		ntsc_ccir_code_3 = <0x00ff0000>;
+
+The hex values represent the CCIR_CODE_[1|2|3] csi register settings.
+For details on the CCIR code registers, please check the IPU/CSI section
+of the MX6 reference manual.
+
+Please note that that the MX6 refenence manual doesn't tell meaning
+of the actual register fields and the bits, which make up the BT.656
+SAV and EAV codes:
+
+BT.656 SAV and EAV codes:
+
+first word:   0xff
+second word:  0x00
+third word:   0x00
+forth word:   1 F V H P3 P2 P1 P0
+
+F: 0 = first field, 1 = second field
+V: 0 = active area, 1 = (vertical) blanking area
+H: 0 = in SAV, 1 = in EAV (horizontal blanking area.
+P[0-3]: parity bits
+
+Each field of the CCIR_CODE_1 and CCIR_CODE_2 registers consists of three
+bits, which represent the H (bit 2, msb), V (bit 1) and F (bit 0, lsb)
+bits for the various capture areas:
+
+BLNK_1ST is the vertical blanking area preceding the active area (ACTV)
+and BLNK_2ND is the area following the active area. There are SAV and EAV
+codes required for those three vertial areas, plus there is a set of the
+codes required for each field. So there are twelve three bit fields that
+need to be setup for pal/ntsc interlace mode accordingly in the
+CCIR_CODE_1 and CCIR_CODE_2 registers:
+
+SAV                                EAV
+STRT_FLD0_BLNK_1ST  ...........    END_FLD0_BLNK_1ST 
+STRT_FLD0_BLNK_1ST  ...........    END_FLD0_BLNK_1ST 
+STRT_FLD0_ACTV      ###########    END_FLD0_ACTV
+STRT_FLD0_ACTV      ###########    END_FLD0_ACTV
+STRT_FLD0_ACTV      ###########    END_FLD0_ACTV
+STRT_FLD0_ACTV      ###########    END_FLD0_ACTV
+STRT_FLD0_BLNK_2ND  ...........    END_FLD0_BLNK_2ND
+STRT_FLD0_BLNK_2ND  ...........    END_FLD0_BLNK_2ND
+
+SAV                                EAV
+STRT_FLD1_BLNK_1ST  ...........    END_FLD1_BLNK_1ST 
+STRT_FLD1_BLNK_1ST  ...........    END_FLD1_BLNK_1ST 
+STRT_FLD1_ACTV      ###########    END_FLD1_ACTV
+STRT_FLD1_ACTV      ###########    END_FLD1_ACTV
+STRT_FLD1_ACTV      ###########    END_FLD1_ACTV
+STRT_FLD1_ACTV      ###########    END_FLD1_ACTV
+STRT_FLD1_BLNK_2ND  ...........    END_FLD1_BLNK_2ND
+STRT_FLD1_BLNK_2ND  ...........    END_FLD1_BLNK_2ND
+
+CCIR_CODE_3 represents the bit-pattern of the first (0xff), second (0x00) and
+third (0x00) word of the SAV and EAV codes. The default value for BT.656 is 0xff0000.
+
+Rolling video detection
+A bad or interrupted video signal could cause that the captured
+video is rolling, that means the visible picture is not stable and
+is moving up or down.
+The purpose of the rolling video detection is to detect such a situation
+by measuring the time between two captured frames. If the time
+is out of a range that is defined by rolling_slow_threshold and
+rolling_fast_threshold inside the dts, then the capturing driver will
+return an error. The capturing application in user space could react
+to this error and restart the capturing.
+The time range of the detection needs to be very close to the time
+for one full frame (full frame: 29,97fps-->33367us, 25fps-->40000us).
+A typical time between two frames during slow rolling is the time
+for one full frame minus the time for one line in us.
+Example for NTSC:
+NTSC: 29,97 fps --> 33367 us (time of one full frame)
+NTSC: 525 lines -->    64 us (time for one line)
+slow rolling time = 33367 us - 64 us = 33303 us
+So the rolling_slow_threshold needs to be set between 33367 us
+and 33303 us. A value of 33320 seems to work fine for NTSC.
+A rolling video will be detected if the number of sequently
+detected wrong timings of the received frames are above or 
+equal to the rolling_trigger value. A good typical value is <5>.
+
+
+Example for IPUv3 including capture settings on imx6q-sabresd.dts:
+	ipu1: ipu@02400000 { /* IPU1 */
+		compatible = "fsl,imx6q-ipuv3";
+		reg = <0x02400000 0x400000>;
+		interrupts = <0 5 0x04>, < 0 6 0x04>;
+		clocks = <&clks 130>, <&clks 131>, <&clks 132>, <&clks 39>, <&clks 40>, <&clks 169>;
+		clock-names = "ipu1", "ipu1_di0", "ipu1_di1", "ipu1_di0_sel", "ipu1_di1_sel", "ipu1_csi0";
+		status = "disabled";
+	};
+
+Examples for v4l2_capture:
+	v4l2_cap {
+		compatible = "fsl,imx6q-v4l2-capture";
+		ipu_id = <0>;
+		csi_id = <0>;
+		mclk_source = <0>;
+		rolling_slow_threshold = <33320>;
+		rolling_fast_threshold = <36000>;
+		rolling_trigger = <5>;
+		status = "okay";
+	};
+
+Examples for sensors:
+	ov5642: ov5642@3c {
+		compatible = "ovti,ov5642";
+		reg = <0x3c>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_ipu1_2>;
+		clocks = <&clks 201>;
+		clock-names = "csi_mclk";
+		DOVDD-supply = <&vgen4_reg>; /* 1.8v */
+		AVDD-supply = <&vgen3_reg>;  /* 2.8v, on rev C board is VGEN3 */
+		DVDD-supply = <&vgen2_reg>;  /* 1.5v*/
+		pwn-gpios = <&gpio1 16 1>;   /* active low: SD1_DAT0 */
+		rst-gpios = <&gpio1 17 0>;   /* active high: SD1_DAT1 */
+		csi_id = <0>;
+		mclk = <24000000>;
+		mclk_source = <0>;
+	};
+
+	adv7180: adv7180@21 {
+		compatible = "adv,adv7180";
+		reg = <0x21>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_ipu1_3>;
+		clocks = <&clks 201>;
+		clock-names = "csi_mclk";
+		DOVDD-supply = <&reg_3p3v>; /* 3.3v, enabled via 2.8 VGEN6 */
+		AVDD-supply = <&reg_3p3v>;  /* 1.8v */
+		DVDD-supply = <&reg_3p3v>;  /* 1.8v */
+		PVDD-supply = <&reg_3p3v>;  /* 1.8v */
+		pwn-gpios = <&max7310_b 2 0>;
+		csi_id = <0>;
+		mclk = <24000000>;
+		mclk_source = <0>;
+		cvbs = <1>;
+	};

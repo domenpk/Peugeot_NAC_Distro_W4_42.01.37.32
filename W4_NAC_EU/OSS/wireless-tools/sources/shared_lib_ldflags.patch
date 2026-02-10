@@ -1,0 +1,28 @@
+Source: openembedded
+MR: COM-3859
+Type: Integration
+Disposition: Backported from http://git.openembedded.org/openembedded/commit/recipes/wireless-tools/wireless-tools/shared_lib_ldflags.patch?id=b0f170f9cec728483f282c65c44d48b33ac12f2e
+Description:
+
+Backported from the following following openembedded commit
+
+	commit b0f170f9cec728483f282c65c44d48b33ac12f2e
+	Author: Jeremy Lainé <jeremy.laine@m4x.org>
+	Date:   Thu Apr 2 09:24:54 2009 +0000
+
+	    wireless-tools: use LDFLAGS (fixes QA error)
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -urN wireless_tools.29.orig/Makefile wireless_tools.29/Makefile
+--- wireless_tools.29.orig/Makefile	2007-09-17 23:56:46.000000000 +0000
++++ wireless_tools.29/Makefile	2009-04-02 09:22:14.000000000 +0000
+@@ -145,7 +145,7 @@
+ 
+ # Compilation of the dynamic library
+ $(DYNAMIC): $(OBJS:.o=.so)
+-	$(CC) -shared -o $@ -Wl,-soname,$@ $(STRIPFLAGS) $(LIBS) -lc $^
++	$(CC) $(LDFLAGS) -shared -o $@ -Wl,-soname,$@ $(STRIPFLAGS) $(LIBS) -lc $^
+ 
+ # Compilation of the static library
+ $(STATIC): $(OBJS:.o=.so)

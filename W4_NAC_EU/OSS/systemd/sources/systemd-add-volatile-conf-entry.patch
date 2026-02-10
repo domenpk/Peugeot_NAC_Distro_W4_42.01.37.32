@@ -1,0 +1,50 @@
+From e626d38d6c7ebac0a9cdfab26b97a7ed7378eea6 Mon Sep 17 00:00:00 2001
+From: Manmohan Singh <Manmohan_Singh@mentor.com>
+Date: Mon, 16 Jun 2014 15:50:09 +0530
+Subject: [PATCH] systemd: unexpected log error detected systemd-tmpfile.
+
+Source: Mentor Graphics, Inc
+MR: COM-2987
+Type: Integration
+Disposition: Local
+Description:
+
+Correct configuration tmp,systemd,var-run and volatile
+files of tmfiles.d as systemd-tmpfiles creates, deletes and
+cleans up volatile and temporary files and directories and reads
+configuration files in /etc/tmpfiles.d/ and /usr/lib/tmpfiles.d/
+to find which actions to perform. Configuration files in
+/etc/tmpfiles.d/ have higher precedence than/usr/lib/tmpfiles.d/.
+error occurs due to incorrect order of action as links to
+/var/volatile/ calls before it's existence.
+
+Signed-off-by: Manmohan Singh <Manmohan_Singh@mentor.com>
+
+diff -Naur systemd-204-org/package-integration/volatile.conf systemd-204/package-integration/volatile.conf
+--- systemd-204-org/package-integration/volatile.conf	2014-06-13 14:40:33.970734996 +0530
++++ systemd-204/package-integration/volatile.conf	2014-06-13 15:21:16.887976743 +0530
+@@ -17,9 +17,23 @@
+ d /var/volatile/run   0755 root root -
+ d /var/volatile/tmp   1777 root root -
+ d /var/lock/subsys    0755 root root -
+-f /var/log/wtmp       0664 root root -
++
++# Clear tmp, man directories separately, to make them easier to override
++## tmp entry added as error captured due to volatile directory not 
++## created
++
++d /var/tmp 1777 root root 30d
++d /var/cache/man - - - 30d
++
++f /var/log/wtmp       0777 root root -
++f /var/log/btmp       0777 root root -
+ f /var/log/lastlog    0644 root root -
++
++# systemd-update-utmp-runlevel.service fails to start without this
++## run entry added as error captured due to volatile directory not
++## created
+ f /var/run/utmp       0664 root root -
++
+ f /var/run/resolv.conf 0644 root root -
+ 
+ ### from /etc/defaults/volatile/99_dbus:

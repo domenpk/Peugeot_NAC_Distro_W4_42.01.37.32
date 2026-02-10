@@ -1,0 +1,39 @@
+From cb273da54502e7b72bbb3ffa9cf78c13d78acc89 Mon Sep 17 00:00:00 2001
+From: sandeepg <sandeep_gupta2@mentor.com>
+Date: Mon, 4 Apr 2016 13:34:35 +0530
+Subject: [PATCH] connman: need to special-case the session user
+
+Source: Openembedded
+
+MR: COM-3842
+Type: Defect Fix
+Disposition: Backport from https://github.com/redoop/yocto-poky/commit/e90c0574bf2e4429f35831ccd7b64d4b1a4e0634
+Description:
+
+This patch is backported from Openembedded:
+https://github.com/redoop/yocto-poky/blob/master/meta/recipes-connectivity/connman/connman/add_xuser_dbus_permission.patch
+
+Because Poky doesn't support at_console we need to special-case the session
+user.
+
+Signed-off-by: Ross Burton <ross.burton@intel.com>
+---
+ src/connman-dbus.conf |    3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/connman-dbus.conf b/src/connman-dbus.conf
+index 98a773e..466809c 100644
+--- a/src/connman-dbus.conf
++++ b/src/connman-dbus.conf
+@@ -8,6 +8,9 @@
+         <allow send_interface="net.connman.Counter"/>
+         <allow send_interface="net.connman.Notification"/>
+     </policy>
++    <policy user="xuser">
++        <allow send_destination="net.connman"/>
++    </policy>
+     <policy at_console="true">
+         <allow send_destination="net.connman"/>
+     </policy>
+--
+1.7.9.5

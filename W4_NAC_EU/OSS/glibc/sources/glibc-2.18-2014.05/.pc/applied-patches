@@ -1,0 +1,3 @@
+generate-supported_mk.patch
+shlib_lds.patch
+0001-Resize-DTV-if-the-current-DTV-isn-t-big-enough.patch

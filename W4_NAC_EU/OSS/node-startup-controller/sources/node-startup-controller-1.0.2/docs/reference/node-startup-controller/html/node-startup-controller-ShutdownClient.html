@@ -1,0 +1,333 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>ShutdownClient</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.76.1">
+<link rel="home" href="index.html" title="GENIVI Node Startup Controller Reference Manual">
+<link rel="up" href="utilities.html" title="Part VII. Utilities">
+<link rel="prev" href="utilities.html" title="Part VII. Utilities">
+<link rel="next" href="node-startup-controller-WatchdogClient.html" title="WatchdogClient">
+<meta name="generator" content="GTK-Doc V1.18 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="utilities.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="utilities.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GENIVI Node Startup Controller Reference Manual</th>
+<td><a accesskey="n" href="node-startup-controller-WatchdogClient.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#node-startup-controller-ShutdownClient.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#node-startup-controller-ShutdownClient.description" class="shortcut">Description</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="node-startup-controller-ShutdownClient"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="node-startup-controller-ShutdownClient.top_of_page"></a>ShutdownClient</span></h2>
+<p>ShutdownClient — A class to bundle information about a <span class="type">ShutdownConsumer</span>.</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsect1">
+<a name="node-startup-controller-ShutdownClient.stability-level"></a><h2>Stability Level</h2>
+Internal, unless otherwise indicated
+</div>
+<div class="refsynopsisdiv">
+<a name="node-startup-controller-ShutdownClient.synopsis"></a><h2>Synopsis</h2>
+<pre class="synopsis">                    <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient">ShutdownClient</a>;
+                    <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClientClass" title="ShutdownClientClass">ShutdownClientClass</a>;
+const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *       <a class="link" href="node-startup-controller-ShutdownClient.html#shutdown-client-get-bus-name" title="shutdown_client_get_bus_name ()">shutdown_client_get_bus_name</a>        (<em class="parameter"><code><a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> *client</code></em>);
+<span class="returnvalue">ShutdownConsumer</span> *  <a class="link" href="node-startup-controller-ShutdownClient.html#shutdown-client-get-consumer" title="shutdown_client_get_consumer ()">shutdown_client_get_consumer</a>        (<em class="parameter"><code><a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> *client</code></em>);
+const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *       <a class="link" href="node-startup-controller-ShutdownClient.html#shutdown-client-get-object-path" title="shutdown_client_get_object_path ()">shutdown_client_get_object_path</a>     (<em class="parameter"><code><a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> *client</code></em>);
+<a class="link" href="node-startup-controller-nsm-enum-types.html#NSMShutdownType" title="enum NSMShutdownType"><span class="returnvalue">NSMShutdownType</span></a>     <a class="link" href="node-startup-controller-ShutdownClient.html#shutdown-client-get-shutdown-mode" title="shutdown_client_get_shutdown_mode ()">shutdown_client_get_shutdown_mode</a>   (<em class="parameter"><code><a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> *client</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="returnvalue">guint</span></a>               <a class="link" href="node-startup-controller-ShutdownClient.html#shutdown-client-get-timeout" title="shutdown_client_get_timeout ()">shutdown_client_get_timeout</a>         (<em class="parameter"><code><a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> *client</code></em>);
+<a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="returnvalue">ShutdownClient</span></a> *    <a class="link" href="node-startup-controller-ShutdownClient.html#shutdown-client-new" title="shutdown_client_new ()">shutdown_client_new</a>                 (<em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *bus_name</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *object_path</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="node-startup-controller-nsm-enum-types.html#NSMShutdownType" title="enum NSMShutdownType"><span class="type">NSMShutdownType</span></a> shutdown_mode</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> timeout</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="node-startup-controller-ShutdownClient.html#shutdown-client-set-consumer" title="shutdown_client_set_consumer ()">shutdown_client_set_consumer</a>        (<em class="parameter"><code><a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> *client</code></em>,
+                                                         <em class="parameter"><code><span class="type">ShutdownConsumer</span> *consumer</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="node-startup-controller-ShutdownClient.html#shutdown-client-set-shutdown-mode" title="shutdown_client_set_shutdown_mode ()">shutdown_client_set_shutdown_mode</a>   (<em class="parameter"><code><a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> *client</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="node-startup-controller-nsm-enum-types.html#NSMShutdownType" title="enum NSMShutdownType"><span class="type">NSMShutdownType</span></a> shutdown_mode</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="node-startup-controller-ShutdownClient.html#shutdown-client-set-timeout" title="shutdown_client_set_timeout ()">shutdown_client_set_timeout</a>         (<em class="parameter"><code><a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> *client</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> timeout</code></em>);
+</pre>
+</div>
+<div class="refsect1">
+<a name="node-startup-controller-ShutdownClient.description"></a><h2>Description</h2>
+<p>
+The <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> is a container for a <a class="link" href="node-startup-controller-ShutdownConsumerSkeleton.html#ShutdownConsumerSkeleton" title="struct ShutdownConsumerSkeleton"><span class="type">ShutdownConsumerSkeleton</span></a> if it is being used
+by the <a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a> in the Node Startup Controller, and a <a class="link" href="node-startup-controller-ShutdownConsumerSkeleton.html#ShutdownConsumerProxy" title="struct ShutdownConsumerProxy"><span class="type">ShutdownConsumerProxy</span></a> 
+if it is being used by the <span class="type">NSMConsumerService</span> in the Node State Manager Dummy.
+</p>
+<p>
+In addition, it contains the following information:
+</p>
+<p>
+* The bus name, the name that the controlling process owns on the system bus.
+</p>
+<p>
+* The object path, a unique D-Bus object path which, together with the bus name,
+  is used by the Node State Manager to identify the <span class="type">ShutdownConsumer</span>.
+</p>
+<p>
+* The shutdown mode, an <a class="link" href="node-startup-controller-nsm-enum-types.html#NSMShutdownType" title="enum NSMShutdownType"><span class="type">NSMShutdownType</span></a>.
+</p>
+<p>
+* The timeout, the amount of time the Node State Manager will wait before deciding
+               that this <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> is not responding.
+</p>
+<p>
+The <a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a> uses it to identify which <span class="type">ShutdownConsumer</span> was told to shut
+down, which it will then use to stop the associated systemd unit.
+</p>
+<p>
+The <span class="type">NSMConsumerService</span> uses it to locate the <span class="type">ShutdownConsumer</span>, shut it down with the
+appropriate mode, and wait for an appropriate length of time when expecting a response.
+</p>
+</div>
+<div class="refsect1">
+<a name="node-startup-controller-ShutdownClient.details"></a><h2>Details</h2>
+<div class="refsect2">
+<a name="ShutdownClient"></a><h3>ShutdownClient</h3>
+<pre class="programlisting">typedef struct _ShutdownClient ShutdownClient;</pre>
+<p>
+</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ShutdownClientClass"></a><h3>ShutdownClientClass</h3>
+<pre class="programlisting">typedef struct _ShutdownClientClass ShutdownClientClass;</pre>
+<p>
+</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="shutdown-client-get-bus-name"></a><h3>shutdown_client_get_bus_name ()</h3>
+<pre class="programlisting">const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *       shutdown_client_get_bus_name        (<em class="parameter"><code><a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> *client</code></em>);</pre>
+<p>
+Retrieves the bus name of a <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>client</code></em> :</span></p></td>
+<td>The <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The bus name for this <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="shutdown-client-get-consumer"></a><h3>shutdown_client_get_consumer ()</h3>
+<pre class="programlisting"><span class="returnvalue">ShutdownConsumer</span> *  shutdown_client_get_consumer        (<em class="parameter"><code><a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> *client</code></em>);</pre>
+<p>
+Retrieves the <code class="literal">consumer</code> of a <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>.
+</p>
+<p>
+Note: Ownership of the <span class="type">ShutdownConsumer</span> is not transferred. The object returned by this
+function should not be released.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>client</code></em> :</span></p></td>
+<td>The <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The <span class="type">ShutdownConsumer</span> for this <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="shutdown-client-get-object-path"></a><h3>shutdown_client_get_object_path ()</h3>
+<pre class="programlisting">const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *       shutdown_client_get_object_path     (<em class="parameter"><code><a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> *client</code></em>);</pre>
+<p>
+Retrieves the object path of a <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>client</code></em> :</span></p></td>
+<td>The <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The object path for this <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="shutdown-client-get-shutdown-mode"></a><h3>shutdown_client_get_shutdown_mode ()</h3>
+<pre class="programlisting"><a class="link" href="node-startup-controller-nsm-enum-types.html#NSMShutdownType" title="enum NSMShutdownType"><span class="returnvalue">NSMShutdownType</span></a>     shutdown_client_get_shutdown_mode   (<em class="parameter"><code><a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> *client</code></em>);</pre>
+<p>
+Retrieves the <code class="literal">shutdown_mode</code> of a <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>client</code></em> :</span></p></td>
+<td>The <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The <code class="literal">shutdown_mode</code> for this <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="shutdown-client-get-timeout"></a><h3>shutdown_client_get_timeout ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="returnvalue">guint</span></a>               shutdown_client_get_timeout         (<em class="parameter"><code><a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> *client</code></em>);</pre>
+<p>
+Retrieves the <code class="literal">timeout</code> of a <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>client</code></em> :</span></p></td>
+<td>The <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The <code class="literal">timeout</code> for this <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="shutdown-client-new"></a><h3>shutdown_client_new ()</h3>
+<pre class="programlisting"><a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="returnvalue">ShutdownClient</span></a> *    shutdown_client_new                 (<em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *bus_name</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *object_path</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="node-startup-controller-nsm-enum-types.html#NSMShutdownType" title="enum NSMShutdownType"><span class="type">NSMShutdownType</span></a> shutdown_mode</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> timeout</code></em>);</pre>
+<p>
+Creates a new shutdown client.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>bus_name</code></em> :</span></p></td>
+<td>The bus name which this shutdown consumer is registered with.
+e.g. org.genivi.NodeStartupController1.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>object_path</code></em> :</span></p></td>
+<td>The D-Bus object path this shutdown consumer uses.
+e.g. /org/genivi/NodeStartupController1/ShutdownConsumer/1</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>shutdown_mode</code></em> :</span></p></td>
+<td>The shutdown mode of this shutdown client.
+For a full list of shutdown modes, see <a class="link" href="node-startup-controller-nsm-enum-types.html#NSMShutdownType" title="enum NSMShutdownType"><span class="type">NSMShutdownType</span></a>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>timeout</code></em> :</span></p></td>
+<td>The amount of time the Node State Manager will wait before deciding
+that the shutdown client is not responding.</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>A new <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> object.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="shutdown-client-set-consumer"></a><h3>shutdown_client_set_consumer ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                shutdown_client_set_consumer        (<em class="parameter"><code><a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> *client</code></em>,
+                                                         <em class="parameter"><code><span class="type">ShutdownConsumer</span> *consumer</code></em>);</pre>
+<p>
+Sets the consumer of <em class="parameter"><code>client</code></em>.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>client</code></em> :</span></p></td>
+<td>The <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>consumer</code></em> :</span></p></td>
+<td>The <span class="type">ShutdownConsumer</span> for <em class="parameter"><code>client</code></em>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="shutdown-client-set-shutdown-mode"></a><h3>shutdown_client_set_shutdown_mode ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                shutdown_client_set_shutdown_mode   (<em class="parameter"><code><a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> *client</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="node-startup-controller-nsm-enum-types.html#NSMShutdownType" title="enum NSMShutdownType"><span class="type">NSMShutdownType</span></a> shutdown_mode</code></em>);</pre>
+<p>
+Sets the shutdown_mode of <em class="parameter"><code>client</code></em>.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>client</code></em> :</span></p></td>
+<td>The <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>shutdown_mode</code></em> :</span></p></td>
+<td>The <a class="link" href="node-startup-controller-nsm-enum-types.html#NSMShutdownType" title="enum NSMShutdownType"><span class="type">NSMShutdownType</span></a> for the <em class="parameter"><code>client</code></em>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="shutdown-client-set-timeout"></a><h3>shutdown_client_set_timeout ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                shutdown_client_set_timeout         (<em class="parameter"><code><a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> *client</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> timeout</code></em>);</pre>
+<p>
+Sets the timeout of <em class="parameter"><code>client</code></em>.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>client</code></em> :</span></p></td>
+<td>The <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>timeout</code></em> :</span></p></td>
+<td>The timeout for <em class="parameter"><code>client</code></em>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.18</div>
+</body>
+</html>

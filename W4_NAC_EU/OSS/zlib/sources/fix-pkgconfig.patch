@@ -1,0 +1,48 @@
+Source: Mentor Graphics Corporation
+MR: COM-3985
+Type: Integration
+Disposition: Local
+Description:
+
+Integrated from MVATP-2.0.
+
+Original history from the recipe collection:
+
+	commit 21cff83c21bca2766d8f9ba660983845a7de692c
+	Author: Sanjeet Kumar <skumar@mvista.com>
+	Date:   Wed Jul 11 18:33:12 2012 +0530
+
+	    Pushing mvl6/genivi-updates.git (MVATP-2.0) sources to ps-conti-oip-mvatp-2.0-genivi-updates.git
+
+	    Source: MontaVista Software, LLC
+	    MR: 52017
+	    Type: Integration
+	    Disposition: Local
+	    Description:
+
+	    Pushing mvl6/genivi-updates.git (MVATP-2.0) sources to ps-conti-oip-mvatp-2.0-genivi-updates.git
+	    last commit id in mvl6/genivi-updates.git is: 42d434aaf71b026a396329e54141e60d5303dc67
+
+	    Signed-off-by: Sanjeet Kumar <skumar@mvista.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+Index: zlib-1.2.5/zlib.pc.in
+===================================================================
+--- zlib-1.2.5.orig/zlib.pc.in
++++ zlib-1.2.5/zlib.pc.in
+@@ -1,7 +1,6 @@
+ prefix=@prefix@
+ exec_prefix=@exec_prefix@
+ libdir=@libdir@
+-sharedlibdir=@sharedlibdir@
+ includedir=@includedir@
+ 
+ Name: zlib
+@@ -9,5 +8,5 @@ Description: zlib compression library
+ Version: @VERSION@
+ 
+ Requires:
+-Libs: -L${libdir} -L${sharedlibdir} -lz
++Libs: -L${libdir} -lz
+ Cflags: -I${includedir}

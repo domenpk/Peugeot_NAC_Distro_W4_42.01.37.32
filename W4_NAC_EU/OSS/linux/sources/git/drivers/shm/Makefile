@@ -1,0 +1,1 @@
+obj-y	+= shm_proc.o

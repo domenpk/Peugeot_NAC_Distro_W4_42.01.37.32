@@ -1,0 +1,41 @@
+Source: MontaVista Software, LLC
+MR: COM-3848
+Type: Defect Fix
+Disposition: local
+Description:
+
+The patch is backported from the mvl commit
+
+	commit 21cff83c21bca2766d8f9ba660983845a7de692c
+	Author: Sanjeet Kumar <skumar@mvista.com>
+	Date:   Wed Jul 11 18:33:12 2012 +0530
+
+	    Pushing mvl6/genivi-updates.git (MVATP-2.0) sources to ps-conti-oip-mvatp-2.0-genivi-updates.git
+
+	    Source: MontaVista Software, LLC
+	    MR: 52017
+	    Type: Integration
+	    Disposition: Local
+	    Description:
+
+	    Pushing mvl6/genivi-updates.git (MVATP-2.0) sources to ps-conti-oip-mvatp-2.0-genivi-updates.git
+	    last commit id in mvl6/genivi-updates.git is: 42d434aaf71b026a396329e54141e60d5303dc67
+
+	    Signed-off-by: Sanjeet Kumar <skumar@mvista.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+Index: libvorbis-1.2.0/doc/Makefile.am
+===================================================================
+--- libvorbis-1.2.0.orig/doc/Makefile.am	2007-06-29 01:07:49.000000000 -0400
++++ libvorbis-1.2.0/doc/Makefile.am	2011-02-28 12:35:29.642087000 -0500
+@@ -30,8 +30,7 @@
+ 	vorbis.html \
+ 	vorbisword2.png \
+ 	wait.png \
+-	white-ogg.png \
+-	white-xifish.png
++	white-ogg.png
+ 
+ ### FIXME: bits needed by the spec which lives in xml
+ SPEC_PNG = \

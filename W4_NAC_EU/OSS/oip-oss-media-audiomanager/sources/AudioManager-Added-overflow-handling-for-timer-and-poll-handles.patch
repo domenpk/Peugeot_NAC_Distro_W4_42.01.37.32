@@ -1,0 +1,126 @@
+From ce914a854c85bf76abb90178edebdf5512e4e1de Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Karsten=20R=C3=BCcker?=
+ <Karsten.Ruecker@continental-corporation.com>
+Date: Wed, 1 Jun 2016 16:25:22 +0200
+Subject: [PATCH] Added overflow handling for timer and poll handles
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Signed-off-by: Karsten Rücker <Karsten.Ruecker@continental-corporation.com>
+---
+ AudioManagerDaemon/src/CAmSocketHandler.cpp |   42 +++++++++++++++++++++++++--
+ include/shared/CAmSocketHandler.h           |    5 ++++
+ 2 files changed, 45 insertions(+), 2 deletions(-)
+
+diff --git a/AudioManagerDaemon/src/CAmSocketHandler.cpp b/AudioManagerDaemon/src/CAmSocketHandler.cpp
+index 455cb32..0eae07a 100644
+--- a/AudioManagerDaemon/src/CAmSocketHandler.cpp
++++ b/AudioManagerDaemon/src/CAmSocketHandler.cpp
+@@ -193,10 +193,29 @@ am_Error_e CAmSocketHandler::addFDPoll(const int fd, const short event, IAmShPol
+ {
+     if (!fdIsValid(fd))
+         return (E_NON_EXISTENT);
++        
++     //create a new handle for the poll
++    sh_pollHandle_t lastHandle(mLastInsertedPollHandle);
++    do
++    {
++		++mLastInsertedPollHandle;
++		if (mLastInsertedPollHandle == MAX_POLLHANDLE)
++		{
++				mLastInsertedPollHandle = 0;
++		}
++		if (mLastInsertedPollHandle==lastHandle)
++		{
++			logError(__PRETTY_FUNCTION__,"Could not create new polls, too many open!");
++			return (am_Error_e::E_NOT_POSSIBLE);
++		}
++			
++	} while (mSetPollKeys.find(mLastInsertedPollHandle) != mSetPollKeys.end());
++    
++    mSetPollKeys.insert(mLastInsertedPollHandle);
+ 
+     sh_poll_s pollData;
+     pollData.pollfdValue.fd = fd;
+-    pollData.handle = ++mLastInsertedPollHandle;
++    pollData.handle = mLastInsertedPollHandle;
+     pollData.pollfdValue.events = event;
+     pollData.pollfdValue.revents = 0;
+     pollData.userData = userData;
+@@ -228,6 +247,7 @@ am_Error_e CAmSocketHandler::removeFDPoll(const sh_pollHandle_t handle)
+         if (iterator->handle == handle)
+         {
+             iterator = mListPoll.erase(iterator);
++            mSetPollKeys.erase(handle);
+             mRecreatePollfds = true;
+             return (E_OK);
+         }
+@@ -254,7 +274,24 @@ am_Error_e CAmSocketHandler::addTimer(const timespec timeouts, IAmShTimerCallBac
+     sh_timer_s timerItem;
+ 
+     //create a new handle for the timer
+-    handle = ++mLastInsertedHandle; //todo: overflow ruling !o
++    sh_timerHandle_t lastTimerHandle(mLastInsertedHandle);
++    do
++    {
++		++mLastInsertedHandle;
++		if (mLastInsertedHandle == MAX_TIMERHANDLE)
++		{
++				mLastInsertedHandle = 0;
++		}
++		if (lastTimerHandle==mLastInsertedHandle)
++		{
++			logError(__PRETTY_FUNCTION__,"Could not create new timers, too many open!");
++			return (am_Error_e::E_NOT_POSSIBLE);	
++		}
++			
++	} while (mSetTimerKeys.find(mLastInsertedHandle) != mSetTimerKeys.end());
++	
++    mSetTimerKeys.insert(mLastInsertedHandle);
++	handle=mLastInsertedHandle;
+     timerItem.handle = handle;
+     timerItem.countdown = timeouts;
+     timerItem.callback = callback;
+@@ -291,6 +328,7 @@ am_Error_e CAmSocketHandler::removeTimer(const sh_timerHandle_t handle)
+         if (it->handle == handle)
+         {
+             it = mListTimer.erase(it);
++            mSetTimerKeys.erase(handle);
+             return (E_OK);
+         }
+     }
+diff --git a/include/shared/CAmSocketHandler.h b/include/shared/CAmSocketHandler.h
+index 1e91b5f..1f92de8 100644
+--- a/include/shared/CAmSocketHandler.h
++++ b/include/shared/CAmSocketHandler.h
+@@ -25,6 +25,7 @@
+ #include <sys/poll.h>
+ #include <list>
+ #include <map>
++#include <set>
+ #include <signal.h>
+ 
+ #include <iostream> //todo: remove me
+@@ -32,6 +33,8 @@ namespace am
+ {
+ 
+ #define MAX_NS 1000000000L
++#define MAX_TIMERHANDLE 0x7fff
++#define MAX_POLLHANDLE 0x7fff
+ 
+ typedef uint16_t sh_timerHandle_t; //!<this is a handle for a timer to be used with the SocketHandler
+ typedef uint16_t sh_pollHandle_t; //!<this is a handle for a filedescriptor to be used with the SocketHandler
+@@ -435,7 +438,9 @@ private:
+     };
+ 
+     mListPollfd_t mfdPollingArray; //!<the polling array for ppoll
++    std::set<sh_pollHandle_t> mSetPollKeys; //!A set of all used ppoll keys
+     mListPoll_t mListPoll; //!<list that holds all information for the ppoll
++    std::set<sh_timerHandle_t> mSetTimerKeys; //!A set of all used timer keys
+     std::list<sh_timer_s> mListTimer; //!<list of all timers
+     std::list<sh_timer_s> mListActiveTimer; //!<list of all currently active timers
+     sh_timerHandle_t mLastInsertedHandle; //!<keeps track of the last inserted timer handle
+-- 
+1.7.9.5
+

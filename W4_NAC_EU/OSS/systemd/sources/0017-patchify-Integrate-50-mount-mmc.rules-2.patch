@@ -1,0 +1,53 @@
+From d809cc5648088a5834bd260dcd316b2043f7c54f Mon Sep 17 00:00:00 2001
+From: Dean Jenkins <Dean_Jenkins@mentor.com>
+Date: Mon, 21 Oct 2013 11:24:03 +0100
+Subject: [PATCH 17/19] patchify: Integrate 50-mount-mmc.rules #2
+
+Source: Mentor Graphics, Inc
+MR: 54539
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate the 50-mount-usb.mmc change 2 into the package source.
+
+Original history from the recipe collection:
+commit 06d93e528bd687473ef9a00ca86b16ba0a705356
+Author: Ashish Gupta <agupta@mvista.com>
+Date:   Tue Mar 5 12:43:18 2013 +0530
+
+    udev-rules: Added automount option.
+
+    Source: Ashish_Gupta@mentor.com
+    MR: 53902
+    Type: Defect Fix
+    Disposition: Local
+    Description:
+
+    Added automount option(iocharset=utf8) to udev rules
+    for ntfs and vfat filesystems.
+
+    Signed-off-by: Ashish Gupta <agupta@mvista.com>
+Signed-off-by: Dean Jenkins <Dean_Jenkins@mentor.com>
+---
+ package-integration/50-mount-mmc.rules |    4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/package-integration/50-mount-mmc.rules b/package-integration/50-mount-mmc.rules
+index 0893154..11498ae 100644
+--- a/package-integration/50-mount-mmc.rules
++++ b/package-integration/50-mount-mmc.rules
+@@ -7,8 +7,8 @@ ACTION=="add", IMPORT{builtin}="blkid %N"
+ ACTION=="add", ENV{mount_options}="defaults"
+ 
+ # Filesystem specific options 
+-ACTION=="add", ENV{ID_FS_TYPE}=="vfat", ENV{mount_options}="%E{mount_options},showexec"
+-ACTION=="add", ENV{ID_FS_TYPE}=="ntfs", ENV{mount_options}="%E{mount_options},utf8"
++ACTION=="add", ENV{ID_FS_TYPE}=="vfat", ENV{mount_options}="%E{mount_options},showexec,iocharset=utf8"
++ACTION=="add", ENV{ID_FS_TYPE}=="ntfs", ENV{mount_options}="%E{mount_options},utf8,iocharset=utf8"
+ ACTION=="add", ENV{ID_FS_TYPE}=="ext2|ext3|ext4", ENV{mount_options}="%E{mount_options}"
+ 
+ # Get mount point : By UUID if not found then by LABEL else by usb-{devname}
+-- 
+1.7.9.5
+

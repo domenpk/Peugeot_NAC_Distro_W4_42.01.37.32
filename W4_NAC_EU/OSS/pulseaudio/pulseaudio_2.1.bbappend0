@@ -1,0 +1,27 @@
+# Note: 
+# @BBFILE_PATTERN_cpInt pointes to the collection folder for cpInt, here are the bbappend and related patches
+# The [1:] is to remove the leading ^ from the @BBFILE_PATTERN_cpInt variable.
+
+# TGO: Switch off rewind for sinks: OvipRbt#31361, OvipRbt#21002  
+SRC_URI += " \
+    file://${@BBFILE_PATTERN_cpInt[1:]}/cpInt/recipes/cpPatches/pulseaudio-2.1/sink_norewind.patch"
+
+# CC: Fix for file descriptor leak: CSP_WZ#19183
+SRC_URI += " \
+    file://${@BBFILE_PATTERN_cpInt[1:]}/cpInt/recipes/cpPatches/pulseaudio-2.1/fdleak_fix.patch"
+
+# PPM:Remove abort for mutex destruction
+SRC_URI += " \
+    file://${@BBFILE_PATTERN_cpInt[1:]}/cpInt/recipes/cpPatches/pulseaudio-2.1/mutex_traceability.patch"
+
+# PPM:Traceability for pthread_cond_destroy
+SRC_URI += " \
+    file://${@BBFILE_PATTERN_cpInt[1:]}/cpInt/recipes/cpPatches/pulseaudio-2.1/conditional_destroy_traceability.patch"
+
+# CC: Logs modified to print the secure directory which fails to be created. 
+SRC_URI += " \
+    file://${@BBFILE_PATTERN_cpInt[1:]}/cpInt/recipes/cpPatches/pulseaudio-2.1/secure_dir_logs.patch"
+
+# Seems the speex resampling is not used
+# Use the simple database
+EXTRA_OECONF += " --with-database=simple "

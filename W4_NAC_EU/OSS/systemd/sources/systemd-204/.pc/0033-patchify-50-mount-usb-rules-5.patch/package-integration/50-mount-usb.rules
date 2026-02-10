@@ -1,0 +1,51 @@
+###############################################################################
+#
+# Description:
+#
+# This udev rule mounts USB mass storage devices to "/media/<UUID>".
+#
+#
+#
+#
+#
+#
+#
+#
+#
+# Copyright (C) 2015, Continental Automotive Systems, Inc.
+#
+#
+#
+#
+#
+#
+#
+###############################################################################
+
+KERNEL!="sd[a-z]*", GOTO="auto_mount_end"
+
+# Set environment
+ACTION=="add", IMPORT{builtin}="blkid %N"
+
+# If the device is not a filesystem, skip
+ENV{ID_FS_USAGE}!="filesystem", GOTO="auto_mount_end"
+
+# Global mount options
+ACTION=="add", ENV{mount_options}="defaults,ro"
+
+# Filesystem specific options 
+ACTION=="add", ENV{ID_FS_TYPE}=="vfat", ENV{mount_options}="%E{mount_options},showexec,iocharset=utf8"
+ACTION=="add", ENV{ID_FS_TYPE}=="ntfs", ENV{mount_options}="%E{mount_options},utf8,iocharset=utf8"
+ACTION=="add", ENV{ID_FS_TYPE}=="ext2|ext3|ext4", ENV{mount_options}="%E{mount_options}"
+
+# Get mount point : By UUID if not found then by LABEL else by usb-{devname}
+# use basename to correctly handle labels such as ../media/foo
+ACTION=="add", ENV{ID_FS_UUID}=="?*", PROGRAM="/usr/bin/basename '%E{ID_FS_UUID}'", ENV{dir_name}="%c"
+ACTION=="add", ENV{dir_name}!="?*", ENV{ID_FS_LABEL}=="?*", PROGRAM="/usr/bin/basename '%E{ID_FS_LABEL}", ENV{dir_name}="%c"
+ACTION=="add", ENV{dir_name}!="?*", ENV{dir_name}="usb-%k"
+
+# Main action
+ACTION=="add", RUN+="/bin/mkdir -p '/media/%E{dir_name}'", RUN+="/bin/mount -t %E{ID_FS_TYPE} -o %E{mount_options} /dev/%k '/media/%E{dir_name}'", TAG+="mounted"
+ACTION=="remove", RUN+="/bin/umount -l '/media/%E{dir_name}'", RUN+="/bin/rmdir '/media/%E{dir_name}'"
+
+LABEL="auto_mount_end"

@@ -1,0 +1,45 @@
+Source: Mentor Graphics Corporation
+MR: COM-3848
+Type: Defect Fix
+Disposition: Local
+Description:
+
+Backported from the following local commit
+
+	commit 250ee84029cc9bc367535e17e22030d19763b3a6
+	Author: Deepak Singal <Deepak_Singal@mentor.com>
+	Date:   Tue Jun 11 19:15:43 2013 +0800
+
+	    Patchify SRC_URI files for ntp
+
+	    Source: Mentor Graphics Inc.
+	    MR: 54490
+	    Type: Integration
+	    Disposition: Local
+	    Description:
+
+	    Patchify SRC_URI files for ntp
+
+	    Signed-off-by: Deepak Singal <Deepak_Singal@mentor.com>
+
+Refer CSP_WZ#3603 for details.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Naur a/patch/ntp.conf b/patch/ntp.conf
+--- a/patch/ntp.conf	1970-01-01 08:00:00.000000000 +0800
++++ b/patch/ntp.conf	2013-06-03 15:29:23.000000000 +0800
+@@ -0,0 +1,13 @@
++# This is the most basic ntp configuration file
++# The driftfile must remain in a place specific to this
++# machine - it records the machine specific clock error
++driftfile /etc/ntp.drift
++# This obtains a random server which will be close
++# (in IP terms) to the machine.  Add other servers
++# as required, or change this.
++server pool.ntp.org
++# Using local hardware clock as fallback
++server 127.127.1.0
++fudge 127.127.1.0 stratum 14
++# Defining a default security setting
++restrict default nomodify nopeer

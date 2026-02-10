@@ -1,0 +1,5 @@
+#subsys_name    hierarchy       num_cgroups     enabled
+cpu     3       12      1
+cpuacct 3       12      1
+memory  4       1       1
+blkio   7       1       1

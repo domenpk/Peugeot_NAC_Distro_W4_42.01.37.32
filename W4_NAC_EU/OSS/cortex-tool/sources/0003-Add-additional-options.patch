@@ -1,0 +1,514 @@
+######################################################################
+#
+# Author:  Sascha Philipp <sascha.philipp@continental-corporation.com>
+# Date:    Tue, 7 Oct 2014 13:26:26 +0200
+# Change:  Add additional options
+#
+# Copyright (C) 2014 Continental Automotive GmbH
+#
+######################################################################
+
+diff --git git/src/cortex.h git/src/cortex.h
+index 06afd4a..895019a 100644
+--- git/src/cortex.h
++++ git/src/cortex.h
+@@ -72,8 +72,9 @@
+ #define CORTEX_OUTPUT_FMT_CAL		0x0010
+ #define CORTEX_OUTPUT_FMT_AUX		0x0020
+ #define CORTEX_OUTPUT_FMT_STA		0x0040
+-#define CORTEX_OUTPUT_FMT_ALL		0x007E
+-#define CORTEX_OUTPUT_FMT_DEF		0x001E
++#define CORTEX_OUTPUT_FMT_MAP		0x0080
++#define CORTEX_OUTPUT_FMT_ALL		0x00FE
++#define CORTEX_OUTPUT_FMT_DEF		0x009E
+ #define CORTEX_OUTPUT_FMT_BIN		0x0001
+ #define CORTEX_OUTPUT_FMT_TXT		0x0000
+ 
+diff --git git/src/cortex_elf.c git/src/cortex_elf.c
+index fe04ab9..14e8cc8 100644
+--- git/src/cortex_elf.c
++++ git/src/cortex_elf.c
+@@ -31,6 +31,13 @@
+ 
+ #define ELF_DATA_ALIGN(a, d)	((long)(a) + d - ((long)(a) % (d)))
+ 
++static FILE *g_pOutputCore = 0;
++
++void cortex_elf_set_output_handle(FILE *output_core)
++{
++    g_pOutputCore = output_core;
++}
++
+ static long __cortex_fseek(struct cortex_elf *core, off_t offset)
+ {
+ 	char __dummy[512];
+@@ -41,6 +48,10 @@ static long __cortex_fseek(struct cortex_elf *core, off_t offset)
+ 		size_t block = min(512, offset);
+ 		size_t count = read(core->fd, __dummy, block);
+ 		if (count > 0) {
++            if (g_pOutputCore) {
++                fwrite(__dummy, 1, count, g_pOutputCore);
++            }
++            
+ 			offset -= count;
+ 			core->offset += count;
+ 		} else {
+@@ -56,9 +67,14 @@ static long __cortex_elf_read(struct cortex_elf *core, void *buf, size_t count)
+ 	unsigned long nbytes = 0;
+ 
+ 	while (nbytes < count) {
+-		int ret = read(core->fd, buf, count - nbytes);
++		int ret = read(core->fd, &buf[nbytes], count - nbytes);
+ 		if (ret < 0)
+ 			break;
++
++        if (g_pOutputCore) {
++            fwrite(&buf[nbytes], 1, ret, g_pOutputCore);
++        }
++
+ 		nbytes += ret;
+ 	}
+ 
+@@ -68,6 +84,19 @@ static long __cortex_elf_read(struct cortex_elf *core, void *buf, size_t count)
+ 	return nbytes;
+ }
+ 
++static void __cortex_elf_finish_read(struct cortex_elf *core, void *buf, size_t count)
++{
++	while (1) {
++		int ret = read(core->fd, buf, count);
++		if (ret <= 0)
++			break;
++
++        if (g_pOutputCore) {
++            fwrite(buf, 1, ret, g_pOutputCore);
++        }
++	}
++}
++
+ static struct cortex_elf *cortex_elf_begin(int fd)
+ {
+ 	struct cortex_elf *elf = calloc(1, sizeof(struct cortex_elf));
+@@ -83,9 +112,13 @@ out_err:
+ 
+ static void cortex_elf_end(struct cortex_elf *core)
+ {
++    static char buf[512];
++    
+ 	if (!core)
+ 		goto out_err;
+ 
++    __cortex_elf_finish_read(core, buf, 512);
++    
+ 	free(core->ehdr);
+ 	free(core->phdr);
+ 
+diff --git git/src/cortex_elf.h git/src/cortex_elf.h
+index 46c0f5c..d09d6d3 100644
+--- git/src/cortex_elf.h
++++ git/src/cortex_elf.h
+@@ -22,6 +22,7 @@
+  * 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+  */
+ 
++#include <stdio.h>
+ #include <elf.h>
+ #include <sys/procfs.h>
+ #include <asm/ptrace.h>
+@@ -76,6 +77,8 @@ struct cortex_elf_data {
+ 	unsigned char *d_buf;
+ };
+ 
++void cortex_elf_set_output_handle(FILE *output_core);
++
+ struct cortex_elf *cortex_elf_load_core(int elf_core_fd);
+ ElfN_Ehdr *cortex_elf_load_ehdr(struct cortex_elf *core);
+ 
+diff --git git/src/cortex_main.c git/src/cortex_main.c
+index 0ecb942..9d5dc8c 100644
+--- git/src/cortex_main.c
++++ git/src/cortex_main.c
+@@ -48,8 +48,11 @@ static void cortex_usage(char *argv0)
+ 	       "If this option is not present, stdin will be used.\n"
+ 	       "\t-e, --exec\n\t\tcommand. After the oops is generated, "
+ 	       "call <command> with oops as stdin. incompatible with -o.\n"
++	       "\t-x, --execcore\n\t\tcommand. After the oops is generated, "
++	       "call <command> with the core dump as stdin.\n"
+ 	       "\t-f, --format\n\t\tComma separated list of section to display:\n"
+ 	       "\t\t 'gen' for process generic information\n"
++	       "\t\t 'map' for process maps information\n"
+ 	       "\t\t 'reg' for cpu registers\n"
+ 	       "\t\t 'cod' for process instructions\n"
+ 	       "\t\t 'cal' for process call trace\n"
+@@ -59,8 +62,8 @@ static void cortex_usage(char *argv0)
+ 	       "\t\t 'txt' to export a text file summary (default)\n"
+ 	       "\t\t 'bin' to export a stripped core file\n"
+ 	       "\t\tOr predefined format\n"
+-	       "\t\t 'def' for txt,gen,cod,cal\n"
+-	       "\t\t 'all' for txt,gen,cod,cal,aux,sta\n"
++	       "\t\t 'def' for txt,gen,map,cod,cal\n"
++	       "\t\t 'all' for txt,gen,map,cod,cal,aux,sta\n"
+ 	       "\t-c, --context\n\t\tDisassemble context size in bytes (default 40)\n"
+ 	       "\t-v, --version\n\t\tShow program version and exit.\n"
+ 	       "\t-h, --help\n\t\tShow this help and exit.\n", argv0);
+@@ -88,11 +91,13 @@ int main(int argc, char **argv)
+ 	int arg_count = 1;
+ 	int elf_core_fd = 0;
+ 	char *output_cmd = NULL;
++	char *output_core_cmd = NULL;
+ 	char *output_file = NULL;
+ 	char *input_file = NULL;
+ 	char *fmt = NULL;
+ 
+ 	FILE *output = stdout;
++	FILE *output_core = 0;
+ 
+ 	/* Parse all parameters */
+ 	while (arg_count < argc) {
+@@ -102,6 +107,9 @@ int main(int argc, char **argv)
+ 		} else if ((strcmp(argv[arg_count], "-o") == 0) ||
+ 			   (strcmp(argv[arg_count], "--output") == 0)) {
+ 			output_file = argv[++arg_count];
++		} else if ((strcmp(argv[arg_count], "-x") == 0) ||
++			   (strcmp(argv[arg_count], "--execcore") == 0)) {
++			output_core_cmd = argv[++arg_count];
+ 		} else if ((strcmp(argv[arg_count], "-e") == 0) ||
+ 			   (strcmp(argv[arg_count], "--exec") == 0)) {
+ 			output_cmd = argv[++arg_count];
+@@ -152,6 +160,13 @@ int main(int argc, char **argv)
+ 	timer_wd.it_interval.tv_usec = 0;
+ 	setitimer(ITIMER_REAL, &timer_wd, NULL);
+ 
++    if (output_core_cmd) {
++        output_core = popen(output_core_cmd, "w");
++        if (output_core != NULL) {
++            cortex_elf_set_output_handle(output_core);
++        }
++    }
++    
+ 	/* Here we start the load/parse of the elf core file. */
+ 	core = cortex_elf_load_core(elf_core_fd);
+ 
+@@ -177,6 +192,10 @@ int main(int argc, char **argv)
+ 		goto out_err;
+ 	}
+ 
++    if (output_core) {
++        pclose(output_core);
++    }
++    
+ 	/* We have a correct elf loaded. Now let's parse
+ 	   the output of cortex: cmd or file */
+ 	if (output_cmd) {
+diff --git git/src/cortex_out.c git/src/cortex_out.c
+index bed58ff..a1eabd4 100644
+--- git/src/cortex_out.c
++++ git/src/cortex_out.c
+@@ -20,6 +20,7 @@
+ 
+ #include <stdio.h>
+ #include <string.h>
++#include <stdlib.h>
+ 
+ #include "cortex.h"
+ #include "cortex_elf.h"
+@@ -28,6 +29,19 @@
+ 
+ static long cortex_output_fmt = 0;
+ 
++#define MAPINFO_NAME_SIZE 92
++#define MAPINFO_LIST_SIZE 128
++typedef struct 
++{
++    Elf32_Addr uiStartAddr;
++    Elf32_Addr uiEndAddr;
++    char sName[MAPINFO_NAME_SIZE];
++} MapInfo_s;
++
++static MapInfo_s g_asMapInfo[MAPINFO_LIST_SIZE];
++static unsigned int g_uiNofMapInfoEntries = 0;
++
++
+ static char *auxv_names[] = {
+ 	"AT_NULL", "AT_IGNORE", "AT_EXECFD", "AT_PHDR", "AT_PHENT",
+ 	"AT_PHNUM", "AT_PAGESZ", "AT_BASE", "AT_FLAGS", "AT_ENTRY",
+@@ -40,10 +54,28 @@ static char *auxv_names[] = {
+ 	"AT_L1D_CACHESHAPE", "AT_L2_CACHESHAPE", "AT_L3_CACHESHAPE",
+ };
+ 
++const char *cortex_output_get_name_from_maps(Elf32_Addr uiAddress)
++{
++    static const char cEmpty = '\0';
++    unsigned int uiI;
++    
++    for (uiI = 0; uiI < g_uiNofMapInfoEntries; uiI++)
++    {
++        if ((uiAddress >= g_asMapInfo[uiI].uiStartAddr) &&
++            (uiAddress < g_asMapInfo[uiI].uiEndAddr))
++        {
++            return g_asMapInfo[uiI].sName;
++        }
++    }
++
++    return &cEmpty;
++}
++
+ static void cortex_output_write_generic(struct cortex_proc_info *info,
+ 					FILE * output)
+ {
+-	fprintf(output, "BUG: process %s<%d> ", info->info->pr_fname,
++    fprintf(output, "[task info]\n");
++	fprintf(output, "  process %s<%d> ", info->info->pr_fname,
+ 		info->info->pr_pid);
+ 
+ 	if (info->threads[0]->pr_cursig) {
+@@ -53,7 +85,7 @@ static void cortex_output_write_generic(struct cortex_proc_info *info,
+ 		fprintf(output, "crashed\n");
+ 	}
+ 
+-	fprintf(output, "  cmdline was %s\n", info->info->pr_psargs);
++	fprintf(output, "  cmdline was '%s'\n", info->info->pr_psargs);
+ 
+ 	fprintf(output, "  uid/gid: %d/%d\n", info->info->pr_uid,
+ 		info->info->pr_gid);
+@@ -72,6 +104,42 @@ static void cortex_output_write_generic(struct cortex_proc_info *info,
+ 
+ 	fprintf(output, "  state: %c\n", "RSDTZW"[info->info->pr_state]);
+ 	fprintf(output, "  nr threads: %d\n", info->nr_threads);
++    fprintf(output, "\n");
++}
++
++static void cortex_output_write_maps(struct cortex_proc_info *info,
++					FILE * output)
++{
++    char data[1024];
++    FILE *fp;
++
++    fprintf(output, "[memory maps]\n");
++
++    g_uiNofMapInfoEntries = 0;
++    sprintf(data, "/proc/%d/maps", info->info->pr_pid);
++    fp = fopen(data, "r");
++    if(fp) {
++        while(fgets(data, 1024, fp)) {
++	        fprintf(output, "  %s", data);
++
++            // we parse only executable sections
++            if (data[20] != 'x')
++                continue;
++
++            if (g_uiNofMapInfoEntries < MAPINFO_LIST_SIZE)
++            {
++                g_asMapInfo[g_uiNofMapInfoEntries].uiStartAddr = strtoul(data, 0, 16);
++                g_asMapInfo[g_uiNofMapInfoEntries].uiEndAddr = strtoul(data + 9, 0, 16);
++                strncpy(g_asMapInfo[g_uiNofMapInfoEntries].sName, data + 49, MAPINFO_NAME_SIZE);
++                g_asMapInfo[g_uiNofMapInfoEntries].sName[MAPINFO_NAME_SIZE - 1] = '\0'; // Ensure that a '\0' is at the end befure the name buffer end is reached
++                g_asMapInfo[g_uiNofMapInfoEntries].sName[strlen(g_asMapInfo[g_uiNofMapInfoEntries].sName) - 1] = '\0';  // Trim '\n' from end
++                g_uiNofMapInfoEntries++;
++            }
++        }
++        fclose(fp);
++    }
++
++    fprintf(output, "\n");
+ }
+ 
+ static void cortex_output_write_registers(struct cortex_proc_info *info,
+@@ -79,15 +147,16 @@ static void cortex_output_write_registers(struct cortex_proc_info *info,
+ {
+ 	int i = 0;
+ 
++    fprintf(output, "[registers]\n");
+ 	for (i = 0; i < info->cpu_regs_nr; i++) {
+ 		if ((i % 4) == 0)
+ 			fprintf(output, "  ");
+ 
+ 		if (info->cpu_regs[i].size == 4) {
+-			fprintf(output, "%s:0x%08X  ", info->cpu_regs[i].name,
++			fprintf(output, "%s %08x  ", info->cpu_regs[i].name,
+ 				info->cpu_regs[i].value);
+ 		} else if (info->cpu_regs[i].size == 8) {
+-			fprintf(output, "%s:0x%016X  ", info->cpu_regs[i].name,
++			fprintf(output, "%s %016x  ", info->cpu_regs[i].name,
+ 				info->cpu_regs[i].value);
+ 		}
+ 
+@@ -97,6 +166,8 @@ static void cortex_output_write_registers(struct cortex_proc_info *info,
+ 
+ 	if (i % 4)
+ 		fprintf(output, "\n");
++
++    fprintf(output, "\n");
+ }
+ 
+ static void cortex_output_write_stack_frame(struct cortex_proc_info *info,
+@@ -107,10 +178,10 @@ static void cortex_output_write_stack_frame(struct cortex_proc_info *info,
+ 	unsigned char *stackframe = NULL;
+ 	struct cortex_stack_frame frame = CORTEX_EMPTY_FRAME;
+ 
+-	if (info->stack) {
+-		fprintf(output, "Last stack frame:\n");
+-	} else {
+-		fprintf(output, "Last stack frame: unavailable\n");
++	fprintf(output, "[last stack frame]\n");
++	if (!info->stack) {
++		fprintf(output, "  unavailable\n");
++        fprintf(output, "\n");
+ 		return;
+ 	}
+ 
+@@ -121,19 +192,21 @@ static void cortex_output_write_stack_frame(struct cortex_proc_info *info,
+ 
+ 	if (frame.bp == 0)
+ 		fprintf(output, "  <empty>\n");
+-	for (i = frame.bp; i >= frame.sp; i -= info->word_size) {
++	for (i = frame.sp; i <= frame.bp; i += info->word_size) {
+ 		ElfN_Addr *stack_val =
+ 		    (ElfN_Addr *) (stackframe + i - info->sp_segm->p_vaddr);
+ 		if (info->word_size == 4) {
+-			fprintf(output, "  0x%08x: %08x\n", i, *stack_val);
++			fprintf(output, "  %08x  %08x  %s\n", i, *stack_val, cortex_output_get_name_from_maps(*stack_val));
+ 		} else if (info->word_size == 8) {
+-			fprintf(output, "  0x%016x: %016x\n", i, *stack_val);
++			fprintf(output, "  %016x  %016x  %s\n", i, *stack_val, cortex_output_get_name_from_maps(*stack_val));
+ 		}
+ 	}
+ 
+ 	if (cortex_arch_ops.unwind_exit)
+ 		cortex_arch_ops.unwind_exit(info, priv_data);
+ 
++    fprintf(output, "\n");
++
+ 	return;
+ }
+ 
+@@ -143,10 +216,10 @@ static void cortex_output_write_call_trace(struct cortex_proc_info *info,
+ 	void *priv_data = NULL;
+ 	struct cortex_stack_frame frame = CORTEX_EMPTY_FRAME;
+ 
+-	if (info->stack) {
+-		fprintf(output, "Call trace:\n");
+-	} else {
+-		fprintf(output, "Call trace: unavailable\n");
++	fprintf(output, "[call trace]\n");
++	if (!info->stack) {
++		fprintf(output, "  unavailable\n");
++        fprintf(output, "\n");
+ 		return;
+ 	}
+ 
+@@ -158,16 +231,16 @@ static void cortex_output_write_call_trace(struct cortex_proc_info *info,
+ 	}
+ 
+ 	if (cortex_arch_ops.unwind_next) {
++		int frame_id = 0;
+ 		do {
+ 			int next;
+-			int frame_id = 0;
+ 
+ 			if (info->word_size == 4) {
+-				fprintf(output, "  #%d at 0x%08x", frame_id,
+-					frame.pc);
++				fprintf(output, "  #%02d  pc %08x  %s", frame_id,
++					frame.pc, cortex_output_get_name_from_maps(frame.pc));
+ 			} else if (info->word_size == 8) {
+-				fprintf(output, "  #%d at 0x%016x", frame_id,
+-					frame.pc);
++				fprintf(output, "  #%02d  pc %016x  %s", frame_id,
++					frame.pc, cortex_output_get_name_from_maps(frame.pc));
+ 			}
+ 
+ 			next =
+@@ -175,11 +248,12 @@ static void cortex_output_write_call_trace(struct cortex_proc_info *info,
+ 							 priv_data);
+ 
+ 			if (!next) {
+-				if (info->threads[0]->pr_pid !=
++/*				if (info->threads[0]->pr_pid !=
+ 				    info->threads[0]->pr_pgrp)
+ 					fprintf(output, " in <clone>\n");
+ 				else
+-					fprintf(output, " in <main>\n");
++					fprintf(output, " in <main>\n");*/
++				fprintf(output, "\n");
+ 				break;
+ 			}
+ 			fprintf(output, "\n");
+@@ -190,33 +264,37 @@ static void cortex_output_write_call_trace(struct cortex_proc_info *info,
+ 	if (cortex_arch_ops.unwind_exit)
+ 		cortex_arch_ops.unwind_exit(info, priv_data);
+ 
++    fprintf(output, "\n");
++
+ 	return;
+ }
+ 
+ static void cortex_output_write_source_code(struct cortex_proc_info *info,
+ 					    FILE * output, int ctx)
+ {
++	fprintf(output, "[code]\n");
+ 	if (info->code) {
+-		fprintf(output, "Code:\n");
+ 		cortex_dis_process_buffer(output, info->code->d_buf,
+ 					  info->code->d_size, ctx,
+ 					  info->pc_segm->p_vaddr, info->pc);
+ 	} else {
+-		fprintf(output, "Code unavailable\n");
++		fprintf(output, "  unavailable\n");
+ 	}
++	fprintf(output, "\n");
+ }
+ 
+ static void cortex_output_write_auxv(struct cortex_proc_info *info,
+ 				     FILE * output)
+ {
+ 	ElfN_auxv_t *auxv = info->auxv;
+-	fprintf(output, "Auxiliary vector:\n");
++	fprintf(output, "[auxiliary vector]\n");
+ 
+ 	while (auxv->a_type != AT_NULL) {
+ 		fprintf(output, "  %s = 0x%x (%d)\n", auxv_names[auxv->a_type],
+ 			auxv->a_un.a_val, auxv->a_un.a_val);
+ 		auxv++;
+ 	}
++	fprintf(output, "\n");
+ }
+ 
+ static void cortex_output_write_elf_core(struct cortex_proc_info *info,
+@@ -373,6 +451,8 @@ int cortex_output_set_format(char *fmt)
+ 
+ 		if (strncmp(fmt, "gen", 3) == 0) {
+ 			cortex_output_fmt |= CORTEX_OUTPUT_FMT_GEN;
++		} else if (strncmp(fmt, "map", 3) == 0) {
++			cortex_output_fmt |= CORTEX_OUTPUT_FMT_MAP;
+ 		} else if (strncmp(fmt, "reg", 3) == 0) {
+ 			cortex_output_fmt |= CORTEX_OUTPUT_FMT_REG;
+ 		} else if (strncmp(fmt, "cod", 3) == 0) {
+@@ -389,7 +469,7 @@ int cortex_output_set_format(char *fmt)
+ 			cortex_output_fmt |= CORTEX_OUTPUT_FMT_ALL;
+ 		} else if (strncmp(fmt, "bin", 3) == 0) {
+ 			cortex_output_fmt |= CORTEX_OUTPUT_FMT_BIN;
+-		} else if (strncmp(fmt, "bin", 3) == 0) {
++		} else if (strncmp(fmt, "txt", 3) == 0) {
+ 			cortex_output_fmt &= ~CORTEX_OUTPUT_FMT_BIN;
+ 		} else {
+ 			fprintf(stderr, "unknown fmt %s\n", fmt);
+@@ -412,12 +492,13 @@ void cortex_output_write_process(struct cortex_proc_info *info, FILE * output,
+ 				 int ctx)
+ {
+ 	if ((cortex_output_fmt & CORTEX_OUTPUT_FMT_BIN) == 0) {
+-		fprintf(output,
+-			"\n8<--------------------------------------------------------------------------\n");
+ 
+ 		if (cortex_output_fmt & CORTEX_OUTPUT_FMT_GEN)
+ 			cortex_output_write_generic(info, output);
+ 
++		if (cortex_output_fmt & CORTEX_OUTPUT_FMT_MAP)
++            cortex_output_write_maps(info, output);
++        
+ 		if (cortex_output_fmt & CORTEX_OUTPUT_FMT_REG)
+ 			cortex_output_write_registers(info, output);
+ 
+-- 
+2.7.4
+

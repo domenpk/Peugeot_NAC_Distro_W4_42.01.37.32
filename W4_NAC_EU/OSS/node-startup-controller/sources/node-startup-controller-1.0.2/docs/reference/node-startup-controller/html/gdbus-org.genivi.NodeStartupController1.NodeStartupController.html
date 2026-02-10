@@ -1,0 +1,123 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>org.genivi.NodeStartupController1.NodeStartupController</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.76.1">
+<link rel="home" href="index.html" title="GENIVI Node Startup Controller Reference Manual">
+<link rel="up" href="public-api.html" title="Part IV. Public API">
+<link rel="prev" href="public-api.html" title="Part IV. Public API">
+<link rel="next" href="legacy-app-handler.html" title="legacy-app-handler">
+<meta name="generator" content="GTK-Doc V1.18 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="public-api.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="public-api.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GENIVI Node Startup Controller Reference Manual</th>
+<td><a accesskey="n" href="legacy-app-handler.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#gdbus-org.genivi.NodeStartupController1.NodeStartupController.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#gdbus-org.genivi.NodeStartupController1.NodeStartupController.description" class="shortcut">Description</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="gdbus-org.genivi.NodeStartupController1.NodeStartupController"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="gdbus-interface-org-genivi-NodeStartupController1-NodeStartupController.top_of_page"></a>org.genivi.NodeStartupController1.NodeStartupController</span></h2>
+<p>org.genivi.NodeStartupController1.NodeStartupController — Interface for managing the GENIVI LUC (Last User Context)</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsynopsisdiv">
+<h2>Methods</h2>
+<pre class="synopsis">
+<a class="link" href="gdbus-org.genivi.NodeStartupController1.NodeStartupController.html#gdbus-method-org-genivi-NodeStartupController1-NodeStartupController.BeginLUCRegistration" title="The BeginLUCRegistration() method">BeginLUCRegistration</a>  ();
+<a class="link" href="gdbus-org.genivi.NodeStartupController1.NodeStartupController.html#gdbus-method-org-genivi-NodeStartupController1-NodeStartupController.RegisterWithLUC" title="The RegisterWithLUC() method">RegisterWithLUC</a>       (IN  a{ias} apps);
+<a class="link" href="gdbus-org.genivi.NodeStartupController1.NodeStartupController.html#gdbus-method-org-genivi-NodeStartupController1-NodeStartupController.FinishLUCRegistration" title="The FinishLUCRegistration() method">FinishLUCRegistration</a> ();
+</pre>
+</div>
+<div class="refsect1">
+<a name="gdbus-interface-org-genivi-NodeStartupController1-NodeStartupController"></a><h2>Description</h2>
+<p>    The GENIVI Node Startup Controller remembers applications that were used
+    in the last session of a user. It is used in order to restore these
+    applications on the next start-up.
+</p>
+<p>    The Node Startup Controller is a passive component in the sense that it
+    does not remember applications on its own; instead, applications need to
+    register and deregister themselves proactively.
+</p>
+<p>    Applications can be registered for different LUC types, the standard ones
+    being "foreground", "background" and "audible".
+</p>
+</div>
+<div class="refsect1">
+<a name="gdbus-methods-org.genivi.NodeStartupController1.NodeStartupController"></a><h2>Method Details</h2>
+<div class="refsect2">
+<a name="gdbus-method-org-genivi-NodeStartupController1-NodeStartupController.BeginLUCRegistration"></a><h3>The BeginLUCRegistration() method</h3>
+<pre class="programlisting">
+BeginLUCRegistration ();
+</pre>
+<p>      Initialises the LUC registration sequence at shutdown in order to register
+      the applications which are running in the LUC in this moment.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody></tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="gdbus-method-org-genivi-NodeStartupController1-NodeStartupController.RegisterWithLUC"></a><h3>The RegisterWithLUC() method</h3>
+<pre class="programlisting">
+RegisterWithLUC (IN  a{ias} apps);
+</pre>
+<p>      Registers one or more applications for certain LUC types. Applications may
+      be listed multiple times. For LUC types where only a single application may
+      be registered at a time, the last application in the corresponding list wins.
+</p>
+<p>      An example for the apps parameter would be:
+</p>
+<p>        {
+          0 : [ "app1.unit" ],
+          1 : [ "app2.unit", "app3.unit" ],
+          2 : [ "app3.unit" ]
+        }
+</p>
+<p>     where 0 = "foreground", 1 = background , 2 = "audible"
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody><tr>
+<td><p><span class="term"><code class="literal">IN a{ias} <em class="parameter"><code>apps</code></em></code>:</span></p></td>
+<td><p>A dictionary that maps LUC types to arrays of application unit names.</p></td>
+</tr></tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="gdbus-method-org-genivi-NodeStartupController1-NodeStartupController.FinishLUCRegistration"></a><h3>The FinishLUCRegistration() method</h3>
+<pre class="programlisting">
+FinishLUCRegistration ();
+</pre>
+<p>      Finishes the LUC registration sequence and atomically replaces the
+      previous LUC.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody></tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.18</div>
+</body>
+</html>

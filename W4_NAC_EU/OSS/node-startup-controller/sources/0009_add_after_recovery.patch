@@ -1,0 +1,22 @@
+###############################################################################
+#
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+###############################################################################
+
+###############################################################################
+#
+# Changes: Add dependency to start after recovery
+#
+###############################################################################
+
+--- a/node-startup-controller/node-startup-controller.service.in	2015-05-13 15:27:46.000000000 +0300
++++ b/node-startup-controller/node-startup-controller.service.in	2015-05-13 16:20:21.759190139 +0300
+@@ -2,6 +2,7 @@
+ Description=Node Startup Controller (NSC)
+ DefaultDependencies=no
+ Before=oip-cpi-mandatory.target
++After=recovery@%p:6.service
+ OnFailure=recovery@%p:6.service
+ 
+ [Service]

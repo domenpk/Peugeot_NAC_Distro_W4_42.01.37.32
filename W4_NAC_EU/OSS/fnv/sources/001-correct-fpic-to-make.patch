@@ -1,0 +1,30 @@
+From adcb62593acf53802fd083c9728129dad6ce8404 Mon Sep 17 00:00:00 2001
+From: Manmohan Singh <Manmohan_Singh@mentor.com>
+Date: Mon, 11 Aug 2014 15:34:20 +0530
+Subject: [PATCH] fnv: compile fail with Mentor toolchain 4.8.3.
+
+Source: Mentor Graphics, Inc
+MR: CON-16
+Type: Integration
+Disposition: Local
+Description:
+
+fnv compile fail due to -FPIC CFLAGS incorrect option.Append
+correct CFLAGS option with -fPIC to makefile.
+
+Signed-off-by: Manmohan Singh <Manmohan_Singh@mentor.com>
+
+diff -Naur fnv-5.0.2-org/Makefile fnv-5.0.2/Makefile
+--- fnv-5.0.2-org/Makefile	2014-08-11 13:43:12.755700797 +0530
++++ fnv-5.0.2/Makefile	2014-08-11 13:43:45.644380260 +0530
+@@ -30,7 +30,9 @@
+ # make tools
+ #
+ SHELL= /bin/sh
+-CFLAGS= -O3 -g3 -FPIC
++CFLAGS= -O3 -g3
++CFLAGS += -fPIC
++
+ #CFLAGS= -O2 -g3
+ #CC= cc
+ #AR= ar

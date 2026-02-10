@@ -1,0 +1,12 @@
+0001-patchify-Integrate-pulseaudiosettings.service.patch -p1
+0002-patchify-Integrate-volatiles.04_pulse.patch -p1
+0003-patchify-Integrate-systemd-default_pulseaudio_settin.patch -p1
+0004-Fixed-sound-getting-chopped-with-pulseaudio-plugin-i.patch -p1
+Systemd_linking.patch -p1
+Daemon_startup_notification.patch -p1
+sink_norewind.patch -p1
+fdleak_fix.patch -p1
+mutex_traceability.patch -p1
+conditional_destroy_traceability.patch -p1
+secure_dir_logs.patch -p1
+Remove_unneeded_modules.patch -p1

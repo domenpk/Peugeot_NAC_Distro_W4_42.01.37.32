@@ -1,0 +1,39 @@
+Source: openembedded
+MR: COM-3848
+Type: Defect Fix
+Disposition: Backported from http://git.openembedded.org/openembedded/commit/?id=ef17342f3996aeb72e9d7b7c095a85c16a030330
+Description:
+
+The patch is backported from openembedded commit
+
+	commit ef17342f3996aeb72e9d7b7c095a85c16a030330
+	Author: Marcin Juszkiewicz <hrw@openembedded.org>
+	Date:   Tue Nov 15 17:46:57 2005 +0000
+
+	    ntp 4.2.0: added workaround for IPv6 problem on 2.4.18 machines
+	    - according to http://bugs.debian.org/249216 problem exist in
+	      kernels
+	      older then 2.4.26 - quote:
+	      "It's a kernel bug.  Returns an AF_INET6 socket, but IPV6_V6ONLY fails.
+	       There may be a way to work-around it in ntpdate, but the correct answer
+	       is to upgrade the kernel."
+	    Behaviour without that changeset:
+	    # ntpdate time.apple.com
+	    ntpdate[25796]: setsockopt() IPV6_V6ONLY failed: Protocol not available
+	    removing ipv6 kernel module helps but it is not a resolution
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+Index: ntp-4.2.2p3/ntpdate/ntpdate.c
+===================================================================
+--- ntp-4.2.2p3.orig/ntpdate/ntpdate.c
++++ ntp-4.2.2p3/ntpdate/ntpdate.c
+@@ -1777,8 +1777,6 @@ init_io(void)
+ 	   if (res->ai_family == AF_INET6)
+ 		if (setsockopt(fd[nbsock], IPPROTO_IPV6, IPV6_V6ONLY, (void*) &optval, sizeof(optval)) < 0) {
+ 			   netsyslog(LOG_ERR, "setsockopt() IPV6_V6ONLY failed: %m");
+-			   exit(1);
+-			   /*NOTREACHED*/
+ 		}
+ #endif
+ 

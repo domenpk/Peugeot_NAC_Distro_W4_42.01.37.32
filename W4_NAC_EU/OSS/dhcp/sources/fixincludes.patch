@@ -1,0 +1,12 @@
+Index: dhcp-4.2.1/common/tr.c
+===================================================================
+--- dhcp-4.2.1.orig/common/tr.c	2009-11-19 18:49:01.000000000 -0700
++++ dhcp-4.2.1/common/tr.c	2011-03-31 11:54:27.000000000 -0700
+@@ -34,6 +34,7 @@
+ #include "includes/netinet/udp.h"
+ #include "includes/netinet/if_ether.h"
+ #include "netinet/if_tr.h"
++#include <asm/types.h>
+ #include <sys/time.h>
+ 
+ /*

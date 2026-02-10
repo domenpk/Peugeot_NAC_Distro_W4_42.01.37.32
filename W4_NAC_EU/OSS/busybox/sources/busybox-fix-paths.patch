@@ -1,0 +1,39 @@
+Source: Mentor Graphics Corporation
+MR: COM-3985
+Type: Integration
+Disposition: Local
+Description:
+
+Added in following commit.
+
+	commit 52ee872bc797b45a4ec3bfd14f0a3b750f68edab
+	Author: Henry Yei <henry_yei@mentor.com>
+	Date:   Tue Feb 4 17:49:31 2014 -0700
+
+	    fix chattr, ip paths to match full util paths in e2fsprogs
+
+	    MR: COM-2931
+	    Source: Mentor Graphics Corporation
+	    Type: Integration
+	    Disposition: Local
+	    Description:
+
+	    Change chattr default install path to match e2fsprogs version to avoid
+	    update-alternatives error duing do_rootfs step of image build to
+	    resolve regression from busybox 1.19.3 to 1.21.1 update
+
+	    Signed-off-by: Henry Yei <henry_yei@mentor.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+--- busybox-1.21.1.orig/include/applets.src.h	2013-06-29 07:58:06.000000000 -0700
++++ busybox-1.21.1/include/applets.src.h	2014-02-04 17:42:57.396633034 -0700
+@@ -87,7 +87,7 @@ IF_CAL(APPLET(cal, BB_DIR_USR_BIN, BB_SU
+ IF_CAT(APPLET_NOFORK(cat, cat, BB_DIR_BIN, BB_SUID_DROP, cat))
+ IF_CATV(APPLET(catv, BB_DIR_BIN, BB_SUID_DROP))
+ IF_CHAT(APPLET(chat, BB_DIR_USR_SBIN, BB_SUID_DROP))
+-IF_CHATTR(APPLET(chattr, BB_DIR_BIN, BB_SUID_DROP))
++IF_CHATTR(APPLET(chattr, BB_DIR_USR_BIN, BB_SUID_DROP))
+ IF_CHCON(APPLET(chcon, BB_DIR_USR_BIN, BB_SUID_DROP))
+ IF_CHGRP(APPLET_NOEXEC(chgrp, chgrp, BB_DIR_BIN, BB_SUID_DROP, chgrp))
+ IF_CHMOD(APPLET_NOEXEC(chmod, chmod, BB_DIR_BIN, BB_SUID_DROP, chmod))

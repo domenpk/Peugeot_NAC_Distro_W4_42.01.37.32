@@ -1,0 +1,434 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Tests for legacy application handling</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.76.1">
+<link rel="home" href="index.html" title="GENIVI Node Startup Controller Reference Manual">
+<link rel="up" href="testing.html" title="Part III. Testing">
+<link rel="prev" href="test-luc-management.html" title="Tests for LUC management">
+<link rel="next" href="test-target-startup-monitoring.html" title="Tests for target startup monitoring">
+<meta name="generator" content="GTK-Doc V1.18 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2"><tr valign="middle">
+<td><a accesskey="p" href="test-luc-management.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="testing.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GENIVI Node Startup Controller Reference Manual</th>
+<td><a accesskey="n" href="test-target-startup-monitoring.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr></table>
+<div class="refentry">
+<a name="test-legacy-app-handling"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle">Tests for legacy application handling</span></h2>
+<p>Tests for legacy application handling — 
+      How to verify that the legacy app handler correctly registers the units as shutdown
+      consumers, and that it correctly shuts them down when the Node State manager dummy
+      tells it to.
+    </p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsect1">
+<a name="id543574"></a><h2>Test environment and setup</h2>
+<div class="refsect2">
+<a name="id540254"></a><h3>Services units</h3>
+<p>
+        This test uses the "cups.service" and the "avahi-daemon.service" as units which
+        are going to be registered as shutdown consumers. These units may or may not
+        exist in the system, but this does not affect to the result of the tests.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id515409"></a><h3>Starting the necessary services</h3>
+<p>
+        The NSM dummy and the Node Startup Controller services need to be started
+        prior to running any of the tests described here. This is done using the
+        following commands:
+      </p>
+<pre class="programlisting">systemctl start nsm-dummy.service
+systemctl start node-startup-controller.service</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id533544"></a><h3>Restarting the Node Startup Controller</h3>
+<p>
+        Between each test, the Node Startup Controller should be restarted to ensure that
+        it is available, and that no legacy apps are lingering from the last test. It can
+        be restarted with the following command:
+      </p>
+<pre class="programlisting">systemctl restart node-startup-controller.service</pre>
+</div>
+</div>
+<div class="refsect1">
+<a name="id541651"></a><h2>Test Cases</h2>
+<p>
+      The following test cases for LUC management are described in this document:
+      </p>
+<div class="itemizedlist"><ul class="itemizedlist" type="disc">
+<li class="listitem"><p><a class="xref" href="test-legacy-app-handling.html#test-lah-nsc-self-registers" title="1. Node Startup Controller registers itself on startup">1. Node Startup Controller registers itself on startup</a></p></li>
+<li class="listitem"><p><a class="xref" href="test-legacy-app-handling.html#test-lah-register-fast-normal-consumers" title="2. Registration of a fast and a normal shutdown consumer">2. Registration of a fast and a normal shutdown consumer</a></p></li>
+<li class="listitem"><p><a class="xref" href="test-legacy-app-handling.html#test-lah-register-two-normal-consumers" title="3. Registration of two normal shutdown consumers">3. Registration of two normal shutdown consumers</a></p></li>
+<li class="listitem"><p><a class="xref" href="test-legacy-app-handling.html#test-lah-reregister" title="4. Registration of the same unit twice with different modes and timeouts">4. Registration of the same unit twice with different modes and timeouts</a></p></li>
+<li class="listitem"><p><a class="xref" href="test-legacy-app-handling.html#test-lah-register-invalid-arguments" title="5. Registration with invalid parameters">5. Registration with invalid parameters</a></p></li>
+</ul></div>
+<p>
+    </p>
+</div>
+<div class="refsect1">
+<a name="test-lah-nsc-self-registers"></a><h2>1. Node Startup Controller registers itself on startup</h2>
+<div class="refsect2">
+<a name="id531938"></a><h3>Description</h3>
+<p>
+        Every GENIVI application that is managed by the Node State Manager must register
+        itself with the NSM as a shutdown client, and this includes the Node Startup
+        Controller. This test verifies that the Node Startup Controller registers itself
+        with the Node State Manager when it is started.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id531951"></a><h3>Test commands</h3>
+<pre class="programlisting">kill -s HUP $(pidof nsm-dummy)</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id531965"></a><h3>Desired behaviour and output</h3>
+<p>
+        The DLT log should now contain the following log messages:
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Shutdown client registered: bus name org.genivi.NodeStartupController1 object path /org/genivi/NodeStartupController/ShutdownConsumer/0 shutdown mode 1 timeout 1000]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Successfully registered the node startup controller as a shutdown consumer]</td>
+</tr>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Shutdown client unregistered: bus name org.genivi.NodeStartupController1 object path /org/genivi/NodeStartupController1/ShutdownConsumer/0]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Successfully unregistered the node startup controller as a shutdown consumer]</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<div class="refsect1">
+<a name="test-lah-register-fast-normal-consumers"></a><h2>2. Registration of a fast and a normal shutdown consumer</h2>
+<div class="refsect2">
+<a name="id522180"></a><h3>Description</h3>
+<p>
+        Shutdown Consumers can be registered with two modes - fast and normal. Fast is
+        meant for vital applications which must be shut down gracefully, and normal
+        applies to everything else that requires a graceful shutdown. This test registers
+        shutdown consumers with either mode, and verifies that they are shut down by the
+        NSM dummy. The NSM dummy will shut down the fast consumers first, then the normal
+        consumers.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id522195"></a><h3>Test commands</h3>
+<pre class="programlisting">
+      /lib/node-startup-controller-1/legacy-app-handler --unit "cups.service" -m 1
+      /lib/node-startup-controller-1/legacy-app-handler --unit "avahi-daemon.service" -m 2
+      kill -s HUP $(pidof nsm-dummy)
+      </pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id522210"></a><h3>Desired behaviour and output</h3>
+<p>
+        The DLT log should now contain the following log messages:
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Shutdown client registered: bus name org.genivi.NodeStartupController1 object path /org/genivi/nodeStartupController1/ShutdownConsumer/1 shutdown mode 1 timeout 1000]</td>
+</tr>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Shutdown client registered: bus name org.genivi.NodeStartupController1 object path /org/genivi/nodeStartupController1/ShutdownConsumer/2 shutdown mode 2 timeout 1000]</td>
+</tr>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Shutting down a client: bus name org.genivi.NodeStartupController1 object path /org/genivi/NodeStartupController/ShutdownConsumer/2 shutdown mode 2 timeout 1000 request id XXXXXXX]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>LAH-</td>
+<td>[Completing a lifecycle request: request id XXXXXXX]</td>
+</tr>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Shutting down a client: bus name org.genivi.NodeStartupController1 object path /org/genivi/NodeStartupController/ShutdownConsumer/1 shutdown mode 1 timeout 1000 request id YYYYYYY]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>LAH-</td>
+<td>[Completing a lifecycle request: request id YYYYYYY]</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<div class="refsect1">
+<a name="test-lah-register-two-normal-consumers"></a><h2>3. Registration of two normal shutdown consumers</h2>
+<div class="refsect2">
+<a name="id536583"></a><h3>Description</h3>
+<p>
+        The Node State Manager shuts down consumers in reverse order of their registration.
+        This test verifies this by registering the consumers with the same mode.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id536595"></a><h3>Test commands</h3>
+<pre class="programlisting">
+      /lib/node-startup-controller-1/legacy-app-handler --unit "cups.service" -m 1
+      /lib/node-startup-controller-1/legacy-app-handler --unit "avahi-daemon.service" -m 1
+      kill -s HUP $(pidof nsm-dummy)
+      </pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id525285"></a><h3>Desired behaviour and output</h3>
+<p>
+        The DLT log should now contain the following log messages:
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Shutdown client registered: bus name org.genivi.NodeStartupController1 object path /org/genivi/nodeStartupController1/ShutdownConsumer/1 shutdown mode 1 timeout 1000]</td>
+</tr>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Shutdown client registered: bus name org.genivi.NodeStartupController1 object path /org/genivi/nodeStartupController1/ShutdownConsumer/2 shutdown mode 1 timeout 1000]</td>
+</tr>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Shutting down a client: bus name org.genivi.NodeStartupController1 object path /org/genivi/NodeStartupController/ShutdownConsumer/2 shutdown mode 1 timeout 1000 request id XXXXXXX]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>LAH-</td>
+<td>[Completing a lifecycle request: request id XXXXXXX]</td>
+</tr>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Shutting down a client: bus name org.genivi.NodeStartupController1 object path /org/genivi/NodeStartupController/ShutdownConsumer/1 shutdown mode 1 timeout 1000 request id YYYYYYY]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>LAH-</td>
+<td>[Completing a lifecycle request: request id YYYYYYY]</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<div class="refsect1">
+<a name="test-lah-reregister"></a><h2>4. Registration of the same unit twice with different modes and timeouts</h2>
+<div class="refsect2">
+<a name="id525414"></a><h3>Description</h3>
+<p>
+        The Legacy App Handler handles repeated registration (i.e. with different modes)
+        by registering the old shutdown consumer with the Node State Manager again. The
+        Node State Manager will register any new modes with itself, and use the new
+        timeout. This test verifies that registering with separate modes will shut the app
+        down in both modes with the new timeout.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id525428"></a><h3>Test commands</h3>
+<pre class="programlisting">
+      /lib/node-startup-controller-1/legacy-app-handler --unit "cups.service" -m 1 -t 1500
+      /lib/node-startup-controller-1/legacy-app-handler --unit "cups.service" -m 2 -t 500
+      kill -s HUP $(pidof nsm-dummy)
+      </pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id525443"></a><h3>Desired behaviour and output</h3>
+<p>
+        The DLT log should now contain the following log messages:
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Shutdown client registered: bus name org.genivi.NodeStartupController1 object path /org/genivi/nodeStartupController1/ShutdownConsumer/1 shutdown mode 1 timeout 1500]</td>
+</tr>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Re-registered shutdown client: bus name org.genivi.NodeStartupController1 object path /org/genivi/nodeStartupController1/ShutdownConsumer/1 new shutdown mode 3 new timeout 500]</td>
+</tr>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Shutting down a client: bus name org.genivi.NodeStartupController1 object path /org/genivi/NodeStartupController/ShutdownConsumer/1 shutdown mode 3 timeout 500 request id XXXXXXX]</td>
+</tr>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Waiting for client to shut down: request id XXXXXXX bus name org.genivi.NodeStartupController1 object path /org/genivi/NodeStartupController1/ShutdownConsumer/1 shutdown mode 2]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>LAH-</td>
+<td>[Completing a lifecycle request: request id XXXXXXX]</td>
+</tr>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Shutting down a client: bus name org.genivi.NodeStartupController1 object path /org/genivi/NodeStartupController/ShutdownConsumer/1 shutdown mode 3 timeout 500 request id XXXXXXX]</td>
+</tr>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Waiting for client to shut down: request id XXXXXXX bus name org.genivi.NodeStartupController1 object path /org/genivi/NodeStartupController1/ShutdownConsumer/1 shutdown mode 1]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>LAH-</td>
+<td>[Completing a lifecycle request: request id XXXXXXX]</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<div class="refsect1">
+<a name="test-lah-register-invalid-arguments"></a><h2>5. Registration with invalid parameters</h2>
+<div class="refsect2">
+<a name="id525599"></a><h3>Description</h3>
+<p>
+        The Legacy App Handler validates against the following rules:
+        </p>
+<div class="itemizedlist"><ul class="itemizedlist" type="disc">
+<li class="listitem">There must be a unit name</li>
+<li class="listitem">The mode must be a combination of normal and fast, only (i.e. 1, 2 or 3)</li>
+<li class="listitem">The timeout must be non-negative</li>
+</ul></div>
+<p>
+        This test verifies that invalid input causes an error.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id525624"></a><h3>Test commands</h3>
+<pre class="programlisting">
+      /lib/node-startup-controller-1/legacy-app-handler --unit
+      /lib/node-startup-controller-1/legacy-app-handler --unit cups.service -m 0
+      /lib/node-startup-controller-1/legacy-app-handler --unit cups.service -m 1 -t -2000
+      </pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id525640"></a><h3>Desired behaviour and output</h3>
+<p>
+        The DLT log should now contain the following log messages:
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Failed to parse command line options: Missing argument for --unit]</td>
+</tr>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Failed to register legacy application: invalid shutdown mode 0]</td>
+</tr>
+<tr>
+<td>NSMD</td>
+<td>NSMC</td>
+<td>[Failed to register legacy application: shutdown timeout must be non-negative]</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.18</div>
+</body>
+</html>

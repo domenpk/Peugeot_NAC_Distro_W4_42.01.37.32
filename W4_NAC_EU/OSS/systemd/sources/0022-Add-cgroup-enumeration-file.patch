@@ -1,0 +1,63 @@
+From 1d683dae3ac046ed6727355ecbbf271422043c76 Mon Sep 17 00:00:00 2001
+From: Brian Pomerantz <brian_pomerantz@mentor.com>
+Date: Mon, 23 Jun 2014 17:10:27 -0700
+Subject: [PATCH] Add /cgroup enumeration file
+
+Source: Mentor Graphics Corporation
+MR: COM-2967
+Type: Defect Fix
+Disposition: Local
+Description:
+
+It was requested that the cgroups get enumerated via a file instead of
+/proc/cgroups to limit the cgroups to cpu, cpuacct, memory, and blkio.
+The system.conf file was also modified to join the 4 cgroups.
+
+Signed-off-by: Brian Pomerantz <brian_pomerantz@mentor.com>
+---
+ cgroups                | 5 +++++
+ src/core/mount-setup.c | 2 +-
+ src/core/system.conf   | 2 +-
+ 3 files changed, 7 insertions(+), 2 deletions(-)
+ create mode 100644 cgroups
+
+diff --git a/cgroups b/cgroups
+new file mode 100644
+index 0000000..8b2a7c3
+--- /dev/null
++++ b/cgroups
+@@ -0,0 +1,5 @@
++#subsys_name    hierarchy       num_cgroups     enabled
++cpu     3       12      1
++cpuacct 3       12      1
++memory  4       1       1
++blkio   7       1       1
+diff --git a/src/core/mount-setup.c b/src/core/mount-setup.c
+index d73dee1..fa478d8 100644
+--- a/src/core/mount-setup.c
++++ b/src/core/mount-setup.c
+@@ -219,7 +219,7 @@ static void *_mount_cgroup_controllers(void *arg) {
+ 
+         /* Mount all available cgroup controllers that are built into the kernel. */
+ 
+-        f = fopen("/proc/cgroups", "re");
++        f = fopen("/cgroups", "re");
+         if (!f) {
+                 log_error("Failed to enumerate cgroup controllers: %m");
+                 return (void *)-errno;
+diff --git a/src/core/system.conf b/src/core/system.conf
+index 508e0f5..e507618 100644
+--- a/src/core/system.conf
++++ b/src/core/system.conf
+@@ -20,7 +20,7 @@
+ #DefaultControllers=cpu
+ #DefaultStandardOutput=journal
+ #DefaultStandardError=inherit
+-#JoinControllers=cpu,cpuacct,cpuset net_cls,net_prio
++JoinControllers=cpu,cpuacct,memory,blkio
+ #RuntimeWatchdogSec=0
+ #ShutdownWatchdogSec=10min
+ #CapabilityBoundingSet=
+-- 
+1.9.3
+

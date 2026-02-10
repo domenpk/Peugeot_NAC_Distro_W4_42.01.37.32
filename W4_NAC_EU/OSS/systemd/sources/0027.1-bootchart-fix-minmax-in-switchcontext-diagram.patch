@@ -1,0 +1,19 @@
+#########################################################
+#
+# Copyright (c) 2015 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+diff --git a/src/bootchart/svg.c b/src/bootchart/svg.c
+index 9644f02..16e954b 100644
+--- a/src/bootchart/svg.c
++++ b/src/bootchart/svg.c
+@@ -856,7 +856,7 @@ static void svg_ctxt_bar(void)
+ 			max=ctxt[i];
+ 		//printf("Sample :%d - valeur %u :: min %u :: max %u\n",i, ctxt[i],min, max);
+ 	}
+-	svg("<text class=\"t2\" x=\"5\" y=\"-15\">Switch Context utilization - of Delta_Min=\"%0.3f\" Delta_Max=\"%.03f\" </text>\n",min, max);
++	svg("<text class=\"t2\" x=\"5\" y=\"-15\">Switch Context utilization - of Delta_Min=%0.3f/s, Delta_Max=%.03f/s </text>\n",min * arg_hz, max * arg_hz);
+ 	/* surrounding box */
+ 	svg_graph_box(5);
+ 

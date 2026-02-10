@@ -1,0 +1,47 @@
+#########################################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# Description:  Patch for hydra build
+#########################################################################
+--- csr-hydra/hydra-drivers/linux/Kbuild	2016-05-18 15:31:18.000000000 -0500
++++ Kbuild	2017-02-24 14:06:11.823389216 -0600
+@@ -27,21 +27,13 @@
+ obj-m := \
+ 	hydra_core.o \
+ 	hydra_sdio.o \
+-	hydra_skeleton.o \
+-	hydra_proxy.o \
+-	pcie_trb.o \
+-	trb_mux.o \
+-	hif_loopback.o \
+-	btsd.o \
+-	skeleton_hif.o \
+-	hydra_skelhif.o
++	hydra_proxy.o
+ 
+ ifeq ($(DRV_BCSP_EXTERNAL),1)
+ obj-m += hydra_bcsp.o \
+ 	 hydra_hci.o
+ else
+     ifeq ($(DRV_BCSP_SPLIT),1)
+-        obj-m += bcsp.o
+         obj-m += uart.o
+     else ifneq ($(DRV_BCSP_NONE),1)
+         obj-m += uart_hif.o
+--- csr-hydra/sdioemb/linux/Kbuild	2016-05-18 15:31:25.000000000 -0500
++++ Kbuild	2017-02-24 14:17:00.848911123 -0600
+@@ -75,13 +75,11 @@
+ else
+ 
+ obj-m := \
+-	csr_sdio_mmc.o \
+-	sdio_lib_bt_a.o
++	csr_sdio_mmc.o 
+ 
+ endif
+ 
+ obj-m += \
+-	sdio_test.o \
+ 	sdio_uif_csr.o
+ 
+ sdio-y := \

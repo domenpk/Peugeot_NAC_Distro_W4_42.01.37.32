@@ -1,0 +1,54 @@
+From ec0a1e4418c59759ecc6e25f508c4abad4c2a3a1 Mon Sep 17 00:00:00 2001
+From: Mathias Fiedler <mathias_fiedler@mentor.com>
+Date: Fri, 18 Nov 2016 13:37:52 +0100
+Subject: [PATCH 5/5] client: extend seat filtering to allow list of seat
+ numbers
+
+---
+ src/wayland-client.c | 23 +++++++++++++++++------
+ 1 file changed, 17 insertions(+), 6 deletions(-)
+
+diff --git a/src/wayland-client.c b/src/wayland-client.c
+index 0d24b1d..626cbb5 100644
+--- a/src/wayland-client.c
++++ b/src/wayland-client.c
+@@ -348,10 +348,21 @@ seat_filter_dispatcher(const void *impl, void *object, uint32_t opcode,
+ 		assert(strcmp(message->name, "global") == 0);
+ 		assert(strcmp(message->signature, "usu") == 0);
+ 
+-		if (strcmp(args[1].s, "wl_seat") == 0 &&
+-		    ++registry->seat_counter > 1) {
+-			wl_log("filtered seat #%d\n", registry->seat_counter);
+-			return 0;
++		if (strcmp(args[1].s, "wl_seat") == 0)
++		{
++			const char *sep = ";,\t ";
++			const char *filter = getenv("WL_SEAT_FILTER");
++			char seatnum[16];
++			int n = snprintf(seatnum, sizeof(seatnum), "%d",
++			                 ++registry->seat_counter);
++			char *p = strstr(filter, seatnum);
++			if (p == NULL ||
++			    (p != filter && strchr(sep, p[-1]) == NULL) ||
++			    (int)strcspn(p, sep) != n) {
++				wl_log("seat #%d not in filter, ignoring\n",
++				       registry->seat_counter);
++				return 0;
++			}
+ 		}
+ 	}
+ 
+@@ -374,8 +385,8 @@ proxy_create(struct wl_proxy *factory, const struct wl_interface *interface,
+ 	struct registry_proxy *registry = NULL;
+ 
+ 	if (interface == &wl_registry_interface) {
+-		const char *filter = getenv("FILTER_WL_SEAT");
+-		if (filter && strcmp(filter, "1") == 0) {
++		const char *filter = getenv("WL_SEAT_FILTER");
++		if (filter && strlen(filter) > 0) {
+ 			registry = zalloc(sizeof *registry);
+ 			proxy = &registry->proxy;
+ 		}
+-- 
+1.9.1
+

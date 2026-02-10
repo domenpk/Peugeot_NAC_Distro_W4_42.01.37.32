@@ -1,0 +1,163 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Functional scope</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.76.1">
+<link rel="home" href="index.html" title="GENIVI Node Startup Controller Reference Manual">
+<link rel="up" href="overview.html" title="Part I. Node Startup Controller overview">
+<link rel="prev" href="about.html" title="About this document">
+<link rel="next" href="public-interfaces.html" title="Public interfaces">
+<meta name="generator" content="GTK-Doc V1.18 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2"><tr valign="middle">
+<td><a accesskey="p" href="about.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="overview.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GENIVI Node Startup Controller Reference Manual</th>
+<td><a accesskey="n" href="public-interfaces.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr></table>
+<div class="refentry">
+<a name="functional-overview"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle">Functional scope</span></h2>
+<p>Functional scope — An overview of the functionality provided by the Node Startup Controller</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsect1">
+<a name="luc-management"></a><h2>Last User Context (LUC) management</h2>
+<p>
+      The responsibility of LUC (Last User Context) Management is to manage information
+      about applications the user is running in order to allow the same applications to
+      be restored after a reboot of the system. The LUC supports three different types
+      of applications:
+    </p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term">Audible</span></p></td>
+<td><p>
+            Applications that are current audible sources within the Head Unit (e.g.
+            radio or CD player).
+          </p></td>
+</tr>
+<tr>
+<td><p><span class="term">Foreground</span></p></td>
+<td><p>
+            Applications that are currently in the focus of the HMI (e.g., navigation
+            or web browser).
+          </p></td>
+</tr>
+<tr>
+<td><p><span class="term">Background</span></p></td>
+<td><p>
+            Applications that run in the background.
+          </p></td>
+</tr>
+</tbody>
+</table></div>
+<p>
+      The LUC allows multiple applications to be registered for each LUC type at the
+      same time. A registration with the LUC consists of two parameters:
+    </p>
+<div class="orderedlist"><ol class="orderedlist" type="1">
+<li class="listitem">
+        A systemd unit filename (e.g.  <code class="literal">navigation.service</code>),</li>
+<li class="listitem">
+        The LUC type, which is one of the following: audible, foreground or background.
+      </li>
+</ol></div>
+<p>
+      Audible, foreground and background applications are treated as start-up groups,
+      meaning that e.g. all background apps are started in parallel. The order in which
+      these three groups are started by the LUC Management can be configured at
+      build-time.
+
+      In order to reduce the amount of communication with the LUC management, multiple
+      applications can be registered and deregistered with the LUC at once.
+    </p>
+</div>
+<div class="refsect1">
+<a name="legacy-application-management"></a><h2>Legacy application management</h2>
+<p>
+      Legacy applications are applications that provide a systemd unit file but are
+      unaware or do not make use of any GENIVI components. This also means that they
+      do not register with the NSM (Node State Manager) as a shutdown consumer, which
+      is a requirement for any application in GENIVI.
+    </p>
+<p>
+      To solve this problem the Node Startup Controller provides a mechanism to register
+      shutdown consumers for individual legacy applications. This works as follows:
+    </p>
+<div class="orderedlist"><ol class="orderedlist" type="1">
+<li class="listitem">
+        the Node Startup Controller provides an internal D-Bus interface for registering
+        a shutdown consumer for a given unit filename,
+      </li>
+<li class="listitem">
+        the Node Startup Controller provides a helper executable that takes a unit
+        filename and calls the above D-Bus method to register a shutdown consumer for
+        this unit file, an <code class="literal">ExecStartPost</code> command is added the unit
+        files of legacy applications that calls the helper script or binary.
+      </li>
+</ol></div>
+<p>
+      Whenever the NSM decides to perform a shutdown it will ask the shutdown consumers
+      to shut down in reverse order of their creation. To the NSM it does not matter
+      whether or not the consumers are registered by applications themselves or by the
+      Node Startup Controller.
+    </p>
+</div>
+<div class="refsect1">
+<a name="target-startup-monitoring"></a><h2>Target startup monitoring</h2>
+<p>
+      The Node Startup Controller is responsible to set certain NSM states when certain
+      systemd targets (e.g. <code class="literal">focused.target</code> or
+      <code class="literal">lazy.target</code>) have been started within or outside the
+      Node Startup Controller. For this, it needs to monitor systemd for unit start-up
+      events.
+    </p>
+<p>
+      As of systemd 183, this is possible through systemd's JobRemoved signal.
+    </p>
+<p>
+      The Node Startup Controller
+    </p>
+<div class="orderedlist"><ol class="orderedlist" type="1">
+<li class="listitem">
+        sets the NSM state to <code class="literal">BASE_RUNNING</code> during initialization,
+      </li>
+<li class="listitem">
+        subscribes to systemd in order to receive signals from systemd,
+      </li>
+<li class="listitem">
+        evaluates the received JobRemoved signals by filtering out the signals that do
+        not belong to target start-up events setting the NSM state to
+        <div class="orderedlist"><ol class="orderedlist" type="a">
+<li class="listitem">
+<code class="literal">LUC_RUNNING</code> when <code class="literal">focused.target</code>
+            has been started,
+          </li>
+<li class="listitem">
+<code class="literal">FULLY_RUNNING</code> when <code class="literal">unfocussed.target</code>
+            has been started,
+          </li>
+<li class="listitem">
+<code class="literal">FULLY_OPERATIONAL</code> when <code class="literal">lazy.target</code>
+            has been started.
+          </li>
+</ol></div>
+</li>
+</ol></div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.18</div>
+</body>
+</html>

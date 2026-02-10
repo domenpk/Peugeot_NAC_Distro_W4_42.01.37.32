@@ -1,0 +1,37 @@
+From 1b26887640b1692b4b5ec0b6280657c9e2986d8d Mon Sep 17 00:00:00 2001
+From: Dean Jenkins <djenkins@mentor.com>
+Date: Fri, 9 Aug 2013 18:01:05 +0100
+Subject: [PATCH 1/9] Do not use -Wno-unused-result compiler option
+
+Source: Mentor Graphics, Inc
+MR: 54792
+Type: Integration
+Disposition: Local
+Description:
+
+The compiler is complaining:
+cc1: warning: unrecognized command line option "-Wno-unused-result"
+
+Therefore avoid the warnings by removing the setting in
+configure.ac.
+
+Signed-off-by: Dean Jenkins <djenkins@mentor.com>
+---
+ configure.ac |    1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/configure.ac b/configure.ac
+index e1278e8..bf675e8 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -122,7 +122,6 @@ CC_CHECK_FLAGS_APPEND([with_cflags], [CFLAGS], [\
+         -Wno-overlength-strings \
+         -Wno-unused-parameter \
+         -Wno-missing-field-initializers \
+-        -Wno-unused-result \
+         -Werror=overflow \
+         -ffast-math \
+         -fno-common \
+-- 
+1.7.9.5
+

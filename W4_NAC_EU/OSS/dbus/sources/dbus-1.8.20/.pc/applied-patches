@@ -1,0 +1,7 @@
+tmpdir.patch
+os-test.patch
+clear-guid_from_server-if-send_negotiate_unix_f.patch
+dbus-systemd-service.patch
+machine-id-path.patch
+modify-libs.patch
+0001-CSP_WZ-23626-dbus-1.8.20-Create-libdbus_gpl-1.so-and.patch

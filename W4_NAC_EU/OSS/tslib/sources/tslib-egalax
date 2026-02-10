@@ -1,0 +1,4 @@
+# Copyright (c) Continental AG and subsidiaries 2017
+TSLIB_TSDEVICE=/dev/input/touchscreen0
+TSLIB_CONFFILE=/usr/share/tslib/ts-egalax.conf
+TSLIB_CALIBFILE=/etc/pointercal-egalax

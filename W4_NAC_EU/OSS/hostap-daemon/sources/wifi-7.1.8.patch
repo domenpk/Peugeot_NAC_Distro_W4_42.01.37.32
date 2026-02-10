@@ -1,0 +1,310 @@
+#########################################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# Description:  Support Synergy WiFi 7.1.8
+#########################################################################
+diff --git a/hostapd/config_file.c b/hostapd/config_file.c
+index 4be3eba..459a759 100644
+--- a/hostapd/config_file.c
++++ b/hostapd/config_file.c
+@@ -1,6 +1,10 @@
+ /*
+  * hostapd / Configuration file parser
+  * Copyright (c) 2003-2012, Jouni Malinen <j@w1.fi>
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
+  *
+  * This software may be distributed under the terms of the BSD license.
+  * See README for more details.
+@@ -2146,8 +2150,11 @@ static int hostapd_config_fill(struct hostapd_config *conf,
+ 				errors++;
+ 			}
+ 		} else if (os_strcmp(buf, "wpa") == 0) {
+-			CSR_SET_CONFIG(SHIM_CONFIG_WPA);
+ 			bss->wpa = atoi(pos);
++                        if((bss->wpa <= 3) && (bss->wpa > 0))
++                        {
++			  CSR_SET_CONFIG(SHIM_CONFIG_WPA);
++                        }
+ 		} else if (os_strcmp(buf, "wapi") == 0) {
+ 			CSR_SET_CONFIG(SHIM_CONFIG_WAPI);
+ 			bss->wapi = atoi(pos);
+@@ -2670,6 +2677,10 @@ static int hostapd_config_fill(struct hostapd_config *conf,
+ 					CSR_SET_CONFIG(SHIM_CONFIG_WPS);
+ 				}
+ 			}
++		} else if (os_strcmp(buf, "m2bruteforceattackprotection") == 0) {
++			if (atoi(pos) == 1) {
++					CSR_SET_CONFIG(SHIM_CONFIG_CSR_BRUTE_FORCE_ATTACK);
++			}
+ 		} else if (os_strcmp(buf, "ap_setup_locked") == 0) {
+ 			bss->ap_setup_locked = atoi(pos);
+ 		} else if (os_strcmp(buf, "uuid") == 0) {
+diff --git a/hostapd/hostapd_cli.c b/hostapd/hostapd_cli.c
+index cd106d4..aadfd5d 100644
+--- a/hostapd/hostapd_cli.c
++++ b/hostapd/hostapd_cli.c
+@@ -1,6 +1,10 @@
+ /*
+  * hostapd - command line interface for hostapd daemon
+  * Copyright (c) 2004-2012, Jouni Malinen <j@w1.fi>
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
+  *
+  * This software may be distributed under the terms of the BSD license.
+  * See README for more details.
+@@ -63,6 +67,7 @@ static const char *commands_help =
+ "   bss-start            start a BSS with values from config file\n"
+ "   bss-stop             stop a BSS\n"
+ "   reconfigure          reconfigure AP with values from config file\n"
++"   blacklist            blacklist particular device with mac address\n"
+ #ifdef CONFIG_WPS
+ "   wps_pin <uuid> <pin> [timeout] [addr]  add WPS Enrollee PIN\n"
+ "   wps_pbc              indicate button pushed to initiate PBC\n"
+@@ -353,6 +358,48 @@ static int hostapd_cli_cmd_get_radar_count(struct wpa_ctrl *ctrl, int argc,
+     return wpa_ctrl_command(ctrl, buf);
+ }
+ #endif /* CONFIG_CSR_SHIM_DFS */
++
++static int hostapd_cli_cmd_apblacklist(struct wpa_ctrl *ctrl, int argc,
++                   char *argv[])
++{
++    char buf[256];
++	if (argc < 1) {
++		printf("Invalid 'blacklist' command - <action> <mac_addresses> are required and limited to 8 macaddresses\n");
++		return -1;
++	}
++    switch (argc) {
++	case 1:
++       os_snprintf(buf, sizeof(buf), "BLACKLIST %s",argv[0]);
++		break;
++	case 2:
++       os_snprintf(buf, sizeof(buf), "BLACKLIST %s %s",argv[0],argv[1]);
++		break;
++	case 3:
++       os_snprintf(buf, sizeof(buf), "BLACKLIST %s %s %s",argv[0],argv[1],argv[2]);
++		break;
++	case 4:
++       os_snprintf(buf, sizeof(buf), "BLACKLIST %s %s %s %s",argv[0],argv[1],argv[2],argv[3]);
++		break;
++	case 5:
++       os_snprintf(buf, sizeof(buf), "BLACKLIST %s %s %s %s %s",argv[0],argv[1],argv[2],argv[3],argv[4]);
++		break;
++	case 6:
++       os_snprintf(buf, sizeof(buf), "BLACKLIST %s %s %s %s %s %s",argv[0],argv[1],argv[2],argv[3],argv[4],argv[5]);
++		break;
++	case 7:
++       os_snprintf(buf, sizeof(buf), "BLACKLIST %s %s %s %s %s %s %s",argv[0],argv[1],argv[2],argv[3],argv[4],argv[5],argv[6]);
++		break;
++	case 8:
++       os_snprintf(buf, sizeof(buf), "BLACKLIST %s %s %s %s %s %s %s %s",argv[0],argv[1],argv[2],argv[3],argv[4],argv[5],argv[6],argv[7]);
++		break;
++	case 9:
++       os_snprintf(buf, sizeof(buf), "BLACKLIST %s %s %s %s %s %s %s %s %s",argv[0],argv[1],argv[2],argv[3],argv[4],argv[5],argv[6],argv[7],argv[8]);
++		break;
++	default:
++		break;
++	}
++    return wpa_ctrl_command(ctrl, buf);
++}
+ #endif /* CONFIG_CSR_SHIM_CTRL */
+ 
+ static int hostapd_cli_cmd_deauthenticate(struct wpa_ctrl *ctrl, int argc,
+@@ -881,6 +928,7 @@ static struct hostapd_cli_cmd hostapd_cli_commands[] = {
+     { "get_channel_list", hostapd_cli_cmd_get_channel_list },
+     { "get_radar_count", hostapd_cli_cmd_get_radar_count },
+ #endif /* CONFIG_CSR_SHIM_DFS */
++    {"blacklist", hostapd_cli_cmd_apblacklist },
+ #endif /* CONFIG_CSR_SHIM_CTRL */
+ 	{ NULL, NULL }
+ };
+diff --git a/hostapd/hostapd_shim_if.c b/hostapd/hostapd_shim_if.c
+index fb666c1..c7a4846 100644
+--- a/hostapd/hostapd_shim_if.c
++++ b/hostapd/hostapd_shim_if.c
+@@ -1,7 +1,11 @@
+ /*
+  * hostapd_shim_if - interface modile to communicate with CSR Wi-Fi Shim
+  * Copyright (c) 2004-2012, Jouni Malinen <j@w1.fi>
+- * Copyright (c) 2011-2015, Cambridge Silicon Radio Limited
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  *
+  * This software may be distributed under the terms of the BSD license.
+  * See README for more details.
+@@ -762,7 +766,6 @@ int hostapd_to_nme_config(struct hostapd_config *hapd_cfg,
+ 					hapd_cfg->bss->ignore_broadcast_ssid;
+ 		}
+ 	}
+-
+ #ifdef CONFIG_WPS
+ 	if (csr_is_config_set(SHIM_CONFIG_WPS)) {
+ 		nme_cfg->wps.wps_state = hapd_cfg->bss->wps_state;
+@@ -977,7 +980,7 @@ static void nme_ctrl_iface_receive(int sock_id, void *ctrl_data, void *userdata)
+ 	int res;
+ 	int cmd_len = 0;
+ 	char *reply;
+-	int reply_size = 128;
++	int reply_size = 256;
+ 	int reply_len = 0;
+ 	int level = MSG_DEBUG;
+ 	static struct sockaddr_un from;
+@@ -1022,6 +1025,7 @@ static void nme_ctrl_iface_receive(int sock_id, void *ctrl_data, void *userdata)
+ #endif
+ 			|| (os_strncmp(nmecfg->cmd, "DEAUTHENTICATE ", 15) == 0)
+ 			|| (os_strncmp(nmecfg->cmd, "LEVEL ", 6) == 0)
++			|| (os_strncmp(nmecfg->cmd, "BLACKLIST ", 10) == 0)
+ 			) {
+ 		cmd_len = os_strlen(nmecfg->cmd);
+ 	} else if (os_strcmp(nmecfg->cmd, "ATTACH") == 0) {
+diff --git a/hostapd/hostapd_shim_if.h b/hostapd/hostapd_shim_if.h
+index 8e1b1d2..f45e0cd 100644
+--- a/hostapd/hostapd_shim_if.h
++++ b/hostapd/hostapd_shim_if.h
+@@ -1,7 +1,11 @@
+ /*
+  * hostapd_shim_if - interface modile to communicate with CSR Wi-Fi Shim
+  * Copyright (c) 2004-2012, Jouni Malinen <j@w1.fi>
+- * Copyright (c) 2011-2015, Cambridge Silicon Radio Limited
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  *
+  * This software may be distributed under the terms of the BSD license.
+  * See README for more details.
+@@ -75,6 +79,7 @@ enum CSR_WIFI_CONFIGS {
+     SHIM_CONFIG_CSR_DFS_NOP_TEST_PERIOD,
+     SHIM_CONFIG_CSR_DFS_CHANNEL_SEL_FLAGS,
+ #endif
++    SHIM_CONFIG_CSR_BRUTE_FORCE_ATTACK,
+ 	MAX_CSR_WIFI_CONFIGS,
+ };
+ 
+@@ -229,7 +234,7 @@ typedef u8 apRadioInterface;
+ #define AP_RADIO_IF_GHZ_5_0	(apRadioInterface)0x02;
+ #define AP_RADIO_IF_GHZ_BOTH	(apRadioInterface)0x03;
+ 
+-#define S_COMMAND	64
++#define S_COMMAND	256
+ 
+ typedef struct hostapd_nme_config {
+ 	char cmd[S_COMMAND];
+diff --git a/hostapd/main.c b/hostapd/main.c
+index 7cf715c..49b72b5 100644
+--- a/hostapd/main.c
++++ b/hostapd/main.c
+@@ -1,6 +1,11 @@
+ /*
+  * hostapd / main()
+  * Copyright (c) 2002-2011, Jouni Malinen <j@w1.fi>
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  *
+  * This software may be distributed under the terms of the BSD license.
+  * See README for more details.
+@@ -517,6 +522,7 @@ static void usage(void)
+ 		"   -f   log output to debug file instead of stdout\n"
+ #endif /* CONFIG_DEBUG_FILE */
+ 		"   -t   include timestamps in some debug messages\n"
++		"   -n   enable Qualcomm SHIM layer\n"
+ 		"   -v   show hostapd version\n");
+ 
+ 	exit(1);
+diff --git a/src/ap/ap_config.h b/src/ap/ap_config.h
+index eb792e0..ed368cf 100644
+--- a/src/ap/ap_config.h
++++ b/src/ap/ap_config.h
+@@ -1,6 +1,11 @@
+ /*
+  * hostapd / Configuration definitions and helpers functions
+  * Copyright (c) 2003-2012, Jouni Malinen <j@w1.fi>
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  *
+  * This software may be distributed under the terms of the BSD license.
+  * See README for more details.
+diff --git a/src/common/defs.h b/src/common/defs.h
+index 933eb5f..f3ef324 100644
+--- a/src/common/defs.h
++++ b/src/common/defs.h
+@@ -1,5 +1,10 @@
+ /*
+  * WPA Supplicant - Common definitions
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2004-2008, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+diff --git a/src/common/ieee802_11_common.c b/src/common/ieee802_11_common.c
+index 516e71e..e398671 100644
+--- a/src/common/ieee802_11_common.c
++++ b/src/common/ieee802_11_common.c
+@@ -1,5 +1,10 @@
+ /*
+  * IEEE 802.11 Common routines
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2002-2012, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+diff --git a/src/common/version.h b/src/common/version.h
+index bd12081..241b542 100644
+--- a/src/common/version.h
++++ b/src/common/version.h
+@@ -2,7 +2,7 @@
+ #define VERSION_H
+ 
+ #ifndef VERSION_STR_POSTFIX
+-#define VERSION_STR_POSTFIX "-csr-0.2"
++#define VERSION_STR_POSTFIX "-qualcomm-0.2"
+ #endif /* VERSION_STR_POSTFIX */
+ 
+ #define VERSION_STR "2.0" VERSION_STR_POSTFIX
+diff --git a/src/common/wpa_ctrl.c b/src/common/wpa_ctrl.c
+index ab03485..cf4ac9e 100644
+--- a/src/common/wpa_ctrl.c
++++ b/src/common/wpa_ctrl.c
+@@ -1,5 +1,10 @@
+ /*
+  * wpa_supplicant/hostapd control interface library
++ * Copyright (c) 2016 Qualcomm Technologies International, Ltd.
++ * All Rights Reserved.
++ * Qualcomm Technologies International, Ltd. Confidential and Proprietary.
++ * Notifications and licenses are retained for attribution purposes only.
++ *
+  * Copyright (c) 2004-2007, Jouni Malinen <j@w1.fi>
+  *
+  * This software may be distributed under the terms of the BSD license.
+@@ -437,7 +442,10 @@ retry_send:
+          * the BSS-START command doesn't timeout while a DFS channel is
+          * being selected while starting up the AP.
+          */
+-        tv.tv_sec = 100;
++	if(strncmp(_cmd, "BSS-START", _cmd_len) == 0)
++        {
++                tv.tv_sec = 630;
++        }
+ #endif /* CONFIG_CSR_SHIM_DFS */
+ #endif /* CONFIG_CSR_SHIM_CTRL */
+         tv.tv_usec = 0;

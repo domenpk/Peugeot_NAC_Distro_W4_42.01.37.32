@@ -1,0 +1,3 @@
+0001-sqlite3-sort-the-empty-elements-at-the-end.patch -p1
+add_icu_plugin_lib.diff -p1
+add_compiler_flags.patch -p1

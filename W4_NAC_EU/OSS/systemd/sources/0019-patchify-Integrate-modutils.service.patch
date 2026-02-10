@@ -1,0 +1,75 @@
+From ce9ea45f441a603d144f13049e81e83af7bd5c22 Mon Sep 17 00:00:00 2001
+From: Dean Jenkins <Dean_Jenkins@mentor.com>
+Date: Mon, 21 Oct 2013 15:37:58 +0100
+Subject: [PATCH 19/19] patchify: Integrate modutils.service
+
+Source: Mentor Graphics, Inc
+MR: 54539
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate the modutils.service into the package source.
+
+Original history from the recipe collection:
+commit 284c965942cd07e1a294315edb4f3ab483f13125
+Author: Dean Jenkins <djenkins@mentor.com>
+Date:   Tue Aug 13 13:20:00 2013 +0100
+
+    systemd: Initial systemd-204 build
+
+    Source: Mentor Graphics, Inc
+    MR: 54792
+    Type: Integration
+    Disposition: Local
+    Description:
+
+    Adapt the existing systemd_187.bb r25 recipe to build systemd-204.
+
+    Take some changes from the OpenEmbedded core systemd_204.bb recipe
+    such as configure options and build dependencies.
+
+    Add to the systemd-204 directory the patch files for systemd-204
+    and modify the amend.inc. These files add to and modify the building
+    of systemd v204 for the project.
+
+    Signed-off-by: Dean Jenkins <djenkins@mentor.com>
+Signed-off-by: Dean Jenkins <Dean_Jenkins@mentor.com>
+---
+ package-integration/modutils.service |   24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+ create mode 100644 package-integration/modutils.service
+
+diff --git a/package-integration/modutils.service b/package-integration/modutils.service
+new file mode 100644
+index 0000000..8e9baeb
+--- /dev/null
++++ b/package-integration/modutils.service
+@@ -0,0 +1,24 @@
++#  This file is part of systemd.
++#
++#  systemd is free software; you can redistribute it and/or modify it
++#  under the terms of the GNU Lesser General Public License as published by
++#  the Free Software Foundation; either version 2.1 of the License, or
++#  (at your option) any later version.
++
++[Unit]
++Description=Load Kernel Modules
++Documentation=man:systemd-modules-load.service(8) man:modules-load.d(5)
++DefaultDependencies=no
++Conflicts=shutdown.target
++After=systemd-readahead-collect.service systemd-readahead-replay.service
++Before=sysinit.target shutdown.target systemd-modules-load.service
++ConditionCapability=CAP_SYS_MODULE
++
++[Service]
++Type=oneshot
++RemainAfterExit=yes
++ExecStart=/sbin/depmod -a
++
++[Install]
++WantedBy=sysinit.target
++
+-- 
+1.7.9.5
+

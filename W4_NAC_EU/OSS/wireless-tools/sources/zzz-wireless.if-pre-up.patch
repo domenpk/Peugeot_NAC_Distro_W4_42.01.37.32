@@ -1,0 +1,68 @@
+Source: Mentor Graphics Corporation
+MR: COM-3859
+Type: Integration
+Disposition: Local
+Description:
+
+Backported from the following local commit
+
+	commit 35ec8e5fadbae1da20a3db8d57bbfc03267cbd61
+	Author: Deepak Singal <Deepak_Singal@mentor.com>
+	Date:   Tue Jun 11 18:48:51 2013 +0800
+
+	    Patchify SRC_URI files for wireless-tools
+
+	    Source: Mentor Graphics Inc.
+	    MR: 54585
+	    Type: Integration
+	    Disposition: Local
+	    Description:
+
+	    Patchify SRC_URI files for wireless-tools
+
+	    Signed-off-by: Deepak Singal <Deepak_Singal@mentor.com>
+
+Kindly refer CSP_WZ#3598 for details.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Naur a/zzz-wireless.if-pre-up b/zzz-wireless.if-pre-up
+--- a/zzz-wireless.if-pre-up	1969-12-31 19:00:00.000000000 -0500
++++ b/zzz-wireless.if-pre-up	2013-06-07 01:27:01.000000000 -0400
+@@ -0,0 +1,36 @@
++#!/bin/sh
++#
++# /etc/network/if-pre-up.d/zzz-wireless
++# by Stefan Tomanek (stefan@pico.ruhr.de)
++
++
++IWCONFIG=/sbin/iwconfig
++IFCONFIG=/sbin/ifconfig
++GREP=/bin/grep
++LOGGER=/usr/bin/logger
++SLEEP=/bin/sleep
++
++# How long do we wait for association?
++RETRIES=15
++SLEEPTIME=1
++
++# Only sleep if we use DHCP (add others methods seperated by spaces)
++ONLY_FOR="dhcp"
++
++if [ -z "$IF_WIRELESS_TYPE" ] && echo "$ONLY_FOR" | grep -q "$METHOD" ; then
++	$IFCONFIG $IFACE down
++	$SLEEP 1
++	$IFCONFIG $IFACE up
++	$LOGGER Checking for WLAN association...
++	while ( [ $RETRIES -gt 0 ] && ($IWCONFIG "$IFACE" | $GREP -q "Access Point: Not-Associated") ); do
++		$LOGGER No association yet, $RETRIES retries until timeout
++		RETRIES=$(($RETRIES-1))
++		$SLEEP $SLEEPTIME
++	done
++
++	if [ $RETRIES -eq 0 ]; then
++		$LOGGER Timeout waiting for association, continuing anyway...
++	else
++		$LOGGER Found association!
++	fi
++fi

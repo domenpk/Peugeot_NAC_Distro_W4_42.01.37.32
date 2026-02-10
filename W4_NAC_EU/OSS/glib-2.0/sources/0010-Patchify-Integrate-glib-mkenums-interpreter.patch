@@ -1,0 +1,49 @@
+From 84b2e70f9350c92d53af3ebf4cefd76db7bd02a2 Mon Sep 17 00:00:00 2001
+From: Sandeep Gupta <Sandeep_Gupta2@mentor.com>
+Date: Fri, 24 Jan 2014 15:19:38 +0530
+Subject: [PATCH 10/12] Patchify: Integrate glib-mkenums-interpreter.patch
+
+Source: Mentor Graphics, Inc
+MR: COM-2648
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate the glib-mkenums-interpreter.patch file changes which is taken from MVATP-2.0 glib recipes file.
+
+Original history from the recipe collection:
+commit 21cff83c21bca2766d8f9ba660983845a7de692c
+Author: Sanjeet Kumar <skumar@mvista.com>
+Date:   Wed Jul 11 18:33:12 2012 +0530
+
+    Pushing mvl6/genivi-updates.git (MVATP-2.0) sources to ps-conti-oip-mvatp-2.0-genivi-updates.git
+
+    Source: MontaVista Software, LLC
+    MR: 52017
+    Type: Integration
+    Disposition: Local
+    Description:
+
+    Pushing mvl6/genivi-updates.git (MVATP-2.0) sources to ps-conti-oip-mvatp-2.0-genivi-updates.git
+    last commit id in mvl6/genivi-updates.git is: 42d434aaf71b026a396329e54141e60d5303dc67
+
+    Signed-off-by: Sanjeet Kumar <skumar@mvista.com>
+
+Signed-off-by: Sandeep Gupta <sandep_gupta2@mentor.com>
+---
+ gobject/glib-mkenums.in |    2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/gobject/glib-mkenums.in b/gobject/glib-mkenums.in
+index af0304d..36a09b1 100755
+--- a/gobject/glib-mkenums.in
++++ b/gobject/glib-mkenums.in
+@@ -1,4 +1,4 @@
+-#! @PERL_PATH@
++#! /usr/bin/env perl
+ 
+ use warnings;
+ use File::Basename;
+-- 
+1.7.9.5
+

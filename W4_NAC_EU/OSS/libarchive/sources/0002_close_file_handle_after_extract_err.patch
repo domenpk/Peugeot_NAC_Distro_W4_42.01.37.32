@@ -1,0 +1,30 @@
+Copyright:
+Copyright (c) 2017 Continental AG and subsidiaries
+Alle Rechte vorbehalten. All Rights Reserved.
+The reproduction, transmission or use of this document or its contents is
+not permitted without express written authority.
+Offenders will be liable for damages. All rights, including rights created
+by patent grant or registration of a utility model or design, are reserved.
+
+History:
+Date          Author                Reason
+16.05.2017    Ana-Maria Chisca      close file handle after extraction error
+
+--- libarchive-3.0.4_orig/libarchive/archive_write_disk_posix.c	2017-05-16 09:36:16.683402533 +0300
++++ libarchive-3.0.4/libarchive/archive_write_disk_posix.c	2017-05-16 09:37:24.857088297 +0300
+@@ -1412,8 +1412,14 @@ _archive_write_disk_free(struct archive
+ 	ret = _archive_write_disk_close(&a->archive);
+ 	archive_write_disk_set_group_lookup(&a->archive, NULL, NULL, NULL);
+ 	archive_write_disk_set_user_lookup(&a->archive, NULL, NULL, NULL);
+-	if (a->entry)
++	if (a->fd >= 0) {
++		close(a->fd);
++		a->fd = -1;
++	}
++	if (a->entry) {
+ 		archive_entry_free(a->entry);
++		a->entry = NULL;
++	}
+ 	archive_string_free(&a->_name_data);
+ 	archive_string_free(&a->archive.error_string);
+ 	archive_string_free(&a->path_safe);

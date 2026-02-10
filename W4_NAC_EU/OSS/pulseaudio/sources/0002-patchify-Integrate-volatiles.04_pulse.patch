@@ -1,0 +1,54 @@
+From 2f7b583c4fc9cc527506ed2fb5b009c08d2cc161 Mon Sep 17 00:00:00 2001
+From: Sanjeet Kumar <sanjeet_kumar2@mentor.com>
+Date: Mon, 21 Oct 2013 11:00:20 +0530
+Subject: [PATCH 2/4] patchify: Integrate volatiles.04_pulse
+
+Source: Mentor Graphics, Inc
+MR: 54647
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate the volatiles.04_pulse into the package source.
+
+Original history from the recipe collection:
+commit 1e182b5df536736be19023d2811488160cbccebe
+Author: Ashish Gupta <Ashish_Gupta3@mentor.com>
+Date:   Fri May 24 12:50:12 2013 +0530
+
+    pulseaudio: Patchify the files.
+
+    Source: Mentor Graphics Inc.
+    MR: 54525
+    Type: Integration
+    Disposition: Local
+    Description:
+
+    The following files of the package are integrated to patchify:
+
+    1. pulseaudiosettings.service
+    2. systemd-default_pulseaudio_settings
+    3. volatiles.04_pulse
+
+    In addition the systemd.class was inherited to add the service through this class.
+
+    Signed-off-by: Ashish Gupta <Ashish_Gupta3@mentor.com>
+
+Signed-off-by: Sanjeet Kumar <sanjeet_kumar2@mentor.com>
+Signed-off-by: Dean Jenkins <Dean_Jenkins@mentor.com>
+---
+ package-integration/volatiles.04_pulse |    2 ++
+ 1 file changed, 2 insertions(+)
+ create mode 100644 package-integration/volatiles.04_pulse
+
+diff --git a/package-integration/volatiles.04_pulse b/package-integration/volatiles.04_pulse
+new file mode 100644
+index 0000000..5b19980
+--- /dev/null
++++ b/package-integration/volatiles.04_pulse
+@@ -0,0 +1,2 @@
++# <type> <owner> <group> <mode> <path> <linksource>
++d pulse pulse 0755 /var/run/pulse none
+-- 
+1.7.9.5
+

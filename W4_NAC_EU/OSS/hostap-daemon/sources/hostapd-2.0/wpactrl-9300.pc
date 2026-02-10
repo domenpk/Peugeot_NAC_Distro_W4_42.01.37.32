@@ -1,0 +1,11 @@
+prefix=/
+exec_prefix=${prefix}
+libdir=${exec_prefix}/usr/lib
+includedir=${prefix}/usr/include
+
+Name: wpactrl-9300
+Description: wpa control interface
+Version: 1.0.1
+Requires:
+Cflags: -I${includedir}/wpactrl-9300
+Libs: -L${libdir} -lwpactrl-9300

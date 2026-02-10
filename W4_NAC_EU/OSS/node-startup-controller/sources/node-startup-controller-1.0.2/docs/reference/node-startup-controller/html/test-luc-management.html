@@ -1,0 +1,633 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Tests for LUC management</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.76.1">
+<link rel="home" href="index.html" title="GENIVI Node Startup Controller Reference Manual">
+<link rel="up" href="testing.html" title="Part III. Testing">
+<link rel="prev" href="test-environment-setup.html" title="Test environment setup">
+<link rel="next" href="test-legacy-app-handling.html" title="Tests for legacy application handling">
+<meta name="generator" content="GTK-Doc V1.18 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2"><tr valign="middle">
+<td><a accesskey="p" href="test-environment-setup.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="testing.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GENIVI Node Startup Controller Reference Manual</th>
+<td><a accesskey="n" href="test-legacy-app-handling.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr></table>
+<div class="refentry">
+<a name="test-luc-management"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle">Tests for LUC management</span></h2>
+<p>Tests for LUC management — 
+      How to verify that the NSC correctly sets the LUC and brings up apps in the LUC
+      correctly during start-up.
+    </p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsect1">
+<a name="id542923"></a><h2>Test environment and setup</h2>
+<div class="refsect2">
+<a name="id537111"></a><h3>GDBus</h3>
+<p>
+        This test assumes that the <span class="command"><strong>gdbus</strong></span> command line tool is installed
+        on the system. Without this application, the LUC tests described here can not be
+        performed.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id527500"></a><h3>Helpful functions</h3>
+<p>
+        gdbus functions will be used frequently. To avoid excessive typing, the following
+        functions should be defined and called:
+        </p>
+<pre class="programlisting">
+# function to begin registration
+begin()
+{
+  gdbus call --system \
+    -d org.genivi.NodeStartupController1 \
+    -o /org/genivi/NodeStartupController1/NodeStartupController \
+    -m org.genivi.NodeStartupController1.NodeStartupController.BeginLUCRegistration \
+}
+
+# function to make a registration call
+register()
+{
+  gdbus call --system \
+    -d org.genivi.NodeStartupController1 \
+    -o /org/genivi/NodeStartupController1/NodeStartupController \
+    -m org.genivi.NodeStartupController1.NodeStartupController.RegisterWithLUC \
+    "$1"
+}
+
+# function to finish registration
+end()
+{
+  gdbus call --system \
+    -d org.genivi.NodeStartupController1 \
+    -o /org/genivi/NodeStartupController1/NodeStartupController \
+    -m org.genivi.NodeStartupController1.NodeStartupController.FinishLUCRegistration \
+}
+        </pre>
+<p>
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id522893"></a><h3>Starting the necessary services</h3>
+<p>
+        The NSM dummy and the Node Startup Controller services need to be started
+        prior to running any of the tests described here. This is done using the
+        following commands:
+      </p>
+<pre class="programlisting">systemctl start nsm-dummy.service
+systemctl start node-startup-controller.service</pre>
+<div class="note" style="margin-left: 0.5in; margin-right: 0.5in;">
+<h3 class="title">Note</h3>
+<p>
+          Check the DLT log after starting these services. If the following messages
+          was logged to the DLT you need to restart
+          <code class="literal">node-startup-controller.service</code>:
+        </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody><tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[LUC is not required]</td>
+</tr></tbody>
+</table></div>
+<p>
+          To restart <code class="literal">node-startup-controller.service</code> simply run:
+        </p>
+<pre class="programlisting">systemctl restart node-startup-controller.service</pre>
+</div>
+</div>
+</div>
+<div class="refsect1">
+<a name="id512822"></a><h2>Test cases</h2>
+<p>
+      The following test cases for LUC management are described in this document:
+      </p>
+<div class="itemizedlist"><ul class="itemizedlist" type="disc">
+<li class="listitem"><p><a class="xref" href="test-luc-management.html#test-luc-register-simple" title="1. Registration of a simple dictionary">1. Registration of a simple dictionary</a></p></li>
+<li class="listitem"><p><a class="xref" href="test-luc-management.html#test-luc-register-only" title="2. Registration does not happen on an isolated RegisterWithLUC() call">2. Registration does not happen on an isolated RegisterWithLUC() call</a></p></li>
+<li class="listitem"><p><a class="xref" href="test-luc-management.html#test-luc-finish-only" title="3. An isolated FinishLUCRegistration() call will not change the LUC">3. An isolated FinishLUCRegistration() call will not change the LUC</a></p></li>
+<li class="listitem"><p><a class="xref" href="test-luc-management.html#test-luc-register-complex" title="4. Registration of a complex dictionary">4. Registration of a complex dictionary</a></p></li>
+<li class="listitem"><p><a class="xref" href="test-luc-management.html#test-luc-register-series" title="5. Registration can happen with a series of RegisterWithLUC() calls">5. Registration can happen with a series of RegisterWithLUC() calls</a></p></li>
+<li class="listitem"><p><a class="xref" href="test-luc-management.html#tests-luc-register-series-reorder" title="6. Repeated registration of an app changes the order in the LUC">6. Repeated registration of an app changes the order in the LUC</a></p></li>
+</ul></div>
+<p>
+    </p>
+<div class="note" style="margin-left: 0.5in; margin-right: 0.5in;">
+<h3 class="title">Note</h3>
+      All of these tests need to be executed in the order they are listed here.
+    </div>
+</div>
+<div class="refsect1">
+<a name="test-luc-register-simple"></a><h2>1. Registration of a simple dictionary</h2>
+<div class="refsect2">
+<a name="id534404"></a><h3>Description</h3>
+<p>
+        Registers one application for a single LUC type, restarts the
+        Node Startup Controller and verifies that it attempts to start this app
+        as part of the LUC.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id539553"></a><h3>Test commands</h3>
+<pre class="programlisting">begin
+register "{0: ['app1.unit']}"
+end
+
+systemctl restart node-startup-controller.service</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id539567"></a><h3>Desired behaviour and output</h3>
+<p>
+        The DLT log should now contain the following log messages:
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Updated LUC to: "{0: ['app1.unit']}"]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC group: 0]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC app: app1.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC app: app1.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC group: 0]</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<div class="refsect1">
+<a name="test-luc-register-only"></a><h2>2. Registration does not happen on an isolated RegisterWithLUC() call</h2>
+<div class="refsect2">
+<a name="id537399"></a><h3>Description</h3>
+<p>
+        Attempts to register an application by calling 
+        <code class="literal">RegisterWithLUC()</code> all by itself. Restarts the Node Startup 
+        Controller and verifies that the last user context hasn't changed.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id537416"></a><h3>Test commands</h3>
+<pre class="programlisting">register "{1: ['app2.unit']}"
+
+systemctl restart node-startup-controller.service
+      </pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id537430"></a><h3>Desired behaviour and output</h3>
+<p>
+        The DLT log should now contain the following log messages:
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC group: 0]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC app: app1.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC app: app1.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC group: 0]</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<div class="refsect1">
+<a name="test-luc-finish-only"></a><h2>3. An isolated FinishLUCRegistration() call will not change the LUC</h2>
+<div class="refsect2">
+<a name="id523472"></a><h3>Description</h3>
+<p>
+        Calls <code class="literal">FinishLUCRegistration()</code> without having started
+        registration or registered any apps with it. Restarts the Node Startup Controller
+        to verify that the LUC hasn't changed.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id523491"></a><h3>Test commands</h3>
+<pre class="programlisting">end
+
+systemctl restart node-startup-controller.service
+      </pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id523504"></a><h3>Desired behaviour and output</h3>
+<p>
+        The DLT log should now contain the following log messages:
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC group: 0]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC app: app1.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC app: app1.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC group: 0]</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<div class="refsect1">
+<a name="test-luc-register-complex"></a><h2>4. Registration of a complex dictionary</h2>
+<div class="refsect2">
+<a name="id523607"></a><h3>Description</h3>
+<p>
+        Registers the Last User Context with multiple LUC groups and multiple apps in
+        a single LUC group. Restarts the Node Startup Controller to verify the LUC was
+        changed and starts the apps in the correct order.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id523620"></a><h3>Test commands</h3>
+<pre class="programlisting">begin
+register "{0: ['app1.unit'], 1: ['app1.unit', 'app3.unit'], 2: ['app2.unit']}"
+end
+
+systemctl restart node-startup-controller.service
+      </pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id523634"></a><h3>Desired behaviour and output</h3>
+<div class="note" style="margin-left: 0.5in; margin-right: 0.5in;">
+<h3 class="title">Note</h3>
+        The start order of LUC groups may be different depending on the build-time
+        configuration of the Node Startup Controller in the test system.
+      </div>
+<p>
+        The DLT log should now contain the following messages
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Updated LUC to: "{0: ['app1.unit'], 1: ['app1.unit', 'app3.unit'], 2: ['app2.unit']}"]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC group: 0]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC app: app1.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC app: app1.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC group: 0]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC group: 1]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC app: app1.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC app: app1.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC app: app3.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC app: app3.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC group: 1]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC group: 2]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC app: app2.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC app: app2.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC group: 2]</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<div class="refsect1">
+<a name="test-luc-register-series"></a><h2>5. Registration can happen with a series of RegisterWithLUC() calls</h2>
+<div class="refsect2">
+<a name="id523878"></a><h3>Description</h3>
+<p>
+        Registers multiple applications to the LUC in a series of
+        <code class="literal">RegisterWithLUC()</code> calls. Restarts the Node Startup Controller
+        and verifies that the apps added in each call are started in the correct order.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id523896"></a><h3>Test commands</h3>
+<pre class="programlisting">begin
+register "{0: ['app1.unit']}"
+register "{1: ['app3.unit']}"
+end
+
+systemctl restart node-startup-controller.service
+      </pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id523910"></a><h3>Desired behaviour and output</h3>
+<p>
+        The DLT log should now contain the following log messages:
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Updated LUC to: "{0: ['app1.unit']}"]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Updated LUC to: "{0: ['app1.unit'], 1: ['app3.unit']}"]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC group: 0]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC app: app1.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC app: app1.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC group: 0]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC group: 1]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC app: app3.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC app: app3.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC group: 1]</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<div class="refsect1">
+<a name="tests-luc-register-series-reorder"></a><h2>6. Repeated registration of an app changes the order in the LUC</h2>
+<div class="refsect2">
+<a name="id524087"></a><h3>Description</h3>
+<p>
+        Registers two applications, then registers the first application again. Restarts
+        the Node Startup Controller to verify that the order the applications start is
+        changed by the second registration.
+      </p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id524100"></a><h3>Test commands</h3>
+<pre class="programlisting">begin
+register "{1: ['app1.unit', 'app2.unit']}"
+register "{1: ['app1.unit']}"
+end
+
+systemctl restart node-startup-controller.service
+      </pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="id524115"></a><h3>Desired behaviour and output</h3>
+<p>
+        The DLT log should now contain the following log messages:
+      </p>
+<div class="informaltable"><table border="1">
+<colgroup>
+<col>
+<col>
+<col>
+</colgroup>
+<thead><tr>
+<th>APID</th>
+<th>CTID</th>
+<th>Payload</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Updated LUC to: "{1: ['app1.unit', 'app2.unit']}"]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Updated LUC to: "{1: ['app2.unit', 'app1.unit']}"]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC group: 1]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC app: app2.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC app: app2.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Starting LUC app: app1.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC app: app1.unit]</td>
+</tr>
+<tr>
+<td>NSC-</td>
+<td>CTRL</td>
+<td>[Finished starting LUC group: 1]</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.18</div>
+</body>
+</html>

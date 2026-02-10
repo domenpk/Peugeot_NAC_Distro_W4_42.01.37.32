@@ -1,0 +1,33 @@
+######################################################################
+#
+# Author:  Sascha Philipp <sascha.philipp@continental-corporation.com>
+# Date:    Tue, 7 Oct 2014 13:24:53 +0200
+# Change:  Fixed crash wile reading multithreaded cores
+#
+# Copyright (C) 2014 Continental Automotive GmbH
+#
+######################################################################
+diff --git git/src/cortex_elf.c git/src/cortex_elf.c
+index 0140730..fe04ab9 100644
+--- git/src/cortex_elf.c
++++ git/src/cortex_elf.c
+@@ -213,7 +213,7 @@ static struct cortex_elf_data *cortex_elf_getdata(struct cortex_elf *core,
+ 	if (core->offset > phdr->p_offset) {
+ 		fprintf(stderr, "%s: non fast forward (%d %d)\n", __FILE__,
+ 			core->offset, phdr->p_offset);
+-		goto out_err;
++		goto out_err1;
+ 	}
+ 
+ 	__cortex_fseek(core, phdr->p_offset);
+@@ -236,6 +236,7 @@ static struct cortex_elf_data *cortex_elf_getdata(struct cortex_elf *core,
+ out_err:
+ 	free(elf_data->d_buf);
+ 	free(elf_data);
++out_err1:
+ 	elf_data = NULL;
+ 	return NULL;
+ }
+-- 
+2.7.4
+

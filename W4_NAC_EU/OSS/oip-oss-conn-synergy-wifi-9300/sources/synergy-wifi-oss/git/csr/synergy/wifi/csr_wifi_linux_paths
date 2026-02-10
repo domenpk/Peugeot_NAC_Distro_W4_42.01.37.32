@@ -1,0 +1,41 @@
+# ---------------------------------------------------------
+# Edit these paths to the correct versions of the techs you wish
+# to build against
+# ---------------------------------------------------------
+CSR_FRW_ROOT=../../frw/3.2
+CSR_BT_ROOT=../../bt/18.3.1
+if [ ! -d $CSR_FRW_ROOT ]; then
+    CSR_FRW_ROOT=../frw/3.2
+fi
+if [ ! -d $CSR_BT_ROOT ]; then
+    CSR_BT_ROOT=../bt/18.3.1
+fi
+# ---------------------------------------------------------
+
+# ---------------------------------------------------------
+# DO NOT EDIT!
+# Convert the paths into ABS paths
+# ---------------------------------------------------------
+csr_wifi_linux_paths_get_abs_path() {
+    local PARENT_DIR=$(dirname "$1")
+    cd "$PARENT_DIR"
+    local ABS_PATH="$(pwd)"/"$(basename $1)"
+    cd - >/dev/null
+    echo $ABS_PATH
+}
+
+if [ -d $CSR_FRW_ROOT ]; then
+    CSR_FRW_ROOT=`csr_wifi_linux_paths_get_abs_path $CSR_FRW_ROOT`
+else
+    echo Invalid CSR_FRW_ROOT path: $CSR_FRW_ROOT
+    echo Please edit csr_wifi_linux_paths and correct
+    exit -1
+fi
+
+if [ -d $CSR_BT_ROOT ]; then
+    CSR_BT_ROOT=`csr_wifi_linux_paths_get_abs_path $CSR_BT_ROOT`
+else
+    echo Invalid CSR_BT_ROOT path: $CSR_BT_ROOT
+    CSR_BT_ROOT=
+fi
+# ---------------------------------------------------------

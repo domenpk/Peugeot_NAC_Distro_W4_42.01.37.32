@@ -1,0 +1,6 @@
+pkgconfig_fix.patch -p1
+0001-CSP_WZ-27468-curl-add-patch-header.patch -p1
+configure_ac.patch -p1
+0001-CSP_WZ-19619-libcurl-CVE-2016-0755-Fix-ConnectionExi.patch -p1
+0001-Return-SSL-error-details-7.39.0.patch -p1
+CVE-2016-5421.patch -p1

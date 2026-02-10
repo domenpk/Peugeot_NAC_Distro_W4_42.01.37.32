@@ -1,0 +1,157 @@
+From b17f301f4c9a9fafbf0ae887b494f7ea67562638 Mon Sep 17 00:00:00 2001
+From: sandeepg <sandeep_gupta2@mentor.com>
+Date: Thu, 23 Jun 2016 12:13:29 +0530
+Subject: [PATCH] CSP_WZ#23626: dbus-1.8.20: Create libdbus_gpl-1.so and link dnsmasq-dbus to it
+
+Source: Mentor Graphics, Inc
+MR: COM-3900
+Type: Integration
+Disposition: Local
+Description:
+
+Back porting following commit from old dbus version:
+------------------------------------------------------------------
+From b3d009d0028b01b3cef896417a7bf62a7d43b818 Mon Sep 17 00:00:00 2001
+From: John Mehaffey <mehaf@gedanken.com>
+Date: Fri, 17 Jan 2014 19:03:58 -0800
+Subject: [PATCH] Create libdbus_gpl-1.so and link dnsmasq-dbus to it
+
+Source: Mentor Graphics Corporation
+MR: COM-2528
+Type: Enhancement
+Disposition: Local
+Description:
+libdbus-1 is dual-licensed under the AFL and the GPL. A customer
+has concern that by using the same dbus-1 lib for both GPL programs
+such as dnsmasq-dbus and for proprietary licensed programs, that
+there may be GPL contamination.  Their suggestion is to create a
+second copy of the dbus-1 library, called dbus_gpl-1. That way,
+proprietary programs can use the dbus-1 library under the AFL
+license, and GPL programs can use the dbus_gpl-1 library, without
+potential contamination.
+
+This patch creates the dbus_gpl-1.so.3 library, and links
+dnsmasq-dbus to it.
+
+Signed-off-by: John Mehaffey <mehaf@gedanken.com>
+---------------------------------------------------------------
+
+Signed-off-by: Sandeep Gupta <sandeep_gupta2@mentor.com>
+---
+ configure        |    3 ++-
+ configure.ac     |    1 +
+ dbus/Makefile.am |   19 ++++++++++++++++++-
+ dbus_gpl-1.pc.in |   17 +++++++++++++++++
+ 4 files changed, 38 insertions(+), 2 deletions(-)
+ create mode 100644 dbus_gpl-1.pc.in
+
+diff --git a/configure b/configure
+index ecefca3..302de8d 100755
+--- a/configure
++++ b/configure
+@@ -22801,7 +22801,7 @@ $as_echo "#define DBUS_ENABLE_STATS 1" >>confdefs.h
+ 
+ fi
+ 
+-ac_config_files="$ac_config_files Doxyfile dbus/versioninfo.rc dbus/dbus-arch-deps.h bus/system.conf bus/session.conf bus/messagebus bus/messagebus-config bus/org.freedesktop.dbus-session.plist bus/rc.messagebus bus/dbus.service bus/dbus.socket Makefile dbus/Makefile bus/Makefile tools/Makefile test/Makefile test/name-test/Makefile doc/Makefile doc/dbus-cleanup-sockets.1.xml doc/dbus-daemon.1.xml doc/dbus-launch.1.xml doc/dbus-monitor.1.xml doc/dbus-run-session.1.xml doc/dbus-send.1.xml doc/dbus-uuidgen.1.xml dbus-1.pc dbus-1-uninstalled.pc test/data/valid-config-files/debug-allow-all.conf test/data/valid-config-files/debug-allow-all-sha1.conf test/data/valid-config-files/incoming-limit.conf test/data/valid-config-files-system/debug-allow-all-pass.conf test/data/valid-config-files-system/debug-allow-all-fail.conf test/data/valid-service-files/org.freedesktop.DBus.TestSuite.PrivServer.service test/data/valid-service-files/org.freedesktop.DBus.TestSuiteEchoService.service test/data/valid-service-files/org.freedesktop.DBus.TestSuiteForkingEchoService.service test/data/valid-service-files/org.freedesktop.DBus.TestSuiteSegfaultService.service test/data/valid-service-files/org.freedesktop.DBus.TestSuiteShellEchoServiceSuccess.service test/data/valid-service-files/org.freedesktop.DBus.TestSuiteShellEchoServiceFail.service test/data/valid-service-files-system/org.freedesktop.DBus.TestSuiteEchoService.service test/data/valid-service-files-system/org.freedesktop.DBus.TestSuiteSegfaultService.service test/data/valid-service-files-system/org.freedesktop.DBus.TestSuiteShellEchoServiceSuccess.service test/data/valid-service-files-system/org.freedesktop.DBus.TestSuiteShellEchoServiceFail.service test/data/invalid-service-files-system/org.freedesktop.DBus.TestSuiteNoExec.service test/data/invalid-service-files-system/org.freedesktop.DBus.TestSuiteNoUser.service test/data/invalid-service-files-system/org.freedesktop.DBus.TestSuiteNoService.service"
++ac_config_files="$ac_config_files Doxyfile dbus/versioninfo.rc dbus/dbus-arch-deps.h bus/system.conf bus/session.conf bus/messagebus bus/messagebus-config bus/org.freedesktop.dbus-session.plist bus/rc.messagebus bus/dbus.service bus/dbus.socket Makefile dbus/Makefile bus/Makefile tools/Makefile test/Makefile test/name-test/Makefile doc/Makefile doc/dbus-cleanup-sockets.1.xml doc/dbus-daemon.1.xml doc/dbus-launch.1.xml doc/dbus-monitor.1.xml doc/dbus-run-session.1.xml doc/dbus-send.1.xml doc/dbus-uuidgen.1.xml dbus-1.pc dbus_gpl-1.pc dbus-1-uninstalled.pc test/data/valid-config-files/debug-allow-all.conf test/data/valid-config-files/debug-allow-all-sha1.conf test/data/valid-config-files/incoming-limit.conf test/data/valid-config-files-system/debug-allow-all-pass.conf test/data/valid-config-files-system/debug-allow-all-fail.conf test/data/valid-service-files/org.freedesktop.DBus.TestSuite.PrivServer.service test/data/valid-service-files/org.freedesktop.DBus.TestSuiteEchoService.service test/data/valid-service-files/org.freedesktop.DBus.TestSuiteForkingEchoService.service test/data/valid-service-files/org.freedesktop.DBus.TestSuiteSegfaultService.service test/data/valid-service-files/org.freedesktop.DBus.TestSuiteShellEchoServiceSuccess.service test/data/valid-service-files/org.freedesktop.DBus.TestSuiteShellEchoServiceFail.service test/data/valid-service-files-system/org.freedesktop.DBus.TestSuiteEchoService.service test/data/valid-service-files-system/org.freedesktop.DBus.TestSuiteSegfaultService.service test/data/valid-service-files-system/org.freedesktop.DBus.TestSuiteShellEchoServiceSuccess.service test/data/valid-service-files-system/org.freedesktop.DBus.TestSuiteShellEchoServiceFail.service test/data/invalid-service-files-system/org.freedesktop.DBus.TestSuiteNoExec.service test/data/invalid-service-files-system/org.freedesktop.DBus.TestSuiteNoUser.service test/data/invalid-service-files-system/org.freedesktop.DBus.TestSuiteNoService.service"
+ 
+ cat >confcache <<\_ACEOF
+ # This file is a shell script that caches the results of configure
+@@ -24123,6 +24123,7 @@ do
+     "doc/dbus-send.1.xml") CONFIG_FILES="$CONFIG_FILES doc/dbus-send.1.xml" ;;
+     "doc/dbus-uuidgen.1.xml") CONFIG_FILES="$CONFIG_FILES doc/dbus-uuidgen.1.xml" ;;
+     "dbus-1.pc") CONFIG_FILES="$CONFIG_FILES dbus-1.pc" ;;
++    "dbus_gpl-1.pc") CONFIG_FILES="$CONFIG_FILES dbus_gpl-1.pc" ;;
+     "dbus-1-uninstalled.pc") CONFIG_FILES="$CONFIG_FILES dbus-1-uninstalled.pc" ;;
+     "test/data/valid-config-files/debug-allow-all.conf") CONFIG_FILES="$CONFIG_FILES test/data/valid-config-files/debug-allow-all.conf" ;;
+     "test/data/valid-config-files/debug-allow-all-sha1.conf") CONFIG_FILES="$CONFIG_FILES test/data/valid-config-files/debug-allow-all-sha1.conf" ;;
+diff --git a/configure.ac b/configure.ac
+index 401f3fa..287f0c2 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -1755,6 +1755,7 @@ doc/dbus-run-session.1.xml
+ doc/dbus-send.1.xml
+ doc/dbus-uuidgen.1.xml
+ dbus-1.pc
++dbus_gpl-1.pc
+ dbus-1-uninstalled.pc
+ test/data/valid-config-files/debug-allow-all.conf
+ test/data/valid-config-files/debug-allow-all-sha1.conf
+diff --git a/dbus/Makefile.am b/dbus/Makefile.am
+index b248107..565558e 100644
+--- a/dbus/Makefile.am
++++ b/dbus/Makefile.am
+@@ -22,7 +22,7 @@ AM_LDFLAGS = @R_DYNAMIC_LDFLAG@
+ dbusincludedir=$(includedir)/dbus-1.0/dbus
+ dbusarchincludedir=$(libdir)/dbus-1.0/include/dbus
+ 
+-lib_LTLIBRARIES=libdbus-1.la
++lib_LTLIBRARIES=libdbus-1.la libdbus_gpl-1.la
+ 
+ #
+ # Deal with W32 .def and version-info.rc stuff
+@@ -40,6 +40,7 @@ no_undefined = -no-undefined
+ export_symbols =
+ 
+ EXTRA_libdbus_1_la_DEPENDENCIES = $(dbus_res)
++libdbus_gpl_1_la_DEPENDENCIES = $(dbus_res)
+ intllibs =
+ 
+ else
+@@ -267,6 +268,10 @@ libdbus_1_la_SOURCES=				\
+ 	$(DBUS_LIB_SOURCES)			\
+ 	$(DBUS_SHARED_SOURCES)
+ 
++libdbus_gpl_1_la_SOURCES=			\
++	$(DBUS_LIB_SOURCES)			\
++	$(DBUS_SHARED_SOURCES)
++
+ libdbus_internal_la_SOURCES=			\
+ 	$(DBUS_LIB_SOURCES)			\
+ 	$(DBUS_SHARED_SOURCES)			\
+@@ -291,6 +296,18 @@ libdbus_1_la_LDFLAGS = \
+ 	-no-undefined \
+ 	$(NULL)
+ 
++libdbus_gpl_1_la_CPPFLAGS = \
++	$(AM_CPPFLAGS) \
++	-Ddbus_1_EXPORTS \
++	$(NULL)
++libdbus_gpl_1_la_LIBADD= $(LIBDBUS_LIBS)
++libdbus_gpl_1_la_LDFLAGS = \
++	$(AM_LDFLAGS) \
++	$(export_symbols) \
++	-version-info $(LT_CURRENT):$(LT_REVISION):$(LT_AGE) \
++	-no-undefined \
++	$(NULL)
++
+ libdbus_internal_la_CPPFLAGS = \
+ 	$(AM_CPPFLAGS) \
+ 	-DDBUS_STATIC_BUILD \
+diff --git a/dbus_gpl-1.pc.in b/dbus_gpl-1.pc.in
+new file mode 100644
+index 0000000..27c453d
+--- /dev/null
++++ b/dbus_gpl-1.pc.in
+@@ -0,0 +1,17 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++system_bus_default_address=@DBUS_SYSTEM_BUS_DEFAULT_ADDRESS@
++sysconfdir=@EXPANDED_SYSCONFDIR@
++session_bus_services_dir=@EXPANDED_DATADIR@/dbus-1/services
++system_bus_services_dir=@EXPANDED_DATADIR@/dbus-1/system-services
++interfaces_dir=@EXPANDED_DATADIR@/dbus-1/interfaces
++daemondir=@DBUS_DAEMONDIR@
++
++Name: dbus
++Description: Free desktop message bus
++Version: @VERSION@
++Libs: -L${libdir} -ldbus_gpl-1
++Libs.private: @LIBDBUS_LIBS@
++Cflags: -I${includedir}/dbus-1.0 -I${libdir}/dbus-1.0/include @DBUS_STATIC_BUILD_CPPFLAGS@
+-- 
+1.7.0.1
+

@@ -1,0 +1,46 @@
+From 41077c76dafe06e5682a819be8e36c2ac68ac120 Mon Sep 17 00:00:00 2001
+From: Brian Pomerantz <brian_pomerantz@mentor.com>
+Date: Thu, 17 Oct 2013 12:00:21 +0100
+Subject: [PATCH 9/9] bootchart config update
+
+Source: Mentor Graphics, Inc
+MR: 54873
+Type: Integration
+Disposition: Local
+Description:
+
+This patch updates the default configuration for systemd's bootchart,
+setting:
+
+    Samples=1500
+    ScaleX=50
+
+Signed-off-by: Brian Pomerantz <brian_pomerantz@mentor.com>
+Signed-off-by: Dean Jenkins <djenkins@mentor.com>
+---
+ src/bootchart/bootchart.conf |    4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/bootchart/bootchart.conf b/src/bootchart/bootchart.conf
+index 48fad02..d76d5ab 100644
+--- a/src/bootchart/bootchart.conf
++++ b/src/bootchart/bootchart.conf
+@@ -8,7 +8,7 @@
+ # See bootchart.conf(5) for details
+ 
+ [Bootchart]
+-#Samples=500
++Samples=1500
+ #Frequency=25
+ #Relative=no
+ #Filter=yes
+@@ -16,5 +16,5 @@
+ #Init=/path/to/init-binary
+ #PlotMemoryUsage=no
+ #PlotEntropyGraph=no
+-#ScaleX=100
++ScaleX=50
+ #ScaleY=20
+-- 
+1.7.9.5
+

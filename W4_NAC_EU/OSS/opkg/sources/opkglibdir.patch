@@ -1,0 +1,206 @@
+Copyright (c) 2017 Continental AG and subsidiaries
+
+Add handling to choose opkg database by cmdline parameter
+
+diff -git opkg_ori/libopkg/opkg_conf.c opkg_patched/libopkg/opkg_conf.c
+--- opkg_ori/libopkg/opkg_conf.c	2015-09-29 09:02:21.753928914 +0200
++++ opkg_patched/libopkg/opkg_conf.c	2015-09-29 15:56:37.583807454 +0200
+@@ -65,6 +65,7 @@ opkg_option_t options[] = {
+ 	  { "nodeps", OPKG_OPT_TYPE_BOOL, &_conf.nodeps },
+ 	  { "offline_root", OPKG_OPT_TYPE_STRING, &_conf.offline_root },
+ 	  { "overlay_root", OPKG_OPT_TYPE_STRING, &_conf.overlay_root },
++	  { "opkglibdir", OPKG_OPT_TYPE_STRING, &_conf.opkglibdir },
+ 	  { "proxy_passwd", OPKG_OPT_TYPE_STRING, &_conf.proxy_passwd },
+ 	  { "proxy_user", OPKG_OPT_TYPE_STRING, &_conf.proxy_user },
+ 	  { "query-all", OPKG_OPT_TYPE_BOOL, &_conf.query_all },
+@@ -110,7 +111,7 @@ resolve_pkg_dest_list(void)
+ 	       root_dir = xstrdup(nv_pair->value);
+ 	  }
+ 
+-	  dest = pkg_dest_list_append(&conf->pkg_dest_list, nv_pair->name, root_dir, conf->lists_dir);
++	  dest = pkg_dest_list_append(&conf->pkg_dest_list, nv_pair->name, root_dir, conf->lists_dir, conf->opkglibdir);
+ 	  free(root_dir);
+ 
+ 	  if (conf->default_dest == NULL)
+@@ -459,6 +460,7 @@ opkg_conf_load(void)
+ 	char *tmp, *tmp_dir_base, **tmp_val;
+ 	glob_t globbuf;
+ 	char *etc_opkg_conf_pattern;
++	char *opkglibdir = NULL;
+ 
+ 	conf->restrict_to_default_dest = 0;
+ 	conf->default_dest = NULL;
+@@ -514,6 +516,27 @@ opkg_conf_load(void)
+ 		globfree(&globbuf);
+ 	}
+ 
++
++	/* Support for opkglibdir cmdline arg */
++	if(conf->opkglibdir)
++	{
++		opkglibdir = xstrdup(conf->opkglibdir);
++		free(conf->opkglibdir);
++	}
++	else
++	{
++		opkglibdir = xstrdup(getenv("OPKGLIBDIR"));
++		if(opkglibdir == NULL)
++		{
++			opkglibdir = xstrdup(OPKGLIBDIR);
++		}
++	}
++	sprintf_alloc(&conf->opkglibdir, "%s/opkg", opkglibdir);
++	opkg_msg(DEBUG, "conf->opkglibdir: %s\n", conf->opkglibdir);
++	free(opkglibdir);
++
++
++
+ 	if (conf->offline_root)
+ 		sprintf_alloc (&lock_file, "%s/%s", conf->offline_root, OPKGLOCKFILE);
+ 	else
+@@ -555,7 +578,7 @@ opkg_conf_load(void)
+ 	hash_table_init("obs-file-hash", &conf->obs_file_hash, OPKG_CONF_DEFAULT_HASH_LEN/16);
+ 
+ 	if (conf->lists_dir == NULL)
+-		conf->lists_dir = xstrdup(OPKG_CONF_LISTS_DIR);
++		sprintf_alloc(&conf->lists_dir, "%s%s", conf->opkglibdir, OPKG_CONF_LISTS_DIR_SUFFIX);
+ 
+ 	if (conf->offline_root) {
+ 		sprintf_alloc(&tmp, "%s/%s", conf->offline_root, conf->lists_dir);
+diff -git opkg_ori/libopkg/opkg_conf.h opkg_patched/libopkg/opkg_conf.h
+--- opkg_ori/libopkg/opkg_conf.h	2015-09-29 09:02:21.757928907 +0200
++++ opkg_patched/libopkg/opkg_conf.h	2015-09-29 11:09:26.868226592 +0200
+@@ -34,7 +34,7 @@ extern "C" {
+ 
+ #define OPKG_CONF_DEFAULT_TMP_DIR_BASE "/tmp"
+ #define OPKG_CONF_TMP_DIR_SUFFIX "opkg-XXXXXX"
+-#define OPKG_CONF_LISTS_DIR  OPKG_STATE_DIR_PREFIX "/lists"
++#define OPKG_CONF_LISTS_DIR_SUFFIX  "/lists"
+ 
+ #define OPKG_CONF_DEFAULT_CONF_FILE_DIR OPKGETCDIR"/opkg"
+ 
+@@ -87,6 +87,7 @@ struct opkg_conf
+      int noinstall_recommends;
+      char *offline_root;
+      char *overlay_root;
++     char *opkglibdir;
+      int query_all;
+      int verbosity;
+      int noaction;
+diff -git opkg_ori/libopkg/opkg_defines.h opkg_patched/libopkg/opkg_defines.h
+--- opkg_ori/libopkg/opkg_defines.h	2014-11-14 15:47:32.000000000 +0100
++++ opkg_patched/libopkg/opkg_defines.h	2015-09-29 11:10:03.985029909 +0200
+@@ -23,7 +23,6 @@
+ #define OPKG_LEGAL_PKG_NAME_CHARS "abcdefghijklmnopqrstuvwxyz0123456789.+-"
+ #define OPKG_PKG_VERSION_SEP_CHAR '_'
+ 
+-#define OPKG_STATE_DIR_PREFIX OPKGLIBDIR"/opkg"
+ #define OPKG_LISTS_DIR_SUFFIX "lists"
+ #define OPKG_INFO_DIR_SUFFIX "info"
+ #define OPKG_STATUS_FILE_SUFFIX "status"
+diff -git opkg_ori/libopkg/pkg_dest.c opkg_patched/libopkg/pkg_dest.c
+--- opkg_ori/libopkg/pkg_dest.c	2014-11-14 15:47:32.000000000 +0100
++++ opkg_patched/libopkg/pkg_dest.c	2015-09-29 11:28:07.468697516 +0200
+@@ -27,7 +27,7 @@
+ #include "opkg_defines.h"
+ #include "libbb/libbb.h"
+ 
+-int pkg_dest_init(pkg_dest_t *dest, const char *name, const char *root_dir,const char * lists_dir)
++int pkg_dest_init(pkg_dest_t *dest, const char *name, const char *root_dir,const char * lists_dir, const char *lib_dir)
+ {
+     dest->name = xstrdup(name);
+ 
+@@ -40,7 +40,7 @@ int pkg_dest_init(pkg_dest_t *dest, cons
+     file_mkdir_hier(dest->root_dir, 0755);
+ 
+     sprintf_alloc(&dest->opkg_dir, "%s%s",
+-		  dest->root_dir, OPKG_STATE_DIR_PREFIX);
++		  dest->root_dir, lib_dir);
+     file_mkdir_hier(dest->opkg_dir, 0755);
+ 
+     if (lists_dir[0] == '/')
+diff -git opkg_ori/libopkg/pkg_dest.h opkg_patched/libopkg/pkg_dest.h
+--- opkg_ori/libopkg/pkg_dest.h	2014-11-14 15:47:32.000000000 +0100
++++ opkg_patched/libopkg/pkg_dest.h	2015-09-29 11:27:45.976451343 +0200
+@@ -36,7 +36,7 @@ struct pkg_dest
+     FILE *status_fp;
+ };
+ 
+-int pkg_dest_init(pkg_dest_t *dest, const char *name, const char *root_dir,const char *lists_dir);
++int pkg_dest_init(pkg_dest_t *dest, const char *name, const char *root_dir,const char *lists_dir, const char *lib_dir);
+ void pkg_dest_deinit(pkg_dest_t *dest);
+ 
+ #ifdef __cplusplus
+diff -git opkg_ori/libopkg/pkg_dest_list.c opkg_patched/libopkg/pkg_dest_list.c
+--- opkg_ori/libopkg/pkg_dest_list.c	2014-11-14 15:47:32.000000000 +0100
++++ opkg_patched/libopkg/pkg_dest_list.c	2015-09-29 11:29:14.117465509 +0200
+@@ -56,13 +56,13 @@ void pkg_dest_list_deinit(pkg_dest_list_
+ }
+ 
+ pkg_dest_t *pkg_dest_list_append(pkg_dest_list_t *list, const char *name,
+-				 const char *root_dir,const char *lists_dir)
++				 const char *root_dir,const char *lists_dir, const char *lib_dir)
+ {
+     pkg_dest_t *pkg_dest;
+ 
+     /* freed in pkg_dest_list_deinit */
+     pkg_dest = xcalloc(1, sizeof(pkg_dest_t));
+-    pkg_dest_init(pkg_dest, name, root_dir,lists_dir);
++    pkg_dest_init(pkg_dest, name, root_dir,lists_dir, lib_dir);
+     void_list_append((void_list_t *) list, pkg_dest);
+ 
+     return pkg_dest;
+diff -git opkg_ori/libopkg/pkg_dest_list.h opkg_patched/libopkg/pkg_dest_list.h
+--- opkg_ori/libopkg/pkg_dest_list.h	2014-11-14 15:47:32.000000000 +0100
++++ opkg_patched/libopkg/pkg_dest_list.h	2015-09-29 11:29:00.909312766 +0200
+@@ -35,7 +35,7 @@ void pkg_dest_list_init(pkg_dest_list_t
+ void pkg_dest_list_deinit(pkg_dest_list_t *list);
+ 
+ pkg_dest_t *pkg_dest_list_append(pkg_dest_list_t *list, const char *name,
+-				 const char *root_dir,const char* lists_dir);
++				 const char *root_dir,const char* lists_dir, const char *lib_dir);
+ void pkg_dest_list_push(pkg_dest_list_t *list, pkg_dest_t *data);
+ pkg_dest_list_elt_t *pkg_dest_list_pop(pkg_dest_list_t *list);
+ 
+diff -git opkg_ori/src/opkg-cl.c opkg_patched/src/opkg-cl.c
+--- opkg_ori/src/opkg-cl.c	2015-09-29 09:02:21.757928907 +0200
++++ opkg_patched/src/opkg-cl.c	2015-09-29 15:23:30.808392444 +0200
+@@ -96,6 +96,7 @@ static struct option long_options[] = {
+ 	{"no-install-recommends", 0, 0, ARGS_OPT_NOINSTALL_RECOMMENDS},
+ 	{"offline", 1, 0, 'o'},
+ 	{"offline-root", 1, 0, 'o'},
++	{"opkglibdir", 1, 0, 's'},
+ 	{"add-arch", 1, 0, ARGS_OPT_ADD_ARCH},
+ 	{"add-dest", 1, 0, ARGS_OPT_ADD_DEST},
+ 	{"add-exclude", 1, 0, ARGS_OPT_ADD_EXCLUDE},
+@@ -116,7 +117,7 @@ args_parse(int argc, char *argv[])
+ 	char *tuple, *targ;
+ 
+ 	while (1) {
+-		c = getopt_long_only(argc, argv, "Ad:f:no:p:t:vV::",
++		c = getopt_long_only(argc, argv, "Ad:f:no:p:s:t:vV::",
+ 				long_options, &option_index);
+ 		if (c == -1)
+ 			break;
+@@ -134,6 +135,9 @@ args_parse(int argc, char *argv[])
+ 		case 'o':
+ 			conf->offline_root = xstrdup(optarg);
+ 			break;
++        case 's':
++        	conf->opkglibdir = xstrdup(optarg);
++			break;
+ 		case 't':
+ 			conf->tmp_dir = xstrdup(optarg);
+ 			break;
+@@ -305,8 +309,9 @@ usage()
+ 	printf("\t--prefer-arch-to-version        Use the architecture priority package rather\n");
+ 	printf("\t                                than the higher version one if more\n");
+ 	printf("\t                                than one candidate is found.\n");
+-        printf("\t--combine                       Combine upgrade and install operations, this\n");
+-        printf("\t                                may be needed to resolve dependency issues.\n");
++    printf("\t--combine                       Combine upgrade and install operations, this\n");
++    printf("\t                                may be needed to resolve dependency issues.\n");
++    printf("\t--opkglibdir <path>             Use <path> as directory to the database (/opkg is added automatically)\n");
+ 
+ 	printf("\nForce Options:\n");
+ 	printf("\t--force-depends                 Install/remove despite failed dependencies\n");

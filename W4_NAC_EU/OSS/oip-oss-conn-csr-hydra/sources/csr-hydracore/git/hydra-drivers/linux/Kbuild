@@ -1,0 +1,220 @@
+#############################################################################
+#
+# Copyright (c) 2010-2015 The Linux Foundation. All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted (subject to the limitations in the disclaimer
+# below) provided that the following conditions are met:
+#    * Redistributions of source code must retain the above copyright notice,
+#      this list of conditions and the following disclaimer.
+#    * Redistributions in binary form must reproduce the above copyright
+#      notice, this list of conditions and the following disclaimer in the
+#      documentation and/or other materials provided with the distribution.
+
+# NO EXPRESS OR IMPLIED LICENSES TO ANY PARTYS PATENT RIGHTS ARE GRANTED BY
+# THIS LICENSE. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+# CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING,
+# BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+# FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+# HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+# SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+# PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+# OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+# WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+# OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+# ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#############################################################################
+obj-m := \
+	hydra_core.o \
+	hydra_sdio.o \
+	hydra_proxy.o
+
+ifeq ($(DRV_BCSP_EXTERNAL),1)
+obj-m += hydra_bcsp.o \
+	 hydra_hci.o
+else
+    ifeq ($(DRV_BCSP_SPLIT),1)
+        obj-m += uart.o
+    else ifneq ($(DRV_BCSP_NONE),1)
+        obj-m += uart_hif.o
+    endif
+endif
+
+hydra_core-y := \
+	../chip/chip_driver.o \
+	../chip/complete.o \
+	../chip/hif.o \
+	../chip/chip.o \
+	../chip/queue.o \
+	../chip/queue_pair.o \
+	../chip/service.o \
+	../chip/service_manager.o \
+	../chip/service_record.o \
+	../chip/isp.o \
+	../chip/ccp.o \
+	../chip/hostmsg.o \
+	../chip/vmlookup.o \
+	../chip/submsg.o \
+	../chip/ptap.o \
+	../chip/ptap_rx.o \
+	../chip/ptap_tx.o \
+	../chip/ptap_data_ops.o \
+	../chip/ptap_isp_client_ops.o \
+	../chip/ptap_service_driver_api_ops.o \
+	../chip/ptap_q_pair_ops.o \
+	../chip/ptap_query_ops.o \
+	../chip/ptap_service_ops.o \
+	../chip/file_server.o \
+	../chip/eeprom_cache.o\
+	../chip/secondary_hif.o \
+	../chip/debugif.o \
+	../lib/mbuf.o \
+	core_driver.o \
+	core_module.o \
+	hif_bus.o \
+	ptap_device.o \
+	file/file.o \
+	wakelock.o
+
+# Enable automatic coredump collection
+hydra_core-y += coredump.o
+ccflags-y += -DHYDRA_AUTOMATIC_COREDUMP
+
+hydra_sdio-y := \
+	../hif/sdio/bta.o \
+	../hif/sdio/card.o \
+	../hif/sdio/card_io.o \
+	../hif/sdio/func.o \
+	../hif/sdio/hsp.o \
+	../hif/sdio/hsp_io.o \
+	../hif/sdio/request.o \
+	../hif/sdio/card_event_log.o \
+	card_event_log.o \
+	sdio_module.o
+
+hif_loopback-y := \
+	hif/loopback/loopback.o \
+	../hif/loopback/loopback_hif.o
+
+hydra_skeleton-y := \
+	skeleton.o
+
+hydra_proxy-y := \
+	service/proxy.o
+
+
+trb_mux-y := \
+	trb/mux/trb_mux_module.o \
+	../trb/mux/muxscheduler.o \
+	../trb/mux/trbapi.o \
+	../trb/mux/muxqueue.o \
+	../trb/mux/muxdebug.o \
+	../trb/mux/muxschedpolicy.o
+
+uart-y := \
+    hif/uart/uart_hif.o \
+    ../hif/uart/driver/uart_hif_hydra_iface_gen.o
+
+bcsp-y := \
+        ../hif/uart/bcsp/uart_hif_bcsp_glue.o \
+        hif/uart/bcsp_iface.o \
+	../hif/uart/bcsp/csr_abcsp_crc.o \
+	../hif/uart/bcsp/csr_abcsp_config_panic.o \
+	../hif/uart/bcsp/csr_abcsp_events.o \
+	../hif/uart/bcsp/csr_abcsp_init_c.o \
+	../hif/uart/bcsp/csr_abcsp_le.o \
+	../hif/uart/bcsp/csr_abcsp_rd_hl.o \
+	../hif/uart/bcsp/csr_abcsp_rx.o \
+	../hif/uart/bcsp/csr_abcsp_tx_handle.o \
+	../hif/uart/bcsp/csr_abcsp_txmsg.o \
+	../hif/uart/bcsp/csr_abcsp_tx_rx_msg_intf.o \
+	../hif/uart/bcsp/csr_abcsp_txslip.o \
+	../hif/uart/bcsp/csr_abcsp_timers.o \
+	../hif/uart/bcsp/csr_pmem.o \
+	../hif/uart/bcsp/csr_util.o \
+	../hif/uart/bcsp/csr_queue_lib.o \
+	../hif/uart/bcsp/csr_time.o \
+	../hif/uart/bcsp/csr_random.o \
+	../hif/uart/bcsp/bcsp_drv.o
+
+uart_hif-y := \
+    hif/uart/uart_hif.o \
+    ../hif/uart/driver/uart_hif_hydra_iface.o \
+	../hif/uart/bcsp/csr_abcsp_crc.o \
+	../hif/uart/bcsp/csr_abcsp_config_panic.o \
+	../hif/uart/bcsp/csr_abcsp_events.o \
+	../hif/uart/bcsp/csr_abcsp_init_c.o \
+	../hif/uart/bcsp/csr_abcsp_le.o \
+	../hif/uart/bcsp/csr_abcsp_rd_hl.o \
+	../hif/uart/bcsp/csr_abcsp_rx.o \
+	../hif/uart/bcsp/csr_abcsp_tx_handle.o \
+	../hif/uart/bcsp/csr_abcsp_txmsg.o \
+	../hif/uart/bcsp/csr_abcsp_tx_rx_msg_intf.o \
+	../hif/uart/bcsp/csr_abcsp_txslip.o \
+	../hif/uart/bcsp/csr_abcsp_timers.o \
+	../hif/uart/bcsp/csr_pmem.o \
+	../hif/uart/bcsp/csr_util.o \
+	../hif/uart/bcsp/csr_queue_lib.o \
+	../hif/uart/bcsp/csr_time.o \
+	../hif/uart/bcsp/csr_random.o \
+	../hif/uart/bcsp/bcsp_drv.o
+
+pcie_trb-y := \
+	trb/quicksilver/pcie_trb.o \
+	trb/quicksilver/pcie_trb_fops.o \
+	trb/userif/trb_userspaceif.o
+
+btsd-y := \
+	btsd/btsd.o
+
+skeleton_hif-y := \
+	hif/skeleton/skeleton_hif.o
+
+hydra_skelhif-y := \
+	skelhif.o
+
+hydra_bcsp-y := \
+	bluetooth/bcsp/hci_ldisc.o \
+	bluetooth/bcsp/hci_bcsp.o
+
+hydra_hci-y := \
+	bluetooth/hci/af_bluetooth.o \
+	bluetooth/hci/hci_core.o \
+	bluetooth/hci/hci_sock.o
+
+hydra_sd-y := \
+	test/framework/sd_linux.o \
+	../tests/framework/sd.o
+
+NOSTDINC_FLAGS = -isystem $(KDIR)/include
+NOSTDINC_FLAGS += -isystem $(KDIR)/include/uapi
+NOSTDINC_FLAGS += -isystem $(KDIR)/arch/$(ARCH)/include
+NOSTDINC_FLAGS += -isystem $(KDIR)/arch/$(ARCH)/include/uapi
+NOSTDINC_FLAGS += -isystem $(KDIR)/arch/$(ARCH)/include/generated
+
+HYDRA_WARNS : \
+	$(NOSTDINC_FLAGS) \
+	-Werror \
+	-Wall -Wextra \
+	-Wno-system-headers -Wno-unused-function -Wno-unused-variable -Wno-unused-label \
+	-Wno-missing-field-initializers
+
+ccflags-y += -I$(src)/../include -I$(oskadir)/include -I$(sdioembdir)/include \
+	-I$(src)/../../../../../common/interface/gen/host/ \
+	-I$(src)/../../../../../common/interface/drivers/trb/linux/ \
+	-I$(src)/../include/trb/linux/ \
+	-I$(src)/trb/userif/ \
+	-I$(src)/../hif/uart/driver \
+	-I$(src)/../hif/uart/bcsp \
+	-I$(src)/bluetooth/include \
+	-I$(trbmuxdir) \
+	$(HYDRA_WARNS) \
+	$(CONFIG_DRV_CFLAGS)
+
+ifeq ($(DRV_BCSP_EXTERNAL),1)
+ccflags-y += -DCONFIG_BT_HCIUART_BCSP
+endif
+
+ifeq ($(HYDRA_ANDROID_BUILD),1)
+ccflags-y += -DANDROID_BUILD
+endif

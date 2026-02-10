@@ -1,0 +1,18 @@
+#########################################################
+#
+# Copyright (c) 2013 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+diff -rupN dbus-1.6.4/tools/Makefile.am dbus-1.6.4modif/tools/Makefile.am
+--- dbus-1.6.4/tools/Makefile.am	2012-06-25 16:22:55.000000000 +0200
++++ dbus-1.6.4modif/tools/Makefile.am	2013-12-11 12:15:16.591279502 +0100
+@@ -5,7 +5,7 @@ AM_CPPFLAGS = \
+ 	$(DBUS_STATIC_BUILD_CPPFLAGS) \
+ 	$(DBUS_X_CFLAGS) \
+ 	-DDBUS_COMPILATION \
+-	-DDBUS_MACHINE_UUID_FILE=\""$(localstatedir)/lib/dbus/machine-id"\" \
++	-DDBUS_MACHINE_UUID_FILE=\""$(sysconfdir)/machine-id"\" \
+ 	$(NULL)
+ 
+ # if assertions are enabled, improve backtraces

@@ -1,0 +1,414 @@
+#########################################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# Description:  Avert wifi STA reconnect till stack is ready
+#########################################################################
+diff --git a/csr/synergy/wifi/platforms/pclin/driver/sme_wext.c b/csr/synergy/wifi/platforms/pclin/driver/sme_wext.c
+index 6748f65..d14e76f 100644
+--- a/csr/synergy/wifi/platforms/pclin/driver/sme_wext.c
++++ b/csr/synergy/wifi/platforms/pclin/driver/sme_wext.c
+@@ -44,10 +44,19 @@
+     } while (0)
+
+ /* Workaround for the wpa_supplicant hanging issue - disabled on Android */
+-#ifndef ANDROID_BUILD
++#ifdef ANDROID_BUILD
+ #define CSR_WIFI_WEXT_HANG_WORKAROUND
+ #endif
+
++#ifdef CSR_WIFI_WEXT_HANG_WORKAROUND
++# define UF_RTNL_LOCK()    rtnl_lock()
++# define UF_RTNL_UNLOCK()  rtnl_unlock()
++#else
++# define UF_RTNL_LOCK()
++# define UF_RTNL_UNLOCK()
++#endif
++
++
+ #define CSR_WIFI_WEXT_HT_CAP_CHANNEL_WIDTH   0x04
+ #define CSR_WIFI_WEXT_HT_CAP_SHORT_GI        0x60
+
+@@ -299,7 +308,10 @@ static int iwprivsdefs(struct net_device *dev, struct iw_request_info *info,
+     (void) CsrWifiMibEncodeBool(&mibData, CSR_WIFI_SME_PSID_POWER_RX_DTIMS, TRUE, 0);
+
+     data = mibData.data; /* need to free this later */
++    UF_RTNL_UNLOCK();
+     r = sme_mgt_mib_set(priv, interfacePriv->InterfaceTag, &mibData);
++    UF_RTNL_LOCK();
++
+     CsrPmemFree(data);
+     if (r)
+     {
+@@ -340,7 +352,9 @@ static int iwprivs80211ps(struct net_device *dev, struct iw_request_info *info,
+
+     data = mibData.data; /* need to free this later */
+
++    UF_RTNL_UNLOCK();
+     r = sme_mgt_mib_set(priv, interfacePriv->InterfaceTag, &mibData);
++    UF_RTNL_LOCK();
+
+     CsrPmemFree(data);
+     if (r)
+@@ -364,8 +378,9 @@ static int iwprivg80211ps(struct net_device *dev, struct iw_request_info *info,
+
+     CsrWifiMibEncodeGet(&mibData, CSR_WIFI_SME_PSID_POWER_SAVE_LEVEL, 0);
+     data = mibData.data; /* allocated by CsrWifiMibEncodeGet, and we need to free this later */
+-
++    UF_RTNL_UNLOCK();
+     r = sme_mgt_mib_get(priv, interfacePriv->InterfaceTag, &mibData);
++    UF_RTNL_LOCK();
+
+     CsrPmemFree(data);
+     if (r)
+@@ -861,7 +876,9 @@ static int iwprivsapconfig(struct net_device *dev, struct iw_request_info *info,
+         CsrWifiMibEncodeGet(&mibData, CSR_WIFI_SME_PSID_BASIC_CAPABILITIES, 0);
+         data = mibData.data; /* allocated by CsrWifiMibEncodeGet, and we need to free this later */
+
++        UF_RTNL_UNLOCK();
+         r = sme_mgt_mib_get(priv, interfacePriv->InterfaceTag, &mibData);
++        UF_RTNL_LOCK();
+
+         CsrPmemFree(data);
+         if (r)
+@@ -999,9 +1016,9 @@ static int iwprivsstackstop(struct net_device *dev, struct iw_request_info *info
+         case CSR_WIFI_ROUTER_CTRL_MODE_STA:
+         case CSR_WIFI_ROUTER_CTRL_MODE_P2PCLI:
+         case CSR_WIFI_ROUTER_CTRL_MODE_IBSS:
+-
++            UF_RTNL_UNLOCK();
+             r = sme_mgt_disconnect(priv, interfacePriv->InterfaceTag);
+-
++            UF_RTNL_LOCK();
+             break;
+         case CSR_WIFI_ROUTER_CTRL_MODE_AP:
+         case CSR_WIFI_ROUTER_CTRL_MODE_P2PGO:
+@@ -1122,8 +1139,9 @@ static int iwprivswpikey(struct net_device *dev, struct iw_request_info *info,
+                           key.address.a[0], key.address.a[5], key.keyLength, key.key[0],
+                           key.key[15]));
+
+-
++    UF_RTNL_UNLOCK();
+     r = sme_mgt_key(priv, interfacePriv->InterfaceTag, &key, CSR_WIFI_SME_LIST_ACTION_ADD);
++    UF_RTNL_LOCK();
+
+     if (r)
+     {
+@@ -1188,8 +1206,9 @@ static int unifi_siwfreq(struct net_device *dev, struct iw_request_info *info,
+
+     data = mibData.data; /* need to free this later */
+
+-
++    UF_RTNL_UNLOCK();
+     r = sme_mgt_mib_set(priv, interfacePriv->InterfaceTag, &mibData);
++    UF_RTNL_LOCK();
+
+     CsrPmemFree(data);
+     if (r)
+@@ -1236,8 +1255,9 @@ static int unifi_giwfreq(struct net_device *dev, struct iw_request_info *info,
+     data = mibData.data; /* allocated by CsrWifiMibEncodeGet, and we need to free this later */
+
+
+-
++    UF_RTNL_UNLOCK();
+     err = sme_mgt_mib_get(priv, interfacePriv->InterfaceTag, &mibData);
++    UF_RTNL_LOCK();
+
+     CsrPmemFree(data);
+     if (!err)
+@@ -1530,7 +1550,9 @@ static int unifi_siwap(struct net_device *dev, struct iw_request_info *info,
+     {
+         priv->ignore_bssid_join = FALSE;
+
++        UF_RTNL_UNLOCK();
+         err = sme_mgt_disconnect(priv, interfacePriv->InterfaceTag);
++        UF_RTNL_LOCK();
+
+         if (err)
+         {
+@@ -1560,9 +1582,9 @@ static int unifi_siwap(struct net_device *dev, struct iw_request_info *info,
+                               priv->connection_config.bssid.a[3],
+                               priv->connection_config.bssid.a[4],
+                               priv->connection_config.bssid.a[5]));
+-
++        UF_RTNL_UNLOCK();
+         err = sme_mgt_connect(priv, interfacePriv->InterfaceTag);
+-
++        UF_RTNL_LOCK();
+         if (err)
+         {
+             CSR_LOG_TEXT_CRITICAL((CSR_WIFI_HIP_LOG_ID,
+@@ -1604,13 +1626,17 @@ static int unifi_giwap(struct net_device *dev, struct iw_request_info *info,
+                                interfacePriv->interfaceMode));
+         return -EPERM;
+     }
++    if (!netif_device_present(dev))
++        return -ENODEV;
++    if (!netif_running(dev))
++        return -EBUSY;
+
+     CsrWifiMibEncodeGet(&mibData, CSR_WIFI_SME_PSID_CURRENT_BSSID, 0);
+     data = mibData.data; /* allocated by CsrWifiMibEncodeGet, and we need to free this later */
+
+-
++    UF_RTNL_UNLOCK();
+     r = sme_mgt_mib_get(priv, interfacePriv->InterfaceTag, &mibData);
+-
++    UF_RTNL_LOCK();
+
+     CsrPmemFree(data);
+
+@@ -1742,8 +1768,9 @@ static int unifi_siwscan(struct net_device *dev, struct iw_request_info *info,
+                               , priv ? priv->instance : 0));
+         scan_ssid.length = 0;
+     }
+-
++    UF_RTNL_UNLOCK();
+     r = sme_mgt_scan_full(priv, &scan_ssid, chans_good, channel_list);
++    UF_RTNL_LOCK();
+
+     if (r)
+     {
+@@ -2098,8 +2125,9 @@ static int unifi_giwscan(struct net_device *dev, struct iw_request_info *info,
+                           "unifi%d: unifi_giwscan: buffer (%d bytes) \n",
+                           priv ? priv->instance : 0,
+                           dwrq->length));
+-
++    UF_RTNL_UNLOCK();
+     r = sme_mgt_scan_results_get_async(priv, info, extra, dwrq->length, FALSE);
++    UF_RTNL_LOCK();
+
+     if (r < 0)
+     {
+@@ -2203,8 +2231,9 @@ static int unifi_siwessid(struct net_device *dev, struct iw_request_info *info,
+         priv->connection_config.ssid.length = 0;
+     }
+
+-
++    UF_RTNL_UNLOCK();
+     err = sme_mgt_connect(priv, interfacePriv->InterfaceTag);
++    UF_RTNL_LOCK();
+
+     if (err)
+     {
+@@ -2245,13 +2274,15 @@ static int unifi_giwessid(struct net_device *dev, struct iw_request_info *info,
+                                interfacePriv->interfaceMode));
+         return -EPERM;
+     }
++    if (!netif_device_present(dev))
++        return -ENODEV;
+
+     CsrWifiMibEncodeGet(&mibData, CSR_WIFI_SME_PSID_CURRENT_SSID, 0);
+     encode_data = mibData.data; /* allocated by CsrWifiMibEncodeGet, and we need to free this later */
+
+-
++    UF_RTNL_UNLOCK();
+     r = sme_mgt_mib_get(priv, interfacePriv->InterfaceTag, &mibData);
+-
++    UF_RTNL_LOCK();
+
+     CsrPmemFree(encode_data);
+     if (r == 0)
+@@ -2361,8 +2392,9 @@ static int unifi_siwrate(struct net_device *dev, struct iw_request_info *info,
+                     /*Extracting 40Mhz support and SGI from ht cap*/
+                     CsrWifiMibEncodeGet(&mibData, CSR_WIFI_SME_PSID_HT_CAP_OF_PEER, 0);
+                     data = mibData.data;                     /* allocated by CsrWifiMibEncodeGet, and we need to free this later */
+-
++                    UF_RTNL_UNLOCK();
+                     err = sme_mgt_mib_get(priv, interfacePriv->InterfaceTag, &mibData);
++                    UF_RTNL_LOCK();
+
+                     CsrPmemFree(data);
+                     if (!err)
+@@ -2420,8 +2452,9 @@ static int unifi_siwrate(struct net_device *dev, struct iw_request_info *info,
+                 /*Set tx data rate*/
+                 (void) CsrWifiMibEncodeUint(&mibData, CSR_WIFI_HIP_PSID_UNIFI_FIX_TX_DATA_RATE, interfacePriv->fixed_tx_rate.txRate, 0);
+                 data = mibData.data;                 /* need to free this later */
+-
++                UF_RTNL_UNLOCK();
+                 err = sme_mgt_mib_set(priv, interfacePriv->InterfaceTag, &mibData);
++                UF_RTNL_LOCK();
+
+                 CsrPmemFree(data);
+                 CSR_LOG_TEXT_DEBUG((
+@@ -2505,7 +2538,9 @@ static int unifi_giwrate(struct net_device *dev, struct iw_request_info *info,
+         CsrWifiMibEncodeGet(&mibData, CSR_WIFI_HIP_PSID_UNIFI_TX_DATA_RATE, 0);
+         data = mibData.data; /* allocated by CsrWifiMibEncodeGet, and we need to free this later */
+
++        UF_RTNL_UNLOCK();
+         err = sme_mgt_mib_get(priv, interfacePriv->InterfaceTag, &mibData);
++        UF_RTNL_LOCK();
+
+         CsrPmemFree(data);
+         if (err)
+@@ -2615,9 +2650,9 @@ static int unifi_siwrts(struct net_device *dev, struct iw_request_info *info,
+     }
+
+     data = mibData.data;
+-
++    UF_RTNL_UNLOCK();
+     r = sme_mgt_mib_set(priv, interfaceTag, &mibData);
+-
++    UF_RTNL_LOCK();
+     CsrPmemFree(data);
+
+     if (r)
+@@ -2663,8 +2698,9 @@ static int unifi_giwrts(struct net_device *dev, struct iw_request_info *info,
+     }
+
+     data = mibData.data;
+-
++    UF_RTNL_UNLOCK();
+     r = sme_mgt_mib_get(priv, interfaceTag, &mibData);
++    UF_RTNL_LOCK();
+
+     CsrPmemFree(data);
+
+@@ -2737,9 +2773,9 @@ static int unifi_siwfrag(struct net_device *dev, struct iw_request_info *info,
+
+     (void) CsrWifiMibEncodeUint(&mibData, CSR_WIFI_HIP_PSID_DOT11_FRAGMENTATION_THRESHOLD, val, 0);
+     data = mibData.data;
+-
++    UF_RTNL_UNLOCK();
+     r = sme_mgt_mib_set(priv, interfaceTag, &mibData);
+-
++    UF_RTNL_LOCK();
+     CsrPmemFree(data);
+
+     if (r)
+@@ -2783,8 +2819,9 @@ static int unifi_giwfrag(struct net_device *dev, struct iw_request_info *info,
+     }
+
+     data = mibData.data;
+-
++    UF_RTNL_UNLOCK();
+     r = sme_mgt_mib_get(priv, interfaceTag, &mibData);
++    UF_RTNL_LOCK();
+
+     CsrPmemFree(data);
+
+@@ -2927,8 +2964,9 @@ static int unifi_siwencode(struct net_device *dev, struct iw_request_info *info,
+             memset(sme_key.address.a, 0xFF, ETH_ALEN);
+             memcpy(sme_key.key, extra, erq->length);
+
+-
++            UF_RTNL_UNLOCK();
+             rc = sme_mgt_key(priv, interfacePriv->InterfaceTag, &sme_key, CSR_WIFI_SME_LIST_ACTION_ADD);
++            UF_RTNL_LOCK();
+
+             if (rc)
+             {
+@@ -2966,7 +3004,9 @@ static int unifi_siwencode(struct net_device *dev, struct iw_request_info *info,
+             sme_key.keyLength = 0;
+             sme_key.authenticator = 0;
+
++            UF_RTNL_UNLOCK();
+             rc = sme_mgt_key(priv, interfacePriv->InterfaceTag, &sme_key, CSR_WIFI_SME_LIST_ACTION_ADD);
++            UF_RTNL_LOCK();
+
+             if (rc)
+             {
+@@ -3171,7 +3211,9 @@ static int unifi_siwpower(struct net_device *dev, struct iw_request_info *info,
+     }
+     data = mibData.data; /* need to free this later */
+
++    UF_RTNL_UNLOCK();
+     r = sme_mgt_mib_set(priv, interfacePriv->InterfaceTag, &mibData);
++    UF_RTNL_LOCK();
+
+     CsrPmemFree(data);
+     if (r)
+@@ -3224,8 +3266,9 @@ static int unifi_giwpower(struct net_device *dev, struct iw_request_info *info,
+     data = mibData.data; /* allocated by CsrWifiMibEncodeGetList, and we need to free this later */
+
+     args->flags = 0;
+-
++    UF_RTNL_UNLOCK();
+     r = sme_mgt_mib_get(priv, interfacePriv->InterfaceTag, &mibData);
++    UF_RTNL_LOCK();
+
+     CsrPmemFree(data);
+
+@@ -3347,6 +3390,7 @@ static int unifi_siwmlme(struct net_device *dev, struct iw_request_info *info,
+         case IW_MLME_DEAUTH:
+         case IW_MLME_DISASSOC:
+
++            UF_RTNL_UNLOCK();
+             /* Set to default values */
+             priv->connection_config.privacyMode = CSR_WIFI_SME_80211_PRIVACY_MODE_DISABLED;
+             priv->connection_config.encryptionModeMask = CSR_WIFI_SME_ENCRYPTION_CIPHER_NONE;
+@@ -3355,6 +3399,7 @@ static int unifi_siwmlme(struct net_device *dev, struct iw_request_info *info,
+             priv->connection_config.mfpMode = CSR_WIFI_SME_MFP_OPTIONAL;
+ #endif
+             sme_mgt_disconnect(priv, interfacePriv->InterfaceTag);
++            UF_RTNL_LOCK();
+
+             break;
+         default:
+@@ -3988,9 +4033,9 @@ static int unifi_siwauth(struct net_device *dev, struct iw_request_info *info,
+ {
+     int err = 0;
+
+-
++    UF_RTNL_UNLOCK();
+     err = _unifi_siwauth(dev, info, wrqu, extra);
+-
++    UF_RTNL_LOCK();
+
+     return err;
+ } /* unifi_siwauth() */
+@@ -4102,7 +4147,6 @@ static int _unifi_siwencodeext(struct net_device *dev, struct iw_request_info *i
+         sme_key.keyLength = 0;
+         sme_key.authenticator = 0;
+         memcpy(sme_key.address.a, a, ETH_ALEN);
+-
+         r = sme_mgt_key(priv, interfacePriv->InterfaceTag, &sme_key, CSR_WIFI_SME_LIST_ACTION_REMOVE);
+
+         if (r)
+@@ -4156,8 +4200,9 @@ static int _unifi_siwencodeext(struct net_device *dev, struct iw_request_info *i
+         memset(sme_key.address.a, 0xFF, ETH_ALEN);
+         memcpy(sme_key.key, keydata, ext->key_len);
+
++        UF_RTNL_UNLOCK();
+         r = sme_mgt_key(priv, interfacePriv->InterfaceTag, &sme_key, CSR_WIFI_SME_LIST_ACTION_ADD);
+-
++        UF_RTNL_LOCK();
+
+         if (err)
+         {
+@@ -4231,8 +4276,9 @@ static int _unifi_siwencodeext(struct net_device *dev, struct iw_request_info *i
+
+     memcpy(sme_key.key, keydata, ext->key_len);
+
++    UF_RTNL_UNLOCK();
+     r = sme_mgt_key(priv, interfacePriv->InterfaceTag, &sme_key, CSR_WIFI_SME_LIST_ACTION_ADD);
+-
++    UF_RTNL_LOCK();
+     if (r)
+     {
+         CSR_LOG_TEXT_CRITICAL((CSR_WIFI_HIP_LOG_ID,
+@@ -4289,12 +4335,14 @@ static int iwprivswifioff(struct net_device *dev, struct iw_request_info *info,
+
+     wifiOffIoctl = TRUE;
+     wifiOnIoctl  = FALSE;
++    UF_RTNL_UNLOCK();
+     if(sme_mgt_wifi_off(priv))
+     {
+         wifiOffIoctl = FALSE;
+         wifiOnIoctl  = TRUE;
+         CSR_LOG_TEXT_CRITICAL((CSR_WIFI_HIP_LOG_ID, CSR_WIFI_HIP_LOG_DEF, "unifi%d: iwprivswifioff: Error on Wi-Fi OFF\n", priv ? priv->instance : 0));
+     }
++    UF_RTNL_LOCK();
+
+     CSR_LOG_TEXT_INFO((
+                           CSR_WIFI_HIP_LOG_ID,  CSR_WIFI_HIP_UDBG1,  "unifi%d: iwprivswifioff  wifiOnIoctl: %x\n"
+@@ -4428,8 +4476,9 @@ static int unifi_siwpmksa(struct net_device *dev, struct iw_request_info *info,
+     }
+
+     /* Set the Value the pmkid's will have 1 added OR 1 removed OR be cleared at this point */
+-
++    UF_RTNL_UNLOCK();
+     r = sme_mgt_pmkid(priv, interfacePriv->InterfaceTag, action, &pmkid_list);
++    UF_RTNL_LOCK();
+
+     if (r)
+     {

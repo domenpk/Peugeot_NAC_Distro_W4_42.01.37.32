@@ -1,0 +1,120 @@
+<!-- ##### SECTION Title ##### -->
+shutdown-client
+
+<!-- ##### SECTION Short_Description ##### -->
+
+
+<!-- ##### SECTION Long_Description ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION See_Also ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION Stability_Level ##### -->
+
+
+<!-- ##### SECTION Image ##### -->
+
+
+<!-- ##### STRUCT ShutdownClient ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### STRUCT ShutdownClientClass ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### FUNCTION shutdown_client_get_bus_name ##### -->
+<para>
+
+</para>
+
+@client: 
+@Returns: 
+
+
+<!-- ##### FUNCTION shutdown_client_get_consumer ##### -->
+<para>
+
+</para>
+
+@client: 
+@Returns: 
+
+
+<!-- ##### FUNCTION shutdown_client_get_object_path ##### -->
+<para>
+
+</para>
+
+@client: 
+@Returns: 
+
+
+<!-- ##### FUNCTION shutdown_client_get_shutdown_mode ##### -->
+<para>
+
+</para>
+
+@client: 
+@Returns: 
+
+
+<!-- ##### FUNCTION shutdown_client_get_timeout ##### -->
+<para>
+
+</para>
+
+@client: 
+@Returns: 
+
+
+<!-- ##### FUNCTION shutdown_client_new ##### -->
+<para>
+
+</para>
+
+@bus_name: 
+@object_path: 
+@shutdown_mode: 
+@timeout: 
+@Returns: 
+
+
+<!-- ##### FUNCTION shutdown_client_set_consumer ##### -->
+<para>
+
+</para>
+
+@client: 
+@consumer: 
+
+
+<!-- ##### FUNCTION shutdown_client_set_shutdown_mode ##### -->
+<para>
+
+</para>
+
+@client: 
+@shutdown_mode: 
+
+
+<!-- ##### FUNCTION shutdown_client_set_timeout ##### -->
+<para>
+
+</para>
+
+@client: 
+@timeout: 
+
+

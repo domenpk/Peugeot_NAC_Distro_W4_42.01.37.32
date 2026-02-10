@@ -1,0 +1,12 @@
+This repository contains the kernel driver for the Vivante GPU.
+
+Building:
+---------
+
+When you have added your toolchain to your PATH, and have built a
+kernel, you can run the following from the top level directory:
+
+make -j5 -C <path_to_built_kernel_source> ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- M=$PWD
+
+You then need to copy the galcore.ko to your modules/ directory on the
+target and run depmod.

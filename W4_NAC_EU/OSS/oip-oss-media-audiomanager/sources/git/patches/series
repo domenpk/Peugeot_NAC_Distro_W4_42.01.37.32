@@ -1,0 +1,6 @@
+AudioManager-projecttypes.h.patch -p1
+AudioManager-port-DatabaseHandlerMap-back-to-gcc_4_4.patch -p1
+AudioManager-Fix-for-Bug-439-use-std-map-assign-instead-of-insert.patch -p1
+AudioManager-Fix-for-Bug-439-check-retval-of-async.patch -p1
+AudioManager-Added-overflow-handling-for-timer-and-poll-handles.patch -p1
+AudioManagerUtils-CMakeLists.txt.patch -p1

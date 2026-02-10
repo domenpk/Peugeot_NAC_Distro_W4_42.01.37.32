@@ -1,0 +1,5 @@
+install.patch -p1
+procmodule.patch -p1
+psmodule.patch -p1
+linux-limits.patch -p1
+60_linux_version_init.dpatch -p1

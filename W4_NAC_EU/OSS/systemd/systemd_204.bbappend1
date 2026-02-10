@@ -1,0 +1,111 @@
+SRC_URI += "\
+ file://${@BBFILE_PATTERN_cpInt[1:]}/cpInt/recipes/cpPatches/systemd-204/0001-tmpdir-keep-if-already-mounted.patch \
+"
+
+do_install_append () {
+    sed -i -e "s:^.*LogLevel=.*$:LogLevel=info:" ${D}${sysconfdir}/systemd/system.conf
+    sed -i -e "s:^.*LogTarget=.*$:LogTarget=kmsg:" ${D}${sysconfdir}/systemd/system.conf
+    sed -i '$a LogMapDebugLevel=yes' ${D}${sysconfdir}/systemd/system.conf
+    sed -i '$a DefaultKillSignalLast=SIGABRT' ${D}${sysconfdir}/systemd/system.conf
+    sed -i '$a DefaultTimeoutAbortSec=30' ${D}${sysconfdir}/systemd/system.conf
+    sed -i -e "s:^.*JoinControllers=.*$:#JoinControllers=cpuset,cpu,cpuacct,devices,freezer,memory:" ${D}${sysconfdir}/systemd/system.conf
+    sed -i '$a DefaultUnitPackFile=/tmp/sys-uni' ${D}${sysconfdir}/systemd/system.conf
+
+# Replace existing commented line for DefaultEnvironment, or add new environment, if the commented line does not exist.
+    grep -q "DefaultEnvironment=" ${D}${sysconfdir}/systemd/system.conf && 
+     sed -i -e "s:^.*DefaultEnvironment=.*$:DefaultEnvironment=DBUS_SYSTEM_BUS_ADDRESS=unix\:path=\/run\/dbus\/system_bus_socket:" ${D}${sysconfdir}/systemd/system.conf || 
+     sed -i '$a DefaultEnvironment=DBUS_SYSTEM_BUS_ADDRESS=unix\:path=\/run\/dbus\/system_bus_socket' ${D}${sysconfdir}/systemd/system.conf
+
+    rm ${D}/usr/lib/systemd/system/bind.service
+    rm ${D}/usr/lib/systemd/system/bluetooth.target
+    rm ${D}/usr/lib/systemd/system/ctrl-alt-del.target
+    rm ${D}/usr/lib/systemd/system/hibernate.target
+    rm ${D}/usr/lib/systemd/system/modutils.service
+    rm ${D}/usr/lib/systemd/system/nss-lookup.target
+    rm ${D}/usr/lib/systemd/system/nss-user-lookup.target
+    rm ${D}/usr/lib/systemd/system/ofono.service
+    rm ${D}/usr/lib/systemd/system/ppp.service
+    rm ${D}/usr/lib/systemd/system/printer.target
+    rm ${D}/usr/lib/systemd/system/quotaon.service
+    rm ${D}/usr/lib/systemd/system/racoon.service
+    rm ${D}/usr/lib/systemd/system/rpcbind.target
+    rm ${D}/usr/lib/systemd/system/sigpwr.target
+    rm ${D}/usr/lib/systemd/system/sleep.target
+    rm ${D}/usr/lib/systemd/system/smartcard.target
+    rm ${D}/usr/lib/systemd/system/snmpd.service
+    rm ${D}/usr/lib/systemd/system/sound.target
+    rm ${D}/usr/lib/systemd/system/suspend.target
+    rm ${D}/usr/lib/systemd/system/systemd-hibernate.service
+    rm ${D}//usr/lib/systemd/systemd-sleep
+    rm ${D}/usr/lib/systemd/system/systemd-suspend.service
+    rm ${D}/usr/lib/systemd/system/time-sync.target
+
+# remove swap.target
+    rm ${D}/usr/lib/systemd/system/swap.target
+    sed -i 's/swap.target//' ${D}/usr/lib/systemd/system/sysinit.target
+    
+# remove hostnamed stuff
+    rm ${D}/usr/lib/systemd/system/dbus-org.freedesktop.hostname1.service
+    rm ${D}/etc/dbus-1/system.d/org.freedesktop.hostname1.conf
+    rm ${D}/usr/lib/systemd/system/systemd-hostnamed.service
+    rm ${D}/usr/share/dbus-1/system-services/org.freedesktop.hostname1.service
+    rm ${D}/usr/lib/systemd/systemd-hostnamed
+#    rm ${D}/usr/share/polkit-1/actions/org.freedesktop.hostname1.policy
+
+# remove logind stuff
+    rm ${D}/usr/lib/systemd/system/systemd-logind.service
+#    rm ${D}/usr/share/polkit-1/actions/org.freedesktop.login1.policy
+    rm ${D}/usr/bin/loginctl
+    rm ${D}/usr/lib/systemd/systemd-logind
+    rm ${D}/usr/lib/systemd/system/multi-user.target.wants/systemd-logind.service
+    rm ${D}/usr/share/dbus-1/system-services/org.freedesktop.login1.service
+    rm ${D}/etc/systemd/logind.conf
+  #libsystemd-login.so is required by pulseaudio 
+    #rm ${D}/usr/lib/libsystemd-login.so
+    #rm ${D}/usr/lib/libsystemd-login.so.0
+    #rm ${D}/usr/lib/libsystemd-login.so.0.7.1
+    rm ${D}/usr/lib/systemd/system/dbus-org.freedesktop.login1.service
+    rm ${D}/etc/dbus-1/system.d/org.freedesktop.login1.conf
+
+# remove quotacheck stuff
+    rm ${D}/usr/lib/systemd/system/systemd-quotacheck.service
+    rm ${D}/usr/lib/systemd/systemd-quotacheck
+
+# remove remount-fs stuff
+    rm ${D}/usr/lib/systemd/system/systemd-remount-fs.service
+    rm ${D}/usr/lib/systemd/system/local-fs.target.wants/systemd-remount-fs.service
+    rm ${D}/usr/lib/systemd/systemd-remount-fs
+
+# remove update-utmpd stuff
+    rm ${D}/usr/lib/systemd/systemd-update-utmp
+    rm ${D}/usr/lib/systemd/system/shutdown.target.wants/systemd-update-utmp-shutdown.service
+    rm ${D}/usr/lib/systemd/system/systemd-update-utmp-shutdown.service
+
+# remove vconsole-setup stuff
+    rm ${D}/usr/lib/systemd/system/systemd-vconsole-setup.service
+    rm ${D}/usr/lib/systemd/systemd-vconsole-setup
+    rm ${D}/usr/lib/systemd/system/sysinit.target.wants/systemd-vconsole-setup.service
+
+# remove remote-fs.target
+    rm ${D}/etc/systemd/system/multi-user.target.wants/remote-fs.target
+    # TODO: some more stuff to be done to remove remote-fs.target completely
+
+# remove the var-volatile.mount file from Mentor
+    rm ${D}/usr/lib/systemd/system/var-volatile.mount
+    rm ${D}/usr/lib/systemd/system/local-fs.target.wants/var-volatile.mount
+
+# remove the media-ram.mount file from Mentor
+    rm ${D}/usr/lib/systemd/system/media-ram.mount
+    rm ${D}/usr/lib/systemd/system/local-fs.target.wants/media-ram.mount      
+
+# remove the journald.conf file from Mentor (oip-ssw-dlt-services provides it)
+    rm ${D}/etc/systemd/journald.conf
+}
+
+# Put the files into a separate ipk, which should not be put into the image, effectively removing
+# the files from the image. Their functionality is replaced by oip-ssw-unique-image-id.bb.
+PACKAGES += "${PN}-machine-id"
+FILES_${PN}-machine-id   = "/lib/systemd/system/machineid.service"
+FILES_${PN}-machine-id += "/lib/systemd/system/basic.target.wants/machineid.service"
+FILES_${PN}-machine-id += "/usr/bin/systemd-machine-id-setup"
+

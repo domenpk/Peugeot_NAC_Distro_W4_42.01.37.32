@@ -1,0 +1,428 @@
+#########################################################
+#
+# Copyright (c) 2015 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+diff -rupN a/src/core/load-fragment-gperf.gperf.m4 b/src/core/load-fragment-gperf.gperf.m4
+--- a/src/core/load-fragment-gperf.gperf.m4	2015-04-29 11:29:28.000000000 +0300
++++ b/src/core/load-fragment-gperf.gperf.m4	2015-04-28 10:37:12.000000000 +0300
+@@ -152,6 +152,7 @@ Service.RestartSec,              config_
+ Service.TimeoutSec,              config_parse_service_timeout,       0,                             offsetof(Service, timeout_start_usec)
+ Service.TimeoutStartSec,         config_parse_service_timeout,       0,                             offsetof(Service, timeout_start_usec)
+ Service.TimeoutStopSec,          config_parse_service_timeout,       0,                             offsetof(Service, timeout_stop_usec)
++Service.TimeoutAbortSec,         config_parse_service_timeout,       0,                             offsetof(Service, timeout_abort_usec)
+ Service.WatchdogSec,             config_parse_sec,                   0,                             offsetof(Service, watchdog_usec)
+ Service.StartLimitInterval,      config_parse_sec,                   0,                             offsetof(Service, start_limit.interval)
+ Service.StartLimitBurst,         config_parse_unsigned,              0,                             offsetof(Service, start_limit.burst)
+diff -rupN a/src/core/main.c b/src/core/main.c
+--- a/src/core/main.c	2015-04-29 11:29:29.439223058 +0300
++++ b/src/core/main.c	2015-04-28 15:47:05.000000000 +0300
+@@ -675,6 +675,7 @@ static int parse_config_file(void) {
+                 { "Manager", "DefaultLimitRTPRIO",    config_parse_limit,        0, &arg_default_rlimit[RLIMIT_RTPRIO]},
+                 { "Manager", "DefaultLimitRTTIME",    config_parse_limit,        0, &arg_default_rlimit[RLIMIT_RTTIME]},
+                 { "Manager", "DefaultKillSignalLast", config_parse_default_kill_signal_last,        0, NULL           },
++                { "Manager", "DefaultTimeoutAbortSec",service_parse_default_timeout_abort,          0, NULL           },
+                 { NULL, NULL, NULL, 0, NULL }
+         };
+ 
+diff -rupN a/src/core/mount.c b/src/core/mount.c
+--- a/src/core/mount.c	2015-04-29 11:29:26.000000000 +0300
++++ b/src/core/mount.c	2015-04-30 09:50:40.000000000 +0300
+@@ -909,7 +909,8 @@ static void mount_enter_signal(Mount *m,
+         r = unit_kill_context(
+                         UNIT(m),
+                         &m->kill_context,
+-                        state != MOUNT_MOUNTING_SIGTERM && state != MOUNT_UNMOUNTING_SIGTERM && state != MOUNT_REMOUNTING_SIGTERM,
++                        (state != MOUNT_MOUNTING_SIGTERM && state != MOUNT_UNMOUNTING_SIGTERM && state != MOUNT_REMOUNTING_SIGTERM) ?
++                        KILL_KILL : KILL_TERMINATE,
+                         -1,
+                         m->control_pid,
+                         false);
+diff -rupN a/src/core/service.c b/src/core/service.c
+--- a/src/core/service.c	2015-04-29 11:29:29.000000000 +0300
++++ b/src/core/service.c	2015-04-30 09:19:13.000000000 +0300
+@@ -44,6 +44,8 @@
+ #include "utf8.h"
+ #include "env-util.h"
+ #include "fileio.h"
++#include "conf-parser.h"
++
+ 
+ #ifdef HAVE_SYSV_COMPAT
+ 
+@@ -89,6 +91,7 @@ static const UnitActiveState state_trans
+         [SERVICE_EXITED] = UNIT_ACTIVE,
+         [SERVICE_RELOAD] = UNIT_RELOADING,
+         [SERVICE_STOP] = UNIT_DEACTIVATING,
++        [SERVICE_STOP_SIGABRT] = UNIT_DEACTIVATING,
+         [SERVICE_STOP_SIGTERM] = UNIT_DEACTIVATING,
+         [SERVICE_STOP_SIGKILL] = UNIT_DEACTIVATING,
+         [SERVICE_STOP_POST] = UNIT_DEACTIVATING,
+@@ -109,6 +112,7 @@ static const UnitActiveState state_trans
+         [SERVICE_EXITED] = UNIT_ACTIVE,
+         [SERVICE_RELOAD] = UNIT_RELOADING,
+         [SERVICE_STOP] = UNIT_DEACTIVATING,
++        [SERVICE_STOP_SIGABRT] = UNIT_DEACTIVATING,
+         [SERVICE_STOP_SIGTERM] = UNIT_DEACTIVATING,
+         [SERVICE_STOP_SIGKILL] = UNIT_DEACTIVATING,
+         [SERVICE_STOP_POST] = UNIT_DEACTIVATING,
+@@ -118,6 +122,8 @@ static const UnitActiveState state_trans
+         [SERVICE_AUTO_RESTART] = UNIT_ACTIVATING
+ };
+ 
++static usec_t default_timeout_abort_usec = DEFAULT_TIMEOUT_USEC;
++
+ static void service_init(Unit *u) {
+         Service *s = SERVICE(u);
+ 
+@@ -126,6 +132,7 @@ static void service_init(Unit *u) {
+ 
+         s->timeout_start_usec = DEFAULT_TIMEOUT_USEC;
+         s->timeout_stop_usec = DEFAULT_TIMEOUT_USEC;
++        s->timeout_abort_usec = default_timeout_abort_usec;
+         s->restart_usec = DEFAULT_RESTART_USEC;
+         s->type = _SERVICE_TYPE_INVALID;
+ 
+@@ -249,7 +256,7 @@ static void service_handle_watchdog(Serv
+         offset = now(CLOCK_MONOTONIC) - s->watchdog_timestamp.monotonic;
+         if (offset >= s->watchdog_usec) {
+                 log_error_unit(UNIT(s)->id, "%s watchdog timeout!", UNIT(s)->id);
+-                service_enter_signal(s, SERVICE_STOP_SIGKILL, SERVICE_FAILURE_WATCHDOG);
++                service_enter_signal(s, SERVICE_STOP_SIGABRT, SERVICE_FAILURE_WATCHDOG);
+                 return;
+         }
+ 
+@@ -1511,6 +1518,7 @@ static void service_set_state(Service *s
+             state != SERVICE_STOP &&
+             state != SERVICE_STOP_SIGTERM &&
+             state != SERVICE_STOP_SIGKILL &&
++            state != SERVICE_STOP_SIGABRT &&
+             state != SERVICE_STOP_POST &&
+             state != SERVICE_FINAL_SIGTERM &&
+             state != SERVICE_FINAL_SIGKILL &&
+@@ -1523,6 +1531,7 @@ static void service_set_state(Service *s
+             state != SERVICE_RELOAD &&
+             state != SERVICE_STOP &&
+             state != SERVICE_STOP_SIGTERM &&
++            state != SERVICE_STOP_SIGABRT &&
+             state != SERVICE_STOP_SIGKILL) {
+                 service_unwatch_main_pid(s);
+                 s->main_command = NULL;
+@@ -1535,6 +1544,7 @@ static void service_set_state(Service *s
+             state != SERVICE_STOP &&
+             state != SERVICE_STOP_SIGTERM &&
+             state != SERVICE_STOP_SIGKILL &&
++            state != SERVICE_STOP_SIGABRT &&
+             state != SERVICE_STOP_POST &&
+             state != SERVICE_FINAL_SIGTERM &&
+             state != SERVICE_FINAL_SIGKILL) {
+@@ -1565,6 +1575,7 @@ static void service_set_state(Service *s
+             state != SERVICE_STOP_SIGTERM &&
+             state != SERVICE_STOP_SIGKILL &&
+             state != SERVICE_STOP_POST &&
++            state != SERVICE_STOP_SIGABRT &&
+             state != SERVICE_FINAL_SIGTERM &&
+             state != SERVICE_FINAL_SIGKILL &&
+             !(state == SERVICE_DEAD && UNIT(s)->job)) {
+@@ -1610,6 +1621,7 @@ static int service_coldplug(Unit *u) {
+                     s->deserialized_state == SERVICE_STOP ||
+                     s->deserialized_state == SERVICE_STOP_SIGTERM ||
+                     s->deserialized_state == SERVICE_STOP_SIGKILL ||
++                    s->deserialized_state == SERVICE_STOP_SIGABRT ||
+                     s->deserialized_state == SERVICE_STOP_POST ||
+                     s->deserialized_state == SERVICE_FINAL_SIGTERM ||
+                     s->deserialized_state == SERVICE_FINAL_SIGKILL ||
+@@ -1635,6 +1647,7 @@ static int service_coldplug(Unit *u) {
+                     s->deserialized_state == SERVICE_RELOAD ||
+                     s->deserialized_state == SERVICE_STOP ||
+                     s->deserialized_state == SERVICE_STOP_SIGTERM ||
++                    s->deserialized_state == SERVICE_STOP_SIGABRT ||
+                     s->deserialized_state == SERVICE_STOP_SIGKILL)
+                         if (s->main_pid > 0) {
+                                 r = unit_watch_pid(UNIT(s), s->main_pid);
+@@ -1649,6 +1662,7 @@ static int service_coldplug(Unit *u) {
+                     s->deserialized_state == SERVICE_STOP ||
+                     s->deserialized_state == SERVICE_STOP_SIGTERM ||
+                     s->deserialized_state == SERVICE_STOP_SIGKILL ||
++                    s->deserialized_state == SERVICE_STOP_SIGABRT ||
+                     s->deserialized_state == SERVICE_STOP_POST ||
+                     s->deserialized_state == SERVICE_FINAL_SIGTERM ||
+                     s->deserialized_state == SERVICE_FINAL_SIGKILL)
+@@ -1994,24 +2008,54 @@ static void service_enter_signal(Service
+         r = unit_kill_context(
+                         UNIT(s),
+                         &s->kill_context,
+-                        state != SERVICE_STOP_SIGTERM && state != SERVICE_FINAL_SIGTERM,
++                        (state != SERVICE_STOP_SIGTERM && state != SERVICE_FINAL_SIGTERM && state != SERVICE_STOP_SIGABRT) ?
++                        KILL_KILL : (state == SERVICE_STOP_SIGABRT ? KILL_ABORT : KILL_TERMINATE),
+                         s->main_pid,
+                         s->control_pid,
+                         s->main_pid_alien);
++
++        log_debug_unit(UNIT(s)->id,
++                   "%s service_enter_signal called unit_kill_context : state=%s, ServiceResult=%s, retval=%d", UNIT(s)->id, service_state_to_string(state), service_result_to_string(f), r);
++
+         if (r < 0)
+                 goto fail;
+ 
+-        if (r > 0) {
+-                if (s->timeout_stop_usec > 0) {
+-                        r = unit_watch_timer(UNIT(s), CLOCK_MONOTONIC, true,
+-                                             s->timeout_stop_usec, &s->timer_watch);
+-                        if (r < 0)
+-                                goto fail;
+-                }
++        if (r > 0)
++        {
++          if(state == SERVICE_STOP_SIGABRT)
++          {
++              if (s->timeout_abort_usec > 0)
++              {
++                log_debug_unit(UNIT(s)->id,
++                           "%s starting timeout_abort_usec timer: after unit_kill_context, state %s", UNIT(s)->id, service_state_to_string(state));
+ 
+-                service_set_state(s, state);
+-        } else if (state == SERVICE_STOP_SIGTERM || state == SERVICE_STOP_SIGKILL)
++                r = unit_watch_timer(UNIT(s), CLOCK_MONOTONIC, true,
++                                     s->timeout_abort_usec, &s->timer_watch);
++                if (r < 0)
++                        goto fail;
++              }
++          }
++          else
++          {
++              if (s->timeout_stop_usec > 0)
++              {
++                  log_debug_unit(UNIT(s)->id,
++                             "%s starting timeout_stop_usec timer: after unit_kill_context, state %s", UNIT(s)->id, service_state_to_string(state));
++
++                  r = unit_watch_timer(UNIT(s), CLOCK_MONOTONIC, true,
++                                       s->timeout_stop_usec, &s->timer_watch);
++                  if (r < 0)
++                          goto fail;
++              }
++          }
++          service_set_state(s, state);
++        }
++        else if (state == SERVICE_STOP_SIGTERM || state == SERVICE_STOP_SIGABRT)
++                service_enter_signal(s, SERVICE_STOP_SIGKILL, SERVICE_SUCCESS);
++        else if (state == SERVICE_STOP_SIGKILL)
+                 service_enter_stop_post(s, SERVICE_SUCCESS);
++        else if (state == SERVICE_FINAL_SIGTERM)
++                service_enter_signal(s, SERVICE_FINAL_SIGKILL, SERVICE_SUCCESS);
+         else
+                 service_enter_dead(s, SERVICE_SUCCESS, true);
+ 
+@@ -2021,7 +2065,8 @@ fail:
+         log_warning_unit(UNIT(s)->id,
+                          "%s failed to kill processes: %s", UNIT(s)->id, strerror(-r));
+ 
+-        if (state == SERVICE_STOP_SIGTERM || state == SERVICE_STOP_SIGKILL)
++        if (state == SERVICE_STOP_SIGTERM || state == SERVICE_STOP_SIGKILL ||
++            state == SERVICE_STOP_SIGABRT)
+                 service_enter_stop_post(s, SERVICE_FAILURE_RESOURCES);
+         else
+                 service_enter_dead(s, SERVICE_FAILURE_RESOURCES, true);
+@@ -2479,6 +2524,7 @@ static int service_start(Unit *u) {
+         /* We cannot fulfill this request right now, try again later
+          * please! */
+         if (s->state == SERVICE_STOP ||
++            s->state == SERVICE_STOP_SIGABRT ||
+             s->state == SERVICE_STOP_SIGTERM ||
+             s->state == SERVICE_STOP_SIGKILL ||
+             s->state == SERVICE_STOP_POST ||
+@@ -2531,6 +2577,7 @@ static int service_stop(Unit *u) {
+ 
+         /* Already on it */
+         if (s->state == SERVICE_STOP ||
++            s->state == SERVICE_STOP_SIGABRT ||
+             s->state == SERVICE_STOP_SIGTERM ||
+             s->state == SERVICE_STOP_SIGKILL ||
+             s->state == SERVICE_STOP_POST ||
+@@ -3030,6 +3077,7 @@ static void service_sigchld_event(Unit *
+                                 service_enter_running(s, f);
+                                 break;
+ 
++                        case SERVICE_STOP_SIGABRT:
+                         case SERVICE_STOP_SIGTERM:
+                         case SERVICE_STOP_SIGKILL:
+ 
+@@ -3169,6 +3217,7 @@ static void service_sigchld_event(Unit *
+                                 service_enter_signal(s, SERVICE_STOP_SIGTERM, f);
+                                 break;
+ 
++                        case SERVICE_STOP_SIGABRT:
+                         case SERVICE_STOP_SIGTERM:
+                         case SERVICE_STOP_SIGKILL:
+                                 if (main_pid_good(s) <= 0)
+@@ -3236,6 +3285,12 @@ static void service_timer_event(Unit *u,
+                 service_enter_signal(s, SERVICE_STOP_SIGTERM, SERVICE_FAILURE_TIMEOUT);
+                 break;
+ 
++        case SERVICE_STOP_SIGABRT:
++                log_warning_unit(u->id,
++                                 "%s stop-sigabrt timed out. Terminating.", u->id);
++                service_enter_signal(s, SERVICE_STOP_SIGTERM, s->result);
++                break;
++
+         case SERVICE_STOP_SIGTERM:
+                 if (s->kill_context.send_sigkill) {
+                         log_warning_unit(u->id,
+@@ -3332,6 +3387,7 @@ static void service_cgroup_notify_event(
+                 service_enter_running(s, SERVICE_SUCCESS);
+                 break;
+ 
++        case SERVICE_STOP_SIGABRT:
+         case SERVICE_STOP_SIGTERM:
+         case SERVICE_STOP_SIGKILL:
+ 
+@@ -3340,6 +3396,7 @@ static void service_cgroup_notify_event(
+ 
+                 break;
+ 
++
+         case SERVICE_FINAL_SIGTERM:
+         case SERVICE_FINAL_SIGKILL:
+                 if (main_pid_good(s) <= 0 && !control_pid_good(s))
+@@ -3738,6 +3795,7 @@ static const char* const service_state_t
+         [SERVICE_EXITED] = "exited",
+         [SERVICE_RELOAD] = "reload",
+         [SERVICE_STOP] = "stop",
++        [SERVICE_STOP_SIGABRT] = "stop-sigabrt",
+         [SERVICE_STOP_SIGTERM] = "stop-sigterm",
+         [SERVICE_STOP_SIGKILL] = "stop-sigkill",
+         [SERVICE_STOP_POST] = "stop-post",
+@@ -3883,3 +3941,23 @@ const UnitVTable service_vtable = {
+                 },
+         },
+ };
++
++int service_parse_default_timeout_abort(const char *unit, const char *filename, unsigned line, const char *section, const char *lvalue, int ltype, const char *rvalue, void *data, void *userdata)
++{
++  usec_t default_timeout = 0;
++
++  config_parse_sec(unit, filename, line, section, lvalue, ltype, rvalue, &default_timeout, userdata );
++
++  if(default_timeout > 0)
++  {
++    default_timeout_abort_usec = default_timeout;
++    log_debug("service_parse_default_timeout_abort , default_timeout_abort_usec set to %llu microseconds", (unsigned long long)default_timeout_abort_usec);
++  }
++  else
++  {
++    default_timeout_abort_usec = DEFAULT_TIMEOUT_USEC;
++    log_info("service_parse_default_timeout_abort , could not set default_timeout_abort_usec, defaulting to DEFAULT_TIMEOUT_USEC");
++  }
++
++  return 0;
++}
+diff -rupN a/src/core/service.h b/src/core/service.h
+--- a/src/core/service.h	2013-05-06 22:06:04.000000000 +0300
++++ b/src/core/service.h	2015-04-29 13:31:00.000000000 +0300
+@@ -39,6 +39,7 @@ typedef enum ServiceState {
+         SERVICE_EXITED,            /* Nothing is running anymore, but RemainAfterExit is true hence this is OK */
+         SERVICE_RELOAD,
+         SERVICE_STOP,              /* No STOP_PRE state, instead just register multiple STOP executables */
++        SERVICE_STOP_SIGABRT,      /* Watchdog timeout */
+         SERVICE_STOP_SIGTERM,
+         SERVICE_STOP_SIGKILL,
+         SERVICE_STOP_POST,
+@@ -126,6 +127,7 @@ struct Service {
+         usec_t restart_usec;
+         usec_t timeout_start_usec;
+         usec_t timeout_stop_usec;
++        usec_t timeout_abort_usec;
+ 
+         dual_timestamp watchdog_timestamp;
+         usec_t watchdog_usec;
+@@ -223,3 +225,5 @@ ServiceResult service_result_from_string
+ 
+ const char* start_limit_action_to_string(StartLimitAction i) _const_;
+ StartLimitAction start_limit_action_from_string(const char *s) _pure_;
++
++int service_parse_default_timeout_abort(const char *unit, const char *filename, unsigned line, const char *section, const char *lvalue, int ltype, const char *rvalue, void *data, void *userdata);
+diff -rupN a/src/core/socket.c b/src/core/socket.c
+--- a/src/core/socket.c	2015-04-29 11:29:26.000000000 +0300
++++ b/src/core/socket.c	2015-04-30 09:53:05.000000000 +0300
+@@ -1300,7 +1300,8 @@ static void socket_enter_signal(Socket *
+         r = unit_kill_context(
+                         UNIT(s),
+                         &s->kill_context,
+-                        state != SOCKET_STOP_PRE_SIGTERM && state != SOCKET_FINAL_SIGTERM,
++                        (state != SOCKET_STOP_PRE_SIGTERM && state != SOCKET_FINAL_SIGTERM) ?
++                        KILL_KILL : KILL_TERMINATE,
+                         -1,
+                         s->control_pid,
+                         false);
+diff -rupN a/src/core/swap.c b/src/core/swap.c
+--- a/src/core/swap.c	2015-04-29 11:29:26.000000000 +0300
++++ b/src/core/swap.c	2015-04-30 09:51:20.000000000 +0300
+@@ -657,7 +657,8 @@ static void swap_enter_signal(Swap *s, S
+         r = unit_kill_context(
+                         UNIT(s),
+                         &s->kill_context,
+-                        state != SWAP_ACTIVATING_SIGTERM && state != SWAP_DEACTIVATING_SIGTERM,
++                        (state != SWAP_ACTIVATING_SIGTERM && state != SWAP_DEACTIVATING_SIGTERM) ?
++                        KILL_KILL : KILL_TERMINATE,
+                         -1,
+                         s->control_pid,
+                         false);
+diff -rupN a/src/core/unit.c b/src/core/unit.c
+--- a/src/core/unit.c	2015-04-29 11:29:28.000000000 +0300
++++ b/src/core/unit.c	2015-05-08 17:07:06.370654273 +0300
+@@ -3011,7 +3011,7 @@ int unit_remove_drop_in(Unit *u, bool ru
+ int unit_kill_context(
+                 Unit *u,
+                 KillContext *c,
+-                bool sigkill,
++                KillOperation k,
+                 pid_t main_pid,
+                 pid_t control_pid,
+                 bool main_pid_alien) {
+@@ -3024,7 +3024,19 @@ int unit_kill_context(
+         if (c->kill_mode == KILL_NONE)
+                 return 0;
+ 
+-        sig = sigkill ? c->kill_signal_last : c->kill_signal;
++        switch (k) {
++        case KILL_KILL:
++                sig = SIGKILL;
++                break;
++        case KILL_ABORT:
++                sig = c->kill_signal_last;
++                break;
++        case KILL_TERMINATE:
++                sig = c->kill_signal;
++                break;
++        default:
++                assert_not_reached("KillOperation unknown");
++        }
+ 
+         if (main_pid > 0) {
+                 r = kill_and_sigcont(main_pid, sig);
+diff -rupN a/src/core/unit.h b/src/core/unit.h
+--- a/src/core/unit.h	2015-04-29 11:29:26.000000000 +0300
++++ b/src/core/unit.h	2015-04-23 15:58:01.000000000 +0300
+@@ -56,6 +56,12 @@ enum UnitActiveState {
+         _UNIT_ACTIVE_STATE_INVALID = -1
+ };
+ 
++typedef enum KillOperation {
++        KILL_TERMINATE,
++        KILL_KILL,
++        KILL_ABORT,
++} KillOperation;
++
+ static inline bool UNIT_IS_ACTIVE_OR_RELOADING(UnitActiveState t) {
+         return t == UNIT_ACTIVE || t == UNIT_RELOADING;
+ }
+@@ -571,7 +577,7 @@ ExecContext *unit_get_exec_context(Unit
+ int unit_write_drop_in(Unit *u, bool runtime, const char *name, const char *data);
+ int unit_remove_drop_in(Unit *u, bool runtime, const char *name);
+ 
+-int unit_kill_context(Unit *u, KillContext *c, bool sigkill, pid_t main_pid, pid_t control_pid, bool main_pid_alien);
++int unit_kill_context(Unit *u, KillContext *c, KillOperation k, pid_t main_pid, pid_t control_pid, bool main_pid_alien);
+ 
+ const char *unit_active_state_to_string(UnitActiveState i) _const_;
+ UnitActiveState unit_active_state_from_string(const char *s) _pure_;

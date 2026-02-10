@@ -1,0 +1,41 @@
+Source: Mentor Graphics Corporation
+MR: COM-3985
+Type: Integration
+Disposition: Local
+Description:
+
+Part of the following commit.
+
+	From 083855a6268d105ff632b3eccdf07dbbcb273499 Mon Sep 17 00:00:00 2001
+	From: Tadashi Abe <tabe@mvista.com>
+	Date: Tue, 17 May 2011 11:44:50 +0900
+	Subject: [PATCH] busybox: ifdown fix not to touch lo interface
+
+	Source: MontaVista Software, LLC
+	MR: 41168
+	Type: Defect Fix
+	Disposition: Local
+	Description:
+
+	Running ifdown -a using the BusyBox version of ifdown brings
+	lo down. It causes unexpected functionality issues with ipv6.
+
+	Signed-off-by: Tadashi Abe <tabe@mvista.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+Index: busybox-1.13.2/networking/ifupdown.c
+===================================================================
+--- busybox-1.13.2.orig/networking/ifupdown.c
++++ busybox-1.13.2/networking/ifupdown.c
+@@ -1203,6 +1203,10 @@ int ifupdown_main(int argc, char **argv)
+ 			liface = xstrdup(iface);
+ 		}
+ 
++		/* Even in "ifdown -a" we keep lo alive. */
++		if (DO_ALL && (cmds == iface_down) && (strcmp(liface, "lo") == 0))
++			continue;
++
+ 		if (!FORCE) {
+ 			llist_t *state_list = read_iface_state();
+ 			const llist_t *iface_state = find_iface_state(state_list, iface);

@@ -1,0 +1,32 @@
+From 99c9c0bbb568f26477dc3913ad2122306851b015 Mon Sep 17 00:00:00 2001
+From: Brian Pomerantz <brian_pomerantz@mentor.com>
+Date: Wed, 22 Apr 2015 14:54:46 -0700
+Subject: [PATCH] CSP_WZ#14840 skip auto mounting type MMC
+
+Source: Mentor Graphics Corporation
+MR: COM-3591
+Type: Defect Fix
+Disposition: Local
+Description:
+
+It was requested that eMMC partitions be skipped when automounting.
+This patch skips those partitions but keeps SD card automounting.
+
+Signed-off-by: Brian Pomerantz <brian_pomerantz@mentor.com>
+---
+ package-integration/50-mount-mmc.rules | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/package-integration/50-mount-mmc.rules b/package-integration/50-mount-mmc.rules
+index 1714288..b1904cc 100644
+--- a/package-integration/50-mount-mmc.rules
++++ b/package-integration/50-mount-mmc.rules
+@@ -1,4 +1,5 @@
+ KERNEL!="mmcblk[0-9]*", GOTO="auto_mount_end"
++KERNEL=="mmcblk[0-9]*", ACTION=="add", ATTRS{type}=="MMC", GOTO="auto_mount_end"
+ 
+ # Set environment
+ ACTION=="add", IMPORT{builtin}="blkid %N"
+-- 
+1.7.11.7
+

@@ -1,0 +1,32 @@
+From 5925133ec5bcbe24aaa3857c51b232b07b0d4409 Mon Sep 17 00:00:00 2001
+From: Manmohan Singh <Manmohan_Singh@mentor.com>
+Date: Mon, 4 Aug 2014 15:33:21 +0530
+Subject: [part of PATCH] alsa-plugins: compile failure with sourcery toolchain 4.8.3.
+
+Source: Mentor Graphics, Inc
+MR: CON-14
+Type: Integration
+Disposition: Local
+Description:
+
+alsa-plugins build failure with sorcery toolchain 4.8.3 due to
+byteswap.h header include before defining _GNU_SOURCE.
+byteswap.h also includes features.h, and since all those files
+are protected against double inclusion, only the first time will
+count, and since define comes after that first inclusion.
+
+Signed-off-by: Manmohan Singh <Manmohan_Singh@mentor.com>
+
+diff -Naur alsa-plugins-1.0.24-org/usb_stream/pcm_usb_stream.c alsa-plugins-1.0.24/usb_stream/pcm_usb_stream.c
+--- alsa-plugins-1.0.24-org/usb_stream/pcm_usb_stream.c	2014-08-04 15:17:27.144050381 +0530
++++ alsa-plugins-1.0.24/usb_stream/pcm_usb_stream.c	2014-08-04 15:17:59.940722247 +0530
+@@ -18,8 +18,8 @@
+  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307 USA
+  */
+ 
+-#include <byteswap.h>
+ #define _GNU_SOURCE
++#include <byteswap.h>
+ #include <sys/mman.h>
+ #include <sys/shm.h>
+ #include <sys/ioctl.h>

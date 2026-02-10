@@ -1,0 +1,255 @@
+<!-- ##### SECTION Title ##### -->
+NSMLifecycleControlSkeleton
+
+<!-- ##### SECTION Short_Description ##### -->
+
+
+<!-- ##### SECTION Long_Description ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION See_Also ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION Stability_Level ##### -->
+
+
+<!-- ##### SECTION Image ##### -->
+
+
+<!-- ##### STRUCT NSMLifecycleControlIface ##### -->
+<para>
+
+</para>
+
+@parent_iface: 
+@handle_check_luc_required: 
+@handle_set_node_state: 
+
+<!-- ##### STRUCT NSMLifecycleControlProxy ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### STRUCT NSMLifecycleControlProxyClass ##### -->
+<para>
+
+</para>
+
+@parent_class: 
+
+<!-- ##### STRUCT NSMLifecycleControlSkeleton ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### STRUCT NSMLifecycleControlSkeletonClass ##### -->
+<para>
+
+</para>
+
+@parent_class: 
+
+<!-- ##### FUNCTION nsm_lifecycle_control_call_check_luc_required ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION nsm_lifecycle_control_call_check_luc_required_finish ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@out_LucWanted: 
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_lifecycle_control_call_check_luc_required_sync ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@out_LucWanted: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_lifecycle_control_call_set_node_state ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@arg_NodeStateId: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION nsm_lifecycle_control_call_set_node_state_finish ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@out_ErrorCode: 
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_lifecycle_control_call_set_node_state_sync ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@arg_NodeStateId: 
+@out_ErrorCode: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_lifecycle_control_complete_check_luc_required ##### -->
+<para>
+
+</para>
+
+@object: 
+@invocation: 
+@LucWanted: 
+
+
+<!-- ##### FUNCTION nsm_lifecycle_control_complete_set_node_state ##### -->
+<para>
+
+</para>
+
+@object: 
+@invocation: 
+@ErrorCode: 
+
+
+<!-- ##### FUNCTION nsm_lifecycle_control_interface_info ##### -->
+<para>
+
+</para>
+
+@void: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_lifecycle_control_override_properties ##### -->
+<para>
+
+</para>
+
+@klass: 
+@property_id_begin: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_lifecycle_control_proxy_new ##### -->
+<para>
+
+</para>
+
+@connection: 
+@flags: 
+@name: 
+@object_path: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION nsm_lifecycle_control_proxy_new_finish ##### -->
+<para>
+
+</para>
+
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_lifecycle_control_proxy_new_for_bus ##### -->
+<para>
+
+</para>
+
+@bus_type: 
+@flags: 
+@name: 
+@object_path: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION nsm_lifecycle_control_proxy_new_for_bus_finish ##### -->
+<para>
+
+</para>
+
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_lifecycle_control_proxy_new_for_bus_sync ##### -->
+<para>
+
+</para>
+
+@bus_type: 
+@flags: 
+@name: 
+@object_path: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_lifecycle_control_proxy_new_sync ##### -->
+<para>
+
+</para>
+
+@connection: 
+@flags: 
+@name: 
+@object_path: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_lifecycle_control_skeleton_new ##### -->
+<para>
+
+</para>
+
+@void: 
+@Returns: 
+
+

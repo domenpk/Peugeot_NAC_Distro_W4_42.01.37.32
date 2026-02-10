@@ -1,0 +1,2 @@
+obsolete_automake_macros.patch -p1
+gcc-3-compatibility.patch -p1

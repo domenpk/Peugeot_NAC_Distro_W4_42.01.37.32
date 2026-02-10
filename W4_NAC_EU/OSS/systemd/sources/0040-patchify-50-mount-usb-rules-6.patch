@@ -1,0 +1,20 @@
+diff --git systemd-204_org/package-integration/50-mount-usb.rules systemd-204/package-integration/50-mount-usb.rules
+--- systemd-204_org/package-integration/50-mount-usb.rules
++++ systemd-204/package-integration/50-mount-usb.rules
+@@ -12,6 +12,7 @@
+ #
+ #
+ #
++#
+ #
+ # Copyright (C) 2015, Continental Automotive Systems, Inc.
+ #
+@@ -30,7 +31,7 @@ ACTION=="add", SUBSYSTEMS=="scsi", ATTR{max_sectors}=="240", ATTR{max_sectors}="
+ KERNEL!="sd[a-z]*", GOTO="auto_mount_end"
+ 
+ # Set environment
+-ACTION=="add", IMPORT{builtin}="blkid %N"
++ACTION=="add", IMPORT{program}="/usr/bin/timeout -t 10 /sbin/blkid -o udev -p %N"
+ 
+ # If the device is not a filesystem, skip
+ ENV{ID_FS_USAGE}!="filesystem", GOTO="auto_mount_end"

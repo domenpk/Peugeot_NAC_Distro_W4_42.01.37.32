@@ -1,0 +1,227 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>LAHandlerService</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.76.1">
+<link rel="home" href="index.html" title="GENIVI Node Startup Controller Reference Manual">
+<link rel="up" href="main-classes.html" title="Part V. Main classes of the Node Startup Controller">
+<link rel="prev" href="node-startup-controller-JobManager.html" title="JobManager">
+<link rel="next" href="node-startup-controller-LUCStarter.html" title="LUCStarter">
+<meta name="generator" content="GTK-Doc V1.18 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="node-startup-controller-JobManager.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="main-classes.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GENIVI Node Startup Controller Reference Manual</th>
+<td><a accesskey="n" href="node-startup-controller-LUCStarter.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#node-startup-controller-LAHandlerService.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#node-startup-controller-LAHandlerService.description" class="shortcut">Description</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="node-startup-controller-LAHandlerService"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="node-startup-controller-LAHandlerService.top_of_page"></a>LAHandlerService</span></h2>
+<p>LAHandlerService — Handles registration of legacy apps with the Node State Manager.</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsect1">
+<a name="node-startup-controller-LAHandlerService.stability-level"></a><h2>Stability Level</h2>
+Internal, unless otherwise indicated
+</div>
+<div class="refsynopsisdiv">
+<a name="node-startup-controller-LAHandlerService.synopsis"></a><h2>Synopsis</h2>
+<pre class="synopsis">                    <a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService">LAHandlerService</a>;
+                    <a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerServiceClass" title="LAHandlerServiceClass">LAHandlerServiceClass</a>;
+<span class="returnvalue">void</span>                <a class="link" href="node-startup-controller-LAHandlerService.html#la-handler-service-deregister-consumers" title="la_handler_service_deregister_consumers ()">la_handler_service_deregister_consumers</a>
+                                                        (<em class="parameter"><code><a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a> *service</code></em>);
+<span class="returnvalue">NSMConsumer</span> *       <a class="link" href="node-startup-controller-LAHandlerService.html#la-handler-service-get-nsm-consumer" title="la_handler_service_get_nsm_consumer ()">la_handler_service_get_nsm_consumer</a> (<em class="parameter"><code><a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a> *service</code></em>);
+<a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="returnvalue">LAHandlerService</span></a> *  <a class="link" href="node-startup-controller-LAHandlerService.html#la-handler-service-new" title="la_handler_service_new ()">la_handler_service_new</a>              (<em class="parameter"><code><a href="http://library.gnome.org/devel/gio/unstable/GDBusConnection.html"><span class="type">GDBusConnection</span></a> *connection</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> *job_manager</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="node-startup-controller-LAHandlerService.html#la-handler-service-start" title="la_handler_service_start ()">la_handler_service_start</a>            (<em class="parameter"><code><a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a> *service</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);
+</pre>
+</div>
+<div class="refsect1">
+<a name="node-startup-controller-LAHandlerService.description"></a><h2>Description</h2>
+<p>
+The <a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a> contains two hash tables to map the shutdown clients it
+registers with the Node State Manager and vice versa.
+</p>
+<p>
+The <a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a> class provides an internal D-Bus interface which contains a
+<code class="literal">Register</code> method for the <a class="link" href="legacy-app-handler.html" title="legacy-app-handler"><span class="type">legacy-app-handler</span></a> helper binary to communicate with.
+</p>
+<p>
+When it receives a <code class="literal">Register</code> method call (which specifies a unit name, shutdown mode
+and timeout), it handles the "handle-register" signal by doing the following:
+</p>
+<p>
+1. Looks for a pre-existing <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> by its unit name. If it already exists,
+   it adds the shutdown mode to whatever shutdown modes are already registered and
+   sets the timeout to the new value.
+</p>
+<p>
+2. Create a <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> with unit name, bus name, object path, shutdown mode,
+   timeout and a <a class="link" href="node-startup-controller-ShutdownConsumerSkeleton.html#ShutdownConsumerSkeleton" title="struct ShutdownConsumerSkeleton"><span class="type">ShutdownConsumerSkeleton</span></a>, where the bus name is the Node
+   Startup Controller's bus name, and the object path is unique and decided by the
+   <a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a>.
+</p>
+<p>
+3. Register the "handle-lifecycle-request" signal handler to the
+   <a class="link" href="node-startup-controller-ShutdownConsumerSkeleton.html#ShutdownConsumerSkeleton" title="struct ShutdownConsumerSkeleton"><span class="type">ShutdownConsumerSkeleton</span></a>'s <code class="literal">LifecycleRequest</code> method, taking the <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> as
+   userdata.
+</p>
+<p>
+4. Export the shutdown client's <a class="link" href="node-startup-controller-ShutdownConsumerSkeleton.html#ShutdownConsumerSkeleton" title="struct ShutdownConsumerSkeleton"><span class="type">ShutdownConsumerSkeleton</span></a> using the client's object
+   path.
+</p>
+<p>
+5. Register the <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> with the Node State Manager.
+</p>
+<p>
+When it receives a <code class="literal">LifecycleRequest</code> method call, it does the following:
+</p>
+<p>
+1. Looks up the unit name of the <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> passed as userdata. If it is not
+   found then it returns an error to the Node State Manager.
+</p>
+<p>
+2. Tells the Job Manager to stop the <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a>'s systemd unit.
+</p>
+<p>
+3. Returns the <a class="link" href="node-startup-controller-nsm-enum-types.html#NSMErrorStatus" title="enum NSMErrorStatus"><span class="type">NSMErrorStatus</span></a> NSM_ERROR_STATUS_PENDING to the Node State Manger,
+   which tells The Node State Manager to wait <code class="literal">timeout</code> seconds for a replying method
+   call to the Node State Manager with the <code class="literal">LifecycleRequestComplete</code> method.
+</p>
+<p>
+4. After the <a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> has stopped the unit, it checks if the <a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> failed to
+   stop the unit and calls the Node State Manager with <code class="literal">LifecycleRequestComplete</code> to
+   inform it about the success or failure of stopping the unit.
+</p>
+</div>
+<div class="refsect1">
+<a name="node-startup-controller-LAHandlerService.details"></a><h2>Details</h2>
+<div class="refsect2">
+<a name="LAHandlerService"></a><h3>LAHandlerService</h3>
+<pre class="programlisting">typedef struct _LAHandlerService LAHandlerService;</pre>
+<p>
+</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="LAHandlerServiceClass"></a><h3>LAHandlerServiceClass</h3>
+<pre class="programlisting">typedef struct _LAHandlerServiceClass LAHandlerServiceClass;</pre>
+<p>
+</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="la-handler-service-deregister-consumers"></a><h3>la_handler_service_deregister_consumers ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                la_handler_service_deregister_consumers
+                                                        (<em class="parameter"><code><a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a> *service</code></em>);</pre>
+<p>
+Unregisters every <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> from the Node State Manager.
+This method is typically used when the <a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a> is about to shut down.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody><tr>
+<td><p><span class="term"><em class="parameter"><code>service</code></em> :</span></p></td>
+<td>A <a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a>.</td>
+</tr></tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="la-handler-service-get-nsm-consumer"></a><h3>la_handler_service_get_nsm_consumer ()</h3>
+<pre class="programlisting"><span class="returnvalue">NSMConsumer</span> *       la_handler_service_get_nsm_consumer (<em class="parameter"><code><a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a> *service</code></em>);</pre>
+<p>
+Retrieves the <span class="type">NSMConsumer</span> stored in <em class="parameter"><code>service</code></em>.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>service</code></em> :</span></p></td>
+<td>A <a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>A proxy of the Node State Manager's <span class="type">NSMConsumer</span> interface.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="la-handler-service-new"></a><h3>la_handler_service_new ()</h3>
+<pre class="programlisting"><a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="returnvalue">LAHandlerService</span></a> *  la_handler_service_new              (<em class="parameter"><code><a href="http://library.gnome.org/devel/gio/unstable/GDBusConnection.html"><span class="type">GDBusConnection</span></a> *connection</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> *job_manager</code></em>);</pre>
+<p>
+Creates a new <a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a> object.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>connection</code></em> :</span></p></td>
+<td>A connection to the system bus.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>job_manager</code></em> :</span></p></td>
+<td>A reference to the <a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> object.</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>A new instance of the <a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="la-handler-service-start"></a><h3>la_handler_service_start ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            la_handler_service_start            (<em class="parameter"><code><a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a> *service</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);</pre>
+<p>
+Makes <em class="parameter"><code>service</code></em> export its <span class="type">LAHandler</span> interface so that it is available to the
+<a class="link" href="legacy-app-handler.html" title="legacy-app-handler"><span class="type">legacy-app-handler</span></a> helper binary.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>service</code></em> :</span></p></td>
+<td>A <a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>error</code></em> :</span></p></td>
+<td>Return location for error or <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the interface was exported successfully, otherwise <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> with <em class="parameter"><code>error</code></em>
+set.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.18</div>
+</body>
+</html>

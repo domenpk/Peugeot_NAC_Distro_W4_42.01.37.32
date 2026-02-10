@@ -1,0 +1,4 @@
+# fix to support value-less (boolean) module parameters (i.e. "module.parameter")
+
+SRC_URI += "file://${BUILDROOT}/OIP_CPINT/bitbake/recipes/cpInt/recipes/cpPatches/kmod-8/0003-fix-modparam.patch \
+            file://${BUILDROOT}/OIP_CPINT/bitbake/recipes/cpInt/recipes/cpPatches/kmod-8/0001-Fix-race-while-loading-modules.patch"

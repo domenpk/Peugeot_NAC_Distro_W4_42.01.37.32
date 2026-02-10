@@ -1,0 +1,150 @@
+#########################################################
+#
+# Copyright (c) 2016 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+diff -rupN systemd-204_org/man/systemd.exec.xml systemd-204/man/systemd.exec.xml
+--- systemd-204_org/man/systemd.exec.xml	2016-02-01 08:35:55.637012573 +0100
++++ systemd-204/man/systemd.exec.xml	2016-02-01 08:36:09.493459458 +0100
+@@ -288,8 +288,9 @@
+                                 variables is reset, all prior
+                                 assignments have no effect.
+                                 Variable expansion is not performed
+-                                inside the strings, and $ has no special
+-                                meaning.
++                                inside the strings, however, specifier
++                                expansion is possible. $ character has
++                                no special meaning.
+                                 If you need to assign a value containing spaces
+                                 to a variable, use double quotes (")
+                                 for the assignment.</para>
+diff -rupN systemd-204_org/man/systemd-system.conf.xml systemd-204/man/systemd-system.conf.xml
+--- systemd-204_org/man/systemd-system.conf.xml	2016-02-01 08:35:55.637012573 +0100
++++ systemd-204/man/systemd-system.conf.xml	2016-02-01 08:36:09.493459458 +0100
+@@ -263,6 +263,27 @@
+                         </varlistentry>
+ 
+                         <varlistentry>
++                                <term><varname>DefaultEnvironment=</varname></term>
++
++                                <listitem><para>Sets systemd manager
++                                environment variables for executed
++                                processes. Takes a space-separated
++                                list of variable assignments.
++                                </para>
++
++                                <para>Example:
++                                <programlisting>Environment="VAR1=word1 word2" VAR2=word3 "VAR3=word 5 6"</programlisting>
++                                gives three variables <literal>VAR1</literal>,
++                                <literal>VAR2</literal>, <literal>VAR3</literal>.
++                                </para>
++
++                                <para>
++                                See
++                                <citerefentry><refentrytitle>environ</refentrytitle><manvolnum>7</manvolnum></citerefentry>
++                                for details about environment variables.</para></listitem>
++                        </varlistentry>
++
++                        <varlistentry>
+                                 <term><varname>DefaultLimitCPU=</varname></term>
+                                 <term><varname>DefaultLimitFSIZE=</varname></term>
+                                 <term><varname>DefaultLimitDATA=</varname></term>
+diff -rupN systemd-204_org/src/core/load-fragment.c systemd-204/src/core/load-fragment.c
+--- systemd-204_org/src/core/load-fragment.c	2016-02-01 08:35:55.673013740 +0100
++++ systemd-204/src/core/load-fragment.c	2016-02-01 08:36:09.493459458 +0100
+@@ -1564,7 +1564,7 @@ int config_parse_environ(const char *uni
+         assert(filename);
+         assert(lvalue);
+         assert(rvalue);
+-        assert(u);
++        assert(data);
+ 
+         if (isempty(rvalue)) {
+                 /* Empty assignment resets the list */
+@@ -1573,7 +1573,11 @@ int config_parse_environ(const char *uni
+                 return 0;
+         }
+ 
+-        k = unit_full_printf(u, rvalue);
++        if (u)
++                k = unit_full_printf(u, rvalue);
++        else
++                k = strdup(rvalue);
++
+         if (!k)
+                 return log_oom();
+ 
+diff -rupN systemd-204_org/src/core/main.c systemd-204/src/core/main.c
+--- systemd-204_org/src/core/main.c	2016-02-01 08:35:55.677013869 +0100
++++ systemd-204/src/core/main.c	2016-02-01 08:36:09.493459458 +0100
+@@ -96,6 +96,7 @@ static ExecOutput arg_default_std_output
+ static ExecOutput arg_default_std_error = EXEC_OUTPUT_INHERIT;
+ static usec_t arg_runtime_watchdog = 0;
+ static usec_t arg_shutdown_watchdog = 10 * USEC_PER_MINUTE;
++static char **arg_default_environment = NULL;
+ static struct rlimit *arg_default_rlimit[RLIMIT_NLIMITS] = {};
+ static uint64_t arg_capability_bounding_set_drop = 0;
+ static nsec_t arg_timer_slack_nsec = (nsec_t) -1;
+@@ -661,6 +662,7 @@ static int parse_config_file(void) {
+                 { "Manager", "ShutdownWatchdogSec",   config_parse_sec,          0, &arg_shutdown_watchdog   },
+                 { "Manager", "CapabilityBoundingSet", config_parse_bounding_set, 0, &arg_capability_bounding_set_drop },
+                 { "Manager", "TimerSlackNSec",        config_parse_nsec,         0, &arg_timer_slack_nsec    },
++                { "Manager", "DefaultEnvironment",    config_parse_environ,      0, &arg_default_environment },
+                 { "Manager", "DefaultLimitCPU",       config_parse_limit,        0, &arg_default_rlimit[RLIMIT_CPU]},
+                 { "Manager", "DefaultLimitFSIZE",     config_parse_limit,        0, &arg_default_rlimit[RLIMIT_FSIZE]},
+                 { "Manager", "DefaultLimitDATA",      config_parse_limit,        0, &arg_default_rlimit[RLIMIT_DATA]},
+@@ -1693,6 +1695,9 @@ int main(int argc, char *argv[]) {
+         if (arg_default_controllers)
+                 manager_set_default_controllers(m, arg_default_controllers);
+ 
++        if (arg_default_environment)
++                manager_set_default_environment(m, arg_default_environment);
++
+         manager_set_show_status(m, arg_show_status);
+ 
+         /* Remember whether we should queue the default job */
+diff -rupN systemd-204_org/src/core/manager.c systemd-204/src/core/manager.c
+--- systemd-204_org/src/core/manager.c	2016-02-01 08:35:55.673013740 +0100
++++ systemd-204/src/core/manager.c	2016-02-01 08:36:09.497459585 +0100
+@@ -2599,6 +2599,18 @@ void manager_undo_generators(Manager *m)
+         remove_generator_dir(m, &m->generator_unit_path_late);
+ }
+ 
++int manager_set_default_environment(Manager *m, char **environment) {
++
++        char **e = NULL;
++        assert(m);
++        e = strv_env_merge(2, m->environment, environment);
++        if (!e)
++                return -ENOMEM;
++        strv_free(m->environment);
++        m->environment = e;
++        return 0;
++}
++
+ int manager_set_default_controllers(Manager *m, char **controllers) {
+         char **l;
+ 
+diff -rupN systemd-204_org/src/core/manager.h systemd-204/src/core/manager.h
+--- systemd-204_org/src/core/manager.h	2016-02-01 08:35:55.677013869 +0100
++++ systemd-204/src/core/manager.h	2016-02-01 08:36:09.497459585 +0100
+@@ -291,6 +291,7 @@ unsigned manager_dispatch_load_queue(Man
+ unsigned manager_dispatch_run_queue(Manager *m);
+ unsigned manager_dispatch_dbus_queue(Manager *m);
+ 
++int manager_set_default_environment(Manager *m, char **environment);
+ int manager_set_default_controllers(Manager *m, char **controllers);
+ int manager_set_default_rlimits(Manager *m, struct rlimit **default_rlimit);
+ 
+diff -rupN systemd-204_org/src/core/system.conf systemd-204/src/core/system.conf
+--- systemd-204_org/src/core/system.conf	2016-02-01 08:35:55.677013869 +0100
++++ systemd-204/src/core/system.conf	2016-02-01 08:36:09.497459585 +0100
+@@ -25,6 +25,7 @@ JoinControllers=cpu,cpuacct,memory,blkio
+ #ShutdownWatchdogSec=10min
+ #CapabilityBoundingSet=
+ #TimerSlackNSec=
++#DefaultEnvironment=
+ #DefaultLimitCPU=
+ #DefaultLimitFSIZE=
+ #DefaultLimitDATA=

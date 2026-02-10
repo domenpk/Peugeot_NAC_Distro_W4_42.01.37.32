@@ -1,0 +1,26 @@
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+ ! ! ! W  A  R  N  I  N  G  ! ! ! ! ! ! W  A  R  N  I  N  G  ! ! ! ! ! ! W  A  R  N  I  N  G  ! ! ! 
+ 
+Executing this module test will destroy the existent persistent data on the target !!!
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+1. Copy the files (WebTool export samples)
+	- OIP_CPI\OIP_SSW\OSS_SSW\src\Persistence\PersistenceMgmt\Administrator\test\pers_svc_test\webtool_export\resource1.tar.gz
+	- OIP_CPI\OIP_SSW\OSS_SSW\src\Persistence\PersistenceMgmt\Administrator\test\pers_svc_test\webtool_export\resource2.tar.gz
+	- OIP_CPI\OIP_SSW\OSS_SSW\src\Persistence\PersistenceMgmt\Administrator\test\pers_svc_test\webtool_export\resource3.tar.gz
+   to "/tmp/PAS/"
+
+2. !!! This step has to be done only if the test is executed isolated on a desktop PC (e.g. for branch coverage)
+   Start the Persistence Administrator Service:
+	$:/usr/bin/pers_admin_svc
+
+3. Launch the unit test for Persistence Administrator Service:
+	$:/usr/bin/pers_admin_test_framework
+
+4. Check the test results (with DLT viewer). Should be similar to:
+   TEST_PAS >>  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+   TEST_PAS >>  ++++++++ SUMMARY: Test cases <32 executed> <32 ok> <0 failed>  ++++++++++++++++++++++++++++
+   TEST_PAS >>  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+   TEST_PAS >>  ++++++++++ Test PAS  - FINISH ++++++++++++++++
+

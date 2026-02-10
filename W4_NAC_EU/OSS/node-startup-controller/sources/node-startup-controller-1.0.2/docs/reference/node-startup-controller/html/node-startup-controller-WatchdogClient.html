@@ -1,0 +1,106 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>WatchdogClient</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.76.1">
+<link rel="home" href="index.html" title="GENIVI Node Startup Controller Reference Manual">
+<link rel="up" href="utilities.html" title="Part VII. Utilities">
+<link rel="prev" href="node-startup-controller-ShutdownClient.html" title="ShutdownClient">
+<link rel="next" href="node-startup-controller-GLib-extensions.html" title="GLib extensions">
+<meta name="generator" content="GTK-Doc V1.18 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="node-startup-controller-ShutdownClient.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="utilities.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GENIVI Node Startup Controller Reference Manual</th>
+<td><a accesskey="n" href="node-startup-controller-GLib-extensions.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#node-startup-controller-WatchdogClient.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#node-startup-controller-WatchdogClient.description" class="shortcut">Description</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="node-startup-controller-WatchdogClient"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="node-startup-controller-WatchdogClient.top_of_page"></a>WatchdogClient</span></h2>
+<p>WatchdogClient — Notifies the systemd watchdog in regular intervals.</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsect1">
+<a name="node-startup-controller-WatchdogClient.stability-level"></a><h2>Stability Level</h2>
+Internal, unless otherwise indicated
+</div>
+<div class="refsynopsisdiv">
+<a name="node-startup-controller-WatchdogClient.synopsis"></a><h2>Synopsis</h2>
+<pre class="synopsis">                    <a class="link" href="node-startup-controller-WatchdogClient.html#WatchdogClient" title="WatchdogClient">WatchdogClient</a>;
+                    <a class="link" href="node-startup-controller-WatchdogClient.html#WatchdogClientClass" title="WatchdogClientClass">WatchdogClientClass</a>;
+<a class="link" href="node-startup-controller-WatchdogClient.html#WatchdogClient" title="WatchdogClient"><span class="returnvalue">WatchdogClient</span></a> *    <a class="link" href="node-startup-controller-WatchdogClient.html#watchdog-client-new" title="watchdog_client_new ()">watchdog_client_new</a>                 (<em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> timeout</code></em>);
+</pre>
+</div>
+<div class="refsect1">
+<a name="node-startup-controller-WatchdogClient.description"></a><h2>Description</h2>
+<p>
+The <a class="link" href="node-startup-controller-WatchdogClient.html#WatchdogClient" title="WatchdogClient"><span class="type">WatchdogClient</span></a> notifies systemd's watchdog in a regular interval that
+is specified upon construction. If the unit file associated with the
+application has <code class="literal">WatchdogSec</code> set then systemd will restart the application
+if it does not update the watchdog timestamp in this interval (e.g. if it
+has crashed or is stuck in an infinite loop).
+</p>
+<p>
+In order to avoid problems with delays it is recommended to notify the
+systemd watchdog twice in the <code class="literal">WatchdogSec</code> interval, so usually the
+value passed to <a class="link" href="node-startup-controller-WatchdogClient.html#watchdog-client-new" title="watchdog_client_new ()"><span class="type">watchdog_client_new</span></a> will be half of <code class="literal">WatchdogSec</code>.
+</p>
+</div>
+<div class="refsect1">
+<a name="node-startup-controller-WatchdogClient.details"></a><h2>Details</h2>
+<div class="refsect2">
+<a name="WatchdogClient"></a><h3>WatchdogClient</h3>
+<pre class="programlisting">typedef struct _WatchdogClient WatchdogClient;</pre>
+<p>
+</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="WatchdogClientClass"></a><h3>WatchdogClientClass</h3>
+<pre class="programlisting">typedef struct _WatchdogClientClass WatchdogClientClass;</pre>
+<p>
+</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="watchdog-client-new"></a><h3>watchdog_client_new ()</h3>
+<pre class="programlisting"><a class="link" href="node-startup-controller-WatchdogClient.html#WatchdogClient" title="WatchdogClient"><span class="returnvalue">WatchdogClient</span></a> *    watchdog_client_new                 (<em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> timeout</code></em>);</pre>
+<p>
+Creates a new watchdog and starts notifying systemd's watchdog every <em class="parameter"><code>timeout</code></em> seconds.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>timeout</code></em> :</span></p></td>
+<td>The amount of time to wait in between notifications to systemd's watchdog.</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>A new instance of <a class="link" href="node-startup-controller-WatchdogClient.html#WatchdogClient" title="WatchdogClient"><span class="type">WatchdogClient</span></a>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.18</div>
+</body>
+</html>

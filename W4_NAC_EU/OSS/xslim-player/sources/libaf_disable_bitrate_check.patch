@@ -1,0 +1,28 @@
+commit ff958d966a6a8adaa80899094f789a95a500869a
+Author: Johannes Baeuerle <Johannes_Baeuerle@mentor.com>
+Date:   Wed Mar 9 11:52:16 2016 +0100
+
+    Disable bitrate check in libaf
+
+diff --git a/libaf/af_lavcac3enc.c b/libaf/af_lavcac3enc.c
+index 3d2d9e3..a226a9e 100644
+--- a/libaf/af_lavcac3enc.c
++++ b/libaf/af_lavcac3enc.c
+@@ -115,17 +115,6 @@ static int control(struct af_instance_s *af, int cmd, void *arg)
+                &s->min_channel_num);
+         if (s->bit_rate < 1000)
+             s->bit_rate *= 1000;
+-        if (s->bit_rate) {
+-            for (i = 0; i < 19; ++i)
+-                if (ff_ac3_bitrate_tab[i] * 1000 == s->bit_rate)
+-                    break;
+-            if (i >= 19) {
+-                mp_msg(MSGT_AFILTER, MSGL_WARN, "af_lavcac3enc unable set unsupported "
+-                       "bitrate %d, use default bitrate (check manpage to see "
+-                       "supported bitrates).\n", s->bit_rate);
+-                s->bit_rate = 0;
+-            }
+-        }
+         if (s->min_channel_num == 0)
+             s->min_channel_num = 5;
+         mp_msg(MSGT_AFILTER, MSGL_V, "af_lavcac3enc config spdif:%d, bitrate:%d, "

@@ -1,0 +1,12 @@
+PR .= ".p1"
+
+NEWURI = "git://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git;protocol=git \
+          file://0001-Use-libdir-from-the-bitbake-environment.patch \
+         "
+
+# "reset" all previous patches for all platforms
+
+SRC_URI = ${NEWURI}
+SRC_URI_arm = ${NEWURI}
+SRC_URI_x86 = ${NEWURI}
+SRC_URI_x86-64 = ${NEWURI}

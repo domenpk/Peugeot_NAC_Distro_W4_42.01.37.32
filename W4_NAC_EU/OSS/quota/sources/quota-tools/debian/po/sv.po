@@ -1,0 +1,180 @@
+# Translators, if you are not familiar with the PO format, gettext
+# documentation is worth reading, especially sections dedicated to
+# this format, e.g. by running:
+# info -n '(gettext)PO Files'
+# info -n '(gettext)Header Entry'
+# Some information specific to po-debconf are available at
+# /usr/share/doc/po-debconf/README-trans
+# or http://www.debian.org/intl/l10n/po-debconf/README-trans
+# Developers do not need to manually edit POT or PO files.
+# , fuzzy
+#
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: quota 3.13-3\n"
+"Report-Msgid-Bugs-To: quota@packages.debian.org\n"
+"POT-Creation-Date: 2008-06-27 12:24+0200\n"
+"PO-Revision-Date: 2008-07-21 16:10+0100\n"
+"Last-Translator: Martin Bagge <brother@bsnet.se>\n"
+"Language-Team: Swedish <sv@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=iso-8859-1\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. Type: boolean
+#. Description
+#: ../templates:1001
+msgid "Send daily reminders to users over quota?"
+msgstr "Skicka dagliga p\E5minnelser till anv\E4ndare f\F6r diskkvot?"
+
+#. Type: boolean
+#. Description
+#: ../templates:1001
+msgid "Enable this option if you want the warnquota utility to be run daily to alert users when they are over quota."
+msgstr "Aktivera denna funktion om du vill att verktyget warnquota ska k\F6ras dagligen f\F6r att varna anv\E4ndare n\E4r du anv\E4nder mer diskplats \E4n sin kvot."
+
+#. Type: string
+#. Description
+#: ../templates:2001
+msgid "Phone support number of the admin:"
+msgstr "Telefonnumret till administrat\F6ren (eller support):"
+
+#. Type: string
+#. Description
+#: ../templates:2001
+msgid "Enter the phone number a user can call if he needs assistance with his \"over quota\" emails. You do not have to enter anything here if you specify a signature later."
+msgstr "Ange telefonnumret som en anv\E4ndare kan ringa om han/hon beh\F6ver assistans efter att ha f\E5tt e-post ang\E5ende \"\F6ver kvot\". Du beh\F6ver inte ange n\E5got h\E4r om du anger en signatur senare."
+
+#. Type: string
+#. Description
+#: ../templates:3001
+msgid "Support email of the admin:"
+msgstr "Administrat\F6rens e-postaddress f\F6r support:"
+
+#. Type: string
+#. Description
+#: ../templates:3001
+msgid "Enter the email address a user can write to if he needs assistance with his \"over quota\" emails. You do not have to enter anything here if you specify a signature later."
+msgstr "Ange e-postaddressen som en anv\E4ndare kan skriva till om han/hon beh\F6ver assistans efter att ha f\E5tt e-post ang\E5ende \"\F6ver kvot\". Du beh\F6ver inte ange n\E5got h\E4r om du anger en signatur senare."
+
+#. Type: string
+#. Description
+#: ../templates:4001
+msgid "From header of warnquota emails:"
+msgstr "Fr\E5n-rad f\F6r e-post fr\E5n warnquota:"
+
+#. Type: string
+#. Description
+#: ../templates:4001
+msgid "The email address you specify here is used as the \"From:\" field of any mail sent by the warnquota utility."
+msgstr "E-postaddressen du anger h\E4r anv\E4nds i \"From:\"-f\E4ltet i alla e-postmeddelanden som skickas av verktyget warnquota."
+
+#. Type: string
+#. Description
+#: ../templates:5001
+msgid "Message of warnquota emails:"
+msgstr "Meddelandet f\F6r e-post fr\E5n warnquota:"
+
+#. Type: string
+#. Description
+#: ../templates:5001
+msgid "The text you specify here is used as message in any mail sent by the warnquota utility. Use \"|\" to specify a line break. Leave empty if you want the default message."
+msgstr "Texten du anger h\E4r anv\E4nds som meddelande i alla e-postmeddelanden som skickas av verktyget warnquota. Anv\E4nd \"|\" f\F6r att ange en radbrytning. L\E4mna blank om du vill anv\E4nda standardmeddelandet."
+
+#. Type: string
+#. Description
+#: ../templates:6001
+msgid "Signature of warnquota emails:"
+msgstr "Signatur f\F6r e-post fr\E5n warnquota:"
+
+#. Type: string
+#. Description
+#: ../templates:6001
+msgid "The text you specify here is used as signature in any mail sent by the warnquota utility. Use \"|\" to specify a line break. Leave empty if you want the default signature."
+msgstr "Texten du anger h\E4r anv\E4nds som signatur i alla e-postmeddelanden som skickas av verktyget warnquota. Anv\E4nd \"|\" f\F6r att ange en radbrytning. L\E4mna blank om du vill anv\E4nda standardmeddelandet."
+
+#. Type: note
+#. Description
+#: ../templates:7001
+msgid "rpc.rquota behaviour changed"
+msgstr "rpc.rquota har \E4ndrat beteende"
+
+#. Type: note
+#. Description
+#: ../templates:7001
+msgid "The behaviour of rpc.rquotad changed. To be able to set quota rpc.rquotad has to be started with option '-S'."
+msgstr "Beteendet f\F6r rpc.rquotad har \E4ndrats. F\F6r att kunna s\E4tta en kvot m\E5ste rpc.rquotad startas med flaggan \"-S\"."
+
+#. Type: string
+#. Description
+#: ../templates:8001
+msgid "Message of warnquota group emails:"
+msgstr "Meddelande f\F6r grupp-epost fr\E5n warnquota:"
+
+#. Type: string
+#. Description
+#: ../templates:8001
+msgid "The text you specify here is used as message in any mail sent by the warnquota utility for groups that are over quota. Use \"|\" to specify a line break. Leave empty if you want the default message."
+msgstr "Texten du anger h\E4r anv\E4nds som meddelande i alla e-postmeddelanden som skickas av verktyget warnquota till grupper som anv\E4nder mer \E4n sin kvot. Anv\E4nd \"|\" f\F6r att ange en radbrytning. L\E4mna blank om du vill anv\E4nda standardmeddelandet."
+
+#. Type: string
+#. Description
+#: ../templates:9001
+msgid "Subject header of warnquota emails:"
+msgstr "\C4mne f\F6r e-post fr\E5n warnquota:"
+
+#. Type: string
+#. Description
+#: ../templates:9001
+msgid "The text you specify here is used as the \"Subject:\" field of any mail sent by the warnquota utility."
+msgstr "Texten du anger h\E4r anv\E4nds i \"\C4mne:\"-f\E4ltet i alla e-postmeddelanden som skickas av verktyget warnquota."
+
+#. Type: string
+#. Description
+#: ../templates:10001
+msgid "CC header of warnquota emails:"
+msgstr "CC-rad f\F6r e-post fr\E5n warnquota:"
+
+#. Type: string
+#. Description
+#: ../templates:10001
+msgid "The text you specify here is used as the \"CC:\" field of any mail sent by the warnquota utility."
+msgstr "Texten du anger h\E4r anv\E4nds i \"CC:\"-f\E4ltet i alla e-postmeddelanden som skickas av verktyget warnquota."
+
+#. Type: string
+#. Description
+#: ../templates:11001
+msgid "Character set in which the e-mail is sent:"
+msgstr "Teckenkodning f\F6r e-postmeddelanden:"
+
+#. Type: string
+#. Description
+#: ../templates:11001
+msgid "The text you specify here is used as the \"charset:\" field in the MIME header of any mail sent by the warnquota utility."
+msgstr "Texten du anger h\E4r anv\E4nds i f\E4ltet \"charset:\" i MIME-inst\E4llningen f\F6r e-postmeddelanden som skickas av verktyget warnquota."
+
+#. Type: string
+#. Description
+#: ../templates:12001
+msgid "Time slot in which admin gets email:"
+msgstr "Tidsperiod i vilken administrat\F6ren f\E5r e-post:"
+
+#. Type: string
+#. Description
+#: ../templates:12001
+msgid "During this time slot before the end of the grace period admin will be CCed on all generated emails. Leave empty to get the whole grace period."
+msgstr "Under denna tidsperiod kommer administrat\F6ren f\E5 kopior p\E5 alla genererade e-postmeddelande (via \"CC:\"). L\E4mna blank f\F6r att anv\E4nda hela tidsperioden."
+
+#. Type: string
+#. Description
+#: ../templates:13001
+msgid "Signature of warnquota group emails:"
+msgstr "Signatur f\F6r grupp-epost fr\E5n warnquota:"
+
+#. Type: string
+#. Description
+#: ../templates:13001
+msgid "The text you specify here is used as signature in any mail sent by the warnquota utility for groups that are over quota. Use \"|\" to specify a line break. Leave empty if you want the default message."
+msgstr "Texten du anger h\E4r anv\E4nds som signatur i alla e-postmeddelanden som skickas av verktyget warnquota till grupper som anv\E4nder mer \E4n sin kvot. Anv\E4nd \"|\" f\F6r att ange en radbrytning. L\E4mna blank om du vill anv\E4nda standardmeddelandet."
+

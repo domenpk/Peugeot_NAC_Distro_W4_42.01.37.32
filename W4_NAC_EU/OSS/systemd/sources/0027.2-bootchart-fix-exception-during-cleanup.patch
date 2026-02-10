@@ -1,0 +1,32 @@
+#########################################################
+#
+# Copyright (c) 2015 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+diff --git a/src/bootchart/bootchart.c b/src/bootchart/bootchart.c
+index 042c6c5..dcde9c5 100644
+--- a/src/bootchart/bootchart.c
++++ b/src/bootchart/bootchart.c
+@@ -515,13 +515,16 @@ int main(int argc, char *argv[]) {
+                 old = ps;
+                 old->sample = ps->first;
+                 ps = ps->next_ps;
+-                while (old->sample->next) {
+-                        struct ps_sched_struct *oldsample = old->sample;
++                if (old->sample != NULL)   /* It is a regular usecase that there is no sample stored for this process */
++                {
++                    while (old->sample->next) {
++                            struct ps_sched_struct *oldsample = old->sample;
+ 
+-                        old->sample = old->sample->next;
+-                        free(oldsample);
++                            old->sample = old->sample->next;
++                            free(oldsample);
++                    }
++                    free(old->sample);
+                 }
+-                free(old->sample);
+                 free(old);
+         }
+         free(ps->sample);

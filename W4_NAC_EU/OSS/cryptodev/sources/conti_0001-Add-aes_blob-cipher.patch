@@ -1,0 +1,48 @@
+From 97f2fc076f53fb3664ca53c7ca2c00a908f1c99b Mon Sep 17 00:00:00 2001
+From: Thilo Jeremias <Thilo.Jeremias@continental-corporation.com>
+Date: Wed, 19 Nov 2014 11:54:53 +0100
+Subject: [PATCH] Add aes_blob  cipher
+
+---
+ crypto/cryptodev.h |    3 ++-
+ ioctl.c            |    3 +++
+ 2 files changed, 5 insertions(+), 1 deletions(-)
+
+diff --git a/crypto/cryptodev.h b/crypto/cryptodev.h
+index a2f11b1..e1c63be 100644
+--- a/crypto/cryptodev.h
++++ b/crypto/cryptodev.h
+@@ -12,7 +12,7 @@
+ 
+ /* API extensions for linux */
+ #define CRYPTO_HMAC_MAX_KEY_LEN		512
+-#define CRYPTO_CIPHER_MAX_KEY_LEN	64
++#define CRYPTO_CIPHER_MAX_KEY_LEN	128
+ 
+ /* All the supported algorithms
+  */
+@@ -50,6 +50,7 @@ enum cryptodev_crypto_op_t {
+ 	CRYPTO_SHA2_384,
+ 	CRYPTO_SHA2_512,
+ 	CRYPTO_SHA2_224_HMAC,
++	CRYPTO_AES_CBC_BLOB,
+ 	CRYPTO_ALGORITHM_ALL, /* Keep updated - see below */
+ };
+ 
+diff --git a/ioctl.c b/ioctl.c
+index f26cf93..b789cb8 100644
+--- a/ioctl.c
++++ b/ioctl.c
+@@ -128,6 +128,9 @@ crypto_create_session(struct fcrypt *fcr, struct session_op *sop)
+ 	case CRYPTO_AES_CBC:
+ 		alg_name = "cbc(aes)";
+ 		break;
++	case CRYPTO_AES_CBC_BLOB:
++		alg_name = "cbc(aes_blob)";
++		break;
+ 	case CRYPTO_AES_ECB:
+ 		alg_name = "ecb(aes)";
+ 		break;
+-- 
+1.7.7.6
+

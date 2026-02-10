@@ -1,0 +1,65 @@
+From 8d9fba5974abf19592b00c94695014f36dad712e Mon Sep 17 00:00:00 2001
+From: Sunder Singh Negi <sunder_negi@mentor.com>
+Date: Tue, 17 Apr 2018 13:26:36 +0530
+Subject: [PATCH] CSP_WZ#27986: dnsmasq: add patch source information
+
+Source: https://github.com/guns/dnsmasq.git
+MR: COM-4159
+Type: integration
+Disposition: extracted from upstream
+Description:
+
+Added source information to following source patches
+- contrib/dns-loc/dnsmasq2-loc-rfc1876.patch
+- contrib/lease-access/lease.access.patch
+- contrib/openvpn/dnsmasq.patch
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+---
+ contrib/dns-loc/dnsmasq2-loc-rfc1876.patch | 5 +++++
+ contrib/lease-access/lease.access.patch    | 5 +++++
+ contrib/openvpn/dnsmasq.patch              | 5 +++++
+ 3 files changed, 15 insertions(+)
+
+diff --git a/contrib/dns-loc/dnsmasq2-loc-rfc1876.patch b/contrib/dns-loc/dnsmasq2-loc-rfc1876.patch
+index d950321..00f51a1 100644
+--- a/contrib/dns-loc/dnsmasq2-loc-rfc1876.patch
++++ b/contrib/dns-loc/dnsmasq2-loc-rfc1876.patch
+@@ -1,3 +1,8 @@
++From 5aabfc78bc90d34f64dc43a9851556dde1aa103e Mon Sep 17 00:00:00 2001
++From: Simon Kelley <simon@thekelleys.org.uk>
++Date: Wed, 29 Aug 2007 11:24:47 +0100
++Subject: [PATCH] import of dnsmasq-2.40.tar.gz
++
+ diff -Nur dnsmasq-2.39-orig/bld/Makefile dnsmasq-2.39/bld/Makefile
+ --- dnsmasq-2.39-orig/bld/Makefile	2007-02-17 14:37:06.000000000 +0100
+ +++ dnsmasq-2.39/bld/Makefile	2007-05-20 18:23:44.000000000 +0200
+diff --git a/contrib/lease-access/lease.access.patch b/contrib/lease-access/lease.access.patch
+index ad76e25..f36e97d 100644
+--- a/contrib/lease-access/lease.access.patch
++++ b/contrib/lease-access/lease.access.patch
+@@ -1,3 +1,8 @@
++From 73a08a248d45ca4ed6e5454a174d7248fdbeb17d Mon Sep 17 00:00:00 2001
++From: Simon Kelley <simon@thekelleys.org.uk>
++Date: Thu, 5 Feb 2009 20:28:08 +0000
++Subject: [part of PATCH] import of dnsmasq-2.47.tar.gz
++
+ Index: src/dnsmasq.c
+ ===================================================================
+ --- src/dnsmasq.c	(revision 696)
+diff --git a/contrib/openvpn/dnsmasq.patch b/contrib/openvpn/dnsmasq.patch
+index 5c11881..decb24f 100644
+--- a/contrib/openvpn/dnsmasq.patch
++++ b/contrib/openvpn/dnsmasq.patch
+@@ -1,3 +1,8 @@
++From b8187c80a87e24f60ceae78dff3687137c5a61de Mon Sep 17 00:00:00 2001
++From: Simon Kelley <simon@thekelleys.org.uk>
++Date: Sat, 26 Nov 2005 21:46:27 +0000
++Subject: [part of PATCH] import of dnsmasq-2.24.tar.gz
++
+ --- dnsmasq-2.22/rpm/dnsmasq.rh	2005-03-24 09:51:18.000000000 -0500
+ +++ dnsmasq-2.22/rpm/dnsmasq.rh.new	2005-08-25 10:52:04.310568784 -0400
+ @@ -2,7 +2,7 @@
+-- 
+2.7.4
+

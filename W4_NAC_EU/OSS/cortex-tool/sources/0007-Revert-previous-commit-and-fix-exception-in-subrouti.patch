@@ -1,0 +1,79 @@
+######################################################################
+#
+# Author:  Sascha Philipp <sascha.philipp@continental-corporation.com>
+# Date:    Fri, 13 Mar 2015 13:08:04 +0100
+# Change:  Revert previous commit and fix exception in subroutine
+#          to not quit dump generation
+# Copyright (C) 2015 Continental Automotive GmbH
+#
+######################################################################
+
+diff --git git/src/cortex_main.c git/src/cortex_main.c
+index 7fc3d4b..fa4efc5 100644
+--- git/src/cortex_main.c
++++ git/src/cortex_main.c
+@@ -195,14 +195,7 @@ int main(int argc, char **argv)
+     // because after the PIPE is empty linux starts to destroy the process and the maps file will no longer be available.
+     cortex_output_read_maps_file(info->info->pr_pid);
+     cortex_elf_parse_second(core, ehdr, info);
+-    if ((info->code == NULL) || (info->stack == NULL)) {
+-        goto out_err;
+-    }
+ 
+-    if (output_core) {
+-        pclose(output_core);
+-    }
+-    
+ 	/* We have a correct elf loaded. Now let's parse
+ 	   the output of cortex: cmd or file */
+ 	if (output_cmd) {
+@@ -236,5 +229,11 @@ out_err:
+ 	cortex_elf_release_core(core);
+ 	close(elf_core_fd);
+ 
++    /* The function cortex_elf_release_core() ensures that the core dump is completely read from stdin. 
++       Thus we can close the output_cmd file handle only after this call. */
++    if (output_core) {
++        pclose(output_core);
++    }
++    
+ 	return ret;
+ }
+diff --git git/src/cortex_out.c git/src/cortex_out.c
+index c146cea..64ec693 100644
+--- git/src/cortex_out.c
++++ git/src/cortex_out.c
+@@ -298,13 +298,24 @@ static void cortex_output_write_auxv(struct cortex_proc_info *info,
+ 				     FILE * output)
+ {
+ 	ElfN_auxv_t *auxv = info->auxv;
+-	fprintf(output, "[auxiliary vector]\n");
++    static const unsigned int auxv_size = sizeof(auxv_names) / sizeof(*auxv_names);
+ 
+-	while (auxv->a_type != AT_NULL) {
+-		fprintf(output, "  %s = 0x%x (%d)\n", auxv_names[auxv->a_type],
+-			auxv->a_un.a_val, auxv->a_un.a_val);
+-		auxv++;
+-	}
++	fprintf(output, "[auxiliary vector]\n");
++    if (auxv) {
++    	while (auxv->a_type != AT_NULL) {
++            if (auxv->a_type < auxv_size) {
++        		fprintf(output, "  %s = 0x%x (%d)\n", auxv_names[auxv->a_type],
++        			auxv->a_un.a_val, auxv->a_un.a_val);
++            } else
++            {
++        		fprintf(output, "  invalid type %d\n", auxv->a_type);
++                break;
++            }
++    		auxv++;
++    	}
++    } else {
++		fprintf(output, "  unavailable\n");
++    }
+ 	fprintf(output, "\n");
+ }
+ 
+-- 
+2.7.4
+

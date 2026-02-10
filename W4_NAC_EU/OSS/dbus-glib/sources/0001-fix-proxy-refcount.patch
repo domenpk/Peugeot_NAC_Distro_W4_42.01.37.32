@@ -1,0 +1,21 @@
+#########################################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# Date:         11-August-2015
+# Description:  Increase refcount inside pending_calls hash table
+#########################################################################
+diff -rupN dbus-glib-0.92_ORG/dbus/dbus-gproxy.c dbus-glib-0.92/dbus/dbus-gproxy.c
+--- dbus-glib-0.92_ORG/dbus/dbus-gproxy.c	2015-08-07 13:27:00.257080353 +0200
++++ dbus-glib-0.92/dbus/dbus-gproxy.c	2015-08-07 13:33:00.755624460 +0200
+@@ -2233,6 +2233,11 @@ dbus_g_proxy_begin_call_internal (DBusGP
+ 				    d_pending_call_free);
+     }
+ 
++  /*
++   *
++   * 	hash table holds a ref for this Value now, so refcount needs to be increased.
++   */
++  dbus_pending_call_ref(pending);
+   g_hash_table_insert (priv->pending_calls, GUINT_TO_POINTER (call_id), pending);
+ 
+   return call_id;

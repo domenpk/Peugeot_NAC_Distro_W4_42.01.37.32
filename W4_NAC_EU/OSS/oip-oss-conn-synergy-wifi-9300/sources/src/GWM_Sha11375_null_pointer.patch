@@ -1,0 +1,117 @@
+#########################################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# Description:  Kernel crash due to NULL pointer
+#########################################################################
+
+--- synergy-wifi-oss-9300/csr/synergy/wifi/src/hip/lib_hip/csr_wifi_ps.c	2017-03-16 15:03:19.000000000 +0000
++++ csr_wifi_ps.c	2017-04-05 21:39:22.712866733 +0000
+@@ -1479,23 +1479,26 @@ CsrResult csrWifiHipPacketSchedulerPurge
+ 
+     for (i = 0; i < len; i++)
+     {
+-        qsig = cp->peek(card, cp);
+-        if (!qsig)
+-        {
+-            if (ps_debug)
++	if (cp->peek)
++	{
++            qsig = cp->peek(card, cp);
++            if (!qsig)
+             {
+-                CSR_LOG_TEXT_ERROR((CSR_WIFI_HIP_LOG_ID,
++		if (ps_debug)
++		{
++                    CSR_LOG_TEXT_ERROR((CSR_WIFI_HIP_LOG_ID,
+                             CSR_WIFI_HIP_UDBG1, "unifi%d: ps PurgeQueue: !qsig after %d processed\n",
+                             card->instance, i));
++		}
++		break;
+             }
+-            break;
+-        }
+-        cp->dequeue(card, cp, qsig);
+-        if (cp->vif && cp->vif->discard_cb && csrWifiHipPacketSchedulerCfmRqd(qsig))
+-        {
+-            cp->vif->discard_cb(card->ospriv, cp->vif->id, qsig_get_signal_ptr(qsig));
+-        }
+-        csrWifiHipPacketSchedulerFreeSignal(card, qsig);
++            if (cp->dequeue) cp->dequeue(card, cp, qsig);
++            if (cp->vif && cp->vif->discard_cb && csrWifiHipPacketSchedulerCfmRqd(qsig))
++            {
++		cp->vif->discard_cb(card->ospriv, cp->vif->id, qsig_get_signal_ptr(qsig));
++            }
++            csrWifiHipPacketSchedulerFreeSignal(card, qsig);
++	}
+     }
+     return CSR_RESULT_SUCCESS;
+ }
+@@ -3121,13 +3124,16 @@ CsrResult csrWifiHipSpScheduleSignal(car
+         first = cp = (CsrWifiPacketSchedulerCommonPart *) csrWifiHipPacketSchedulerListGetNext(ql);
+         while (cp)
+         {
+-            CsrWifiHipPacketSchedulerQsig *qsig;
+-            qsig = cp->peek(card, cp);
+-            if (qsig && (qsig_get_signal_datalen(qsig) <= window))
+-            {
+-                *qsig_p = qsig;
+-                *cp_p = cp;
+-            }
++	    if(cp->peek)
++	    {
++		CsrWifiHipPacketSchedulerQsig *qsig;
++		qsig = cp->peek(card, cp);
++		if (qsig && (qsig_get_signal_datalen(qsig) <= window))
++		{
++                    *qsig_p = qsig;
++                    *cp_p = cp;
++		}
++	    }
+             cp = (CsrWifiPacketSchedulerCommonPart *) csrWifiHipPacketSchedulerListGetNext(ql);
+             if (*qsig_p)
+             {
+--- synergy-wifi-oss-9300/csr/synergy/wifi/src/hip/lib_hip/csr_wifi_ps_dwrr.c	2017-03-16 15:03:18.000000000 +0000
++++ csr_wifi_ps_dwrr.c	2017-04-05 21:39:34.561547637 +0000
+@@ -99,18 +99,21 @@ static CsrUint32 ps_dwrr_q_peek(card_t *
+     start = ac_q;
+     while (ac_q)
+     {
+-        qsig = ac_q->common.peek(card, &ac_q->common);
+-        if (qsig)
+-        {
+-            (*ac_qp) = ac_q;
+-            rc = qsig_get_signal_datalen(qsig);
+-            if (rc == 0)
++	if (ac_q->common.peek)
++	{
++            qsig = ac_q->common.peek(card, &ac_q->common);
++            if (qsig)
+             {
+-                CSR_LOG_TEXT_ERROR((CsrWifiHipLto, CSR_WIFI_HIP_LTSO_PS,
++		(*ac_qp) = ac_q;
++		rc = qsig_get_signal_datalen(qsig);
++		if (rc == 0)
++		{
++                    CSR_LOG_TEXT_ERROR((CsrWifiHipLto, CSR_WIFI_HIP_LTSO_PS,
+                                     "ps_dwrr_q_peek: qsig len==%d!\n", rc));
++		}
++		break;
+             }
+-            break;
+-        }
++	}
+         ac_q = (CsrWifiHipPacketSchedulerPriorityQueue *) csrWifiHipPacketSchedulerListGetNext(list);
+         if (ac_q == start)
+         {
+@@ -367,7 +370,10 @@ CsrResult csrWifiHipPacketSchedulerDwrrS
+                     pktlen = ps_dwrr_q_peek(card, lsp, &ac_q);
+                     if (pktlen && (pktlen <= window))
+                     {
+-                        (*qsig_p) = ac_q->common.peek(card, &(ac_q->common));
++			if (ac_q->common.peek)
++			{
++                            (*qsig_p) = ac_q->common.peek(card, &(ac_q->common));
++			}
+                         (*cp_p) = (CsrWifiPacketSchedulerCommonPart *) ac_q;
+ 
+                         fi->qs[q].tokens -= (pktlen * tokens_per_byte);

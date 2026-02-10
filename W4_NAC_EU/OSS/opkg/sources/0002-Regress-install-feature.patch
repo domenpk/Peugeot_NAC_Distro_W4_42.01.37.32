@@ -1,0 +1,44 @@
+From a2c8d6bb7fb16d8e733f6b1826409006fb44fc2d Mon Sep 17 00:00:00 2001
+From: Brian Pomerantz <brian_pomerantz@mentor.com>
+Date: Thu, 10 Sep 2015 15:38:15 -0700
+Subject: [PATCH] Regress install feature
+
+Source: Mentor Graphics Corporation
+MR: COM-3667
+Type: Defect Fix
+Disposition: Local
+Description:
+
+The new version (0.2.4) version behaves differently from the old
+version with a bug fix to how the package installs are tagged during
+offline root creation.  The new version is correct, however, it causes
+issues with package installation on the target.
+
+Signed-off-by: Brian Pomerantz <brian_pomerantz@mentor.com>
+---
+ libopkg/opkg_cmd.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/libopkg/opkg_cmd.c b/libopkg/opkg_cmd.c
+index 567dfb1..ada3b59 100644
+--- a/libopkg/opkg_cmd.c
++++ b/libopkg/opkg_cmd.c
+@@ -413,10 +413,15 @@ opkg_configure_packages(char *pkg_name)
+      opkg_intercept_t ic;
+      int r, err = 0;
+ 
++     /* XXX: COM-3667 Commenting this out causes opkg to behave like the old version
++      * previously used.  In order to use the --force-postinstall option, changes would
++      * need to be made to various other pieces in the system.
++      *
+      if (conf->offline_root && !conf->force_postinstall) {
+          opkg_msg(INFO, "Offline root mode: not configuring unpacked packages.\n");
+          return 0;
+      }
++     */
+      opkg_msg(INFO, "Configuring unpacked packages.\n");
+ 
+      all = pkg_vec_alloc();
+-- 
+1.7.11.7
+

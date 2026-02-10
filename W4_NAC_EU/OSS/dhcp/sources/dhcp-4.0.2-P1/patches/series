@@ -1,0 +1,7 @@
+fixincludes.patch -p1
+dhcp-4.0.2-P1-dhclient-dbus.patch -p1
+dhcp-4.0.2-P1-fix_getopt_conflict.patch -p1
+dhcp-4.0.2-P1-failover_protocol_fix.patch -p1
+bash-depedency-removal-dhclient-script.patch -p1
+path-change-resolv.conf-dhclient-script.patch -p1
+path-change-resolv.conf-dhclient-script-2.patch -p1

@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE book PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "">
+<book xmlns="http://www.devhelp.net/book" title="GENIVI Node Startup Controller Reference Manual" link="index.html" author="Ben BrewerFrancisco Redondo MarchenaJannis PohlmannJonathan Maw" name="node-startup-controller" version="2" language="c">
+  <chapters>
+    <sub name="Node Startup Controller overview" link="overview.html">
+      <sub name="About this document" link="about.html"/>
+      <sub name="Functional scope" link="functional-overview.html"/>
+      <sub name="Public interfaces" link="public-interfaces.html"/>
+      <sub name="Software architecture" link="software-architecture.html"/>
+    </sub>
+    <sub name="Building" link="part-building.html">
+      <sub name="Building" link="building.html"/>
+    </sub>
+    <sub name="Testing" link="testing.html">
+      <sub name="Testing against the Node State Manager dummy" link="test-nsm-dummy.html"/>
+      <sub name="Test environment setup" link="test-environment-setup.html"/>
+      <sub name="Tests for LUC management" link="test-luc-management.html"/>
+      <sub name="Tests for legacy application handling" link="test-legacy-app-handling.html"/>
+      <sub name="Tests for target startup monitoring" link="test-target-startup-monitoring.html"/>
+    </sub>
+    <sub name="Public API" link="public-api.html">
+      <sub name="org.genivi.NodeStartupController1.NodeStartupController" link="gdbus-org.genivi.NodeStartupController1.NodeStartupController.html"/>
+      <sub name="legacy-app-handler" link="legacy-app-handler.html"/>
+    </sub>
+    <sub name="Main classes of the Node Startup Controller" link="main-classes.html">
+      <sub name="NodeStartupControllerApplication" link="node-startup-controller-NodeStartupControllerApplication.html"/>
+      <sub name="JobManager" link="node-startup-controller-JobManager.html"/>
+      <sub name="LAHandlerService" link="node-startup-controller-LAHandlerService.html"/>
+      <sub name="LUCStarter" link="node-startup-controller-LUCStarter.html"/>
+      <sub name="NodeStartupControllerService" link="node-startup-controller-NodeStartupControllerService.html"/>
+      <sub name="TargetStartupMonitor" link="node-startup-controller-TargetStartupMonitor.html"/>
+    </sub>
+    <sub name="Generated D-Bus classes" link="generated-classes.html">
+      <sub name="NodeStartupControllerSkeleton" link="node-startup-controller-NodeStartupControllerSkeleton.html"/>
+      <sub name="LAHandlerSkeleton" link="node-startup-controller-LAHandlerSkeleton.html"/>
+      <sub name="NSMConsumerSkeleton" link="node-startup-controller-NSMConsumerSkeleton.html"/>
+      <sub name="NSMLifecycleControlSkeleton" link="node-startup-controller-NSMLifecycleControlSkeleton.html"/>
+      <sub name="ShutdownConsumerSkeleton" link="node-startup-controller-ShutdownConsumerSkeleton.html"/>
+      <sub name="SystemdManagerSkeleton" link="node-startup-controller-SystemdManagerSkeleton.html"/>
+      <sub name="SystemdUnitSkeleton" link="node-startup-controller-SystemdUnitSkeleton.html"/>
+    </sub>
+    <sub name="Utilities" link="utilities.html">
+      <sub name="ShutdownClient" link="node-startup-controller-ShutdownClient.html"/>
+      <sub name="WatchdogClient" link="node-startup-controller-WatchdogClient.html"/>
+      <sub name="GLib extensions" link="node-startup-controller-GLib-extensions.html"/>
+      <sub name="nsm-enum-types" link="node-startup-controller-nsm-enum-types.html"/>
+    </sub>
+    <sub name="API index" link="api-index-full.html"/>
+    <sub name="Annotation Glossary" link="annotation-glossary.html"/>
+  </chapters>
+  <functions>
+    <keyword type="" name="GDBus" link="test-luc-management.html#id537111"/>
+    <keyword type="" name="Helpful functions" link="test-luc-management.html#id527500"/>
+    <keyword type="" name="Starting the necessary services" link="test-luc-management.html#id522893"/>
+    <keyword type="" name="Description" link="test-luc-management.html#id534404"/>
+    <keyword type="" name="Test commands" link="test-luc-management.html#id539553"/>
+    <keyword type="" name="Desired behaviour and output" link="test-luc-management.html#id539567"/>
+    <keyword type="" name="Description" link="test-luc-management.html#id537399"/>
+    <keyword type="" name="Test commands" link="test-luc-management.html#id537416"/>
+    <keyword type="" name="Desired behaviour and output" link="test-luc-management.html#id537430"/>
+    <keyword type="" name="Description" link="test-luc-management.html#id523472"/>
+    <keyword type="" name="Test commands" link="test-luc-management.html#id523491"/>
+    <keyword type="" name="Desired behaviour and output" link="test-luc-management.html#id523504"/>
+    <keyword type="" name="Description" link="test-luc-management.html#id523607"/>
+    <keyword type="" name="Test commands" link="test-luc-management.html#id523620"/>
+    <keyword type="" name="Desired behaviour and output" link="test-luc-management.html#id523634"/>
+    <keyword type="" name="Description" link="test-luc-management.html#id523878"/>
+    <keyword type="" name="Test commands" link="test-luc-management.html#id523896"/>
+    <keyword type="" name="Desired behaviour and output" link="test-luc-management.html#id523910"/>
+    <keyword type="" name="Description" link="test-luc-management.html#id524087"/>
+    <keyword type="" name="Test commands" link="test-luc-management.html#id524100"/>
+    <keyword type="" name="Desired behaviour and output" link="test-luc-management.html#id524115"/>
+    <keyword type="" name="Services units" link="test-legacy-app-handling.html#id540254"/>
+    <keyword type="" name="Starting the necessary services" link="test-legacy-app-handling.html#id515409"/>
+    <keyword type="" name="Restarting the Node Startup Controller" link="test-legacy-app-handling.html#id533544"/>
+    <keyword type="" name="Description" link="test-legacy-app-handling.html#id531938"/>
+    <keyword type="" name="Test commands" link="test-legacy-app-handling.html#id531951"/>
+    <keyword type="" name="Desired behaviour and output" link="test-legacy-app-handling.html#id531965"/>
+    <keyword type="" name="Description" link="test-legacy-app-handling.html#id522180"/>
+    <keyword type="" name="Test commands" link="test-legacy-app-handling.html#id522195"/>
+    <keyword type="" name="Desired behaviour and output" link="test-legacy-app-handling.html#id522210"/>
+    <keyword type="" name="Description" link="test-legacy-app-handling.html#id536583"/>
+    <keyword type="" name="Test commands" link="test-legacy-app-handling.html#id536595"/>
+    <keyword type="" name="Desired behaviour and output" link="test-legacy-app-handling.html#id525285"/>
+    <keyword type="" name="Description" link="test-legacy-app-handling.html#id525414"/>
+    <keyword type="" name="Test commands" link="test-legacy-app-handling.html#id525428"/>
+    <keyword type="" name="Desired behaviour and output" link="test-legacy-app-handling.html#id525443"/>
+    <keyword type="" name="Description" link="test-legacy-app-handling.html#id525599"/>
+    <keyword type="" name="Test commands" link="test-legacy-app-handling.html#id525624"/>
+    <keyword type="" name="Desired behaviour and output" link="test-legacy-app-handling.html#id525640"/>
+    <keyword type="" name="Target units" link="test-target-startup-monitoring.html#id516141"/>
+    <keyword type="" name="Description" link="test-target-startup-monitoring.html#id525219"/>
+    <keyword type="" name="Test commands" link="test-target-startup-monitoring.html#id525231"/>
+    <keyword type="" name="Desired behaviour and output" link="test-target-startup-monitoring.html#id525244"/>
+    <keyword type="" name="Description" link="test-target-startup-monitoring.html#id532323"/>
+    <keyword type="" name="Test commands" link="test-target-startup-monitoring.html#id532335"/>
+    <keyword type="" name="Desired behaviour and output" link="test-target-startup-monitoring.html#id515511"/>
+    <keyword type="" name="Description" link="test-target-startup-monitoring.html#id534965"/>
+    <keyword type="" name="Test commands" link="test-target-startup-monitoring.html#id534977"/>
+    <keyword type="" name="Desired Behaviour and output" link="test-target-startup-monitoring.html#id534990"/>
+    <keyword type="" name="Description" link="test-target-startup-monitoring.html#id535057"/>
+    <keyword type="" name="Test commands" link="test-target-startup-monitoring.html#id535069"/>
+    <keyword type="" name="Desired behaviour and output" link="test-target-startup-monitoring.html#id535082"/>
+    <keyword type="" name="Description" link="test-target-startup-monitoring.html#id547327"/>
+    <keyword type="" name="Test commands" link="test-target-startup-monitoring.html#id547339"/>
+    <keyword type="" name="Desired behaviour and output" link="test-target-startup-monitoring.html#id547352"/>
+    <keyword type="method" name="The BeginLUCRegistration() method" link="gdbus-org.genivi.NodeStartupController1.NodeStartupController.html#gdbus-method-org-genivi-NodeStartupController1-NodeStartupController.BeginLUCRegistration"/>
+    <keyword type="method" name="The RegisterWithLUC() method" link="gdbus-org.genivi.NodeStartupController1.NodeStartupController.html#gdbus-method-org-genivi-NodeStartupController1-NodeStartupController.RegisterWithLUC"/>
+    <keyword type="method" name="The FinishLUCRegistration() method" link="gdbus-org.genivi.NodeStartupController1.NodeStartupController.html#gdbus-method-org-genivi-NodeStartupController1-NodeStartupController.FinishLUCRegistration"/>
+    <keyword type="" name="Arguments" link="legacy-app-handler.html#id545627"/>
+    <keyword type="struct" name="NodeStartupControllerApplication" link="node-startup-controller-NodeStartupControllerApplication.html#NodeStartupControllerApplication"/>
+    <keyword type="struct" name="NodeStartupControllerApplicationClass" link="node-startup-controller-NodeStartupControllerApplication.html#NodeStartupControllerApplicationClass"/>
+    <keyword type="function" name="node_startup_controller_application_new ()" link="node-startup-controller-NodeStartupControllerApplication.html#node-startup-controller-application-new"/>
+    <keyword type="struct" name="JobManager" link="node-startup-controller-JobManager.html#JobManager"/>
+    <keyword type="function" name="JobManagerCallback ()" link="node-startup-controller-JobManager.html#JobManagerCallback"/>
+    <keyword type="struct" name="JobManagerClass" link="node-startup-controller-JobManager.html#JobManagerClass"/>
+    <keyword type="function" name="job_manager_new ()" link="node-startup-controller-JobManager.html#job-manager-new"/>
+    <keyword type="function" name="job_manager_start ()" link="node-startup-controller-JobManager.html#job-manager-start"/>
+    <keyword type="function" name="job_manager_stop ()" link="node-startup-controller-JobManager.html#job-manager-stop"/>
+    <keyword type="struct" name="LAHandlerService" link="node-startup-controller-LAHandlerService.html#LAHandlerService"/>
+    <keyword type="struct" name="LAHandlerServiceClass" link="node-startup-controller-LAHandlerService.html#LAHandlerServiceClass"/>
+    <keyword type="function" name="la_handler_service_deregister_consumers ()" link="node-startup-controller-LAHandlerService.html#la-handler-service-deregister-consumers"/>
+    <keyword type="function" name="la_handler_service_get_nsm_consumer ()" link="node-startup-controller-LAHandlerService.html#la-handler-service-get-nsm-consumer"/>
+    <keyword type="function" name="la_handler_service_new ()" link="node-startup-controller-LAHandlerService.html#la-handler-service-new"/>
+    <keyword type="function" name="la_handler_service_start ()" link="node-startup-controller-LAHandlerService.html#la-handler-service-start"/>
+    <keyword type="struct" name="LUCStarter" link="node-startup-controller-LUCStarter.html#LUCStarter"/>
+    <keyword type="struct" name="LUCStarterClass" link="node-startup-controller-LUCStarter.html#LUCStarterClass"/>
+    <keyword type="function" name="luc_starter_cancel ()" link="node-startup-controller-LUCStarter.html#luc-starter-cancel"/>
+    <keyword type="function" name="luc_starter_new ()" link="node-startup-controller-LUCStarter.html#luc-starter-new"/>
+    <keyword type="function" name="luc_starter_start_groups ()" link="node-startup-controller-LUCStarter.html#luc-starter-start-groups"/>
+    <keyword type="struct" name="NodeStartupControllerService" link="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService"/>
+    <keyword type="struct" name="NodeStartupControllerServiceClass" link="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerServiceClass"/>
+    <keyword type="function" name="node_startup_controller_service_new ()" link="node-startup-controller-NodeStartupControllerService.html#node-startup-controller-service-new"/>
+    <keyword type="function" name="node_startup_controller_service_read_luc ()" link="node-startup-controller-NodeStartupControllerService.html#node-startup-controller-service-read-luc"/>
+    <keyword type="function" name="node_startup_controller_service_start_up ()" link="node-startup-controller-NodeStartupControllerService.html#node-startup-controller-service-start-up"/>
+    <keyword type="function" name="node_startup_controller_service_write_luc ()" link="node-startup-controller-NodeStartupControllerService.html#node-startup-controller-service-write-luc"/>
+    <keyword type="struct" name="TargetStartupMonitor" link="node-startup-controller-TargetStartupMonitor.html#TargetStartupMonitor"/>
+    <keyword type="struct" name="TargetStartupMonitorClass" link="node-startup-controller-TargetStartupMonitor.html#TargetStartupMonitorClass"/>
+    <keyword type="function" name="target_startup_monitor_new ()" link="node-startup-controller-TargetStartupMonitor.html#target-startup-monitor-new"/>
+    <keyword type="struct" name="struct NodeStartupControllerIface" link="node-startup-controller-NodeStartupControllerSkeleton.html#NodeStartupControllerIface"/>
+    <keyword type="struct" name="struct NodeStartupControllerProxy" link="node-startup-controller-NodeStartupControllerSkeleton.html#NodeStartupControllerProxy"/>
+    <keyword type="struct" name="struct NodeStartupControllerProxyClass" link="node-startup-controller-NodeStartupControllerSkeleton.html#NodeStartupControllerProxyClass"/>
+    <keyword type="struct" name="struct NodeStartupControllerSkeleton" link="node-startup-controller-NodeStartupControllerSkeleton.html#NodeStartupControllerSkeleton"/>
+    <keyword type="struct" name="struct NodeStartupControllerSkeletonClass" link="node-startup-controller-NodeStartupControllerSkeleton.html#NodeStartupControllerSkeletonClass"/>
+    <keyword type="function" name="node_startup_controller_call_begin_lucregistration ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-call-begin-lucregistration"/>
+    <keyword type="function" name="node_startup_controller_call_begin_lucregistration_finish ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-call-begin-lucregistration-finish"/>
+    <keyword type="function" name="node_startup_controller_call_begin_lucregistration_sync ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-call-begin-lucregistration-sync"/>
+    <keyword type="function" name="node_startup_controller_call_finish_lucregistration ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-call-finish-lucregistration"/>
+    <keyword type="function" name="node_startup_controller_call_finish_lucregistration_finish ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-call-finish-lucregistration-finish"/>
+    <keyword type="function" name="node_startup_controller_call_finish_lucregistration_sync ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-call-finish-lucregistration-sync"/>
+    <keyword type="function" name="node_startup_controller_call_register_with_luc ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-call-register-with-luc"/>
+    <keyword type="function" name="node_startup_controller_call_register_with_luc_finish ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-call-register-with-luc-finish"/>
+    <keyword type="function" name="node_startup_controller_call_register_with_luc_sync ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-call-register-with-luc-sync"/>
+    <keyword type="function" name="node_startup_controller_complete_begin_lucregistration ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-complete-begin-lucregistration"/>
+    <keyword type="function" name="node_startup_controller_complete_finish_lucregistration ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-complete-finish-lucregistration"/>
+    <keyword type="function" name="node_startup_controller_complete_register_with_luc ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-complete-register-with-luc"/>
+    <keyword type="function" name="node_startup_controller_interface_info ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-interface-info"/>
+    <keyword type="function" name="node_startup_controller_override_properties ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-override-properties"/>
+    <keyword type="function" name="node_startup_controller_proxy_new ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-proxy-new"/>
+    <keyword type="function" name="node_startup_controller_proxy_new_finish ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-proxy-new-finish"/>
+    <keyword type="function" name="node_startup_controller_proxy_new_for_bus ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-proxy-new-for-bus"/>
+    <keyword type="function" name="node_startup_controller_proxy_new_for_bus_finish ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-proxy-new-for-bus-finish"/>
+    <keyword type="function" name="node_startup_controller_proxy_new_for_bus_sync ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-proxy-new-for-bus-sync"/>
+    <keyword type="function" name="node_startup_controller_proxy_new_sync ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-proxy-new-sync"/>
+    <keyword type="function" name="node_startup_controller_skeleton_new ()" link="node-startup-controller-NodeStartupControllerSkeleton.html#node-startup-controller-skeleton-new"/>
+    <keyword type="struct" name="struct LAHandlerIface" link="node-startup-controller-LAHandlerSkeleton.html#LAHandlerIface"/>
+    <keyword type="struct" name="struct LAHandlerProxy" link="node-startup-controller-LAHandlerSkeleton.html#LAHandlerProxy"/>
+    <keyword type="struct" name="struct LAHandlerProxyClass" link="node-startup-controller-LAHandlerSkeleton.html#LAHandlerProxyClass"/>
+    <keyword type="struct" name="struct LAHandlerSkeleton" link="node-startup-controller-LAHandlerSkeleton.html#LAHandlerSkeleton"/>
+    <keyword type="struct" name="struct LAHandlerSkeletonClass" link="node-startup-controller-LAHandlerSkeleton.html#LAHandlerSkeletonClass"/>
+    <keyword type="function" name="la_handler_call_register ()" link="node-startup-controller-LAHandlerSkeleton.html#la-handler-call-register"/>
+    <keyword type="function" name="la_handler_call_register_finish ()" link="node-startup-controller-LAHandlerSkeleton.html#la-handler-call-register-finish"/>
+    <keyword type="function" name="la_handler_call_register_sync ()" link="node-startup-controller-LAHandlerSkeleton.html#la-handler-call-register-sync"/>
+    <keyword type="function" name="la_handler_complete_register ()" link="node-startup-controller-LAHandlerSkeleton.html#la-handler-complete-register"/>
+    <keyword type="function" name="la_handler_interface_info ()" link="node-startup-controller-LAHandlerSkeleton.html#la-handler-interface-info"/>
+    <keyword type="function" name="la_handler_override_properties ()" link="node-startup-controller-LAHandlerSkeleton.html#la-handler-override-properties"/>
+    <keyword type="function" name="la_handler_proxy_new ()" link="node-startup-controller-LAHandlerSkeleton.html#la-handler-proxy-new"/>
+    <keyword type="function" name="la_handler_proxy_new_finish ()" link="node-startup-controller-LAHandlerSkeleton.html#la-handler-proxy-new-finish"/>
+    <keyword type="function" name="la_handler_proxy_new_for_bus ()" link="node-startup-controller-LAHandlerSkeleton.html#la-handler-proxy-new-for-bus"/>
+    <keyword type="function" name="la_handler_proxy_new_for_bus_finish ()" link="node-startup-controller-LAHandlerSkeleton.html#la-handler-proxy-new-for-bus-finish"/>
+    <keyword type="function" name="la_handler_proxy_new_for_bus_sync ()" link="node-startup-controller-LAHandlerSkeleton.html#la-handler-proxy-new-for-bus-sync"/>
+    <keyword type="function" name="la_handler_proxy_new_sync ()" link="node-startup-controller-LAHandlerSkeleton.html#la-handler-proxy-new-sync"/>
+    <keyword type="function" name="la_handler_skeleton_new ()" link="node-startup-controller-LAHandlerSkeleton.html#la-handler-skeleton-new"/>
+    <keyword type="struct" name="struct NSMConsumerIface" link="node-startup-controller-NSMConsumerSkeleton.html#NSMConsumerIface"/>
+    <keyword type="struct" name="struct NSMConsumerProxy" link="node-startup-controller-NSMConsumerSkeleton.html#NSMConsumerProxy"/>
+    <keyword type="struct" name="struct NSMConsumerProxyClass" link="node-startup-controller-NSMConsumerSkeleton.html#NSMConsumerProxyClass"/>
+    <keyword type="struct" name="struct NSMConsumerSkeleton" link="node-startup-controller-NSMConsumerSkeleton.html#NSMConsumerSkeleton"/>
+    <keyword type="struct" name="struct NSMConsumerSkeletonClass" link="node-startup-controller-NSMConsumerSkeleton.html#NSMConsumerSkeletonClass"/>
+    <keyword type="function" name="nsm_consumer_call_lifecycle_request_complete ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-call-lifecycle-request-complete"/>
+    <keyword type="function" name="nsm_consumer_call_lifecycle_request_complete_finish ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-call-lifecycle-request-complete-finish"/>
+    <keyword type="function" name="nsm_consumer_call_lifecycle_request_complete_sync ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-call-lifecycle-request-complete-sync"/>
+    <keyword type="function" name="nsm_consumer_call_register_shutdown_client ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-call-register-shutdown-client"/>
+    <keyword type="function" name="nsm_consumer_call_register_shutdown_client_finish ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-call-register-shutdown-client-finish"/>
+    <keyword type="function" name="nsm_consumer_call_register_shutdown_client_sync ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-call-register-shutdown-client-sync"/>
+    <keyword type="function" name="nsm_consumer_call_un_register_shutdown_client ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-call-un-register-shutdown-client"/>
+    <keyword type="function" name="nsm_consumer_call_un_register_shutdown_client_finish ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-call-un-register-shutdown-client-finish"/>
+    <keyword type="function" name="nsm_consumer_call_un_register_shutdown_client_sync ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-call-un-register-shutdown-client-sync"/>
+    <keyword type="function" name="nsm_consumer_complete_lifecycle_request_complete ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-complete-lifecycle-request-complete"/>
+    <keyword type="function" name="nsm_consumer_complete_register_shutdown_client ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-complete-register-shutdown-client"/>
+    <keyword type="function" name="nsm_consumer_complete_un_register_shutdown_client ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-complete-un-register-shutdown-client"/>
+    <keyword type="function" name="nsm_consumer_interface_info ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-interface-info"/>
+    <keyword type="function" name="nsm_consumer_override_properties ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-override-properties"/>
+    <keyword type="function" name="nsm_consumer_proxy_new ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-proxy-new"/>
+    <keyword type="function" name="nsm_consumer_proxy_new_finish ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-proxy-new-finish"/>
+    <keyword type="function" name="nsm_consumer_proxy_new_for_bus ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-proxy-new-for-bus"/>
+    <keyword type="function" name="nsm_consumer_proxy_new_for_bus_finish ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-proxy-new-for-bus-finish"/>
+    <keyword type="function" name="nsm_consumer_proxy_new_for_bus_sync ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-proxy-new-for-bus-sync"/>
+    <keyword type="function" name="nsm_consumer_proxy_new_sync ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-proxy-new-sync"/>
+    <keyword type="function" name="nsm_consumer_skeleton_new ()" link="node-startup-controller-NSMConsumerSkeleton.html#nsm-consumer-skeleton-new"/>
+    <keyword type="struct" name="struct NSMLifecycleControlIface" link="node-startup-controller-NSMLifecycleControlSkeleton.html#NSMLifecycleControlIface"/>
+    <keyword type="struct" name="struct NSMLifecycleControlProxy" link="node-startup-controller-NSMLifecycleControlSkeleton.html#NSMLifecycleControlProxy"/>
+    <keyword type="struct" name="struct NSMLifecycleControlProxyClass" link="node-startup-controller-NSMLifecycleControlSkeleton.html#NSMLifecycleControlProxyClass"/>
+    <keyword type="struct" name="struct NSMLifecycleControlSkeleton" link="node-startup-controller-NSMLifecycleControlSkeleton.html#NSMLifecycleControlSkeleton"/>
+    <keyword type="struct" name="struct NSMLifecycleControlSkeletonClass" link="node-startup-controller-NSMLifecycleControlSkeleton.html#NSMLifecycleControlSkeletonClass"/>
+    <keyword type="function" name="nsm_lifecycle_control_call_check_luc_required ()" link="node-startup-controller-NSMLifecycleControlSkeleton.html#nsm-lifecycle-control-call-check-luc-required"/>
+    <keyword type="function" name="nsm_lifecycle_control_call_check_luc_required_finish ()" link="node-startup-controller-NSMLifecycleControlSkeleton.html#nsm-lifecycle-control-call-check-luc-required-finish"/>
+    <keyword type="function" name="nsm_lifecycle_control_call_check_luc_required_sync ()" link="node-startup-controller-NSMLifecycleControlSkeleton.html#nsm-lifecycle-control-call-check-luc-required-sync"/>
+    <keyword type="function" name="nsm_lifecycle_control_call_set_node_state ()" link="node-startup-controller-NSMLifecycleControlSkeleton.html#nsm-lifecycle-control-call-set-node-state"/>
+    <keyword type="function" name="nsm_lifecycle_control_call_set_node_state_finish ()" link="node-startup-controller-NSMLifecycleControlSkeleton.html#nsm-lifecycle-control-call-set-node-state-finish"/>
+    <keyword type="function" name="nsm_lifecycle_control_call_set_node_state_sync ()" link="node-startup-controller-NSMLifecycleControlSkeleton.html#nsm-lifecycle-control-call-set-node-state-sync"/>
+    <keyword type="function" name="nsm_lifecycle_control_complete_check_luc_required ()" link="node-startup-controller-NSMLifecycleControlSkeleton.html#nsm-lifecycle-control-complete-check-luc-required"/>
+    <keyword type="function" name="nsm_lifecycle_control_complete_set_node_state ()" link="node-startup-controller-NSMLifecycleControlSkeleton.html#nsm-lifecycle-control-complete-set-node-state"/>
+    <keyword type="function" name="nsm_lifecycle_control_interface_info ()" link="node-startup-controller-NSMLifecycleControlSkeleton.html#nsm-lifecycle-control-interface-info"/>
+    <keyword type="function" name="nsm_lifecycle_control_override_properties ()" link="node-startup-controller-NSMLifecycleControlSkeleton.html#nsm-lifecycle-control-override-properties"/>
+    <keyword type="function" name="nsm_lifecycle_control_proxy_new ()" link="node-startup-controller-NSMLifecycleControlSkeleton.html#nsm-lifecycle-control-proxy-new"/>
+    <keyword type="function" name="nsm_lifecycle_control_proxy_new_finish ()" link="node-startup-controller-NSMLifecycleControlSkeleton.html#nsm-lifecycle-control-proxy-new-finish"/>
+    <keyword type="function" name="nsm_lifecycle_control_proxy_new_for_bus ()" link="node-startup-controller-NSMLifecycleControlSkeleton.html#nsm-lifecycle-control-proxy-new-for-bus"/>
+    <keyword type="function" name="nsm_lifecycle_control_proxy_new_for_bus_finish ()" link="node-startup-controller-NSMLifecycleControlSkeleton.html#nsm-lifecycle-control-proxy-new-for-bus-finish"/>
+    <keyword type="function" name="nsm_lifecycle_control_proxy_new_for_bus_sync ()" link="node-startup-controller-NSMLifecycleControlSkeleton.html#nsm-lifecycle-control-proxy-new-for-bus-sync"/>
+    <keyword type="function" name="nsm_lifecycle_control_proxy_new_sync ()" link="node-startup-controller-NSMLifecycleControlSkeleton.html#nsm-lifecycle-control-proxy-new-sync"/>
+    <keyword type="function" name="nsm_lifecycle_control_skeleton_new ()" link="node-startup-controller-NSMLifecycleControlSkeleton.html#nsm-lifecycle-control-skeleton-new"/>
+    <keyword type="struct" name="struct ShutdownConsumerIface" link="node-startup-controller-ShutdownConsumerSkeleton.html#ShutdownConsumerIface"/>
+    <keyword type="struct" name="struct ShutdownConsumerProxy" link="node-startup-controller-ShutdownConsumerSkeleton.html#ShutdownConsumerProxy"/>
+    <keyword type="struct" name="struct ShutdownConsumerProxyClass" link="node-startup-controller-ShutdownConsumerSkeleton.html#ShutdownConsumerProxyClass"/>
+    <keyword type="struct" name="struct ShutdownConsumerSkeleton" link="node-startup-controller-ShutdownConsumerSkeleton.html#ShutdownConsumerSkeleton"/>
+    <keyword type="struct" name="struct ShutdownConsumerSkeletonClass" link="node-startup-controller-ShutdownConsumerSkeleton.html#ShutdownConsumerSkeletonClass"/>
+    <keyword type="function" name="shutdown_consumer_call_lifecycle_request ()" link="node-startup-controller-ShutdownConsumerSkeleton.html#shutdown-consumer-call-lifecycle-request"/>
+    <keyword type="function" name="shutdown_consumer_call_lifecycle_request_finish ()" link="node-startup-controller-ShutdownConsumerSkeleton.html#shutdown-consumer-call-lifecycle-request-finish"/>
+    <keyword type="function" name="shutdown_consumer_call_lifecycle_request_sync ()" link="node-startup-controller-ShutdownConsumerSkeleton.html#shutdown-consumer-call-lifecycle-request-sync"/>
+    <keyword type="function" name="shutdown_consumer_complete_lifecycle_request ()" link="node-startup-controller-ShutdownConsumerSkeleton.html#shutdown-consumer-complete-lifecycle-request"/>
+    <keyword type="function" name="shutdown_consumer_interface_info ()" link="node-startup-controller-ShutdownConsumerSkeleton.html#shutdown-consumer-interface-info"/>
+    <keyword type="function" name="shutdown_consumer_override_properties ()" link="node-startup-controller-ShutdownConsumerSkeleton.html#shutdown-consumer-override-properties"/>
+    <keyword type="function" name="shutdown_consumer_proxy_new ()" link="node-startup-controller-ShutdownConsumerSkeleton.html#shutdown-consumer-proxy-new"/>
+    <keyword type="function" name="shutdown_consumer_proxy_new_finish ()" link="node-startup-controller-ShutdownConsumerSkeleton.html#shutdown-consumer-proxy-new-finish"/>
+    <keyword type="function" name="shutdown_consumer_proxy_new_for_bus ()" link="node-startup-controller-ShutdownConsumerSkeleton.html#shutdown-consumer-proxy-new-for-bus"/>
+    <keyword type="function" name="shutdown_consumer_proxy_new_for_bus_finish ()" link="node-startup-controller-ShutdownConsumerSkeleton.html#shutdown-consumer-proxy-new-for-bus-finish"/>
+    <keyword type="function" name="shutdown_consumer_proxy_new_for_bus_sync ()" link="node-startup-controller-ShutdownConsumerSkeleton.html#shutdown-consumer-proxy-new-for-bus-sync"/>
+    <keyword type="function" name="shutdown_consumer_proxy_new_sync ()" link="node-startup-controller-ShutdownConsumerSkeleton.html#shutdown-consumer-proxy-new-sync"/>
+    <keyword type="function" name="shutdown_consumer_skeleton_new ()" link="node-startup-controller-ShutdownConsumerSkeleton.html#shutdown-consumer-skeleton-new"/>
+    <keyword type="struct" name="struct SystemdManagerIface" link="node-startup-controller-SystemdManagerSkeleton.html#SystemdManagerIface"/>
+    <keyword type="struct" name="struct SystemdManagerProxy" link="node-startup-controller-SystemdManagerSkeleton.html#SystemdManagerProxy"/>
+    <keyword type="struct" name="struct SystemdManagerProxyClass" link="node-startup-controller-SystemdManagerSkeleton.html#SystemdManagerProxyClass"/>
+    <keyword type="struct" name="struct SystemdManagerSkeleton" link="node-startup-controller-SystemdManagerSkeleton.html#SystemdManagerSkeleton"/>
+    <keyword type="struct" name="struct SystemdManagerSkeletonClass" link="node-startup-controller-SystemdManagerSkeleton.html#SystemdManagerSkeletonClass"/>
+    <keyword type="function" name="systemd_manager_call_get_unit ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-get-unit"/>
+    <keyword type="function" name="systemd_manager_call_get_unit_finish ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-get-unit-finish"/>
+    <keyword type="function" name="systemd_manager_call_get_unit_sync ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-get-unit-sync"/>
+    <keyword type="function" name="systemd_manager_call_list_jobs ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-list-jobs"/>
+    <keyword type="function" name="systemd_manager_call_list_jobs_finish ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-list-jobs-finish"/>
+    <keyword type="function" name="systemd_manager_call_list_jobs_sync ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-list-jobs-sync"/>
+    <keyword type="function" name="systemd_manager_call_start_unit ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-start-unit"/>
+    <keyword type="function" name="systemd_manager_call_start_unit_finish ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-start-unit-finish"/>
+    <keyword type="function" name="systemd_manager_call_start_unit_sync ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-start-unit-sync"/>
+    <keyword type="function" name="systemd_manager_call_stop_unit ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-stop-unit"/>
+    <keyword type="function" name="systemd_manager_call_stop_unit_finish ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-stop-unit-finish"/>
+    <keyword type="function" name="systemd_manager_call_stop_unit_sync ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-stop-unit-sync"/>
+    <keyword type="function" name="systemd_manager_call_subscribe ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-subscribe"/>
+    <keyword type="function" name="systemd_manager_call_subscribe_finish ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-subscribe-finish"/>
+    <keyword type="function" name="systemd_manager_call_subscribe_sync ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-subscribe-sync"/>
+    <keyword type="function" name="systemd_manager_call_unsubscribe ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-unsubscribe"/>
+    <keyword type="function" name="systemd_manager_call_unsubscribe_finish ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-unsubscribe-finish"/>
+    <keyword type="function" name="systemd_manager_call_unsubscribe_sync ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-call-unsubscribe-sync"/>
+    <keyword type="function" name="systemd_manager_complete_get_unit ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-complete-get-unit"/>
+    <keyword type="function" name="systemd_manager_complete_list_jobs ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-complete-list-jobs"/>
+    <keyword type="function" name="systemd_manager_complete_start_unit ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-complete-start-unit"/>
+    <keyword type="function" name="systemd_manager_complete_stop_unit ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-complete-stop-unit"/>
+    <keyword type="function" name="systemd_manager_complete_subscribe ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-complete-subscribe"/>
+    <keyword type="function" name="systemd_manager_complete_unsubscribe ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-complete-unsubscribe"/>
+    <keyword type="function" name="systemd_manager_emit_job_removed ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-emit-job-removed"/>
+    <keyword type="function" name="systemd_manager_interface_info ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-interface-info"/>
+    <keyword type="function" name="systemd_manager_override_properties ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-override-properties"/>
+    <keyword type="function" name="systemd_manager_proxy_new ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-proxy-new"/>
+    <keyword type="function" name="systemd_manager_proxy_new_finish ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-proxy-new-finish"/>
+    <keyword type="function" name="systemd_manager_proxy_new_for_bus ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-proxy-new-for-bus"/>
+    <keyword type="function" name="systemd_manager_proxy_new_for_bus_finish ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-proxy-new-for-bus-finish"/>
+    <keyword type="function" name="systemd_manager_proxy_new_for_bus_sync ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-proxy-new-for-bus-sync"/>
+    <keyword type="function" name="systemd_manager_proxy_new_sync ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-proxy-new-sync"/>
+    <keyword type="function" name="systemd_manager_skeleton_new ()" link="node-startup-controller-SystemdManagerSkeleton.html#systemd-manager-skeleton-new"/>
+    <keyword type="struct" name="struct SystemdUnitIface" link="node-startup-controller-SystemdUnitSkeleton.html#SystemdUnitIface"/>
+    <keyword type="struct" name="struct SystemdUnitProxy" link="node-startup-controller-SystemdUnitSkeleton.html#SystemdUnitProxy"/>
+    <keyword type="struct" name="struct SystemdUnitProxyClass" link="node-startup-controller-SystemdUnitSkeleton.html#SystemdUnitProxyClass"/>
+    <keyword type="struct" name="struct SystemdUnitSkeleton" link="node-startup-controller-SystemdUnitSkeleton.html#SystemdUnitSkeleton"/>
+    <keyword type="struct" name="struct SystemdUnitSkeletonClass" link="node-startup-controller-SystemdUnitSkeleton.html#SystemdUnitSkeletonClass"/>
+    <keyword type="function" name="systemd_unit_dup_active_state ()" link="node-startup-controller-SystemdUnitSkeleton.html#systemd-unit-dup-active-state"/>
+    <keyword type="function" name="systemd_unit_dup_id ()" link="node-startup-controller-SystemdUnitSkeleton.html#systemd-unit-dup-id"/>
+    <keyword type="function" name="systemd_unit_get_active_state ()" link="node-startup-controller-SystemdUnitSkeleton.html#systemd-unit-get-active-state"/>
+    <keyword type="function" name="systemd_unit_get_id ()" link="node-startup-controller-SystemdUnitSkeleton.html#systemd-unit-get-id"/>
+    <keyword type="function" name="systemd_unit_interface_info ()" link="node-startup-controller-SystemdUnitSkeleton.html#systemd-unit-interface-info"/>
+    <keyword type="function" name="systemd_unit_override_properties ()" link="node-startup-controller-SystemdUnitSkeleton.html#systemd-unit-override-properties"/>
+    <keyword type="function" name="systemd_unit_proxy_new ()" link="node-startup-controller-SystemdUnitSkeleton.html#systemd-unit-proxy-new"/>
+    <keyword type="function" name="systemd_unit_proxy_new_finish ()" link="node-startup-controller-SystemdUnitSkeleton.html#systemd-unit-proxy-new-finish"/>
+    <keyword type="function" name="systemd_unit_proxy_new_for_bus ()" link="node-startup-controller-SystemdUnitSkeleton.html#systemd-unit-proxy-new-for-bus"/>
+    <keyword type="function" name="systemd_unit_proxy_new_for_bus_finish ()" link="node-startup-controller-SystemdUnitSkeleton.html#systemd-unit-proxy-new-for-bus-finish"/>
+    <keyword type="function" name="systemd_unit_proxy_new_for_bus_sync ()" link="node-startup-controller-SystemdUnitSkeleton.html#systemd-unit-proxy-new-for-bus-sync"/>
+    <keyword type="function" name="systemd_unit_proxy_new_sync ()" link="node-startup-controller-SystemdUnitSkeleton.html#systemd-unit-proxy-new-sync"/>
+    <keyword type="function" name="systemd_unit_set_active_state ()" link="node-startup-controller-SystemdUnitSkeleton.html#systemd-unit-set-active-state"/>
+    <keyword type="function" name="systemd_unit_set_id ()" link="node-startup-controller-SystemdUnitSkeleton.html#systemd-unit-set-id"/>
+    <keyword type="function" name="systemd_unit_skeleton_new ()" link="node-startup-controller-SystemdUnitSkeleton.html#systemd-unit-skeleton-new"/>
+    <keyword type="struct" name="ShutdownClient" link="node-startup-controller-ShutdownClient.html#ShutdownClient"/>
+    <keyword type="struct" name="ShutdownClientClass" link="node-startup-controller-ShutdownClient.html#ShutdownClientClass"/>
+    <keyword type="function" name="shutdown_client_get_bus_name ()" link="node-startup-controller-ShutdownClient.html#shutdown-client-get-bus-name"/>
+    <keyword type="function" name="shutdown_client_get_consumer ()" link="node-startup-controller-ShutdownClient.html#shutdown-client-get-consumer"/>
+    <keyword type="function" name="shutdown_client_get_object_path ()" link="node-startup-controller-ShutdownClient.html#shutdown-client-get-object-path"/>
+    <keyword type="function" name="shutdown_client_get_shutdown_mode ()" link="node-startup-controller-ShutdownClient.html#shutdown-client-get-shutdown-mode"/>
+    <keyword type="function" name="shutdown_client_get_timeout ()" link="node-startup-controller-ShutdownClient.html#shutdown-client-get-timeout"/>
+    <keyword type="function" name="shutdown_client_new ()" link="node-startup-controller-ShutdownClient.html#shutdown-client-new"/>
+    <keyword type="function" name="shutdown_client_set_consumer ()" link="node-startup-controller-ShutdownClient.html#shutdown-client-set-consumer"/>
+    <keyword type="function" name="shutdown_client_set_shutdown_mode ()" link="node-startup-controller-ShutdownClient.html#shutdown-client-set-shutdown-mode"/>
+    <keyword type="function" name="shutdown_client_set_timeout ()" link="node-startup-controller-ShutdownClient.html#shutdown-client-set-timeout"/>
+    <keyword type="struct" name="WatchdogClient" link="node-startup-controller-WatchdogClient.html#WatchdogClient"/>
+    <keyword type="struct" name="WatchdogClientClass" link="node-startup-controller-WatchdogClient.html#WatchdogClientClass"/>
+    <keyword type="function" name="watchdog_client_new ()" link="node-startup-controller-WatchdogClient.html#watchdog-client-new"/>
+    <keyword type="function" name="g_int_pointer_compare ()" link="node-startup-controller-GLib-extensions.html#g-int-pointer-compare"/>
+    <keyword type="function" name="g_variant_lookup_value_with_int_key ()" link="node-startup-controller-GLib-extensions.html#g-variant-lookup-value-with-int-key"/>
+    <keyword type="function" name="g_variant_string_array_has_string ()" link="node-startup-controller-GLib-extensions.html#g-variant-string-array-has-string"/>
+    <keyword type="enum" name="enum NSMErrorStatus" link="node-startup-controller-nsm-enum-types.html#NSMErrorStatus"/>
+    <keyword type="enum" name="enum NSMNodeState" link="node-startup-controller-nsm-enum-types.html#NSMNodeState"/>
+    <keyword type="enum" name="enum NSMShutdownType" link="node-startup-controller-nsm-enum-types.html#NSMShutdownType"/>
+    <keyword type="constant" name="NSM_ERROR_STATUS_NOT_SET" link="node-startup-controller-nsm-enum-types.html#NSM-ERROR-STATUS-NOT-SET:CAPS"/>
+    <keyword type="constant" name="NSM_ERROR_STATUS_OK" link="node-startup-controller-nsm-enum-types.html#NSM-ERROR-STATUS-OK:CAPS"/>
+    <keyword type="constant" name="NSM_ERROR_STATUS_ERROR" link="node-startup-controller-nsm-enum-types.html#NSM-ERROR-STATUS-ERROR:CAPS"/>
+    <keyword type="constant" name="NSM_ERROR_STATUS_DBUS" link="node-startup-controller-nsm-enum-types.html#NSM-ERROR-STATUS-DBUS:CAPS"/>
+    <keyword type="constant" name="NSM_ERROR_STATUS_INTERNAL" link="node-startup-controller-nsm-enum-types.html#NSM-ERROR-STATUS-INTERNAL:CAPS"/>
+    <keyword type="constant" name="NSM_ERROR_STATUS_PARAMETER" link="node-startup-controller-nsm-enum-types.html#NSM-ERROR-STATUS-PARAMETER:CAPS"/>
+    <keyword type="constant" name="NSM_ERROR_STATUS_WRONG_SESSION" link="node-startup-controller-nsm-enum-types.html#NSM-ERROR-STATUS-WRONG-SESSION:CAPS"/>
+    <keyword type="constant" name="NSM_ERROR_STATUS_RESPONSE_PENDING" link="node-startup-controller-nsm-enum-types.html#NSM-ERROR-STATUS-RESPONSE-PENDING:CAPS"/>
+    <keyword type="constant" name="NSM_ERROR_STATUS_LAST" link="node-startup-controller-nsm-enum-types.html#NSM-ERROR-STATUS-LAST:CAPS"/>
+    <keyword type="constant" name="NSM_NODE_STATE_NOT_SET" link="node-startup-controller-nsm-enum-types.html#NSM-NODE-STATE-NOT-SET:CAPS"/>
+    <keyword type="constant" name="NSM_NODE_STATE_START_UP" link="node-startup-controller-nsm-enum-types.html#NSM-NODE-STATE-START-UP:CAPS"/>
+    <keyword type="constant" name="NSM_NODE_STATE_BASE_RUNNING" link="node-startup-controller-nsm-enum-types.html#NSM-NODE-STATE-BASE-RUNNING:CAPS"/>
+    <keyword type="constant" name="NSM_NODE_STATE_LUC_RUNNING" link="node-startup-controller-nsm-enum-types.html#NSM-NODE-STATE-LUC-RUNNING:CAPS"/>
+    <keyword type="constant" name="NSM_NODE_STATE_FULLY_RUNNING" link="node-startup-controller-nsm-enum-types.html#NSM-NODE-STATE-FULLY-RUNNING:CAPS"/>
+    <keyword type="constant" name="NSM_NODE_STATE_FULLY_OPERATIONAL" link="node-startup-controller-nsm-enum-types.html#NSM-NODE-STATE-FULLY-OPERATIONAL:CAPS"/>
+    <keyword type="constant" name="NSM_NODE_STATE_SHUTTING_DOWN" link="node-startup-controller-nsm-enum-types.html#NSM-NODE-STATE-SHUTTING-DOWN:CAPS"/>
+    <keyword type="constant" name="NSM_NODE_STATE_SHUTDOWN_DELAY" link="node-startup-controller-nsm-enum-types.html#NSM-NODE-STATE-SHUTDOWN-DELAY:CAPS"/>
+    <keyword type="constant" name="NSM_NODE_STATE_FAST_SHUTDOWN" link="node-startup-controller-nsm-enum-types.html#NSM-NODE-STATE-FAST-SHUTDOWN:CAPS"/>
+    <keyword type="constant" name="NSM_NODE_STATE_DEGRADED_POWER" link="node-startup-controller-nsm-enum-types.html#NSM-NODE-STATE-DEGRADED-POWER:CAPS"/>
+    <keyword type="constant" name="NSM_NODE_STATE_SHUTDOWN" link="node-startup-controller-nsm-enum-types.html#NSM-NODE-STATE-SHUTDOWN:CAPS"/>
+    <keyword type="constant" name="NSM_NODE_STATE_LAST" link="node-startup-controller-nsm-enum-types.html#NSM-NODE-STATE-LAST:CAPS"/>
+    <keyword type="constant" name="NSM_SHUTDOWN_TYPE_NOT" link="node-startup-controller-nsm-enum-types.html#NSM-SHUTDOWN-TYPE-NOT:CAPS"/>
+    <keyword type="constant" name="NSM_SHUTDOWN_TYPE_NORMAL" link="node-startup-controller-nsm-enum-types.html#NSM-SHUTDOWN-TYPE-NORMAL:CAPS"/>
+    <keyword type="constant" name="NSM_SHUTDOWN_TYPE_FAST" link="node-startup-controller-nsm-enum-types.html#NSM-SHUTDOWN-TYPE-FAST:CAPS"/>
+    <keyword type="constant" name="NSM_SHUTDOWN_TYPE_RUNUP" link="node-startup-controller-nsm-enum-types.html#NSM-SHUTDOWN-TYPE-RUNUP:CAPS"/>
+  </functions>
+</book>

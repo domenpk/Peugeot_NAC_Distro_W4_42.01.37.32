@@ -1,0 +1,46 @@
+#########################################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# Description:  Conti patch on top of hostapd 2.0
+#########################################################################
+PR .= ".6"
+SRC_URI += "file://csr-shim-layer.patch;patchdir=../ \
+	    file://shim-wifi-direct.patch;patchdir=../ \
+	    file://dfs-support.patch;patchdir=../ \
+	    file://wifi-7.1.8.patch;patchdir=../ \
+	   "
+
+sed_macro () {
+	sed -i 's/CONFIG_DRIVER_NL80211=y/#CONFIG_DRIVER_NL80211=y/g' defconfig
+}
+
+do_patch_append () {
+	bb.build.exec_func('sed_macro', d)
+}
+
+do_stage() {
+install -d ${STAGING_INCDIR}/wpactrl-9300
+install -d ${STAGING_LIBDIR}/pkgconfig
+install --mode=644 ${S}/../wpactrl-9300.pc  ${STAGING_LIBDIR}/pkgconfig
+install --mode=644 ${S}/../src/utils/includes.h ${STAGING_INCDIR}/wpactrl-9300
+install --mode=644 ${S}/../src/common/wpa_ctrl.h ${STAGING_INCDIR}/wpactrl-9300
+install --mode=644 ${S}/../src/utils/common.h ${STAGING_INCDIR}/wpactrl-9300
+install --mode=644 ${S}/../src/common/version.h ${STAGING_INCDIR}/wpactrl-9300
+install --mode=644 ${S}/../src/utils/build_config.h ${STAGING_INCDIR}/wpactrl-9300
+install --mode=644 ${S}/../src/utils/os.h ${STAGING_INCDIR}/wpactrl-9300
+install --mode=644 ${S}/../src/utils/wpa_debug.h ${STAGING_INCDIR}/wpactrl-9300
+install --mode=644 ${S}/../src/utils/wpabuf.h ${STAGING_INCDIR}/wpactrl-9300
+install --mode=755 ${S}/libwpactrl-9300.so.1.0 ${STAGING_LIBDIR}
+ln -sf ./libwpactrl-9300.so.1.0 ${STAGING_LIBDIR}/libwpactrl-9300.so.1
+ln -sf ./libwpactrl-9300.so.1.0 ${STAGING_LIBDIR}/libwpactrl-9300.so
+}
+
+# will uncomment when MG removes the duplicated do_install in amend.inc
+#do_install_append () {
+#install -d ${D}/${libdir}
+#install --mode=755 ${S}/libwpactrl-9300.so.1.0 ${D}/${libdir}
+#ln -sf ./libwpactrl-9300.so.1.0 ${D}${libdir}/libwpactrl-9300.so.1
+#ln -sf ./libwpactrl-9300.so.1.0 ${D}${libdir}/libwpactrl-9300.so
+#}
+
+FILES_${PN} = "${sbindir} ${libdir}/*.so*"

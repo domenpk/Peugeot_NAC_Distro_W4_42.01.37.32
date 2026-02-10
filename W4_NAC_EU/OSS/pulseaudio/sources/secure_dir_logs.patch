@@ -1,0 +1,32 @@
+Subject: Temp patch to add additional traces to pa_get_runtime_dir
+Copyright (c) 2017 Continental AG and subsidiaries
+diff -rupN a/src/pulsecore/core-util.c b/src/pulsecore/core-util.c
+--- a/src/pulsecore/core-util.c	2017-09-27 17:59:21.965813986 +0300
++++ b/src/pulsecore/core-util.c	2017-09-11 19:37:45.540072053 +0300
+@@ -1444,7 +1444,7 @@ char *pa_get_state_dir(void) {
+      * dir then this will break. */
+ 
+     if (pa_make_secure_dir(d, 0700U, (uid_t) -1, (gid_t) -1) < 0) {
+-        pa_log_error("Failed to create secure directory: %s", pa_cstrerror(errno));
++        pa_log_error("Failed to create secure directory (%s): %s", d, pa_cstrerror(errno));
+         pa_xfree(d);
+         return NULL;
+     }
+@@ -1583,7 +1583,7 @@ char *pa_get_runtime_dir(void) {
+     if ((d = getenv("PULSE_RUNTIME_PATH"))) {
+ 
+         if (pa_make_secure_dir(d, m, (uid_t) -1, (gid_t) -1) < 0) {
+-            pa_log_error("Failed to create secure directory: %s", pa_cstrerror(errno));
++            pa_log_error("Failed to create secure directory (%s): %s", d, pa_cstrerror(errno));
+             goto fail;
+         }
+ 
+@@ -1594,7 +1594,7 @@ char *pa_get_runtime_dir(void) {
+         goto fail;
+ 
+     if (pa_make_secure_dir(d, m, (uid_t) -1, (gid_t) -1) < 0) {
+-        pa_log_error("Failed to create secure directory: %s", pa_cstrerror(errno));
++        pa_log_error("Failed to create secure directory (%s): %s", d, pa_cstrerror(errno));
+         pa_xfree(d);
+         goto fail;
+     }

@@ -1,0 +1,35 @@
+From 70f2c5511a27ceff6c4708952d810fcb7da1d803 Mon Sep 17 00:00:00 2001
+From: Deepak Singal <deepak_singal@mentor.com>
+Date: Tue, 12 Aug 2014 12:05:56 +0530
+Subject: [PATCH] Systemd-bootchart: Data stream interrupted in output file,
+ bootchart not usable
+
+Source: Mentor Graphics Inc.
+MR: COM-2895
+Type: Defect Fix
+Disposition: Local
+Description:
+
+The function svg_ps_bars() dereferencess NULL pointer in the line
+endtime = ps->last->sampledata->sampletime;
+because of partially initialized ps_struct (ps->last == NULL).
+
+If some process terminates between scaning /proc directory in the
+log_sample() function and reading additional information from
+/proc/PID/... files, the files couldn't be read, the loop will be
+continued and partially initialized structure returned.
+
+Signed-off-by: Deepak Singal <deepak_singal@mentor.com>
+
+diff -Naur a/src/bootchart/store.c b/src/bootchart/store.c
+--- a/src/bootchart/store.c	2013-05-07 00:36:04.027670553 +0530
++++ b/src/bootchart/store.c	2014-08-12 11:57:48.641195920 +0530
+@@ -275,7 +275,7 @@
+                         pscount++;
+ 
+                         /* mark our first sample */
+-                        ps->first = ps->sample;
++                        ps->first = ps->last = ps->sample;
+                         ps->sample->runtime = atoll(rt);
+                         ps->sample->waittime = atoll(wt);
+ 

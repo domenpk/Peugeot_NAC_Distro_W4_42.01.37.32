@@ -1,0 +1,76 @@
+Subject: Set all XXX_MAX enums to 256
+Copyright (c) 2017 Continental AG and subsidiaries
+--- AudioManager/include/projecttypes.h	2015-11-04 13:58:33.000000000 +0100
++++ AudioManager/include/projecttypes_new.h	2015-11-04 15:09:04.874007682 +0100
+@@ -53,7 +53,7 @@
+ 		 */
+ 		CF_GENIVI_AUTO = 4,
+ 
+-		CF_MAX
++		CF_MAX = 256
+ 	};
+ 
+ 	/**
+@@ -91,7 +91,7 @@
+ 		 * the availability changed because of fatal errors reading or accessing media
+ 		 */
+ 		AR_GENIVI_ERRORMEDIA = 6,
+-		AR_MAX
++		AR_MAX = 256
+ 	};
+ 
+ 	/**
+@@ -114,7 +114,7 @@
+ 		 * defines the SINK_TYPE. Project specific
+ 		 */
+ 		CP_GENIVI_SINK_TYPE = 2,
+-		CP_MAX
++		CP_MAX = 256
+ 	};
+ 
+ 	/**
+@@ -139,7 +139,7 @@
+ 		RAMP_GENIVI_EXP_INV = 3,
+ 		RAMP_GENIVI_LINEAR = 4,
+ 		RAMP_GENIVI_EXP = 5,
+-		RAMP_MAX
++		RAMP_MAX = 256
+ 	};
+ 
+ 	/**
+@@ -167,7 +167,7 @@
+ 		 */
+ 		SP_EXAMPLE_BASS = 3,
+ 
+-		SP_MAX
++		SP_MAX = 256
+ 	};
+ 
+ 	/**
+@@ -195,7 +195,7 @@
+ 		 */
+ 		MSP_EXAMPLE_BASS = 3,
+ 
+-		MSP_MAX
++		MSP_MAX = 256
+ 	};
+ 
+ 	/**
+@@ -209,7 +209,7 @@
+ 		 * default
+ 		 */
+ 		SYP_UNKNOWN = 0,
+-		SYP_MAX
++		SYP_MAX = 256
+ 	};
+ 
+ 	/**
+@@ -221,7 +221,7 @@
+ 	enum am_NotificationType_e
+ 	{
+ 		NT_UNKNOWN = 0,
+-		NT_MAX
++		NT_MAX = 256
+ 	};
+ }
+ #endif // !defined(EA_B5ABC40A_CD0B_4c35_BB93_F4EA426C0B58__INCLUDED_)

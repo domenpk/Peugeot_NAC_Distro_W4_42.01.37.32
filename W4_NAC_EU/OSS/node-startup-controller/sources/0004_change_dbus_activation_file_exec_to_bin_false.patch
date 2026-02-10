@@ -1,0 +1,20 @@
+###############################################################################
+#
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+###############################################################################
+
+###############################################################################
+#
+# Changes: Change dbus activation service action to /bin/false
+#
+###############################################################################
+
+--- node-startup-controller/node-startup-controller/org.genivi.NodeStartupController1.service.in	2012-09-26 16:29:51.000000000 +0200
++++ node-startup-controller-fix/node-startup-controller/org.genivi.NodeStartupController1.service.in	2014-07-18 15:58:35.387318815 +0200
+@@ -1,4 +1,4 @@
+ [D-BUS Service]
+ Name=org.genivi.NodeStartupController1
+ SystemdService = node-startup-controller.service
+-Exec=@libdir@/node-startup-controller-@NODE_STARTUP_CONTROLLER_VERSION_API@/node-startup-controller
++Exec=/bin/false

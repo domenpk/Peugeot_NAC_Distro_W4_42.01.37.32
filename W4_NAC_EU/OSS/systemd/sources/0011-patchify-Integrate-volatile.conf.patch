@@ -1,0 +1,78 @@
+From 2a7c2bc5e56d83a8b7d0374ac7e760224ab98346 Mon Sep 17 00:00:00 2001
+From: Dean Jenkins <Dean_Jenkins@mentor.com>
+Date: Fri, 18 Oct 2013 18:34:16 +0100
+Subject: [PATCH 11/19] patchify: Integrate volatile.conf
+
+Source: Mentor Graphics, Inc
+MR: 54539
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate the volatile.conf into the package source.
+
+Original history from the recipe collection:
+commit 8398bd388edf6948a81c57d53c9c47d902f76050
+Author: Sanjeet Kumar <skumar@mvista.com>
+Date:   Wed Jul 11 18:20:14 2012 +0530
+
+    Pushing mvl6/genivi-compliance.git (MVATP-2.0) sources to ps-conti-oip-mvatp-2.0-genivi-compliance.git
+
+    Source: MontaVista Software, LLC
+    MR: 52017
+    Type: Integration
+    Disposition: Local
+    Description:
+
+    Pushing mvl6/genivi-compliance.git (MVATP-2.0) sources to ps-conti-oip-mvatp-2.0-genivi-compliance.git
+    last commit id in mvl6/genivi-compliance.git is: 78451170a0b44fd49d986a09d64aaae6b56f256e
+
+    Signed-off-by: Sanjeet Kumar <skumar@mvista.com>
+Signed-off-by: Dean Jenkins <Dean_Jenkins@mentor.com>
+---
+ package-integration/volatile.conf |   33 +++++++++++++++++++++++++++++++++
+ 1 file changed, 33 insertions(+)
+ create mode 100644 package-integration/volatile.conf
+
+diff --git a/package-integration/volatile.conf b/package-integration/volatile.conf
+new file mode 100644
+index 0000000..c12d78d
+--- /dev/null
++++ b/package-integration/volatile.conf
+@@ -0,0 +1,33 @@
++# This configuration file lists filesystem objects that should get verified
++# during startup and be created if missing.
++#
++# Every line must either be a comment starting with #
++# or a definition of format:
++# <type> <owner> <group> <mode> <path> <linksource>
++# <type> <path> <mode> <uid> <gid> <age>
++# where the items are separated by whitespace !
++#
++# this file is parsed by systemd-tmpfiles upon boot
++# See systemd manpage tmpfiles.d(5) for details
++
++### from /etc/defaults/volatile/00_core:
++d /var/volatile/cache 0755 root root -
++d /var/volatile/lock  1777 root root -
++d /var/volatile/log   0755 root root -
++d /var/volatile/run   0755 root root -
++d /var/volatile/tmp   1777 root root -
++d /var/lock/subsys    0755 root root -
++f /var/log/wtmp       0664 root root -
++f /var/log/lastlog    0644 root root -
++f /var/run/utmp       0664 root root -
++f /var/run/resolv.conf 0644 root root -
++
++### from /etc/defaults/volatile/99_dbus:
++d /var/run/dbus       0755 messagebus messagebus - 
++
++### from /etc/defaults/volatile/99_hal:
++# this line used to be in the SysV init, but we don't have
++# a user haldaemon (anymore) - so let's ignore the line
++d /var/run/hald       0700 root root -
++#d /var/cache/hald     0755 haldaemon haldaemon -
++ 
+-- 
+1.7.9.5
+

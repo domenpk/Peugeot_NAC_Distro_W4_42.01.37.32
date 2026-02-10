@@ -1,0 +1,91 @@
+################################################################################
+#
+# Author: corneliu.manea@continental-corporation.com
+#
+# Configure template for the NodeResourceManager
+#
+# Process this file with autoconf to produce a configure script.
+#
+# Copyright (C) 2013 Continental Automotive Systems, Inc.
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, 
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can 
+# obtain one at http://mozilla.org/MPL/2.0/.
+#
+################################################################################
+
+# Initialize autoconf
+AC_INIT([NodeResourceManager], [1.1.1])
+AC_PREREQ([2.50])
+AC_COPYRIGHT([Copyright (c) 2013 Continental Automotive GmbH])
+
+# Initialize automake
+AM_INIT_AUTOMAKE([tar-ustar])
+
+# Check for basic programs
+AC_PROG_CC
+AM_PROG_CC_C_O
+AC_PROG_INSTALL
+
+# Check for basic headers
+AC_CHECK_HEADERS([fcntl.h stdlib.h string.h unistd.h])
+
+# Check for basic types
+AC_HEADER_STDBOOL
+AC_TYPE_UINT32_T
+AC_TYPE_UINT64_T
+
+# Check for basic functions
+AC_CHECK_FUNCS([strtoul])
+
+# Check for required packages
+PKG_CHECK_MODULES([DLT],      [automotive-dlt             >= 2.2.0  ])
+PKG_CHECK_MODULES([GIO],      [gio-2.0                    >= 2.30.0 ])
+PKG_CHECK_MODULES([GIO_UNIX], [gio-unix-2.0               >= 2.30.0 ])
+PKG_CHECK_MODULES([GLIB],     [glib-2.0                   >= 2.30.0 ])
+PKG_CHECK_MODULES([GOBJECT],  [gobject-2.0                >= 2.30.0 ])
+PKG_CHECK_MODULES([DBUS],     [dbus-1                     >= 1.4.10 ])
+PKG_CHECK_MODULES([SYSTEMD], [libsystemd-daemon],,
+                  [PKG_CHECK_MODULES([SYSTEMD], [libsystemd])])
+PKG_CHECK_MODULES([NSM],      [node-state-manager         >= 1.2.0.0])
+
+# Derive path for storing systemd service files (e. g. /lib/systemd/system)
+AC_ARG_WITH([systemdsystemunitdir],
+        AS_HELP_STRING([--with-systemdsystemunitdir=DIR], [Directory for systemd service files]),
+        [],
+        [with_systemdsystemunitdir=$(pkg-config --silence-errors --variable=systemdsystemunitdir systemd)])
+AC_SUBST([systemdsystemunitdir], [$with_systemdsystemunitdir])
+
+# Derive path for storing 'dbus' policy files (e. g. /etc)
+AC_ARG_WITH([dbuspolicydir],
+        AS_HELP_STRING([--with-dbuspolicydirdir=DIR], [Directory for D-Bus system policy files]),
+                [],
+                        [with_dbuspolicydir=$(pkg-config --silence-errors --variable=sysconfdir dbus-1)/dbus-1/system.d])
+AC_SUBST([dbuspolicydir], [$with_dbuspolicydir])
+                
+# Derive path for storing 'dbus' service files (e. g. /usr/share/dbus-1/system-services)
+AC_ARG_WITH([dbussystemunitdir],
+        AS_HELP_STRING([--with-dbussystemunitdir=DIR], [Directory for D-Bus system service files]),
+        [],
+        [with_dbussystemunitdir=$(pkg-config --silence-errors --variable=session_bus_services_dir dbus-1)])
+AC_SUBST([dbussystemunitdir], [$with_dbussystemunitdir])
+
+# Derive path for storing 'dbus' interface files (e. g. /usr/share/dbus-1/interfaces)
+AC_ARG_WITH([dbusinterfacesdir],
+        AS_HELP_STRING([--with-dbusinterfacesdir=DIR], [Directory for D-Bus interface files]),
+        [],
+        [with_dbusinterfacesdir=$(pkg-config --silence-errors --variable=interfaces_dir dbus-1)])
+AC_SUBST([dbusinterfacesdir], [$with_dbusinterfacesdir])
+
+
+# Define configure output
+AC_CONFIG_FILES([ Makefile
+                  cfg/Makefile 
+                  gen/Makefile
+                  inc/Makefile
+                  mod/Makefile
+                  src/Makefile
+                  cfg/nrm.service 
+                  cfg/org.genivi.NodeResourceMgr.service 
+                  cfg/nrm.pc ])
+AC_OUTPUT

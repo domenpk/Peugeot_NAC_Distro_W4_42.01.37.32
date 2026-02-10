@@ -1,0 +1,18 @@
+#############################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# Date:         18-September-2014
+# Description:  Start service after focussed target
+##############################################################
+Index: patch/mosquitto.service
+===================================================================
+--- patch.orig/service/upstart/mosquitto.service
++++ patch/service/upstart/mosquitto.service
+@@ -1,6 +1,7 @@
+ [Unit]
+ Description=Mosquitto MQTTv3.1 Broker
+ Documentation=man:mosquitto.conf(5) man:mosquitto(8)
++After=focussed.target
+ 
+ [Service]
+ ExecStart=/usr/sbin/mosquitto 

@@ -1,0 +1,3 @@
+hydra.patch -p1
+CONN-1718_REV_1_BETA_patch_csrc9x00-hydra-drivers-65_0_0_build0.patch -p1
+conti_hif_cleanup.patch -p1

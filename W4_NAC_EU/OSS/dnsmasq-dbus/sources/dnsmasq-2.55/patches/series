@@ -1,0 +1,6 @@
+001-dnsmasq-configuration-file.patch -p1
+002-dnsmasq-init-script-file.patch -p1
+0001-CSP_WZ-27468-dnsmasq-add-patch-source-information.patch -p1
+0001-CSP_WZ-27986-dnsmasq-add-patch-source-information.patch -p1
+001-dnsmasq-conf.patch -p1
+dnsmasq-dbus_use_libdbus_gpl-1.patch -p1

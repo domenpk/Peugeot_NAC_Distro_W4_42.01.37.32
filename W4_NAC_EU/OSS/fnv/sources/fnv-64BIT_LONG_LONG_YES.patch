@@ -1,0 +1,35 @@
+Source: Mentor Graphics Corporation
+MR: COM-3845
+Type: Integration
+Disposition: Local
+Description:
+
+Backported from the following patch
+
+	Source: MontaVista Software, LLC
+	MR: 52009, 51749
+	Type: Integration
+	Disposition: Local
+	Description:
+
+	Define long long type as 64 bits in Makefile.
+
+	Signed-off-by: Deepak Singal <dsingal@mvista.com>
+	Signed-off-by: Henry Yei <hyei@mvista.com>
+
+Refer CSP_WZ#504 for more details.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Naur a/Makefile b/Makefile
+--- a/Makefile	2012-07-12 13:30:30.000000000 +0800
++++ b/Makefile	2012-07-12 19:16:50.000000000 +0800
+@@ -147,7 +147,7 @@
+ 	-@if [ -s ll_tmp ]; then \
+ 	    cat ll_tmp >> longlong.h; \
+ 	else \
+-	    echo '#undef HAVE_64BIT_LONG_LONG	/* no */' >> longlong.h; \
++	    echo '#define HAVE_64BIT_LONG_LONG   /* yes */' >> longlong.h; \
+ 	fi
+ 	@echo '' >> longlong.h
+ 	@echo '/*' >> longlong.h

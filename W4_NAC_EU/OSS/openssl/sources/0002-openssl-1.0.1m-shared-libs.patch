@@ -1,0 +1,65 @@
+From 5b0182cea3df3e7a735705661c6f9d321387fff0 Mon Sep 17 00:00:00 2001
+From: Manmohan Singh <Manmohan_Singh@mentor.com>
+Date: Thu, 23 Apr 2015 13:48:41 +0530
+Subject: [PATCH 02/19] openssl-1.0.1m: shared-libs
+
+Source: Mentor Graphics, Inc
+MR: COM-3621
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate patch to maintain old compatibility:
+
+Add -e option to shared libs.
+Upstream-Status: Inappropriate [configuration]
+
+Signed-off-by: Manmohan Singh <Manmohan_Singh@mentor.com>
+---
+ Makefile.org    | 2 +-
+ crypto/Makefile | 2 +-
+ ssl/Makefile    | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/Makefile.org b/Makefile.org
+index 61a329b..31b4afd 100644
+--- a/Makefile.org
++++ b/Makefile.org
+@@ -320,7 +320,7 @@ libcrypto$(SHLIB_EXT): libcrypto.a fips_premain_dso$(EXE_EXT)
+ 
+ libssl$(SHLIB_EXT): libcrypto$(SHLIB_EXT) libssl.a
+ 	@if [ "$(SHLIB_TARGET)" != "" ]; then \
+-		$(MAKE) SHLIBDIRS=ssl SHLIBDEPS='-lcrypto' build-shared; \
++		$(MAKE) -e SHLIBDIRS=ssl SHLIBDEPS='-lcrypto' build-shared; \
+ 	else \
+ 		echo "There's no support for shared libraries on this platform" >&2; \
+ 		exit 1; \
+diff --git a/crypto/Makefile b/crypto/Makefile
+index 7869996..17a87f8 100644
+--- a/crypto/Makefile
++++ b/crypto/Makefile
+@@ -107,7 +107,7 @@ $(LIB):	$(LIBOBJ)
+ 
+ shared: buildinf.h lib subdirs
+ 	if [ -n "$(SHARED_LIBS)" ]; then \
+-		(cd ..; $(MAKE) $(SHARED_LIB)); \
++		(cd ..; $(MAKE) -e $(SHARED_LIB)); \
+ 	fi
+ 
+ libs:
+diff --git a/ssl/Makefile b/ssl/Makefile
+index dd12962..1f56945 100644
+--- a/ssl/Makefile
++++ b/ssl/Makefile
+@@ -62,7 +62,7 @@ lib:	$(LIBOBJ)
+ 
+ shared: lib
+ 	if [ -n "$(SHARED_LIBS)" ]; then \
+-		(cd ..; $(MAKE) $(SHARED_LIB)); \
++		(cd ..; $(MAKE) -e $(SHARED_LIB)); \
+ 	fi
+ 
+ files:
+-- 
+2.4.11
+

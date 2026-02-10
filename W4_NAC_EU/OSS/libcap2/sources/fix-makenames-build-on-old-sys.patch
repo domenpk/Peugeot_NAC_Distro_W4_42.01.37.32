@@ -1,0 +1,50 @@
+Source: Mentor Graphics Corporation
+MR: COM-3848
+Type: Defect Fix
+Disposition: Local
+Description:
+
+Backported from the following commit
+
+	commit 19689cbfded20462637db4db21f3f8858f5ce400
+	Author: Sandeep Gupta <Sandeep_Gupta2@mentor.com>
+	Date:   Mon Oct 21 12:29:34 2013 +0530
+
+	    CSP_WZ#5436 OIP: libcap2: Fix build issues on older host systems
+
+	    Source: Mentor Graphics Inc.
+	    MR: 54833
+	    Type: Integration
+	    Disposition: Local
+	    Description:
+
+	    libcap2 is failing to build on some old host machines, because on old
+	    host systems __le32 is not defined properly. So work around the issue by adding a typedef where it is needed.
+	    Detect the older linux/types.h header (__bitwise is not there) and supply __le32 in that case.
+
+	    Signed-off-by: Sandeep Gupta <sandeep_gupta2@mentor.com>
+
+Refer CSP_WZ#5436 for details.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Naur libcap-2.22/libcap/_makenames.c libcap-2.22_org/libcap/_makenames.c
+--- libcap-2.22/libcap/_makenames.c	2013-10-21 12:01:19.463667926 +0530
++++ libcap-2.22_org/libcap/_makenames.c	2013-10-21 11:56:38.883674039 +0530
+@@ -7,6 +7,16 @@
+ 
+ #include <stdio.h>
+ #include <stdlib.h>
++
++/*
++ * This is a hack to get this building on older systems that don't
++ * have __le32 defined in linux/types.h.
++ */
++#include <linux/types.h>
++#ifndef __bitwise
++typedef unsigned int __le32;
++#endif
++
+ #include <sys/capability.h>
+ 
+ /*

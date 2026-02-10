@@ -1,0 +1,33 @@
+#########################################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# Description:  Fix a potential crash related to iwconfig
+#########################################################################
+--- a/csr/synergy/wifi/platforms/pclin/driver/sme_wext.c
++++ b/csr/synergy/wifi/platforms/pclin/driver/sme_wext.c
+@@ -2144,16 +2144,23 @@ static int unifi_giwessid(struct net_device *dev, struct iw_request_info *info,
+     {
+         (void) CsrWifiMibDecode(mibData.data, &mibValue);
+         data->length = mibValue.value.u.octetValue.dataLength;
+-        strncpy(essid,
+-                mibValue.value.u.octetValue.data,
+-                data->length);
++        CsrPmemFree(mibData.data);
++               if ( 0 == data->length ||  NULL == mibValue.value.u.octetValue.data )
++        {
++
++           CSR_LOG_TEXT_INFO((CSR_WIFI_HIP_LOG_ID,  CSR_WIFI_HIP_UDBG2,  "unifi%d: unifi_giwessid:PSID=null\n", priv ? priv->instance : 0));
++        }
++        else
++        {
++            /**FIXME :MB:OctetString: sizeof(essid)=4 always for glibc when called from the core wext*/
++            strlcpy(essid, mibValue.value.u.octetValue.data, data->length + 1);
++        }
+         data->flags = 1;            /* active */
+
+         CSR_LOG_TEXT_INFO((
+                               CSR_WIFI_HIP_LOG_ID,  CSR_WIFI_HIP_UDBG2,  "unifi%d: unifi_giwessid: %.*s\n",
+                               priv ? priv->instance : 0,
+                               data->length, essid));
+-        CsrPmemFree(mibData.data);
+     }

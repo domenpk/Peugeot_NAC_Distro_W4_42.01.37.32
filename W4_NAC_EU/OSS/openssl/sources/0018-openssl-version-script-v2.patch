@@ -1,0 +1,61 @@
+From f610864d7eb34b673a5b1fecbcb8d4aec6576864 Mon Sep 17 00:00:00 2001
+From: Manmohan Singh <Manmohan_Singh@mentor.com>
+Date: Mon, 27 Apr 2015 17:50:20 +0530
+Subject: [PATCH 18/19] openssl: version script v2
+
+Source: Mentor Graphics, Inc
+MR: COM-3621
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate patch to maintain old compatibility with
+openssl-1.0.1m.
+
+debian/version-script v2
+
+Upstream-Status: Backport [debian]
+
+Signed-off-by: Manmohan Singh <Manmohan_Singh@mentor.com>
+---
+ engines/ccgost/openssl.ld | 10 ++++++++++
+ engines/openssl.ld        | 10 ++++++++++
+ 2 files changed, 20 insertions(+)
+ create mode 100644 engines/ccgost/openssl.ld
+ create mode 100644 engines/openssl.ld
+
+diff --git a/engines/ccgost/openssl.ld b/engines/ccgost/openssl.ld
+new file mode 100644
+index 0000000..e0fd546
+--- /dev/null
++++ b/engines/ccgost/openssl.ld
+@@ -0,0 +1,10 @@
++OPENSSL_1.0.0 {
++	global:
++		bind_engine;
++		v_check;
++		OPENSSL_init;
++		OPENSSL_finish;
++	local:
++		*;
++};
++
+diff --git a/engines/openssl.ld b/engines/openssl.ld
+new file mode 100644
+index 0000000..e0fd546
+--- /dev/null
++++ b/engines/openssl.ld
+@@ -0,0 +1,10 @@
++OPENSSL_1.0.0 {
++	global:
++		bind_engine;
++		v_check;
++		OPENSSL_init;
++		OPENSSL_finish;
++	local:
++		*;
++};
++
+-- 
+2.4.11
+

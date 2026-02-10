@@ -1,0 +1,65 @@
+##
+##
+## linux.bbappend for usage of ovip dts file over the platform-provided file
+##
+##
+
+# SRC_URI += "file:////${BUILDROOT_NAC_INT}/src/core-install-dts"
+
+do_fetch_ovip () {
+
+  cp -rf "${BUILDROOT_NAC_INT}/src/core-install-dts" "${WORKDIR}"
+}
+
+#update staging for ticket MRNEVSgp#20644 after applying a patch on mxcfb.h
+do_stage_append () {
+
+install -d ${STAGING_INCDIR}/linux
+install -c -m 0644 ${S}/include/uapi/linux/mxcfb.h ${STAGING_INCDIR}/linux
+
+}
+
+do_patch_dts () {
+
+    #Patch SPI configuration
+    cd ${S}
+    patch -p0 < ${WORKDIR}/core-install-dts/imx6qdl.dtsi.patch
+
+   #String for IMX DTB files in /arch/arm/boot/dts/Makefile
+   MX_CFG_STRING='dtb-$(CONFIG_ARCH_MXC) +='
+
+   #Save line containing $MX_CFG_STRING
+   MX_CFG_TOTAL="$(grep "$MX_CFG_STRING" ${S}/arch/arm/boot/dts/Makefile)"
+   MX_CFG_TOTAL="${MX_CFG_TOTAL/\\/}"
+
+   cd ${WORKDIR}/core-install-dts
+
+   for dts in $(find -name "*.dts*"); do     
+     DTS_BASE=$(basename $dts)
+
+     #Copy "*.dts*" file to /arch/arm/boot/dts
+     if [ -f "${S}/arch/arm/boot/dts/$DTS_BASE" ]; then 
+        mv "${S}/arch/arm/boot/dts/$DTS_BASE" "${S}/arch/arm/boot/dts/${DTS_BASE}_OIP"
+     fi
+
+     cp -f "$dts"  "${S}/arch/arm/boot/dts"
+
+     #Only "*.dts" files: Add dtb target to /arch/arm/boot/dts/Makefile
+     if [ "${DTS_BASE##*.}" == "dts" ]; then
+        DTB="${DTS_BASE/.dts/.dtb}"
+        sed -i -e "s/${MX_CFG_TOTAL}.*/${MX_CFG_TOTAL}"'\\'"\n\t${DTB} "'\\'/g ${S}/arch/arm/boot/dts/Makefile
+     fi
+
+   done
+      
+}
+
+do_deploy_append () {
+
+   install -d ${DEPLOY_DIR_IMAGE}/dtb
+   install -m 755 ${S}/arch/arm/boot/dts/bl*.dtb ${DEPLOY_DIR_IMAGE}/dtb
+
+}
+
+addtask patch_dts after do_patch before do_configure
+addtask fetch_ovip after do_fetch before do_patch_dts

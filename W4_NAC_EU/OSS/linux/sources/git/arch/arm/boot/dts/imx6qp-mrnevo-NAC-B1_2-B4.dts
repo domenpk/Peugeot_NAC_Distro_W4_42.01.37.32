@@ -1,0 +1,867 @@
+/*
+ * Copyright 2014 Freescale Semiconductor, Inc.
+ * Copyright 2011 Linaro Ltd.
+ *
+ * The code contained herein is licensed under the GNU General Public
+ * License. You may obtain a copy of the GNU General Public License
+ * Version 2 or later at the following locations:
+ *
+ * http://www.opensource.org/licenses/gpl-license.html
+ * http://www.gnu.org/copyleft/gpl.html
+ */
+
+/dts-v1/;
+#include "imx6q.dtsi"
+#include "imx6qp.dtsi"
+
+/*************************************************************************************
+Workaround for CSP_WZ#15468: Issue in I2C DTS file
+           of PDK 10.00.54.00 for Dirana3
+Cader : Took from Matthias task Ovip_WZ#1410 as Requested for Wave 2 Mainline Workshop
+***************************************************************************************/
+#include "imx6q-mrnevo-NAC-i2c-config.dtsi"
+
+/ {
+	model = "Continental NAC Wave3 Board";	
+	compatible = "fsl,imx6q-wave2", "fsl,imx6q-ovip", "fsl,imx6q" , "fsl,imx6qp";
+
+	memory: memory {		
+		reg = <0x10000000 0xffffffff>;
+	};
+
+	clocks {
+		codec_osc: anaclk2 {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <24576000>;
+		};
+	};
+
+	regulators {
+		compatible = "simple-bus";
+
+		reg_3p3v: 3p3v {
+			compatible = "regulator-fixed";
+			regulator-name = "3P3V";
+			regulator-min-microvolt = <3300000>;
+			regulator-max-microvolt = <3300000>;
+			regulator-always-on;
+		};
+
+		reg_usb_vbus: usb_vbus {
+			compatible = "regulator-fixed";
+			regulator-name = "usb_vbus";
+			regulator-min-microvolt = <5000000>;
+			regulator-max-microvolt = <5000000>;
+			regulator-always-on;
+		};
+	};
+
+	aliases {
+		mxcfb0 = &mxcfb1;
+		mxcfb1 = &mxcfb2;
+		spi0 = &ecspi1;
+		spi1 = &ecspi2;
+		spi2 = &ecspi3;
+		spi4 = &ecspi5;
+		mmc0 = &usdhc1; /* WIFI = mmcblk0 */
+		mmc1 = &usdhc3; /* eMMC = mmcblk1 */
+	};
+
+	ovipusbhub {
+		compatible = "fsl,ovipusbhub";
+		status = "okay";
+	};
+
+	mxcfb1: fb@0 {
+		compatible = "fsl,mxc_sdc_fb";
+		disp_dev = "ldb";
+		interface_pix_fmt = "RGB24";
+		mode_str ="LDB-DISPNAME"; /* DGT8 */
+		default_bpp = <32>;
+		int_clk = <0>;
+		late_init = <0>;
+		prefetch;
+		status = "okay";
+	};
+
+	mxcfb2: fb@1 {
+		compatible = "fsl,mxc_sdc_fb";
+		disp_dev = "ldb";
+		interface_pix_fmt = "RGB666";
+		mode_str ="LDB-DISPNAME"; /* DGT2 or DG4TP */
+		default_bpp = <32>;
+		int_clk = <0>;
+		late_init = <0>;
+		prefetch;
+		status = "okay";
+	};
+
+	v4l2_out {
+		compatible = "fsl,mxc_v4l2_output";
+		status = "okay";
+	};
+
+	v4l2_cap_0 {
+		compatible = "fsl,imx6q-v4l2-capture";
+		ipu_id = <0>;
+		csi_id = <0>;
+		mclk_source = <0>;
+		rolling_slow_threshold = <33320>;
+		rolling_fast_threshold = <41000>;
+		rolling_trigger = <5>;
+		status = "okay";
+	};
+	
+
+	codec_bluetooth: bluetooth {
+		compatible = "fsl,generic-codec";
+		playback-rates = <8000 16000>;
+		playback-channels-min = <2>;
+		playback-channels-max = <2>;
+		capture-rates = <8000 16000>;
+		capture-channels-min = <2>;
+		capture-channels-max = <2>;
+	};
+
+	sound_bluetooth {
+		compatible = "fsl,generic-ssi-audio";
+		ssi-controller = <&ssi1>;
+		audio-codec = <&codec_bluetooth>;
+	};
+
+	codec_texttospeech: texttospeech {
+		compatible = "fsl,generic-codec";
+		playback-rates = <48000>;
+		playback-channels-min = <2>;
+		playback-channels-max = <2>;
+	};
+
+	sound_texttospeech {
+		compatible = "fsl,generic-ssi-audio";
+		ssi-controller = <&ssi2>;
+		audio-codec = <&codec_texttospeech>;
+	};
+
+	codec_soundgenerator_microphone: soundgenerator_microphone {
+		compatible = "fsl,generic-codec";
+		playback-rates = <48000>;
+		playback-channels-min = <2>;
+		playback-channels-max = <2>;
+		capture-rates = <48000>;
+		capture-channels-min = <2>;
+		capture-channels-max = <2>;
+	};
+
+	sound_soundgenerator_microphone {
+		compatible = "fsl,generic-ssi-audio";
+		ssi-controller = <&ssi3>;
+		asrc-controller = <&asrc_p2p>;
+		audio-codec = <&codec_soundgenerator_microphone>;
+	};
+
+	sound-spdif {
+		compatible = "fsl,imx-audio-spdif";
+		model = "imx-spdif";
+		spdif-controller = <&spdif>;
+		spdif-out;
+	};
+
+	vlowhandler {
+		compatible = "fsl,imx-vlowhandler";
+		vlow-gpio1 = <&gpio2 31 GPIO_ACTIVE_HIGH>;
+		vlow-gpio2 = <&gpio5 9 GPIO_ACTIVE_LOW>;
+		vlowcommit = <0>;
+		status = "okay";
+	};
+
+	contiwdog {
+		compatible = "conti,watchdog";
+		showtoggle = <0>;
+		lifesign-gpio = <&gpio5 4 0>;
+		state1-gpio = <&gpio5 0 0>;
+		state2-gpio = <&gpio5 5 0>;
+		usestate34 = <0>;
+		state3-gpio = <&gpio5 6 0>;
+		state4-gpio = <&gpio5 9 0>;
+		states = /bits/ 8 <0x00 0x01>;
+		status = "okay";
+	};
+
+	gpio_helper {
+		compatible = "gpio-of-helper";
+		pinctrl-names = "default";
+		pinctrl-0 = <>;
+		status = "okay";
+
+		USB-OTG-ID {
+			output;
+			gpio = <&gpio2 10 0>;
+			init-low;
+		};
+
+		IncMrqOut {
+			output;
+			gpio = <&gpio4 5 0>;
+			init-high;
+		};
+	};
+
+	IncMrqIn {
+		compatible = "generic-uio";
+		status = "okay";
+
+		interrupt-parent =<&gpio5>;
+		interrupts = <2 8>;        /* gpio5-2, active low level-sensitive */
+
+		reg-names = "Port:2";
+		reg = <0x020ac000 0x20>; /* GPIO5_BASE_ADDR */
+	};
+
+	IncReceive {
+		compatible = "generic-uio";
+		status = "okay";
+
+		interrupt-parent = <&intc>;
+		interrupts = <0 32 0x04>;     /* ECSPI2 */
+
+		reg-names = "ECSPI:2","CCM";
+		reg = <0x0200c000 0x24>, /* MX6Q_ECSPI2_BASE_ADDR */
+		      <0x020c4000 0x8C>; /* CCM_BASE_ADDR */
+	};
+
+	IncTransmit {
+		compatible = "generic-uio";
+		status = "okay";
+
+		interrupt-parent = <&intc>;
+		interrupts = <0 31 0x04>;     /* ECSPI1 */
+
+		reg-names = "ECSPI:1","CCM";
+		reg = <0x02008000 0x24>, /* MX6Q_ECSPI1_BASE_ADDR */
+		      <0x020c4000 0x8C>; /* CCM_BASE_ADDR */
+	};
+
+	lvds_display_driver {
+		compatible = "conti,lvds_display_driver";
+	
+		gpio_lvds1_bws = <&gpio1 25 0>;
+		gpio_lvds1_lflt = <&gpio1 26 0>;
+		gpio_lvds1_int = <&gpio1 13 0>;
+		gpio_lvds1_en_disp = <&gpio6 16 0>;
+		gpio_lvds1_en1b_disp = <&gpio3 21 0>;
+		gpio_lvds1_sens_disp = <&gpio6 31 0>;
+		gpio_lvds2_bws = <&gpio4 30 0>;
+		gpio_lvds2_lflt = <&gpio4 29 0>;
+		gpio_lvds_pwdn = <&gpio3 11 0>;
+		lvds_pwdn_mask = <0x00000800>;
+		lvds_pwdn_gpio_reg = <0x020A4000>;
+		uart_interupt = <61>;
+		uart_base_address = <0x021F0000>;
+
+		lvdsSpeed = <1>;
+		lvdsBws = <1>;
+		lvdsPreemp = <0>;
+		lvdsEqual = <0>;
+		lvdsSpectDsrl = <0>;
+		lvdsSpectrum = <0>;
+		lvdsPower= <1>;
+		status = "okay";
+	};	
+};
+
+&asrc_p2p {
+/*
+	clk#   INCLK       OUTCLK
+	0      ESAI_RX     ESAI_TX
+	1      SSI1_RX     SSI1_TX
+	2      SSI2_RX     SSI2_TX
+	3      NONE        NONE
+	4      SPDIF_RX    SPDIF_TX
+	5      MLB_CLK     MLB_CLK
+	6      PAD         PAD
+	7      SSI3_RX     SSI3_TX
+	8      ESAI_TX     ESAI_RX
+	9      SSI1_TX     SSI1_RX
+	10     SSI2_TX     SSI2_RX
+	11     SSI3_TX     SSI3_RX
+	12     SPDIF_TX    SPDIF_RX
+	15     ASRCK1_CLK  ASRCK1_CLK
+*/
+	fsl,playback_inclk  = <3>;
+	fsl,playback_outclk = <3>;
+	fsl,capture_inclk   = <7>;
+	fsl,capture_outclk  = <1>;
+
+/*
+	slot width definition
+	1 = 16 bit
+	3 = 32 bit
+*/
+	fsl,playback_inwidth  = <3>;
+	fsl,playback_outwidth = <3>;
+	fsl,capture_inwidth   = <3>;
+	fsl,capture_outwidth  = <1>;
+        fsl,ssi = <2>; /* SSI index: 0=SSI1, 1=SSI2, 2=SSI3 */
+};
+
+&uart1 { /* Console */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&uart2 { /* BT */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	fsl,uart-has-rtscts;
+	dma-names = "rx", "tx";
+	dmas = <&sdma 27 4 0>, <&sdma 28 4 0>;
+	status = "okay";
+};
+
+&uart3 { /* GPS */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	dmas = <&sdma 29 4 0>, <&sdma 30 4 0>;	
+	status = "okay";
+};
+
+//TDOO removed uart4 / 5 reserved for lvds_ts driver
+#if 0
+&uart4 { /* LVDS1 */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&uart5 { /* LVDS2 */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+#endif
+&ecspi1 {
+	status = "disabled";
+};
+
+&ecspi2 {
+	status = "disabled";
+};
+
+&ecspi3 {
+		fsl,spi-num-chipselects = <2>;
+		cs-gpios = <&gpio4 24 0>,
+		<&gpio4 25 0>;
+		pinctrl-names = "default";
+		pinctrl-0 = <>;
+		status = "okay";
+		
+		spidev@1 {
+			compatible = "spidev";
+			spi-max-frequency = <75000>;
+			reg = <0>;
+		};
+		spidev@2 {
+			compatible = "spidev";
+			spi-max-frequency = <100000>;
+			reg = <1>;
+		};
+};
+
+&ecspi5 { /* IPOD */
+	fsl,spi-num-chipselects = <1>;
+	cs-gpios = <&gpio1 14 0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+	spidev {
+		compatible = "spidev";
+		spi-max-frequency = <100000>;
+		spi-cpha = <1>;
+		spi-cs-alwaysactive = <1>;
+		reg = <0>;
+	};
+};
+
+&i2c1 {
+	clock-frequency = <100000>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+
+	/* placeholder for gyro */
+	gyro@68 {
+		compatible = "gyro";
+		reg = <0x68>;
+	};
+
+	/* placeholder for acc */
+	acc@18 {
+		compatible = "acc";
+		reg = <0x18>;
+	};
+};
+
+&i2c2 {
+
+	clock-frequency = <100000>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+
+	ovipusbhub@2d {
+		compatible = "fsl,ovipusbhub";
+		reg = <0x2d>;
+		init-string@1 {
+			i2c-data = /bits/ 8 <0xaa 0x55 0x00>;
+		};
+	};
+
+	adv7182@21 {
+		compatible = "adv,adv7182";
+		reg = <0x21>;
+		pinctrl-names = "default";
+		pinctrl-0 = <>;
+		clocks = <&clks IMX6QDL_CLK_CKO>;
+		clock-names = "csi_mclk";
+		csi_id = <0>;
+		mclk = <24000000>;
+		mclk_source = <0>;
+		cvbs = <0>;
+		bgnd-y = <0x22>;
+		bgnd-c = <0x88>;
+		pwn-gpios = <&gpio2 17 0>;
+		rst-gpios = <&gpio2 18 0>;
+	};
+};
+
+&i2c3 {
+	clock-frequency = <400000>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+
+	/* setup feature for DAB problem, to wait some time between stop and start */
+	stop-start-minimum-time = <500>;
+	stop-start-minimum-time-slave-address = <0x17>;
+
+	/* placeholder for dirana3 */
+	dirana3@1c {
+		compatible = "dirana3";
+		reg = <0x1c>;
+	};
+};
+
+&usbh1 {
+	vbus-supply = <&reg_usb_vbus>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	disable-over-current;
+	status = "okay";
+};
+
+&usbh3 {
+	vbus-supply = <&reg_usb_vbus>;
+	pinctrl-names = "idle", "active";
+	pinctrl-0 = <&pinctrl_usbh3_1>;
+	pinctrl-1 = <&pinctrl_usbh3_2>;
+	disable-over-current;
+	status = "okay";
+};
+
+&usbotg { /* USB */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	disable-over-current;
+	status = "okay";
+};
+
+//TODO : Get the values from EE for wave3: create CR for this 
+&usbphy1 {
+reg_value_usbphy_tx = <0x10050307>;
+};
+
+&usbphy2 {
+reg_value_usbphy_tx = <0x10050306>;
+};
+
+
+&usdhc1 { /* WIFI */
+        vmmc-supply = <&reg_3p3v>;
+        pinctrl-names = "default";
+        pinctrl-0 = <>;
+        bus-width = <4>;
+        no-1-8-v;
+        non-removable;
+        clock-frequency = <50000000>;
+        manualscan;
+        keep-power-in-suspend;
+        status = "okay";
+};
+
+&usdhc3 { /* mNAND */
+	vmmc-supply = <&reg_3p3v>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	bus-width = <8>;
+	no-1-8-v;
+	non-removable;
+	enable-sdio-wakeup;
+	keep-power-in-suspend;
+	status = "okay";
+};
+
+&gpmi { /* NAND flash */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+	gpmikeepclocked    = <1>;
+	gpmisequentialread = <1>;
+	gpmicachedread     = <1>;
+	gpmisubpageread    = <1>;
+	// gpmierasethreshold = <50>;
+	gpmimetadatasize   = <1>;
+	gpmistatistics     = <1>;
+	gpmilifecyclemarkers = <2>;
+	gpmibbtscan2ndpage   = <1>;
+	gpmibbtscanlastpage  = <0>;
+	gpmibbtfastscan      = <1>;
+	// don't change as long as it is not clear why this
+	// setting does not work on all boards -> CSP_WZ#17523 gpminumplanes        = <2>;
+//TODO set gpminumplanes        = <1>;
+	gpminumplanes        = <1>;
+	gpmiforceaddress     = <0>;
+
+	partition@0 {
+		label = "nba";
+		reg = <0x00000000 0x01800000>;
+	};
+	partition@1 {
+		label = "oops";
+		reg = <0x01800000 0x00800000>;
+	};
+	partition@2 {
+		label = "ubi";
+		reg = <0x02000000 0x3e000000>;
+	};
+};
+
+&ldb {
+	status = "okay";
+	ext_ref = <1>;
+	#split-mode = <0>;
+	#dual-mode = <1>;
+
+	lvds-channel@0 {
+		fsl,data-mapping = "spwg";
+		fsl,data-width = <24>;
+		crtc = "ipu1-di0";
+		reg = <0>;
+		primary;
+		status = "okay";
+		display-timings {
+			native-mode = <&timing6>;
+			timing0: dgt4 {
+				clock-frequency = <30300000>;
+				hactive = <800>;/*Horizontal display period THd*/
+				vactive = <480>; /*Vertical display period TVd*/
+				hback-porch = <48>; /*Horizontal back porch THBP*/
+				hfront-porch = <190>;/*Horizontal front porch THFP*/
+				vback-porch = <10>;/*Vertical back porch tVBP*/
+				vfront-porch = <33>;/*Vertical front porch tVFP*/
+				hsync-len = <10>; /*Hsync pulse width - tHp*/
+				vsync-len = <2>; /*Vsync pulse with tVP*/
+				linux,phandle = <&timing0>;
+			};
+			timing1: dgt7 {
+				clock-frequency = <30300000>;
+				hactive = <800>;/*Horizontal display period THd*/
+				vactive = <480>; /*Vertical display period TVd*/
+				hback-porch = <48>; /*Horizontal back porch THBP*/
+				hfront-porch = <190>;/*Horizontal front porch THFP*/
+				vback-porch = <10>;/*Vertical back porch tVBP*/
+				vfront-porch = <33>;/*Vertical front porch tVFP*/
+				hsync-len = <10>; /*Hsync pulse width - tHp*/
+				vsync-len = <2>; /*Vsync pulse with tVP*/
+				linux,phandle = <&timing1>;
+			};
+			timing2: dgt7v {
+				clock-frequency = <33012000>;
+				hactive = <800>;/*Horizontal display period THd*/
+				vactive = <480>; /*Vertical display period TVd*/
+				hback-porch = <10>; /*Horizontal back porch THBP*/
+				hfront-porch = <118>;/*Horizontal front porch THFP*/
+				vback-porch = <8>;/*Vertical back porch tVBP*/
+				vfront-porch = <35>;/*Vertical front porch tVFP*/
+				hsync-len = <128>; /*Hsync pulse width - tHp*/
+				vsync-len = <2>; /*Vsync pulse with tVP*/
+				linux,phandle = <&timing2>;
+			};
+			timing3: dgt8 {
+				clock-frequency = <33012000>;
+				hactive = <800>;/*Horizontal display period*/
+				vactive = <480>;/*Vertical display period*/
+				hback-porch = <40>;/*Horizontal back porch*/
+				hfront-porch = <200>;/*Horizontal front porch*/
+				vback-porch = <8>;/*Vertical back porch*/
+				vfront-porch = <32>;/*Vertical front porch*/
+				hsync-len = <16>;/*Hsync pulse width*/
+				vsync-len = <5>;/*Vsync pulse with*/
+				linux,phandle = <&timing3>;
+			};
+			timing4: 10inch { /* 10" HD display */
+				clock-frequency = <73500000>;
+				hactive = <1920>;/*Horizontal display period*/
+				vactive = <720>;/*Vertical display period*/
+				hback-porch = <16>;/*Horizontal back porch*/
+				hfront-porch = <16>;/*Horizontal front porch*/
+				vback-porch = <5>;/*Vertical back porch*/
+				vfront-porch = <16>;/*Vertical front porch*/
+				hsync-len = <8>;/*Hsync pulse width*/
+				vsync-len = <2>;/*Vsync pulse with*/
+				linux,phandle = <&timing4>;
+			};
+			timing5: 12inch { /* 12.3" HD display */
+				clock-frequency = <73500000>;
+				hactive = <1920>;/*Horizontal display period*/
+				vactive = <720>;/*Vertical display period*/
+				hback-porch = <16>;/*Horizontal back porch*/
+				hfront-porch = <16>;/*Horizontal front porch*/
+				vback-porch = <5>;/*Vertical back porch*/
+				vfront-porch = <16>;/*Vertical front porch*/
+				hsync-len = <8>;/*Hsync pulse width*/
+				vsync-len = <2>;/*Vsync pulse with*/
+				linux,phandle = <&timing5>;
+			};
+			timing6: 7inch { /* 7" HD display */
+				clock-frequency = <66400000>;
+				hactive = <1280>;/*Horizontal display period*/
+				vactive = <768>;/*Vertical display period*/
+				hback-porch = <16>;/*Horizontal back porch*/
+				hfront-porch = <68>;/*Horizontal front porch*/
+				vback-porch = <5>;/*Vertical back porch*/
+				vfront-porch = <38>;/*Vertical front porch*/
+				hsync-len = <8>;/*Hsync pulse width*/
+				vsync-len = <2>;/*Vsync pulse with*/
+				linux,phandle = <&timing6>;
+			};
+			timing7: custom {
+				clock-frequency = <33012000>;
+				hactive = <800>;/*Horizontal display period*/
+				vactive = <480>;/*Vertical display period*/
+				hback-porch = <40>;/*Horizontal back porch*/
+				hfront-porch = <200>;/*Horizontal front porch*/
+				vback-porch = <8>;/*Vertical back porch*/
+				vfront-porch = <32>;/*Vertical front porch*/
+				hsync-len = <16>;/*Hsync pulse width*/
+				vsync-len = <5>;/*Vsync pulse with*/
+				linux,phandle = <&timing7>;
+			};
+
+		};
+	};
+
+	lvds-channel@1 {
+		fsl,data-mapping = "spwg";
+		fsl,data-width = <24>;
+		crtc = "ipu2-di0";
+		reg = <1>;
+	/*	primary;*/
+		status = "okay";
+
+		display-timings {
+			native-mode = <&timing8>;
+			timing8: dnh {   /* DGT8 settings */
+				clock-frequency = <33012000>;
+				hactive = <800>;
+				vactive = <480>;
+				hback-porch = <48>;
+				hfront-porch = <190>;
+				vback-porch = <10>;
+				vfront-porch = <33>;
+				hsync-len = <10>;
+				vsync-len = <2>;
+				linux,phandle = <&timing8>;
+			};
+			timing9: custom {
+				clock-frequency = <33012000>;
+				hactive = <800>;
+				vactive = <480>;
+				hback-porch = <48>;
+				hfront-porch = <190>;
+				vback-porch = <10>;
+				vfront-porch = <33>;
+				hsync-len = <10>;
+				vsync-len = <2>;
+				linux,phandle = <&timing9>;
+			};
+		};
+	};
+};
+
+&gpc {
+	fsl,cpu_pupscr_sw2iso = <0xf>;
+	fsl,cpu_pupscr_sw = <0xf>;
+	fsl,cpu_pdnscr_iso2sw = <0x1>;
+	fsl,cpu_pdnscr_iso = <0x1>;
+};
+
+&esaisdmamux {
+	/* additional peripheral base configuration */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	dmas = <&sdma 23 21 0>, <&sdma 24 21 0>;
+	dma-names = "rx", "tx";
+	status = "okay";
+
+	/* esai tdm configuration */
+	tx_rx_config = "tx", "none", "none", "none", "rx", "rx";
+	slotsperpin = <2>; /* valid values: 1 to 8. 9 and above are currently broken */
+	slotsize = <32>; /* valid values: 16 or 32 */
+	bytespersample = <2>; /* valid value: 2. Don't change this */
+
+	/* transmitter audio format configuration */
+	tx-samplesperperiod = <48>; /* minimum frames per period: 1ms @ 48 KHz */
+	tx-slots = <2>; /* valid values: 1 to 8. 9 and above are currently broken */
+	tx-framerate = <48000>; /* typical values: 44100 or 48000 */
+	tx-fsearly = <1>; /* early transmit frame sync: 0 = disabled, 1 = enabled */
+	tx-fs1bit = <0>; /* transmit frame sync lenght: 0 = fs is slot length, 1 = fs is bit length */
+	tx-msbfirst = <1>; /* 0 = transmit lsb first, 1 = transmit msb first */
+	tx-fslowactive = <0>; /* transmit frame sync polarity: 0 = high active, 1 = low active */
+	tx-bclowactive = <0>; /* transmit bit clock polarity: 0 = high active, 1 = low active */
+
+	/* receiver audio format configuration */
+	rx-samplesperperiod = <48>; /* minimum frames per period: 1ms @ 48 KHz */
+	rx-slots = <4>; /* valid values: 1 to 8. 9 and above are currently broken */
+	rx-framerate = <48000>; /* typical values: 44100 or 48000 */
+	rx-fsearly = <1>; /* early frame sync: 0 = disabled, 1 = enabled */
+	rx-fs1bit = <0>; /* frame sync lenght: 0 = fs is slot length, 1 = fs is bit length */
+	rx-msbfirst = <1>; /* 0 = transmit lsb first, 1 = transmit msb first */
+	rx-fslowactive = <1>; /* receive frame sync polarity: 0 = high active, 1 = low active */
+	rx-bclowactive = <1>; /* receive bit clock polarity: 0 = high active, 1 = low active */
+
+	/* clocking and routing configuration */
+	syn  = <0>; /* when sync mode is enabled then hckr, sckr & fsr settings are ignored */
+	eti  = <1>; /* 0: route Fsys=133MHz to tx dividers, 1: route esai_clk_root to tx dividers, needed for WAVE2 */
+	eto  = <0>; /* 0: route post-module to HCKT,        1: route esai_clk_root to HCKT */
+	eri  = <0>; /* 0: route Fsys=133MHz to rx dividers, 1: route esai_clk_root to rx dividers */
+	ero  = <0>; /* 0: route post-module to HCKR,        1: route esai_clk_root to HCKR */
+	hckt = <1>; /* transmit high frequency clock signal direction: 0 = input, 1 = output */
+	sckt = <1>; /* transmit bit clock signal direction: 0 = input, 1 = output */
+	fst  = <1>; /* transmit framesync signal direction: 0 = input, 1 = output */
+	hckr = <0>; /* receive high frequency clock signal direction: 0 = input, 1 = output */
+	sckr = <0>; /* receive bit clock signal direction: 0 = input, 1 = output */
+	fsr  = <0>; /* receive framesync signal direction: 0 = input, 1 = output */
+	tpsr-bypass = <1>; /* transmit prescaler range bypass, applies to master mode, only */
+	tfp  = <1>; /* transmit high frequency clock divider, applies to master mode, only */
+	rpsr-bypass = <1>; /* receive prescaler range bypass, applies to master mode, only */
+	rfp  = <1>; /* receive high frequency clock divider, applies to master mode, only */
+
+	/* alsa interface configuration */
+	buffersizemax = <262144>; /* 256 KByte */
+	periodsmin = <2>; /* this one should not be changed */
+
+	/* carplay specific options */
+	override = <1>; /* allow alsa output override: 0 = off, 1 on + block / no error, 2 = on + error */
+	accurate32k = <1>; /* special hack for accurate 32 KHz support enabled */
+
+                 /*    OUTPUTS           INPUTS            */
+                 /* SLOTS  ASSIGN     SLOTS  ASSIGN    RATE */
+	interfaces = < 2    0x10         0    0           0 >, /* hw:0,0   Primary Audio, stereo output at slots 0 to 1 */
+		     < 2    0x10         0    0           1 >, /* hw:0,1   override stereo output at slots 0 to 1 */
+		     < 0    0            2    0x20    48000 >, /* hw:0,2   Microphone, stereo input at slots 0 to 1 */
+		     < 0    0            2    0x31    48000 >; /* hw:0,3   External Reference, stereo input at slots 2 to 3 */
+};
+
+&audmux {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+
+               /* tcsel  tfsel  rcsel  rfsel  rxdsel  sync  mode  swap  innmask */
+	config = < 13      13      0      0     5       1     0     0    0     >, /* SSI1 */
+	         <  0       0      3      3     3       0     0     0    0     >, /* SSI2 */
+	         <  2       2      0      0     2       0     0     0    0     >, /* AUD3 */
+	         <  0       0      0      0     0       0     0     0    0     >, /* AUD4 */
+	         <  0       0      0      0     1       1     0     0    0     >, /* AUD5 */
+	         <  7       7      0      0     7       0     0     0    0     >, /* AUD6 */
+	         <  0       0     14     14     6       0     0     0    0     >; /* SSI3 */
+
+};
+
+&ssi1 {
+	fsl,ssi-mode-scr-strc-srcr = <0x0040 0x0018 0x020d 0x020d>;
+	status = "okay";
+};
+
+&ssi2 {
+	fsl,ssi-asynchronous;
+	fsl,ssi-mode-scr-strc-srcr = <0x0020 0x0008 0x026d 0x020d>;
+	status = "okay";
+};
+
+&ssi3 {
+	fsl,ssi-asynchronous;
+	fsl,ssi-mode-scr-strc-srcr = <0x0020 0x0008 0x026d 0x020d>;
+	status = "okay";
+};
+
+&spdif {
+	status = "okay";
+};
+
+&wdog1 {
+	status = "disabled";
+};
+
+&fec {
+	status = "disabled";
+};
+
+&sdma {
+      irq-events = <17 18 19 20 21 22 /* ASRC */
+		    23 24          /* ESAI */
+      		    25 26          /* UART1 */
+                    27 28          /* UART2 */
+                    29 30          /* UART3 */
+		    31 32          /* UART4 */
+		    33 34          /* UART5 */
+		    35 36 37 38    /* SSI1 */
+		    39 40 41 42    /* SSI2 */
+		    43 44 45 46>;  /* SSI3 */
+};
+
+&pre1 {
+	status = "okay";
+};
+
+&pre2 {
+	status = "okay";
+};
+
+&pre3 {
+	status = "okay";
+};
+
+&pre4 {
+	status = "okay";
+};
+
+&prg1 {
+	memory-region = <&memory>;
+	status = "okay";
+};
+
+&prg2 {
+	memory-region = <&memory>;
+	status = "okay";
+};
+
+&clks {
+	fsl,ldb-di0-parent = <&clks IMX6QDL_CLK_PLL5_VIDEO_DIV>;
+	fsl,ldb-di1-parent = <&clks IMX6QDL_CLK_PLL2_PFD0_352M>;
+};
+
+
+

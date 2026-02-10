@@ -1,0 +1,3 @@
+fix-pktloc_syntax_h-race.patch -p1
+fix-pc-file.patch -p1
+fix-lib-cache_mngr.c-two-parentheses-bugs.patch -p1

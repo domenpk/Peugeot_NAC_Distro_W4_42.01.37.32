@@ -1,0 +1,48 @@
+From 1410f0f15da18f6464db8c01c3b18a8cc3b14267 Mon Sep 17 00:00:00 2001
+From: Manmohan Singh <Manmohan_Singh@mentor.com>
+Date: Wed, 22 Apr 2015 10:32:47 +0530
+Subject: [PATCH] systemd-tmpfiles-setup-dev: remain after exit
+
+Source: Mentor Graphics, Inc
+MR: COM-3613
+Type: Integration
+Disposition: Local
+Description:
+
+The service file systemd-tmpfiles-setup-dev.service is
+executed many times during the startup since it is executed
+every time a service that requires basic.target is started.
+
+This issue was fixed since SystemD version v206 with this commit:
+https://github.com/systemd/systemd/commit/ef7e6e0598b1711d7ccf741bb8e4e07a02ef33a7
+
+Integarte patch with existing systemd-204 environment:
+
+commit ef7e6e0598b1711d7ccf741bb8e4e07a02ef33a7
+Author: Tom Gundersen <teg@jklm.no>
+Date:   Mon Jul 22 16:59:26 2013 +0200
+
+    systemd-tmpfiles-setup-dev: remain after exit
+
+    Without this, tmpfiles-setpu-dev  would be re-run if any other service,
+    which pulls in basic.target, was started after setup-dev was finished
+    and before basic.target was active.
+
+Signed-off-by: Manmohan Singh <Manmohan_Singh@mentor.com>
+---
+ units/systemd-tmpfiles-setup-dev.service.in |    1 +
+ 1 files changed, 1 insertions(+), 0 deletions(-)
+
+diff --git a/units/systemd-tmpfiles-setup-dev.service.in b/units/systemd-tmpfiles-setup-dev.service.in
+index f029285..764da01 100644
+--- a/units/systemd-tmpfiles-setup-dev.service.in
++++ b/units/systemd-tmpfiles-setup-dev.service.in
+@@ -14,4 +14,5 @@ ConditionCapability=CAP_MKNOD
+ 
+ [Service]
+ Type=oneshot
++RemainAfterExit=yes
+ ExecStart=@rootbindir@/systemd-tmpfiles --prefix=/dev --create
+-- 
+1.7.0.1
+

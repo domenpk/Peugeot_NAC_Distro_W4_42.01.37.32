@@ -1,0 +1,73 @@
+Source: Mentor Graphics Corporation
+MR: COM-3985
+Type: Integration
+Disposition: Local
+Description:
+
+Part of the following commit. Refer CSP#WZ12390.
+
+	commit c92b57ff2a1b0377795366d9840c35780d0c5958
+	Author: Puneet Gupta <puneet_gupta@mentor.com>
+	Date:   Tue Oct 28 11:16:56 2014 +0530
+
+	    libffi- upgrade libffi from v 3.0.10 to v 3.1
+
+	    Source: Mentor Graphics Corporation
+	    MR: COM-3442
+	    Type: Integration
+	    Disposition: Local
+	    Description:
+
+	    1. libffi 3.1 recipe has been added from openembedded
+
+	    2. The new libffi version requires autoconf version 2.68 in
+	    the configure script. As customer dont want to modify the
+	    version of autoconf, modified the configure script to use
+	    the autoconf version 2.65 which is present in our msd.
+
+	    3. Integrated the following fix which was done in the previous
+	    version:
+
+	      commit 1a897fba82b189d3b3d2966417effa74f6b0870a
+	      Author: Deepak Singal <Deepak_Singal@mentor.com>
+	      Date: Fri May 24 19:30:16 2013 +0800
+	    
+	      Change build of libffi pkg to directly disable compilation for static libffi
+	    
+	      Source: Mentor Graphics Inc.
+	      MR: 54306
+	      Type: Integration
+	      Disposition: Local
+	      Description:
+
+	      Change build of libffi pkg to directly disable compilation for static libffi
+
+	      Signed-off-by: Deepak Singal <Deepak_Singal@mentor.com>
+
+	    4. This change of version is needed because new wayland version 1.5
+	    (and/or the according Vivante libs) clearly depend on the new libffi.
+
+	    5.Also modified GENIVI-preferred-versions to use latest version of libffi
+
+	    Signed-off-by: Puneet Gupta <Puneet_Gupta@mentor.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+Upstream-Status: Inaproppriate
+
+Signed-off-by: Saul Wold <sgw@linux.intel.com>
+
+Index: libffi-3.0.13/Makefile.am
+===================================================================
+--- libffi-3.0.13.orig/Makefile.am
++++ libffi-3.0.13/Makefile.am
+@@ -98,7 +98,7 @@ FLAGS_TO_PASS = $(AM_MAKEFLAGS)
+ 
+ MAKEOVERRIDES=
+ 
+-toolexeclib_LTLIBRARIES = libffi.la
++lib_LTLIBRARIES = libffi.la
+ noinst_LTLIBRARIES = libffi_convenience.la
+ 
+ libffi_la_SOURCES = src/prep_cif.c src/types.c \
+

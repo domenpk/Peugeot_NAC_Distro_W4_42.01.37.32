@@ -1,0 +1,28 @@
+From a343ced372ba659b3388a09ce615ee9a9127d921 Mon Sep 17 00:00:00 2001
+From: Mihai Prica <mihai.prica@intel.com>
+Date: Tue, 4 Dec 2012 18:50:29 +0200
+Subject: [part of PATCH] libnl: upgrade to 3.2.14
+
+* Based on the 3.2.9 recipe from meta-oe
+* Modified the patches to work with the new name of the library file (libnl-3.so)
+
+Signed-off-by: Mihai Prica <mihai.prica@intel.com>
+Signed-off-by: Saul Wold <sgw@linux.intel.com>
+
+Upstream-Status: Pending
+
+Some packages are asking only for libnl-2.0, but expects to get also
+libnl-genl, libnl-nf libnl-route, easiest way to fix them is here.
+
+Signed-off-by: Martin Jansa <martin.jansa@gmail.com>
+Index: libnl-3.2.14/libnl-3.0.pc.in
+===================================================================
+--- libnl-3.2.14.orig/libnl-3.0.pc.in
++++ libnl-3.2.14/libnl-3.0.pc.in
+@@ -6,5 +6,5 @@ includedir=@includedir@
+ Name: libnl
+ Description: Convenience library for netlink sockets
+ Version: @PACKAGE_VERSION@
+-Libs: -L${libdir} -lnl-@MAJ_VERSION@
++Libs: -L${libdir} -lnl-@MAJ_VERSION@ -lnl-genl-@MAJ_VERSION@ -lnl-nf-@MAJ_VERSION@ -lnl-route-@MAJ_VERSION@
+ Cflags: -I${includedir}/libnl@MAJ_VERSION@

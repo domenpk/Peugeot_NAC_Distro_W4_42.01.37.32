@@ -1,0 +1,61 @@
+From 4819c4a652037c3a1cc705bbe8f9c566f0e67cef Mon Sep 17 00:00:00 2001
+From: Dean Jenkins <djenkins@mentor.com>
+Date: Mon, 12 Aug 2013 17:30:19 +0100
+Subject: [PATCH 2/9] Avoid duplicate typedef for Unit type
+
+Source: Mentor Graphics, Inc
+MR: 54792
+Type: Integration
+Disposition: Local
+Description:
+
+Compiling systemd-204 within bitbake was failing because of:
+./src/core/execute.h:39: error: redefinition of typedef 'Unit'
+./src/core/unit.h:28: note: previous declaration of 'Unit' was here
+
+Both header files used the same definition:
+typedef struct Unit Unit;
+
+Therefore add a test to see whether the typedef was already
+defined before defining it. This works with any include order
+of the header files.
+
+Signed-off-by: Dean Jenkins <djenkins@mentor.com>
+---
+ src/core/execute.h |    3 +++
+ src/core/unit.h    |    3 +++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/src/core/execute.h b/src/core/execute.h
+index 15574dc..14e6d31 100644
+--- a/src/core/execute.h
++++ b/src/core/execute.h
+@@ -36,7 +36,10 @@ typedef struct ExecContext ExecContext;
+ struct CGroupBonding;
+ struct CGroupAttribute;
+ 
++#ifndef UNIT_TYPE_DEFINED
++#define UNIT_TYPE_DEFINED (1)
+ typedef struct Unit Unit;
++#endif
+ 
+ #include "list.h"
+ #include "util.h"
+diff --git a/src/core/unit.h b/src/core/unit.h
+index b04475e..dc266a5 100644
+--- a/src/core/unit.h
++++ b/src/core/unit.h
+@@ -25,7 +25,10 @@
+ #include <stdlib.h>
+ #include <unistd.h>
+ 
++#ifndef UNIT_TYPE_DEFINED
++#define UNIT_TYPE_DEFINED (1)
+ typedef struct Unit Unit;
++#endif
+ typedef struct UnitVTable UnitVTable;
+ typedef enum UnitActiveState UnitActiveState;
+ typedef enum UnitDependency UnitDependency;
+-- 
+1.7.9.5
+

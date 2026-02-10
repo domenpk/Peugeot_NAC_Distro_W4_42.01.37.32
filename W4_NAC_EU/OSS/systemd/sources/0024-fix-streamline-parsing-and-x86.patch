@@ -1,0 +1,304 @@
+From 6450be2e7631f6f6e4f343a21bd8b53eb88689e0 Mon Sep 17 00:00:00 2001
+From: Puneet Gupta <Puneet_Gupta@mentor.com>
+Date: Mon, 4 Aug 2014 10:15:45 +0530
+Subject: [PATCH] Applying streamlineparsing patch to boot target properly
+
+Source: Continental Automotive
+MR: COM-3164
+Type: Integration
+Disposition: Local
+Description:
+
+The target( ovip-b2) remains blocked at start-up. A patch
+is integrated to fix the streamline parsing so that the
+targets boots without any error.
+
+Signed-off-by: Puneet <Puneet_Gupta@mentor.com>
+
+diff -rupN a/Makefile.am b/Makefile.am
+--- a/Makefile.am	2014-07-16 17:04:38.000000000 +0200
++++ b/Makefile.am	2014-06-12 15:23:56.000000000 +0200
+@@ -1018,9 +1020,12 @@ src/core/syscall-to-name.h: src/core/sys
+ 
+ # ------------------------------------------------------------------------------
+ systemd_SOURCES = \
+-	src/core/main.c
++	src/core/main.c \
++    src/core/kmod-setup.c 
++
+ 
+ systemd_CFLAGS = \
++    -Iusrincludes \
+ 	$(AM_CFLAGS) \
+ 	$(DBUS_CFLAGS)
+ 
+@@ -1410,6 +1415,9 @@ systemd_shutdown_LDADD = \
+ 	libsystemd-shared.la \
+ 	libudev.la
+ 
++systemd_shutdown_LDFLAGS = -lpthread
++
++
+ # ------------------------------------------------------------------------------
+ if HAVE_KMOD
+ systemd_modules_load_SOURCES = \
+@@ -1536,6 +1544,9 @@ systemd_fstab_generator_LDADD = \
+ 	libsystemd-label.la \
+ 	libsystemd-shared.la
+ 
++
++systemd_fstab_generator_LDFLAGS = -pthread
++
+ # ------------------------------------------------------------------------------
+ systemd_system_update_generator_SOURCES = \
+ 	src/system-update-generator/system-update-generator.c
+@@ -1575,6 +1586,8 @@ systemd_remount_fs_LDADD = \
+ 	libsystemd-label.la \
+ 	libsystemd-shared.la
+ 
++systemd_remount_fs_LDFLAGS = -pthread
++
+ # ------------------------------------------------------------------------------
+ systemd_cgroups_agent_SOURCES = \
+ 	src/cgroups-agent/cgroups-agent.c
+@@ -1656,6 +1669,9 @@ systemd_nspawn_LDADD = \
+ 	libsystemd-daemon.la \
+ 	libsystemd-id128-internal.la
+ 
++
++systemd_nspawn_LDFLAGS = -pthread
++
+ # ------------------------------------------------------------------------------
+ systemd_stdio_bridge_SOURCES = \
+ 	src/stdio-bridge/stdio-bridge.c
+diff -rupN a/src/core/main.c b/src/core/main.c
+--- a/src/core/main.c	2014-07-17 15:16:01.000000000 +0200
++++ b/src/core/main.c	2014-07-17 15:17:50.064716604 +0200
+@@ -1709,6 +1709,7 @@ int main(int argc, char *argv[]) {
+ #ifdef ENABLE_OFFLINESTREAMLINEPARSING
+         printf("SYSTEMD: offline streamlineparsing generator\n");
+         manager_write_pack_file(m, "/tmp/systemd_offline_streamlineparsing/sys-uni");
++        retval = EXIT_SUCCESS;
+         goto finish;
+ #endif
+ 
+diff -rupN a/src/shared/conf-parser.c b/src/shared/conf-parser.c
+--- a/src/shared/conf-parser.c	2014-07-15 18:46:12.000000000 +0200
++++ b/src/shared/conf-parser.c	2014-07-17 10:41:01.000000000 +0200
+@@ -303,7 +303,8 @@ static int parse_line(const char* unit,
+                                userdata);
+ }
+ 
+-static int config_parse_fileptr(const char *unit,
++/* Go through the file and parse each line */
++int config_parse(const char *unit,
+                  const char *filename,
+                  FILE *f,
+                  const char *sections,
+@@ -311,16 +312,25 @@ static int config_parse_fileptr(const ch
+                  void *table,
+                  bool relaxed,
+                  bool allow_include,
+-                 void *userdata) {
++                 void *userdata,
++		         char *map,
++		         int len) {
+ 
+-        _cleanup_free_ char *section = NULL, *continuation = NULL;
+-        _cleanup_fclose_ FILE *ours = NULL;
+-        unsigned line = 0;
+-        int r;
++    _cleanup_free_ char *section = NULL, *continuation = NULL;
++    _cleanup_fclose_ FILE *ours = NULL;
++    unsigned line = 0;
++    char *cur_ptr;
++    int r = 0;
++    int fd;
++    struct stat sb;
++    int do_munmap = 0;
+ 
+-        assert(filename);
+-        assert(lookup);
++    assert(filename);
++    assert(lookup);
+ 
++
++	if (!map)				// old users use also old implementation (this runs)
++	{
+         if (!f) {
+                 f = ours = fopen(filename, "re");
+                 if (!f) {
+@@ -391,91 +401,90 @@ static int config_parse_fileptr(const ch
+                 if (r < 0)
+                         return r;
+         }
++		r = 0;
++	}
++	else // use new methode from brian
++	{
++		if (!f && !map) 
++		{
++	        f = ours = fopen(filename, "re");
++	        if (!f)
++			{
++                log_error("Failed to open configuration file '%s': %m", filename);
++                return -errno;
++	        }
++		}
++
++		if (!map) 
++		{
++			fd = fileno(f);
++			fstat(fd, &sb);
++			len = sb.st_size;
++			map = mmap(NULL, len, PROT_READ|PROT_WRITE, MAP_PRIVATE, fd, 0);
++			do_munmap = 1;
++		}
++
++		cur_ptr = map;
++		while ((cur_ptr - map) < len) 
++		{
++	        char *p, *e;
++
++			p = cur_ptr;
++		    for (e = p; e < (map + len); e++)
++			{
++				if ((*e == '\n') && (e != map) && (*(e-1) == '\\')) 
++				{
++					/* escaped, continue on next line */
++					*(e-1) = ' ';
++					*e = ' ';
++					line++;
++				} 
++				else if (*e == '\n') 
++				{
++					break;
++				}
++	        }
++			*e = '\0';
++			cur_ptr = e+1;
++			line++;
++
++			if (e == p) 
++			{
++				/* empty line, continue on */
++				continue;
++			}
++
++			r = parse_line(unit,
++		                       filename,
++		                       line,
++		                       sections,
++		                       lookup,
++		                       table,
++		                       relaxed,
++		                       allow_include,
++		                       &section,
++		                       p,
++		                       userdata);
++
++	        if (r < 0)
++			{
++	        	break;
++			}
++		}
++
++		if (do_munmap) 
++		{
++			munmap(map, len);
++		}
++
++		if (ours) 
++		{
++			fclose(ours);
++		}
+ 
+-        if (ours) {
+-                fclose(ours);
+-        }
+-
+-        return 0;
+-}
+-
+-
+-/* Go through the file and parse each line */
+-int config_parse(const char *unit,
+-                 const char *filename,
+-                 FILE *f,
+-                 const char *sections,
+-                 ConfigItemLookup lookup,
+-                 void *table,
+-                 bool relaxed,
+-                 bool allow_include,
+-                 void *userdata,
+-                 char *map,
+-                 int len) {
+-
+-        _cleanup_free_ char *section = NULL, *continuation = NULL;
+-        unsigned line = 0;
+-        char *cur_ptr;
+-        int r = 0;
+-        int fd;
+-        struct stat sb;
+-        int do_munmap = 0;
+-
+-        assert(filename);
+-        assert(lookup);
+-
+-
+-        if (!map) {				// old users use also old implementation (this runs)
+-                r = config_parse_fileptr(unit, filename, f, sections, lookup, table, relaxed, allow_include, userdata);
+-                return r;
+-        }
+-
+-        cur_ptr = map;
+-        while ((cur_ptr - map) < len) {
+-                char *p, *e;
+-
+-                p = cur_ptr;
+-                for (e = p; e < (map + len); e++) {
+-                        if ((*e == '\n') && (e != map) && (*(e-1) == '\\')) {
+-                                /* escaped, continue on next line */
+-                                *(e-1) = ' ';
+-                                *e = ' ';
+-                                line++;
+-                        } else if (*e == '\n') {
+-                                break;
+-                        }
+-                }
+-                *e = '\0';
+-                cur_ptr = e+1;
+-                line++;
+-
+-                if (e == p) {
+-                        /* empty line, continue on */
+-                        continue;
+-                }
+-
+-                r = parse_line(unit,
+-                               filename,
+-                               line,
+-                               sections,
+-                               lookup,
+-                               table,
+-                               relaxed,
+-                               allow_include,
+-                               &section,
+-                               p,
+-                               userdata);
+-
+-                if (r < 0) {
+-                        break;
+-                }
+-        }
+-
+-        if (do_munmap) {
+-                munmap(map, len);
+-        }
++	}
+ 
+-        return r;
++    return r;
+ }
+ 
+ #define DEFINE_PARSER(type, vartype, conv_func)                         \

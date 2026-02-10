@@ -1,0 +1,186 @@
+######################################################################
+#
+# Author:  Sascha Philipp <sascha.philipp@continental-corporation.com>
+# Date:    Tue, 7 Oct 2014 13:27:04 +0200
+# Change:  Fix mapfile reading
+#
+# Copyright (C) 2014 Continental Automotive GmbH
+#
+######################################################################
+
+diff --git git/src/cortex_elf.c git/src/cortex_elf.c
+index 14e8cc8..4f0eb69 100644
+--- git/src/cortex_elf.c
++++ git/src/cortex_elf.c
+@@ -462,10 +462,9 @@ static ElfN_Phdr *cortex_find_segment_vaddr(ElfN_Phdr * phdr, ElfN_Ehdr * ehdr,
+ 	return segm;
+ }
+ 
+-struct cortex_proc_info *cortex_elf_parse(struct cortex_elf *core,
++struct cortex_proc_info *cortex_elf_parse_first(struct cortex_elf *core,
+ 					  ElfN_Ehdr * ehdr)
+ {
+-	struct pt_regs *pr_regs;
+ 	struct cortex_elf_data *data = NULL;
+ 	struct cortex_proc_info *info = NULL;
+ 
+@@ -488,6 +487,19 @@ struct cortex_proc_info *cortex_elf_parse(struct cortex_elf *core,
+ 	info->note = data;
+ 	info->elf = core;
+ 
++	return info;
++err_out:
++	fprintf(stderr, "Cannot read segment PT_NOTE\n");
++	return NULL;
++}
++
++void cortex_elf_parse_second(struct cortex_elf *core,
++					  ElfN_Ehdr * ehdr, struct cortex_proc_info *info)
++{
++	struct pt_regs *pr_regs;
++
++	ElfN_Phdr *phdr = cortex_elf_getphdr(core);
++
+ 	pr_regs = (struct pt_regs *)info->threads[0]->pr_reg;
+ 	info->word_size = cortex_arch_ops.get_word_size();
+ 	info->cpu_regs_nr = cortex_arch_ops.fill_regs(info, pr_regs);
+@@ -502,11 +514,6 @@ struct cortex_proc_info *cortex_elf_parse(struct cortex_elf *core,
+ 	info->sp = cortex_arch_ops.get_sp(info->cpu_regs);
+ 	info->sp_segm = cortex_find_segment_vaddr(phdr, ehdr, info->sp);
+ 	info->stack = cortex_load_segment(core, ehdr, info->sp_segm);
+-
+-	return info;
+-err_out:
+-	fprintf(stderr, "Cannot read segment PT_NOTE\n");
+-	return NULL;
+ }
+ 
+ struct cortex_elf *cortex_elf_load_core(int fd)
+diff --git git/src/cortex_elf.h git/src/cortex_elf.h
+index d09d6d3..ae59839 100644
+--- git/src/cortex_elf.h
++++ git/src/cortex_elf.h
+@@ -82,8 +82,10 @@ void cortex_elf_set_output_handle(FILE *output_core);
+ struct cortex_elf *cortex_elf_load_core(int elf_core_fd);
+ ElfN_Ehdr *cortex_elf_load_ehdr(struct cortex_elf *core);
+ 
+-struct cortex_proc_info *cortex_elf_parse(struct cortex_elf *core,
++struct cortex_proc_info *cortex_elf_parse_first(struct cortex_elf *core,
+ 					  ElfN_Ehdr * ehdr);
++void cortex_elf_parse_second(struct cortex_elf *core,
++					  ElfN_Ehdr * ehdr, struct cortex_proc_info *info);
+ 
+ void cortex_elf_cleanup_process_info(struct cortex_proc_info *info);
+ void cortex_elf_release_core(struct cortex_elf *core);
+diff --git git/src/cortex_main.c git/src/cortex_main.c
+index 9d5dc8c..a73dc20 100644
+--- git/src/cortex_main.c
++++ git/src/cortex_main.c
+@@ -187,10 +187,14 @@ int main(int argc, char **argv)
+ 	}
+ 
+ 	/* elf core is valid: read it */
+-	info = cortex_elf_parse(core, ehdr);
++	info = cortex_elf_parse_first(core, ehdr);
+ 	if (info == NULL) {
+ 		goto out_err;
+ 	}
++    // We have to read the maps file as long as the PIPE data is not completely read 
++    // because after the PIPE is empty linux starts to destroy the process and the maps file will no longer be available.
++    cortex_output_read_maps_file(info->info->pr_pid);
++    cortex_elf_parse_second(core, ehdr, info);
+ 
+     if (output_core) {
+         pclose(output_core);
+diff --git git/src/cortex_out.c git/src/cortex_out.c
+index a1eabd4..c146cea 100644
+--- git/src/cortex_out.c
++++ git/src/cortex_out.c
+@@ -21,6 +21,7 @@
+ #include <stdio.h>
+ #include <string.h>
+ #include <stdlib.h>
++#include <errno.h>
+ 
+ #include "cortex.h"
+ #include "cortex_elf.h"
+@@ -29,6 +30,7 @@
+ 
+ static long cortex_output_fmt = 0;
+ 
++#define MAPINFO_STRING_SIZE 65536
+ #define MAPINFO_NAME_SIZE 92
+ #define MAPINFO_LIST_SIZE 128
+ typedef struct 
+@@ -39,6 +41,7 @@ typedef struct
+ } MapInfo_s;
+ 
+ static MapInfo_s g_asMapInfo[MAPINFO_LIST_SIZE];
++static char g_sMapFileString[MAPINFO_STRING_SIZE];
+ static unsigned int g_uiNofMapInfoEntries = 0;
+ 
+ 
+@@ -107,25 +110,27 @@ static void cortex_output_write_generic(struct cortex_proc_info *info,
+     fprintf(output, "\n");
+ }
+ 
+-static void cortex_output_write_maps(struct cortex_proc_info *info,
+-					FILE * output)
++void cortex_output_read_maps_file(int pid)
+ {
+     char data[1024];
+     FILE *fp;
+ 
+-    fprintf(output, "[memory maps]\n");
+-
+     g_uiNofMapInfoEntries = 0;
+-    sprintf(data, "/proc/%d/maps", info->info->pr_pid);
++    g_sMapFileString[0] = '\0';
++    
++    sprintf(data, "/proc/%d/maps", pid);
+     fp = fopen(data, "r");
+     if(fp) {
+         while(fgets(data, 1024, fp)) {
+-	        fprintf(output, "  %s", data);
++            if ((MAPINFO_STRING_SIZE - strlen(g_sMapFileString) - 1) >= strlen(data))
++                strcat(g_sMapFileString, data);
+ 
+             // we parse only executable sections
+             if (data[20] != 'x')
++            {
+                 continue;
+-
++            }
++            
+             if (g_uiNofMapInfoEntries < MAPINFO_LIST_SIZE)
+             {
+                 g_asMapInfo[g_uiNofMapInfoEntries].uiStartAddr = strtoul(data, 0, 16);
+@@ -138,7 +143,13 @@ static void cortex_output_write_maps(struct cortex_proc_info *info,
+         }
+         fclose(fp);
+     }
++}
+ 
++static void cortex_output_write_maps(struct cortex_proc_info *info,
++					FILE * output)
++{
++    fprintf(output, "[memory maps]\n");
++    fprintf(output, g_sMapFileString);
+     fprintf(output, "\n");
+ }
+ 
+diff --git git/src/cortex_out.h git/src/cortex_out.h
+index 17e8dff..64af75a 100644
+--- git/src/cortex_out.h
++++ git/src/cortex_out.h
+@@ -23,6 +23,7 @@
+  */
+ 
+ int cortex_output_set_format(char *fmt);
++void cortex_output_read_maps_file(int pid);
+ 
+ void cortex_output_write_process(struct cortex_proc_info *info, FILE * output,
+ 				 int ctx);
+-- 
+2.7.4
+

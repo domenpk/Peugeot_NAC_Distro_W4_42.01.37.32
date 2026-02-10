@@ -1,0 +1,41 @@
+Source: openembedded
+MR: COM-3859
+Type: Integration
+Disposition: Backported from http://git.openembedded.org/openembedded/commit/recipes/wireless-tools/wireless-tools/man.patch?id=709c4d66e0b107ca606941b988bad717c0b45d9b
+Description:
+
+Backported from the following openembedded commit
+
+	commit 709c4d66e0b107ca606941b988bad717c0b45d9b
+	Author: Denys Dmytriyenko <denis@denix.org>
+	Date:   Tue Mar 17 14:32:59 2009 -0400
+
+	    rename packages/ to recipes/ per earlier agreement
+
+	    See links below for more details:
+	    http://thread.gmane.org/gmane.comp.handhelds.openembedded/21326
+	    http://thread.gmane.org/gmane.comp.handhelds.openembedded/21816
+
+	    Signed-off-by: Denys Dmytriyenko <denis@denix.org>
+	    Acked-by: Mike Westerhof <mwester@dls.net>
+	    Acked-by: Philip Balister <philip@balister.org>
+	    Acked-by: Khem Raj <raj.khem@gmail.com>
+	    Acked-by: Marcin Juszkiewicz <hrw@openembedded.org>
+	    Acked-by: Koen Kooi <koen@openembedded.org>
+	    Acked-by: Frans Meulenbroeks <fransmeulenbroeks@gmail.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+--- wireless_tiools.26/Makefile.orig	2003-06-18 03:38:58.000000000 +0200
++++ wireless_tools.26/Makefile	2004-07-03 23:35:29.000000000 +0200
+@@ -57,8 +57,8 @@
+ # Install directories
+ INSTALL_DIR= $(PREFIX)/sbin/
+ INSTALL_LIB= $(PREFIX)/lib/
+-INSTALL_INC= $(PREFIX)/include/
+-INSTALL_MAN= $(PREFIX)/man/
++INSTALL_INC= $(PREFIX)/usr/include/
++INSTALL_MAN= $(PREFIX)/usr/share/man/
+ 
+ # Use local header if the version of wireless extensions is specified
+ ifdef FORCE_WEXT_VERSION

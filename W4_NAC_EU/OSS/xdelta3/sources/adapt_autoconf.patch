@@ -1,0 +1,14 @@
+Copyright (c) 2017 Continental AG and subsidiaries
+
+Autoconf version 2.68 not available, use 2.65 instead
+
+--- a/configure.ac	2016-03-15 07:57:24.000000000 +0200
++++ b/configure.ac	2017-01-23 09:42:14.354814807 +0200
+@@ -1,6 +1,6 @@
+ AC_INIT([Xdelta3], [3.0.12], [josh.macdonald@gmail.com], 
+ 	[xdelta3], [http://xdelta.org/])
+-AC_PREREQ([2.68])
++AC_PREREQ([2.65])
+ AC_CONFIG_MACRO_DIR([m4])
+ LT_INIT
+ AM_INIT_AUTOMAKE([1.9 no-define foreign tar-ustar subdir-objects])

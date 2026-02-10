@@ -1,0 +1,65 @@
+#########################################################
+#
+# Copyright (c) 2014 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+diff -rupN a/src/core/kill.c b/src/core/kill.c
+--- a/src/core/kill.c	2012-07-20 00:10:31.000000000 +0200
++++ b/src/core/kill.c	2014-06-23 13:45:34.693892887 +0200
+@@ -28,6 +28,7 @@ void kill_context_init(KillContext *c) {
+         assert(c);
+ 
+         c->kill_signal = SIGTERM;
++        c->kill_signal_last = SIGKILL;
+         c->send_sigkill = true;
+ }
+ 
+@@ -40,9 +41,11 @@ void kill_context_dump(KillContext *c, F
+         fprintf(f,
+                 "%sKillMode: %s\n"
+                 "%sKillSignal: SIG%s\n"
++        	"%sKillSignalLast :SIG%s\n"
+                 "%sSendSIGKILL: %s\n",
+                 prefix, kill_mode_to_string(c->kill_mode),
+                 prefix, signal_to_string(c->kill_signal),
++                prefix, signal_to_string(c->kill_signal_last),
+                 prefix, yes_no(c->send_sigkill));
+ }
+ 
+diff -rupN a/src/core/kill.h b/src/core/kill.h
+--- a/src/core/kill.h	2013-05-06 21:06:04.000000000 +0200
++++ b/src/core/kill.h	2014-06-20 08:28:11.000000000 +0200
+@@ -40,6 +40,7 @@ typedef enum KillMode {
+ struct KillContext {
+         KillMode kill_mode;
+         int kill_signal;
++        int kill_signal_last;
+         bool send_sigkill;
+ };
+ 
+diff -rupN a/src/core/load-fragment-gperf.gperf.m4 b/src/core/load-fragment-gperf.gperf.m4
+--- a/src/core/load-fragment-gperf.gperf.m4	2013-04-23 21:00:32.000000000 +0200
++++ b/src/core/load-fragment-gperf.gperf.m4	2014-06-20 08:41:03.000000000 +0200
+@@ -92,7 +92,8 @@ $1.ControlGroupPersistent,       config_
+ m4_define(`KILL_CONTEXT_CONFIG_ITEMS',
+ `$1.SendSIGKILL,                 config_parse_bool,                  0,                             offsetof($1, kill_context.send_sigkill)
+ $1.KillMode,                     config_parse_kill_mode,             0,                             offsetof($1, kill_context.kill_mode)
+-$1.KillSignal,                   config_parse_kill_signal,           0,                             offsetof($1, kill_context.kill_signal)'
++$1.KillSignal,                   config_parse_kill_signal,           0,                             offsetof($1, kill_context.kill_signal)
++$1.KillSignalLast,               config_parse_kill_signal,           0,                             offsetof($1, kill_context.kill_signal_last)'
+ )m4_dnl
+ Unit.Description,                config_parse_unit_string_printf,    0,                             offsetof(Unit, description)
+ Unit.Documentation,              config_parse_documentation,         0,                             offsetof(Unit, documentation)
+diff -rupN a/src/core/unit.c b/src/core/unit.c
+--- a/src/core/unit.c	2014-06-19 12:39:02.000000000 +0200
++++ b/src/core/unit.c	2014-06-20 08:59:25.000000000 +0200
+@@ -3017,7 +3017,7 @@ int unit_kill_context(
+         if (c->kill_mode == KILL_NONE)
+                 return 0;
+ 
+-        sig = sigkill ? SIGKILL : c->kill_signal;
++        sig = sigkill ? c->kill_signal_last : c->kill_signal;
+ 
+         if (main_pid > 0) {
+                 r = kill_and_sigcont(main_pid, sig);

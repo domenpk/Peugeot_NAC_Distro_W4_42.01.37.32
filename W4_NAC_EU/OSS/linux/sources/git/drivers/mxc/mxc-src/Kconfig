@@ -1,0 +1,13 @@
+#
+# SRC configuration
+#
+
+menu "MXC System Reset Controller support driver"
+
+config MXC_SRC
+	tristate "Support for MXC system reset controller"
+	default y if SOC_IMX51 || SOC_IMX6Q || SOC_IMX53 || SOC_IMX6SL
+	---help---
+         This driver gives access to the system reset controller
+
+endmenu

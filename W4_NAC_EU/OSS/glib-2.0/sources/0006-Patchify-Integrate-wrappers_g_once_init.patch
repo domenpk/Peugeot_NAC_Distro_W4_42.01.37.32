@@ -1,0 +1,135 @@
+From 18aef074fb6aabe1082d479b8f7b8abc6def5ade Mon Sep 17 00:00:00 2001
+From: Sandeep Gupta <Sandeep_Gupta2@mentor.com>
+Date: Fri, 24 Jan 2014 15:03:22 +0530
+Subject: [PATCH 06/12] Patchify: Integrate wrappers_g_once_init.patch
+
+Source: Mentor Graphics, Inc
+MR: COM-2648
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate the wrappers_g_once_init.patch file changes which is taken from MVATP-2.0 glib recipes file.
+
+Original history from the recipe collection:
+commit a43cb8d7ec3a486a8e131d727eba834ccc091f1d
+Author: Deepak Singal <dsingal@mvista.com>
+Date:   Mon Oct 1 15:40:41 2012 +0800
+
+    Adding macro wrappers for g_once_init_enter/leave
+
+    Source: MontaVista Software, LLC
+    MR: 52593
+    Type: Defect Fix
+    Disposition: Local
+    Description:
+
+    Adding macro wrapper for g_once_init_enter() and leave().
+
+    Signed-off-by: Deepak Singal <dsingal@mvista.com>
+
+Signed-off-by: Sandeep Gupta <sandep_gupta2@mentor.com>
+---
+ glib/gthread.c |   15 +++++++++------
+ glib/gthread.h |   40 +++++++++++++++++++++++++---------------
+ 2 files changed, 34 insertions(+), 21 deletions(-)
+
+diff --git a/glib/gthread.c b/glib/gthread.c
+index a0a294a..8c976d1 100644
+--- a/glib/gthread.c
++++ b/glib/gthread.c
+@@ -1108,8 +1108,9 @@ g_once_impl (GOnce       *once,
+  * Since: 2.14
+  **/
+ gboolean
+-g_once_init_enter_impl (volatile gsize *value_location)
++(g_once_init_enter) (volatile void *pointer)
+ {
++  volatile gsize *value_location = pointer;
+   gboolean need_init = FALSE;
+   g_mutex_lock (g_once_mutex);
+   if (g_atomic_pointer_get (value_location) == NULL)
+@@ -1132,7 +1133,7 @@ g_once_init_enter_impl (volatile gsize *value_location)
+  * g_once_init_leave:
+  * @value_location: location of a static initializable variable
+  *                  containing 0.
+- * @initialization_value: new non-0 value for *@value_location.
++ * @result: new non-0 value for *@value_location.
+  *
+  * Counterpart to g_once_init_enter(). Expects a location of a static
+  * 0-initialized initialization variable, and an initialization value
+@@ -1143,14 +1144,16 @@ g_once_init_enter_impl (volatile gsize *value_location)
+  * Since: 2.14
+  **/
+ void
+-g_once_init_leave (volatile gsize *value_location,
+-                   gsize           initialization_value)
++(g_once_init_leave) (volatile void *pointer,
++                     gsize          result)
+ {
++  volatile gsize *value_location = pointer;
++
+   g_return_if_fail (g_atomic_pointer_get (value_location) == NULL);
+-  g_return_if_fail (initialization_value != 0);
++  g_return_if_fail (result != 0);
+   g_return_if_fail (g_once_init_list != NULL);
+ 
+-  g_atomic_pointer_set (value_location, initialization_value);
++  g_atomic_pointer_set (value_location, result);
+   g_mutex_lock (g_once_mutex);
+   g_once_init_list = g_slist_remove (g_once_init_list, (void*) value_location);
+   g_cond_broadcast (g_once_cond);
+diff --git a/glib/gthread.h b/glib/gthread.h
+index b6af67b..224b190 100644
+--- a/glib/gthread.h
++++ b/glib/gthread.h
+@@ -335,21 +335,31 @@ gpointer g_once_impl (GOnce *once, GThreadFunc func, gpointer arg);
+    g_once_impl ((once), (func), (arg)))
+ #endif /* G_ATOMIC_OP_MEMORY_BARRIER_NEEDED */
+ 
+-/* initialize-once guards, keyed by value_location */
+-G_INLINE_FUNC gboolean  g_once_init_enter       (volatile gsize *value_location);
+-gboolean                g_once_init_enter_impl  (volatile gsize *value_location);
+-void                    g_once_init_leave       (volatile gsize *value_location,
+-                                                 gsize           initialization_value);
+-#if defined (G_CAN_INLINE) || defined (__G_THREAD_C__)
+-G_INLINE_FUNC gboolean
+-g_once_init_enter (volatile gsize *value_location)
+-{
+-  if G_LIKELY ((gpointer) g_atomic_pointer_get (value_location) != NULL)
+-    return FALSE;
+-  else
+-    return g_once_init_enter_impl (value_location);
+-}
+-#endif /* G_CAN_INLINE || __G_THREAD_C__ */
++/* initialize-once guards, keyed by location */
++gboolean g_once_init_enter (volatile void *location);
++void g_once_init_leave (volatile void *location,
++ gsize result);
++
++#ifdef __GNUC__
++# define g_once_init_enter(location) \
++ (G_GNUC_EXTENSION ({ \
++ G_STATIC_ASSERT (sizeof *(location) == sizeof (gpointer)); \
++ (void) (0 ? (gpointer) *(location) : 0); \
++ (!g_atomic_pointer_get (location) && \
++ g_once_init_enter (location)); \
++ }))
++# define g_once_init_leave(location, result) \
++ (G_GNUC_EXTENSION ({ \
++ G_STATIC_ASSERT (sizeof *(location) == sizeof (gpointer)); \
++ (void) (0 ? *(location) = (result) : 0); \
++ g_once_init_leave ((location), (gsize) (result)); \
++ }))
++#else
++# define g_once_init_enter(location) \
++ (g_once_init_enter((location)))
++# define g_once_init_leave(location, result) \
++ (g_once_init_leave((location), (gsize) (result)))
++#endif
+ 
+ /* these are some convenience macros that expand to nothing if GLib
+  * was configured with --disable-threads. for using StaticMutexes,
+-- 
+1.7.9.5
+

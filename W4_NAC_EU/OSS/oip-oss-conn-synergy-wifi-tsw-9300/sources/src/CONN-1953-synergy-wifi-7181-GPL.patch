@@ -1,0 +1,65 @@
+diff -uNr conti1711PatchedP/csr/synergy/wifi/platforms/pclin/driver/sme_blocking.c conti1711PatchedPP/csr/synergy/wifi/platforms/pclin/driver/sme_blocking.c
+--- conti1711PatchedP/csr/synergy/wifi/platforms/pclin/driver/sme_blocking.c	2017-06-27 08:53:11.234317357 +0100
++++ conti1711PatchedPP/csr/synergy/wifi/platforms/pclin/driver/sme_blocking.c	2017-07-12 10:53:12.227385508 +0100
+@@ -587,7 +587,7 @@
+         /* Convert Channel Number to ChannelInfo */
+         channelInfoList[i] = channel_list[i];
+     }
+-    CsrPmemFree(channel_list);
++
+     SET_REQ_TYPE(priv->sme_reply.request_type,SME_MGT_SCAN_FULL_REQ);
+     CsrWifiSmeScanFullReqSend(0,
+                               specific_ssid->length ? 1 : 0, /* 0 or 1 SSIDS */
+diff -uNr conti1711PatchedP/csr/synergy/wifi/platforms/pclin/driver/sme_wext.c conti1711PatchedPP/csr/synergy/wifi/platforms/pclin/driver/sme_wext.c
+--- conti1711PatchedP/csr/synergy/wifi/platforms/pclin/driver/sme_wext.c	2017-06-27 08:53:11.250317437 +0100
++++ conti1711PatchedPP/csr/synergy/wifi/platforms/pclin/driver/sme_wext.c	2017-07-12 11:18:51.395017816 +0100
+@@ -530,7 +530,14 @@
+                     }
+                 }
+                 memcpy(dst, param_str_begin, param_str_len);
++                if ((!strncmp(token, "SSID", strlen("SSID"))) && (param_str_len >= CSR_WIFI_MAX_SSID_LEN))
++                {
++                    /* Do not do any processing. */
++                }
++                else
++                {
+                 *((char *) dst + param_str_len) = 0;
++                }
+                 CSR_LOG_TEXT_INFO((
+                                       CSR_WIFI_HIP_LOG_ID, CSR_WIFI_HIP_UDBG2, "unifi%d: decode_parameter_from_string:decoded string = %s\n",
+                                       priv ? priv->instance : 0, (char *) dst));
+@@ -690,7 +697,7 @@
+     ap_config->ssid.length = strlen(ap_config->ssid.ssid);
+ 
+     ret = decode_parameter_from_string(priv, &str_ptr, "SEC=",
+-                                       PARAM_TYPE_STRING, sec, CSR_WIFI_MAX_SEC_LEN);
++                                       PARAM_TYPE_STRING, sec, (CSR_WIFI_MAX_SEC_LEN - 1));
+     if (ret)
+     {
+         CSR_LOG_TEXT_CRITICAL((CSR_WIFI_HIP_LOG_ID, CSR_WIFI_HIP_LOG_DEF, "unifi%d: store_ap_config_from_string: SEC not found\n", priv ? priv->instance : 0));
+@@ -1777,7 +1784,7 @@
+ 
+     if (channel_list)
+     {
+-        kfree(channel_list);
++        CsrPmemFree(channel_list);
+     }
+ 
+     func_exit();
+@@ -2362,6 +2369,7 @@
+                 CsrMemSet(&interfacePriv->fixed_tx_rate, 0, sizeof(CsrWifiFixedTxRate));
+                 CSR_LOG_TEXT_INFO((CSR_WIFI_HIP_LOG_ID,  CSR_WIFI_HIP_UDBG4, "mcs index:%d", args->value));
+                 interfacePriv->fixed_tx_rate.type = CSR_WIFI_WEXT_RATE_TYPE_MCS;
++                CsrMemSet(htCap, 0, 8);
+                 txRate = 0;
+                 {
+                     /*Extracting 40Mhz support and SGI from ht cap*/
+@@ -2385,7 +2393,6 @@
+                         else
+                         {
+                             (void) CsrWifiMibDecode(mibData.data, &mibValue);
+-                            CsrMemSet(htCap, 0, 8);
+                             CsrMemCpy(htCap, mibValue.value.u.octetValue.data, 8);
+                             CSR_LOG_TEXT_INFO((CSR_WIFI_HIP_LOG_ID,  CSR_WIFI_HIP_UDBG4, "htcap:%d, htcap_ptr:%p", *htCap, htCap));
+                             CsrPmemFree(mibData.data);
+

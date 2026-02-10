@@ -1,0 +1,18 @@
+#########################################################
+#
+# Copyright (c) 2014 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+--- systemd-204/package-integration/50-mount-usb.rules.org	2014-12-03 16:01:16.842531696 +0100
++++ systemd-204/package-integration/50-mount-usb.rules	2014-12-03 16:01:57.449912706 +0100
+@@ -3,6 +3,9 @@ KERNEL!="sd[a-z]*", GOTO="auto_mount_end
+ # Set environment
+ ACTION=="add", IMPORT{builtin}="blkid %N"
+ 
++# If the device is not a filesystem, skip
++ENV{ID_FS_USAGE}!="filesystem", GOTO="auto_mount_end"
++
+ # Global mount options
+ ACTION=="add", ENV{mount_options}="defaults"
+ 

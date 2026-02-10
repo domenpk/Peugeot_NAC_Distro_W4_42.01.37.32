@@ -1,0 +1,16 @@
+Subject: Fix for file descriptor leak
+Copyright (c) 2016 Continental AG and subsidiaries
+diff -rupN a/src/pulsecore/core-util.c b/src/pulsecore/core-util.c
+--- a/src/pulsecore/core-util.c	2016-02-02 10:38:32.231814010 +0200
++++ b/src/pulsecore/core-util.c 2016-02-02 10:46:17.986818120 +0200
+@@ -270,7 +270,10 @@ int pa_make_secure_dir(const char* dir,
+     if (gid == (gid_t) -1)
+         gid = getgid();
+     if (fchown(fd, uid, gid) < 0)
++    {
++	pa_assert_se(pa_close(fd) >= 0);
+         goto fail;
++    }
+ #endif
+ 
+ #ifdef HAVE_FCHMOD

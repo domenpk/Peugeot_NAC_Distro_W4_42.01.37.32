@@ -1,0 +1,42 @@
+Source: Mentor Graphics Corporation
+MR: COM-3985
+Type: Integration
+Disposition: Local
+Description:
+
+Added in following commit. Refer CSP_WZ#5880.
+
+	commit 469199cdb52de90d4f3549bdbe607933c2da9855
+	Author: John Mehaffey <mehaf@gedanken.com>
+	Date:   Fri Jan 17 16:48:28 2014 -0800
+
+	    Use the new dbus_gpl-1.so lib for dnsmasq-dbus
+
+	    Source: Mentor Graphics Corporation
+	    MR: COM-2528
+	    Type: Enhancement
+	    Disposition: Local
+	    Description:
+
+	    GPL applications in the source distribution should link to
+	    the libdbus_gpl-1.so library. See the commit for dbus_gpl
+	    under COM-2528 in the genivi-compliance repo for more details.
+
+	    Signed-off-by: John Mehaffey <mehaf@gedanken.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -purN dnsmasq-2.55.orig/Makefile dnsmasq-2.55/Makefile
+--- dnsmasq-2.55.orig/Makefile	2010-06-06 12:22:30.000000000 -0700
++++ dnsmasq-2.55/Makefile	2014-01-17 15:18:59.380549279 -0800
+@@ -32,8 +32,8 @@ SRC = src
+ PO = po
+ MAN = man
+ 
+-DNSMASQ_CFLAGS=`echo $(COPTS) | ../bld/pkg-wrapper HAVE_DBUS $(PKG_CONFIG) --cflags dbus-1` 
+-DNSMASQ_LIBS=  `echo $(COPTS) | ../bld/pkg-wrapper HAVE_DBUS $(PKG_CONFIG) --libs dbus-1` 
++DNSMASQ_CFLAGS=`echo $(COPTS) | ../bld/pkg-wrapper HAVE_DBUS $(PKG_CONFIG) --cflags dbus_gpl-1` 
++DNSMASQ_LIBS=  `echo $(COPTS) | ../bld/pkg-wrapper HAVE_DBUS $(PKG_CONFIG) --libs dbus_gpl-1` 
+ SUNOS_LIBS= `if uname | grep SunOS 2>&1 >/dev/null; then echo -lsocket -lnsl -lposix4; fi`
+ 
+ OBJS = cache.o rfc1035.o util.o option.o forward.o network.o \

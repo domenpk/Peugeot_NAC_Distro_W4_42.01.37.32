@@ -1,0 +1,5 @@
+# Copyright (c) Continental AG and subsidiaries 2017
+# EGALAX touchscreen
+KERNEL=="event*", ATTRS{name}=="eGalax Touch Screen", SYMLINK+="input/touchscreen0"
+
+LABEL="persistent_touchscreen_end"

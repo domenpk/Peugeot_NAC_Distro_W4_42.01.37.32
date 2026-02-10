@@ -1,0 +1,153 @@
+6th mar 2017 Corneliu Manea <corneliu.manea@continental-corporation.com>
+  * Sometimes nhm_userland_dbus_connection_cb is called after nhm_userland_stop
+    and user_data points to an invalid location
+  * Fix: Check if dbus list is still valid when connection_cb is called.
+
+19th aug 2016 Kevin Stroeher <Kevin.Stroeher@continental-corporation.com>
+  * Increased NSM client timeouts to 3s,
+    to avoid timeout errors in high system load.
+
+18th jul 2016 Liviu Ciocanta <Liviu.Ciocanta@continental-corporation.com>
+  * Increased dbus timeouts for NSM and Systemd connections to 10s,
+    to avoid timeout errors in high system load.
+
+09th jun 2015 Liviu Ciocanta <Liviu.Ciocanta@continental-corporation.com>
+  * Added nhm_data_lock_persistence to lock/unlock access to persistence during
+    shutdown/cancel shutdown.
+  * Changed pcl init type from normal to none.
+
+16th apr 2015 Liviu Ciocanta <Liviu.Ciocanta@continental-corporation.com>
+  * Added nhm_main_exit_mainloop, in new file nhm-main.h, to quit main loop
+    and set main exit value.
+  * Call this function if communication with NSM fails due to a DBUS error.
+
+24th Mar 2015 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Added CODING_STYLE file
+  * Updated README to provide more information about the package
+  * Added .gitignore
+  * Fix: Only call "g_type_init" if glib < 2.36.0 to avoid deprecated warning.
+
+01st Oct 2014 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Pass service/application name to support "pclInitialize"
+
+12th Aug 2014 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Added traces in "nhm_systemd_subscribe_cb", "nhm_systemd_bus_get_cb" and 
+    "nhm_systemd_connect" to signal initialization, systemd subscription and 
+    getting of initial units.
+  * Added debug trace in nhm_systemd_unit_active_state_changed to show unit 
+    transistion
+  * Fixed Klocwork warnings by casting parameters in "g_dbus_connection_call_sync"
+ 
+30th Jun 2014 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Added dbus method ReadAppStatistics in org.genivi.NodeHealthMonitor.Info.xml 
+    and implemented new function "nhm_main_read_app_statistics_cb" for it.
+
+23th Jul 2014 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Since recent systemd versions send PropertiesChanged signals with values,
+    the new ActiveState value is directly obtained in the callback function 
+    "nhm_systemd_unit_properties_changed" and not requested anylonger.
+  * The registration sequence has been improved:
+    o The registration to receive systemd signals is now only done after 
+      "Subscribe" returned successfully.
+    o To avoid losing an ActiveState, NHM initially registers for *all* 
+      PropertyChanged signals, independend of the object path. Before, 
+      the registration was only done in the UnitNew callback, altough 
+      systemd could directly send interesting signals in parallel for 
+      which we didn't register.
+    o Retrieving of the initial UnitList became synchronous to avoid that 
+      signals are processed, before the initial list is build. However, 
+      they are queued, so no change is lost.
+    o The new function "nhm_systemd_find_unit_by_path" has been introduced 
+      to search units based on their path.
+    o The unit test was adapted and performed.
+    o The new NHM version is "2.2.2".
+
+18th Jul 2014 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * In "nhm_systemd_unit_added", that is called when a new unit has been added,
+    the "ActiveState" value is no longer requested. Instead, the "ActiveState" 
+    is initialized with "inactive", which applies to recently loaded units. 
+
+11th Jun 2014 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * In "nhm_main_lc_request_cb" (nhm-main.c) calls to stop userland check on 
+    shutdown and (re)start on run up have been introduced.
+
+08th Apr 2014 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Bugfixes and improvements regarding blocking calls in g_main_loop:
+    The dbus communication to NSM, systemd and all userland calls from 
+    *within* the main loop are now performed completely asynchrounous. 
+    Because of the introduction of many callback functions, the NSM and 
+    userland communication has been moved into new source files. Also 
+    the configuration handling is now done in an own file and structures 
+    have been introduced to pass configuration data easily. The following 
+    new files have been added:
+
+      - nhm-userland.c / nhm-userland.h
+      - nhm-nsm.c      / nhm-nsm.h
+      - nhm-config.c   / nhm-config.h
+     
+    While the functions for configuration handling and systemd communication 
+    were moved to own files with minor modifications, the userland check 
+    needed certain re-adaptions to work asynchronous. For all new files 
+    check programs and the related stubs have been introduced. 
+    For the nhm-main, the unit test has been adapted.    
+
+05th Mar 2014 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Bugfix for loading previous Lifecycles from file. "nhm_data_read_node" and
+    subfunctions did not check the content read from "nhm_node_data". Therefore, 
+    a deadlock could occur while reading a random amount of data. The NHM now 
+    checks the version, the start state, if app names are terminated and the EOF.
+
+25th Feb 2014 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Adapted public interface of NHM after review. New NHM version is 2.0.0.
+
+18th Feb 2014 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Changed configure script to obtain path to "system_bus_services_dir" to install 
+    service file for dbus activation.
+
+17th Feb 2014 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Moved NHM to system dbus. Adapted define NHM_BUS_TYPE in NodeHealthMonitor.h.
+    Set "Type" of node-health-monitor.service to dbus and removed notify call in 
+    source code.
+
+19th Nov 2013 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Fixed memory leaks. The children returned by "g_variant_get_child_value" were 
+    not freed. Instead of "g_variant_get_child_value", "g_variant_get_child" now 
+    is used at most places in nhm_systemd.c
+    
+28rd Oct 2013 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Implemented storing of data file using PCL
+  * Introduced new files for data handling: nhm-data.c, nhm-data.h
+  * Adapted the unit test
+
+23rd Oct 2013 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Bugfix for crash at startup. If a service failed before dbus connection was
+    obtained, a sgementation fault occured in "nhm_main_register_app_status".
+  * Fixed a bug in "nhm_main_is_process_running" found with Klocwork.
+    There was a possibility to dereference the uninitialized "error" variable.
+  * Corrected the systemd watchdog support. Cycle time is now retrieved from
+    WATCHDOG_USEC environment variable.
+  * Fixed some Klocwork comments
+  * Adapted the unit test
+
+14th Aug 2013 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Changed handling of restart_apps
+
+17th Jun 2013 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Introduced systemd observation.
+    NHM will use systemd dbus interface to recognize failing apps.
+  * Added internal trace abstraction
+  * Implemented registration for catching SIGTERM signal
+
+09th Jul 2013 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Call Init/DeInit of PCL to support version 6.0.0
+
+15th May 2013 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Introduced dbus observation. Added new config. key, adapted source code.
+    Extended unit test to cover new functionality.
+
+02nd May 2013 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Adapted code to store "shutdown flag" via GENIVI Persistency,
+    instead of using the file "${datadir}/lib/shutdownflag".
+
+15th Mar 2013 Jean-Pierre Bogler <Jean-Pierre.Bogler@continental-corporation.com>
+  * Initial revision

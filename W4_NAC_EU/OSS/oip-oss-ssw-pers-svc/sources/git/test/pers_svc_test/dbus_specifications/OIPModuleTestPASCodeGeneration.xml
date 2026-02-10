@@ -1,0 +1,9 @@
+<node>
+  <interface name="org.genivi.persistence.admintestframework">
+    <method name="ExecuteTestCases">
+    	<arg name="noOfTestCases" type="i" direction="out"/>
+        <arg name="noOfTestCasesSuccessful" type="i" direction="out"/>
+    	<arg name="noOfTestCasesFailed" type="i" direction="out"/>
+    </method>
+  </interface>
+</node>

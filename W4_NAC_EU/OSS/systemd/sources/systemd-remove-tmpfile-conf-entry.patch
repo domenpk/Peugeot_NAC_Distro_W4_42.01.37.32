@@ -1,0 +1,33 @@
+From e626d38d6c7ebac0a9cdfab26b97a7ed7378eea6 Mon Sep 17 00:00:00 2001
+From: Manmohan Singh <Manmohan_Singh@mentor.com>
+Date: Mon, 16 Jun 2014 15:50:09 +0530
+Subject: [PATCH] systemd: unexpected log error detected systemd-tmpfile.
+
+Source: Mentor Graphics, Inc
+MR: COM-2987
+Type: Integration
+Disposition: Local
+Description:
+
+Correct configuration tmp,systemd,var-run and volatile
+files of tmfiles.d as systemd-tmpfiles creates, deletes and
+cleans up volatile and temporary files and directories and reads
+configuration files in /etc/tmpfiles.d/ and /usr/lib/tmpfiles.d/
+to find which actions to perform. Configuration files in
+/etc/tmpfiles.d/ have higher precedence than/usr/lib/tmpfiles.d/.
+error occurs due to incorrect order of action as links to
+/var/volatile/ calls before it's existence.
+
+Signed-off-by: Manmohan Singh <Manmohan_Singh@mentor.com>
+
+diff -Naur systemd-204-org/tmpfiles.d/tmp.conf systemd-204/tmpfiles.d/tmp.conf
+--- systemd-204-org/tmpfiles.d/tmp.conf	2014-06-13 14:40:34.806753176 +0530
++++ systemd-204/tmpfiles.d/tmp.conf	2014-06-13 14:57:23.188693271 +0530
+@@ -9,7 +9,6 @@
+ 
+ # Clear tmp directories separately, to make them easier to override
+ d /tmp 1777 root root 10d
+-d /var/tmp 1777 root root 30d
+ 
+ # Exclude namespace mountpoints created with PrivateTmp=yes
+ x /tmp/systemd-private-*

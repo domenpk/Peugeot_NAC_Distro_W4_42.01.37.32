@@ -1,0 +1,1506 @@
+#########################################################################
+# Copyright (c) [2017] Continental AG and subsidiaries
+#
+# Description:  Conti wifi Patch on top of 1.33
+#########################################################################
+diff --git a/Makefile.am b/Makefile.am
+index d70725c..29760d8 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -130,6 +130,7 @@ src_connmand_LDADD = gdbus/libgdbus-internal.la $(builtin_libadd) \
+ 			-lresolv -ldl -lrt
+ 
+ src_connmand_LDFLAGS = -Wl,--export-dynamic \
++				-Wl,-Map=connmand.map \
+ 				-Wl,--version-script=$(srcdir)/src/connman.ver
+ 
+ src_connmand_wait_online_SOURCES = src/connmand-wait-online.c
+diff --git a/include/backtrace.h b/include/backtrace.h
+index 12a202d..8d3d5ce 100644
+--- a/include/backtrace.h
++++ b/include/backtrace.h
+@@ -22,11 +22,11 @@
+ #ifndef __CONNMAN_BACKTRACE_H
+ #define __CONNMAN_BACKTRACE_H
+ 
+-#ifdef HAVE_EXECINFO_H
++/*#ifdef HAVE_EXECINFO_H
+ void print_backtrace(const char* program_path, const char* program_exec,
+ 		unsigned int offset);
+ #else
+ #define print_backtrace(P,E,O)
+ #endif
+-
++*/
+ #endif /* __CONNMAN_BACKTRACE_H */
+diff --git a/include/service.h b/include/service.h
+index 31dfce7..1913168 100644
+--- a/include/service.h
++++ b/include/service.h
+@@ -99,6 +99,8 @@ struct connman_service;
+ struct connman_network;
+ 
+ struct connman_service *connman_service_create(void);
++bool connman_service_remove(const char *identifier);
++bool __connman_service_delete(struct connman_service *service);
+ 
+ #define connman_service_ref(service) \
+ 	connman_service_ref_debug(service, __FILE__, __LINE__, __func__)
+diff --git a/include/storage.h b/include/storage.h
+index 4c23a14..bab2937 100644
+--- a/include/storage.h
++++ b/include/storage.h
+@@ -29,6 +29,7 @@ extern "C" {
+ #endif
+ 
+ gchar **connman_storage_get_services();
++gchar **connman_storage_get_factory_reset_services();
+ GKeyFile *connman_storage_load_service(const char *service_id);
+ 
+ #ifdef __cplusplus
+diff --git a/src/dhcp.c b/src/dhcp.c
+index 57e7ac9..4ee75d6 100644
+--- a/src/dhcp.c
++++ b/src/dhcp.c
+@@ -164,6 +164,14 @@ static void dhcp_invalidate(struct connman_dhcp *dhcp, bool callback)
+ 	__connman_ipconfig_set_gateway(dhcp->ipconfig, NULL);
+ 	__connman_ipconfig_set_prefixlen(dhcp->ipconfig, 0);
+ 
++	if (dhcp->timeout > 0) {
++		g_source_remove(dhcp->timeout);
++		dhcp->timeout = 0;
++	}
++
++	if (ipv4ll_running)
++		ipv4ll_stop_client(dhcp);
++
+ 	if (dhcp->callback && callback)
+ 		dhcp->callback(dhcp->ipconfig, dhcp->network,
+ 						false, dhcp->user_data);
+diff --git a/src/ipconfig.c b/src/ipconfig.c
+index 0dc702b..5addcdf 100644
+--- a/src/ipconfig.c
++++ b/src/ipconfig.c
+@@ -207,6 +207,9 @@ static void set_ipv6_state(gchar *ifname, bool enable)
+ 	gchar *path;
+ 	FILE *f;
+ 
++    if (ifname && 0 == strcmp(ifname, "unifi0"))
++        return;
++
+ 	if (!ifname)
+ 		path = g_strdup("/proc/sys/net/ipv6/conf/all/disable_ipv6");
+ 	else
+diff --git a/src/log.c b/src/log.c
+index 9bae4a3..0c7ab4e 100644
+--- a/src/log.c
++++ b/src/log.c
+@@ -30,7 +30,9 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <syslog.h>
++#include <execinfo.h>
+ #include <dlfcn.h>
++#include "sys/stat.h"
+ 
+ #include "connman.h"
+ 
+@@ -109,11 +111,176 @@ void connman_debug(const char *format, ...)
+ 	va_end(ap);
+ }
+ 
++/**
++ * Short verison of print_backtrace() with addr2line dependency removed.
++ * Duplicates content of print_backtrace() to avoid conflicts when backporting
++ * upstream changes.
++ */
++static void print_backtrace_simple(unsigned int offset)
++{
++	void *frames[99];
++	size_t n_ptrs;
++	unsigned int i;
++
++	n_ptrs = backtrace(frames, G_N_ELEMENTS(frames));
++	if (n_ptrs < offset)
++		return;
++
++	connman_error("++++++++ backtrace (simple) ++++++++");
++
++	for (i = offset; i < n_ptrs - 1; i++) {
++		Dl_info info;
++
++		dladdr(frames[i], &info);
++
++		connman_error("#%-2u %p in %s@%p, offset %p",
++			      i - offset,
++			      frames[i],
++			      info.dli_fname,
++			      info.dli_fbase,
++			      (void *) (frames[i] - info.dli_fbase));
++	}
++
++	connman_error("++++++++++++++++++++++++++++++++++++");
++}
++
++static void print_backtrace(unsigned int offset)
++{
++	void *frames[99];
++	size_t n_ptrs;
++	unsigned int i;
++	int outfd[2], infd[2];
++	int pathlen;
++	pid_t pid;
++	const char *env_path;
++	char *path;
++	char *path_tok;
++#define MAX_FPATH_LEN 256
++	char fpath[MAX_FPATH_LEN];
++	struct stat sb;
++	int has_addr2line = 0;
++
++	if (!program_exec)
++		return;
++
++	env_path = getenv("PATH");
++	if (env_path) {
++		path = strdup(env_path);
++		if (!path)
++			return;
++
++		path_tok = strtok(path, ":");
++		while (path_tok) {
++			snprintf(fpath, MAX_FPATH_LEN, "%s/%s", path_tok, "addr2line");
++			if (!stat(fpath, &sb) && (sb.st_mode & S_IXUSR)) {
++				has_addr2line = 1;
++				break;
++			}
++
++			path_tok = strtok(NULL, ":");
++		}
++		free(path);
++	}
++	if (!has_addr2line) {
++		print_backtrace_simple(offset);
++		return;
++	}
++
++	pathlen = strlen(program_path);
++
++	n_ptrs = backtrace(frames, G_N_ELEMENTS(frames));
++	if (n_ptrs < offset)
++		return;
++
++	if (pipe(outfd) < 0)
++		return;
++
++	if (pipe(infd) < 0) {
++		close(outfd[0]);
++		close(outfd[1]);
++		return;
++	}
++
++	pid = fork();
++	if (pid < 0) {
++		close(outfd[0]);
++		close(outfd[1]);
++		close(infd[0]);
++		close(infd[1]);
++		return;
++	}
++
++	if (pid == 0) {
++		close(outfd[1]);
++		close(infd[0]);
++
++		dup2(outfd[0], STDIN_FILENO);
++		dup2(infd[1], STDOUT_FILENO);
++
++		execlp("addr2line", "-C", "-f", "-e", program_exec, NULL);
++
++		exit(EXIT_FAILURE);
++	}
++
++	close(outfd[0]);
++	close(infd[1]);
++
++	connman_error("++++++++ backtrace ++++++++");
++
++	for (i = offset; i < n_ptrs - 1; i++) {
++		Dl_info info;
++		char addr[20], buf[PATH_MAX * 2];
++		int len, written;
++		char *ptr, *pos;
++
++		dladdr(frames[i], &info);
++
++		len = snprintf(addr, sizeof(addr), "%p\n", frames[i]);
++		if (len < 0)
++			break;
++
++		written = write(outfd[1], addr, len);
++		if (written < 0)
++			break;
++
++		len = read(infd[0], buf, sizeof(buf) - 1);
++		if (len < 0)
++			break;
++
++		buf[len] = '\0';
++
++		pos = strchr(buf, '\n');
++		*pos++ = '\0';
++
++		if (strcmp(buf, "??") == 0) {
++			connman_error("#%-2u %p in %s", i - offset,
++						frames[i], info.dli_fname);
++			continue;
++		}
++
++		ptr = strchr(pos, '\n');
++		*ptr++ = '\0';
++
++		if (strncmp(pos, program_path, pathlen) == 0)
++			pos += pathlen + 1;
++
++		connman_error("#%-2u %p in %s() at %s", i - offset,
++						frames[i], buf, pos);
++	}
++
++	connman_error("+++++++++++++++++++++++++++");
++
++	kill(pid, SIGTERM);
++
++	close(outfd[1]);
++	close(infd[0]);
++}
++
+ static void signal_handler(int signo)
+ {
+ 	connman_error("Aborting (signal %d) [%s]", signo, program_exec);
+ 
+-	print_backtrace(program_path, program_exec, 2);
++	print_backtrace(2);
+ 
+ 	exit(EXIT_FAILURE);
+ }
+diff --git a/src/main.c b/src/main.c
+index f44a2ed..1954295 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -406,8 +406,9 @@ static gboolean signal_handler(GIOChannel *channel, GIOCondition cond,
+ 	case SIGINT:
+ 	case SIGTERM:
+ 		if (__terminated == 0) {
+-			connman_info("Terminating");
+-			g_main_loop_quit(main_loop);
++			connman_info("Terminating, NSM force exit");
++                        exit(0);
++			/*g_main_loop_quit(main_loop);*/
+ 		}
+ 
+ 		__terminated = 1;
+diff --git a/src/manager.c b/src/manager.c
+index d15ce20..0054a1c 100644
+--- a/src/manager.c
++++ b/src/manager.c
+@@ -214,6 +214,56 @@ static DBusMessage *get_peers(DBusConnection *conn,
+ 	return reply;
+ }
+ 
++static void append_saved_service_structs(DBusMessageIter *iter, void *user_data)
++{
++       __connman_saved_service_list_struct(iter);
++}
++
++static DBusMessage *manually_add_services(DBusConnection *conn,
++                                       DBusMessage *msg, void *user_data)
++{
++
++	DBG("conn %p", conn);
++
++	return __connman_configure_wifi_service(msg);
++
++}
++
++static DBusMessage *remove_saved_service(DBusConnection *conn, DBusMessage *msg, void *user_data)
++{
++	gchar *identifier;
++
++	dbus_message_get_args(msg, NULL, DBUS_TYPE_STRING, &identifier, DBUS_TYPE_INVALID);
++	if (!connman_service_remove(identifier))
++		return __connman_error_failed(msg, EINVAL);
++
++    return dbus_message_new_method_return(msg);
++}
++
++static DBusMessage *remove_connman_data(DBusConnection *conn,
++                                        DBusMessage *msg, void *user_data)
++{
++        if (!__connman_service_remove_connman_data())
++                return __connman_error_not_supported(msg);
++
++        return g_dbus_create_reply(msg, DBUS_TYPE_INVALID);
++}
++
++static DBusMessage *get_saved_services(DBusConnection *conn,
++                                       DBusMessage *msg, void *data)
++{
++       DBusMessage *reply;
++
++       reply = dbus_message_new_method_return(msg);
++       if (reply == NULL)
++               return NULL;
++
++       __connman_dbus_append_objpath_dict_array(reply,
++                       append_saved_service_structs, NULL);
++
++       return reply;
++}
++
+ static DBusMessage *connect_provider(DBusConnection *conn,
+ 					DBusMessage *msg, void *data)
+ {
+@@ -516,6 +566,17 @@ static const GDBusMethodTable manager_methods[] = {
+ 	{ GDBUS_METHOD("GetServices",
+ 			NULL, GDBUS_ARGS({ "services", "a(oa{sv})" }),
+ 			get_services) },
++        { GDBUS_METHOD("ManuallyAddService",
++			GDBUS_ARGS({ "services","a{sv}"}), NULL,
++                        manually_add_services) },
++	{ GDBUS_METHOD("GetSavedServices",
++                        NULL, GDBUS_ARGS({ "services", "a(oa{sv})" }),
++                        get_saved_services) },
++	{ GDBUS_METHOD("RemoveSavedService",
++			GDBUS_ARGS({ "identifier", "s" }), NULL,
++			remove_saved_service) },
++        { GDBUS_METHOD("FactoryReset",
++                        NULL, NULL,remove_connman_data) },
+ 	{ GDBUS_METHOD("GetPeers",
+ 			NULL, GDBUS_ARGS({ "peers", "a(oa{sv})" }),
+ 			get_peers) },
+@@ -573,6 +634,8 @@ static const GDBusSignalTable manager_signals[] = {
+ 	{ GDBUS_SIGNAL("ServicesChanged",
+ 			GDBUS_ARGS({ "changed", "a(oa{sv})" },
+ 					{ "removed", "ao" })) },
++	{ GDBUS_SIGNAL("SavedServicesChanged",
++			GDBUS_ARGS({ "changed", "a(oa{sv})" })) },
+ 	{ GDBUS_SIGNAL("PeersChanged",
+ 			GDBUS_ARGS({ "changed", "a(oa{sv})" },
+ 					{ "removed", "ao" })) },
+diff --git a/src/service.c b/src/service.c
+index 768426b..c6d2087 100644
+--- a/src/service.c
++++ b/src/service.c
+@@ -30,6 +30,7 @@
+ #include <gdbus.h>
+ #include <ctype.h>
+ #include <stdint.h>
++#include <fcntl.h>
+ 
+ #include <connman/storage.h>
+ #include <connman/setting.h>
+@@ -125,6 +126,7 @@ struct connman_service {
+ 	bool hidden_service;
+ 	char *config_file;
+ 	char *config_entry;
++	bool manual_addition;
+ };
+ 
+ static bool allow_property_changed(struct connman_service *service);
+@@ -134,6 +136,8 @@ static struct connman_ipconfig *create_ip4config(struct connman_service *service
+ static struct connman_ipconfig *create_ip6config(struct connman_service *service,
+ 		int index);
+ 
++static void service_destroy(struct connman_service *service);
++
+ struct find_data {
+ 	const char *path;
+ 	struct connman_service *service;
+@@ -588,13 +592,16 @@ static int service_load(struct connman_service *service)
+ 
+ 	service->hidden_service = g_key_file_get_boolean(keyfile,
+ 					service->identifier, "Hidden", NULL);
+-
++	service->manual_addition = g_key_file_get_boolean(keyfile,
++					service->identifier, "Manual_addition", NULL);
+ done:
+ 	g_key_file_free(keyfile);
+ 
+ 	return err;
+ }
+ 
++static void service_saved_schedule_changed(void);
++
+ static int service_save(struct connman_service *service)
+ {
+ 	GKeyFile *keyfile;
+@@ -783,6 +790,9 @@ done:
+ 	__connman_storage_save_service(keyfile, service->identifier);
+ 
+ 	g_key_file_free(keyfile);
++        if (err == 0) {
++                service_saved_schedule_changed();
++        }
+ 
+ 	return err;
+ }
+@@ -1055,6 +1065,24 @@ static int nameserver_remove(struct connman_service *service,
+ 			const char *nameserver)
+ {
+ 	int index;
++        gchar *path;
++        char *ns;
++        FILE *f;
++
++        /*Work around for ATB china version failure where connman updates the incorrect
++          NameServer,correct nameserver Product team want to set up using the file under
++          below path */
++        path = g_strdup("/run/user/atbcn/atb_usb.env");
++
++        f = fopen(path, "r");
++        g_free(path);
++
++        if ( f )
++        {
++            fclose(f);
++            connman_info("Connman not to update nameserver for atb_cn variant");
++            return -EEXIST;
++        }
+ 
+ 	if (!nameserver_available(service, type, nameserver))
+ 		return 0;
+@@ -2282,6 +2310,7 @@ static void append_properties(DBusMessageIter *dict, dbus_bool_t limited,
+ 	dbus_bool_t val;
+ 	const char *str;
+ 	GSList *list;
++	gchar *mod_time;
+ 
+ 	str = __connman_service_type2string(service->type);
+ 	if (str)
+@@ -2305,6 +2334,23 @@ static void append_properties(DBusMessageIter *dict, dbus_bool_t limited,
+ 		connman_dbus_dict_append_basic(dict, "Strength",
+ 					DBUS_TYPE_BYTE, &service->strength);
+ 
++	mod_time = g_time_val_to_iso8601(&service->modified);
++	if (mod_time) {
++		connman_dbus_dict_append_basic(dict, "Modified",
++						DBUS_TYPE_STRING, &mod_time);
++		g_free(mod_time);
++	}
++
++	val = service->manual_addition;
++	if(val) {
++		connman_dbus_dict_append_basic(dict, "Manual_addition",
++						DBUS_TYPE_BOOLEAN, &val);
++		if(service->passphrase) {
++			connman_dbus_dict_append_basic(dict, "Passphrase",
++							DBUS_TYPE_STRING, &service->passphrase);
++		}
++	}
++
+ 	val = service->favorite;
+ 	connman_dbus_dict_append_basic(dict, "Favorite",
+ 					DBUS_TYPE_BOOLEAN, &val);
+@@ -2436,11 +2482,130 @@ void __connman_service_list_struct(DBusMessageIter *iter)
+ 	g_list_foreach(service_list, append_struct, iter);
+ }
+ 
++void __connman_saved_service_list_struct_fn(DBusMessageIter *iter, connman_dbus_append_cb_t function)
++{
++	gchar **services, *name, *str;
++	int i;
++	struct connman_service *service;
++	GKeyFile *keyfile;
++	const char *passphrase;
++
++	services = connman_storage_get_services();
++	if (services == NULL)
++		return;
++
++	for (i = 0; services[i] != NULL; i++) {
++		service = g_hash_table_lookup(service_hash, services[i]);
++
++		if (service) {
++			if (!service->path)
++				continue;
++
++			append_struct_service(iter, function, service);
++		} else {
++            keyfile = connman_storage_load_service(services[i]);
++            if (!keyfile)
++                continue;
++
++			service = connman_service_create();
++			if (!service)
++				continue;
++
++			service->identifier = g_strdup(services[i]);
++
++
++			service->security = CONNMAN_SERVICE_SECURITY_UNKNOWN;
++
++			if(NULL != strstr(service->identifier, "managed_psk")) {
++			    service->security = CONNMAN_SERVICE_SECURITY_PSK;
++			}
++			else if(NULL != strstr(service->identifier, "managed_none")) {
++			    service->security = CONNMAN_SERVICE_SECURITY_NONE;
++			}
++			else if(NULL != strstr(service->identifier, "managed_ieee8021x")) {
++			    service->security = CONNMAN_SERVICE_SECURITY_8021X;
++			}
++			else if(NULL != strstr(service->identifier, "managed_wep")) {
++			    service->security = CONNMAN_SERVICE_SECURITY_WEP;
++			}
++
++			service->path = g_strdup_printf("%s/service/%s", CONNMAN_PATH, service->identifier);
++
++			service->name = g_key_file_get_string(keyfile, service->identifier, "Name", NULL);
++
++            service->favorite = g_key_file_get_boolean(keyfile, service->identifier, "Favorite", NULL);
++
++			service->manual_addition = g_key_file_get_boolean(keyfile, service->identifier,
++										 "Manual_addition", NULL);
++
++			if(service->manual_addition) {
++				passphrase = g_key_file_get_string(keyfile, service->identifier, "Passphrase", NULL);
++
++                if (passphrase) {
++				    service->passphrase = g_strdup(passphrase);
++                    g_free(passphrase);
++                }
++
++			}
++
++			str = g_key_file_get_string(keyfile, service->identifier, "Modified", NULL);
++
++			if(str) {
++                g_time_val_from_iso8601(str, &service->modified);
++                g_free(str);
++			}
++
++			service->type = __connman_service_string2type(service->identifier);
++
++            g_key_file_free(keyfile);
++
++			service_load(service);
++			append_struct_service(iter, function, service);
++			service_destroy(service);
++		}
++	}
++
++	g_strfreev(services);
++}
++
++void __connman_saved_service_list_struct(DBusMessageIter *iter)
++{
++	__connman_saved_service_list_struct_fn(iter, &append_dict_properties);
++}
++
++
+ bool __connman_service_is_hidden(struct connman_service *service)
+ {
+ 	return service->hidden;
+ }
+ 
++/*
++ * Service used to delete both in and out of range networks
++ * from storage.
++ * */
++bool connman_service_remove(const char *identifier)
++{
++	struct connman_service *service = g_hash_table_lookup(service_hash, identifier);
++
++	if(service) {
++		__connman_service_delete(service);
++		return true;
++	} else {
++		gchar **services = connman_storage_get_services();
++		if (!services)
++			return false;
++		int i;
++		for (i = 0; services[i] != NULL; ++i) {
++			if (g_strcmp0(services[i], identifier) == 0)
++				__connman_storage_remove_service(services[i]);
++		}
++		g_strfreev(services);
++		service_saved_schedule_changed();
++		return true;
++	}
++	return false;
++}
++
+ bool
+ __connman_service_is_split_routing(struct connman_service *service)
+ {
+@@ -4079,6 +4244,53 @@ static DBusMessage *disconnect_service(DBusConnection *conn,
+ 	return g_dbus_create_reply(msg, DBUS_TYPE_INVALID);
+ }
+ 
++bool __connman_service_delete(struct connman_service *service)
++{
++	if(!service)
++		return false;
++
++	__connman_service_set_favorite(service, false);
++	if (service->type == CONNMAN_SERVICE_TYPE_ETHERNET ||
++			service->type == CONNMAN_SERVICE_TYPE_GADGET) {
++		__connman_service_disconnect(service);
++		__connman_service_reset_ipconfig(service,
++			CONNMAN_IPCONFIG_TYPE_IPV4, NULL, NULL);
++		__connman_service_reset_ipconfig(service,
++			CONNMAN_IPCONFIG_TYPE_IPV6, NULL, NULL);
++		__connman_service_set_ignore(service, true);
++		__connman_storage_remove_service(service->identifier);
++	return true;
++	}
++	__connman_service_set_ignore(service, true);
++
++	if (service->network)
++		__connman_service_disconnect(service);
++
++	__connman_ipconfig_ipv6_reset_privacy(service->ipconfig_ipv6);
++
++	g_free(service->passphrase);
++	service->passphrase = NULL;
++
++	g_free(service->identity);
++	service->identity = NULL;
++
++	g_free(service->agent_identity);
++	service->agent_identity = NULL;
++
++	g_free(service->eap);
++	service->eap = NULL;
++
++	service->error = CONNMAN_SERVICE_ERROR_UNKNOWN;
++
++        __connman_service_set_favorite(service, false);
++
++	__connman_storage_remove_service(service->identifier);
++	service_saved_schedule_changed();
++	return true;
++}
++
++
++
+ bool __connman_service_remove(struct connman_service *service)
+ {
+ 	if (service->type == CONNMAN_SERVICE_TYPE_ETHERNET ||
+@@ -4089,9 +4301,8 @@ bool __connman_service_remove(struct connman_service *service)
+ 			__connman_provider_is_immutable(service->provider))
+ 		return false;
+ 
+-	if (!service->favorite && service->state !=
+-						CONNMAN_SERVICE_STATE_FAILURE)
+-		return false;
++        if (!service->favorite &&  ( service->state != CONNMAN_SERVICE_STATE_FAILURE || service->state != CONNMAN_SERVICE_STATE_DISCONNECT))
++	return false;
+ 
+ 	__connman_service_disconnect(service);
+ 
+@@ -4134,6 +4345,26 @@ static DBusMessage *remove_service(DBusConnection *conn,
+ 	return g_dbus_create_reply(msg, DBUS_TYPE_INVALID);
+ }
+ 
++bool __connman_service_remove_connman_data(void)
++{
++	gchar **services;
++
++	services = connman_storage_get_factory_reset_services();
++	if (!services)
++		return false;
++
++	int i = 0;
++	__connman_service_disconnect_all();
++	for (; services[i] != NULL; ++i) {
++	__connman_storage_remove_service(services[i]);
++
++	}
++
++	g_strfreev(services);
++	service_saved_schedule_changed();
++	return true;
++}
++
+ static bool check_suitable_state(enum connman_service_state a,
+ 					enum connman_service_state b)
+ {
+@@ -4176,9 +4407,10 @@ static void apply_relevant_default_downgrade(struct connman_service *service)
+ 	def_service = __connman_service_get_default();
+ 	if (!def_service)
+ 		return;
+-
+-	if (def_service == service &&
+-			def_service->state == CONNMAN_SERVICE_STATE_ONLINE) {
++/* ovip */
++	/*if (def_service == service &&
++			def_service->state == CONNMAN_SERVICE_STATE_ONLINE) {*/
++          if (def_service == service) {
+ 		def_service->state = CONNMAN_SERVICE_STATE_READY;
+ 		__connman_notifier_leave_online(def_service->type);
+ 		state_changed(def_service);
+@@ -4343,6 +4575,8 @@ static struct _services_notify {
+ 	GHashTable *remove;
+ } *services_notify;
+ 
++static int _saved_services_notify_id = 0;
++
+ static void service_append_added_foreach(gpointer data, gpointer user_data)
+ {
+ 	struct connman_service *service = data;
+@@ -4370,6 +4604,11 @@ static void service_append_ordered(DBusMessageIter *iter, void *user_data)
+ 	g_list_foreach(service_list, service_append_added_foreach, iter);
+ }
+ 
++static void saved_service_append_ordered(DBusMessageIter *iter, void *user_data)
++{
++	 __connman_saved_service_list_struct_fn(iter, &append_dict_properties);
++}
++
+ static void append_removed(gpointer key, gpointer value, gpointer user_data)
+ {
+ 	char *objpath = key;
+@@ -4411,6 +4650,26 @@ static gboolean service_send_changed(gpointer data)
+ 	return FALSE;
+ }
+ 
++static gboolean saved_service_send_changed(gpointer data)
++{
++	DBusMessage *signal;
++
++	_saved_services_notify_id = 0;
++
++	signal = dbus_message_new_signal(CONNMAN_MANAGER_PATH,
++			CONNMAN_MANAGER_INTERFACE, "SavedServicesChanged");
++	if (signal == NULL)
++		return FALSE;
++
++	__connman_dbus_append_objpath_dict_array(signal,
++		saved_service_append_ordered, NULL);
++
++	dbus_connection_send(connection, signal, NULL);
++	dbus_message_unref(signal);
++
++	return FALSE;
++}
++
+ static void service_schedule_changed(void)
+ {
+ 	if (services_notify->id != 0)
+@@ -4445,8 +4704,19 @@ static void service_schedule_removed(struct connman_service *service)
+ 	service_schedule_changed();
+ }
+ 
++static void service_saved_schedule_changed(void)
++{
++	if (_saved_services_notify_id != 0)
++		return;
++
++	_saved_services_notify_id = g_timeout_add(100, saved_service_send_changed, NULL);
++}
++
+ static bool allow_property_changed(struct connman_service *service)
+ {
++    if (!service || !service->path)
++    return false;
++
+ 	if (g_hash_table_lookup_extended(services_notify->add, service->path,
+ 					NULL, NULL)) {
+ 		DBG("no property updates for service %p", service);
+@@ -4487,30 +4757,10 @@ static const GDBusSignalTable service_signals[] = {
+ 	{ },
+ };
+ 
+-static void service_free(gpointer user_data)
++static void service_destroy(struct connman_service *service)
+ {
+-	struct connman_service *service = user_data;
+-	char *path = service->path;
+-
+-	DBG("service %p", service);
+-
+-	reply_pending(service, ENOENT);
+-
+-	__connman_notifier_service_remove(service);
+-	service_schedule_removed(service);
+-
+-	__connman_wispr_stop(service);
+-	stats_stop(service);
+-
+-	service->path = NULL;
+-
+-	if (path) {
+-		__connman_connection_update_gateway();
+-
+-		g_dbus_unregister_interface(connection, path,
+-						CONNMAN_SERVICE_INTERFACE);
+-		g_free(path);
+-	}
++	if (service->path)
++		g_free(service->path);
+ 
+ 	g_hash_table_destroy(service->counter_table);
+ 
+@@ -4575,6 +4825,34 @@ static void service_free(gpointer user_data)
+ 	g_free(service);
+ }
+ 
++static void service_free(gpointer user_data)
++{
++	struct connman_service *service = user_data;
++	char *path = service->path;
++
++	DBG("service %p", service);
++
++	reply_pending(service, ENOENT);
++
++	__connman_notifier_service_remove(service);
++	service_schedule_removed(service);
++
++	__connman_wispr_stop(service);
++	stats_stop(service);
++
++	service->path = NULL;
++
++	if (path) {
++		__connman_connection_update_gateway();
++
++		g_dbus_unregister_interface(connection, path,
++						CONNMAN_SERVICE_INTERFACE);
++		g_free(path);
++	}
++
++	service_destroy(service);
++}
++
+ static void stats_init(struct connman_service *service)
+ {
+ 	/* home */
+@@ -4606,7 +4884,7 @@ static void service_initialize(struct connman_service *service)
+ 	service->favorite  = false;
+ 	service->immutable = false;
+ 	service->hidden = false;
+-
++	service->manual_addition = false;
+ 	service->ignore = false;
+ 
+ 	service->connect_reason = CONNMAN_SERVICE_CONNECT_REASON_NONE;
+@@ -6991,6 +7269,415 @@ __connman_service_create_from_provider(struct connman_provider *provider)
+ 	return service;
+ }
+ 
++static inline gboolean is_security_type(const char *security)
++{
++	return (g_strcmp0(security, "wpa") == 0 ||
++		g_strcmp0(security, "rsn") == 0 ||
++		g_strcmp0(security, "psk") == 0);
++}
++
++char *connman_wifi_build_group_name(const unsigned char *ssid,
++                                                unsigned int ssid_len,
++                                                        const char *mode,
++                                                        const char *security)
++{
++	GString *str;
++	unsigned int i;
++
++	str = g_string_sized_new((ssid_len * 2) + 24);
++	if (str == NULL)
++		return NULL;
++
++	if (ssid_len > 0 && ssid[0] != '\0') {
++		for (i = 0; i < ssid_len; i++)
++		g_string_append_printf(str, "%02x", ssid[i]);
++	}
++
++	/* NB: use "psk" for all wpa/rsn/psk services */
++	g_string_append_printf(str, "_%s_%s", mode,
++		is_security_type(security) ? "psk" : security);
++
++	return g_string_free(str, FALSE);
++}
++
++static struct connman_network *create_wifi_network(struct connman_device *device,
++						const char *ssid, const char *mode,
++						const char *security, const char *group)
++{
++	struct connman_network *network;
++	char *name;
++	unsigned int index,i,ssid_len;
++
++	ssid_len = strlen(ssid);
++	if (ssid_len < 1)
++		return NULL;
++
++	network = connman_network_create(group, CONNMAN_NETWORK_TYPE_WIFI);
++	if (network == NULL)
++		return NULL;
++
++	connman_network_set_blob(network, "WiFi.SSID",
++					(unsigned char *) ssid, ssid_len);
++
++	connman_network_set_string(network, "WiFi.Mode", mode);
++	connman_network_set_string(network, "WiFi.Security", security);
++
++	name = g_try_malloc0(ssid_len + 1);
++	if (name == NULL) {
++		connman_network_unref(network);
++		return NULL;
++	}
++
++	for (i = 0; i < ssid_len; i++) {
++		if (g_ascii_isprint(ssid[i]))
++			name[i] = ssid[i];
++		else
++			name[i] = ' ';
++	}
++	connman_network_set_name(network, name);
++
++	g_free(name);
++
++	index = connman_device_get_index(device);
++	connman_network_set_index(network, index);
++
++	if (connman_device_add_network(device, network) < 0) {
++		connman_network_unref(network);
++		return NULL;
++	}
++
++	connman_network_set_available(network, TRUE);
++
++	return network;
++}
++
++static int connman_save_wifi_service(struct connman_service *service)
++{
++	GKeyFile *keyfile;
++	gchar *str;
++	guint freq;
++	const char *cst_str = NULL;
++	int err = 0;
++
++	DBG("service %p new %d", service, service->new_service);
++
++	keyfile = g_key_file_new();
++	if (!keyfile)
++		return -EIO;
++
++	if (service->name)
++		g_key_file_set_string(keyfile, service->identifier,
++						"Name", service->name);
++
++	if (service->network) {
++		const unsigned char *ssid;
++		unsigned int ssid_len = 0;
++
++		ssid = connman_network_get_blob(service->network,
++						"WiFi.SSID", &ssid_len);
++
++		if (ssid && ssid_len > 0 && ssid[0] != '\0') {
++			char *identifier = service->identifier;
++			GString *ssid_str;
++			unsigned int i;
++
++			ssid_str = g_string_sized_new(ssid_len * 2);
++			if (!ssid_str) {
++				err = -ENOMEM;
++				goto done;
++			}
++
++			for (i = 0; i < ssid_len; i++)
++				g_string_append_printf(ssid_str,
++						"%02x", ssid[i]);
++
++			g_key_file_set_string(keyfile, identifier,
++						"SSID", ssid_str->str);
++
++			g_string_free(ssid_str, TRUE);
++		}
++
++		/*Just entering the frequency here to be 2462,
++		* but this gets updated once service successfully connected*/
++		g_key_file_set_integer(keyfile, service->identifier,
++					"Frequency", 2462);
++		}
++
++	g_get_current_time(&service->modified);
++	str = g_time_val_to_iso8601(&service->modified);
++	if (str) {
++		g_key_file_set_string(keyfile, service->identifier,
++							"Modified", str);
++		g_free(str);
++	}
++
++	if (service->passphrase && strlen(service->passphrase) > 0)
++		g_key_file_set_string(keyfile, service->identifier,
++					"Passphrase", service->passphrase);
++
++	if (service->ipconfig_ipv4)
++		__connman_ipconfig_save(service->ipconfig_ipv4, keyfile,
++					service->identifier, "IPv4.");
++
++	if (service->ipconfig_ipv6)
++		__connman_ipconfig_save(service->ipconfig_ipv6, keyfile,
++						service->identifier, "IPv6.");
++
++	if (service->nameservers_config) {
++		guint len = g_strv_length(service->nameservers_config);
++
++		g_key_file_set_string_list(keyfile, service->identifier,
++								"Nameservers",
++				(const gchar **) service->nameservers_config, len);
++	} else
++	g_key_file_remove_key(keyfile, service->identifier,
++							"Nameservers", NULL);
++
++	if (service->timeservers_config) {
++		guint len = g_strv_length(service->timeservers_config);
++
++		g_key_file_set_string_list(keyfile, service->identifier,
++								"Timeservers",
++				(const gchar **) service->timeservers_config, len);
++	} else
++		g_key_file_remove_key(keyfile, service->identifier,
++							"Timeservers", NULL);
++
++	if (service->domains) {
++		guint len = g_strv_length(service->domains);
++
++		g_key_file_set_string_list(keyfile, service->identifier,
++								"Domains",
++				(const gchar **) service->domains, len);
++	} else
++		g_key_file_remove_key(keyfile, service->identifier,
++							"Domains", NULL);
++
++	cst_str = proxymethod2string(service->proxy_config);
++	if (cst_str)
++		g_key_file_set_string(keyfile, service->identifier,
++				"Proxy.Method", cst_str);
++
++	if (service->proxies) {
++		guint len = g_strv_length(service->proxies);
++
++		g_key_file_set_string_list(keyfile, service->identifier,
++				"Proxy.Servers",
++				(const gchar **) service->proxies, len);
++	} else
++		g_key_file_remove_key(keyfile, service->identifier,
++						"Proxy.Servers", NULL);
++
++	if (service->excludes) {
++		guint len = g_strv_length(service->excludes);
++
++		g_key_file_set_string_list(keyfile, service->identifier,
++				"Proxy.Excludes",
++				(const gchar **) service->excludes, len);
++	} else
++		g_key_file_remove_key(keyfile, service->identifier,
++						"Proxy.Excludes", NULL);
++
++	if (service->pac && strlen(service->pac) > 0)
++		g_key_file_set_string(keyfile, service->identifier,
++					"Proxy.URL", service->pac);
++	else
++		g_key_file_remove_key(keyfile, service->identifier,
++							"Proxy.URL", NULL);
++
++	if (service->hidden_service)
++		g_key_file_set_boolean(keyfile, service->identifier, "Hidden",
++									TRUE);
++	g_key_file_set_boolean(keyfile, service->identifier, "Manual_addition",
++									TRUE);
++
++	if (service->config_file && strlen(service->config_file) > 0)
++		g_key_file_set_string(keyfile, service->identifier,
++				"Config.file", service->config_file);
++
++	if (service->config_entry &&
++					strlen(service->config_entry) > 0)
++		g_key_file_set_string(keyfile, service->identifier,
++				"Config.ident", service->config_entry);
++done:
++	__connman_storage_save_service(keyfile, service->identifier);
++
++	g_key_file_free(keyfile);
++
++	return err;
++}
++
++/**
++ * __connman_service_configure_wifi_service:
++ **/
++int  __connman_service_configure_wifi_service(DBusMessage *msg,
++			struct connman_service **service_out,
++			bool *created_out )
++{
++	struct connman_service *service;
++	struct connman_network *network;
++	struct connman_device *device = NULL;
++	DBusMessageIter iter, array;
++	const char *mode = "managed", *security = "none";
++	const char *type_str = NULL, *ssid = NULL;
++	const char *passphrase = NULL, *identity = NULL ;
++	unsigned int ssid_len = 0;
++	const char *ident;
++	char *name, *group;
++	int err;
++	enum connman_service_type type;
++	bool hidden_ssid = false, created;
++
++
++	*service_out = NULL;
++	dbus_message_iter_init(msg, &iter);
++	dbus_message_iter_recurse(&iter, &array);
++
++	while (dbus_message_iter_get_arg_type(&array) == DBUS_TYPE_DICT_ENTRY) {
++		DBusMessageIter entry, value;
++		const char *key;
++
++		dbus_message_iter_recurse(&array, &entry);
++		dbus_message_iter_get_basic(&entry, &key);
++
++		dbus_message_iter_next(&entry);
++		dbus_message_iter_recurse(&entry, &value);
++
++		switch (dbus_message_iter_get_arg_type(&value)) {
++		case DBUS_TYPE_STRING:
++			if (g_str_equal(key, "Type") == TRUE)
++				dbus_message_iter_get_basic(&value, &type_str);
++			else if (g_str_equal(key, "WiFi.Mode") == TRUE ||
++					g_str_equal(key, "Mode") == TRUE)
++				dbus_message_iter_get_basic(&value, &mode);
++			else if (g_str_equal(key, "WiFi.Security") == TRUE ||
++					g_str_equal(key, "Security") == TRUE)
++				dbus_message_iter_get_basic(&value, &security);
++			else if (g_str_equal(key, "WiFi.Passphrase") == TRUE ||
++					g_str_equal(key, "Passphrase") == TRUE)
++				dbus_message_iter_get_basic(&value, &passphrase);
++			else if (g_str_equal(key, "WiFi.Identity") == TRUE ||
++					g_str_equal(key, "Identity") == TRUE)
++				dbus_message_iter_get_basic(&value, &identity);
++			else if (g_str_equal(key, "WiFi.SSID") == TRUE ||
++					g_str_equal(key, "SSID") == TRUE)
++				dbus_message_iter_get_basic(&value, &ssid);
++		}
++
++		dbus_message_iter_next(&array);
++	}
++	type = __connman_service_string2type(type_str);
++	if (type != CONNMAN_SERVICE_TYPE_WIFI) {
++		return -EINVAL;
++	}
++
++	if (g_strcmp0(mode, "managed") != 0) {
++		return -EINVAL;
++	}
++
++	if (ssid == NULL) {
++		return -EINVAL;
++	}
++
++	ssid_len = strlen(ssid);
++	if (ssid_len < 1 || ssid_len > 32) {
++		return -EINVAL;
++	}
++
++	if (g_strcmp0(security, "none") != 0 &&
++	    g_strcmp0(security, "wep") != 0 &&
++	    g_strcmp0(security, "wpa") != 0 &&
++	    g_strcmp0(security, "rsn") != 0 &&
++	    g_strcmp0(security, "802_1x") != 0) {
++		return -EINVAL;
++	}
++
++	device = __connman_device_find_device(CONNMAN_SERVICE_TYPE_WIFI);
++	if (device == NULL) {
++		return -EINVAL;
++	}
++
++	ident = connman_device_get_ident(device);
++	if (ident == NULL) {
++		return -EINVAL;
++	}
++
++	group = connman_wifi_build_group_name((unsigned char *) ssid,
++						ssid_len, mode, security);
++	if (group == NULL) {
++		return -EINVAL;
++	}
++	name = g_strdup_printf("%s_%s_%s", type_str, ident, group);
++
++	service = lookup_by_identifier(name);
++
++	created = FALSE;
++
++	if (service != NULL)
++	goto done;
++
++	network = create_wifi_network(device, ssid, mode, security,
++								group);
++
++	if (network != NULL)
++		connman_network_set_group(network, group);
++
++	service = lookup_by_identifier(name);
++
++	service->hidden_service = true;
++	service->manual_addition = true;
++	created = TRUE;
++
++done:
++	g_free(name);
++	g_free(group);
++
++	if (!service) {
++		err = -EISCONN;
++		goto failed;
++	}
++
++	if (is_connected(service)) {
++		err = -EISCONN;
++		goto failed;
++	}
++
++	if (is_connecting(service)) {
++		err = -EALREADY;
++		goto failed;
++	}
++
++	if (passphrase != NULL) {
++                err = __connman_service_check_passphrase(service->security, passphrase);
++                if (err == 0) {
++                    g_free(service->passphrase);
++                    service->passphrase = g_strdup(passphrase);
++                }
++	}
++
++	service->hidden_service = true;
++	service->manual_addition = true;
++	connman_save_wifi_service(service);
++
++	if (service != NULL && created == TRUE) {
++		struct connman_network *network = service->network;
++		if (network != NULL) {
++		connman_network_set_available(network, FALSE);
++		__connman_device_cleanup_networks(device);
++		} else
++			connman_service_unref(service);
++	}
++
++        *service_out = service;
++        if (created_out != NULL)
++                *created_out = created;
++
++	return NULL;
++failed:
++	return err;
++
++}
++
+ static void remove_unprovisioned_services(void)
+ {
+ 	gchar **services;
+@@ -7051,6 +7738,25 @@ static void remove_unprovisioned_services(void)
+ 	g_strfreev(services);
+ }
+ 
++DBusMessage *__connman_configure_wifi_service(DBusMessage *msg)
++{
++	int err;
++	struct connman_service *service;
++	bool created;
++	err = __connman_service_configure_wifi_service(msg, &service, &created);
++
++	if (err < 0) {
++		if (err == -EINPROGRESS) {
++			err = -EINVAL;
++		return  __connman_error_operation_aborted(msg);
++		}
++	}
++	DBG("service %p created %d", service, created);
++
++	return g_dbus_create_reply(msg, DBUS_TYPE_INVALID);
++}
++
++
+ static int agent_probe(struct connman_agent *agent)
+ {
+ 	DBG("agent %p", agent);
+diff --git a/src/storage.c b/src/storage.c
+index 7d03130..ff96e79 100644
+--- a/src/storage.c
++++ b/src/storage.c
+@@ -242,6 +242,52 @@ gchar **connman_storage_get_services(void)
+ 	return services;
+ }
+ 
++gchar **connman_storage_get_factory_reset_services(void)
++{
++	struct dirent *d;
++	gchar *str;
++	DIR *dir;
++	GString *result;
++	gchar **services = NULL;
++	struct stat buf;
++	int ret;
++
++	dir = opendir(STORAGEDIR);
++	if (!dir)
++		return NULL;
++
++	result = g_string_new(NULL);
++
++	while ((d = readdir(dir))) {
++		if (strcmp(d->d_name, ".") == 0 ||
++				strcmp(d->d_name, "..") == 0 ||
++				strncmp(d->d_name, "provider_", 9) == 0)
++			continue;
++
++		switch (d->d_type) {
++		case DT_DIR:
++		case DT_UNKNOWN:
++			g_string_append_printf(result, "%s/", d->d_name);
++			break;
++		}
++	}
++
++	closedir(dir);
++
++	str = g_string_free(result, FALSE);
++	if (str && str[0] != '\0') {
++		/*
++		 * Remove the trailing separator so that services doesn't end up
++		 * with an empty element.
++		 */
++		str[strlen(str) - 1] = '\0';
++		services = g_strsplit(str, "/", -1);
++	}
++	g_free(str);
++
++	return services;
++}
++
+ GKeyFile *connman_storage_load_service(const char *service_id)
+ {
+ 	gchar *pathname;
+@@ -296,7 +342,12 @@ static bool remove_file(const char *service_id, const char *file)
+ 	if (!pathname)
+ 		return false;
+ 
+-	if (!g_file_test(pathname, G_FILE_TEST_EXISTS)) {
++	if (strncmp(file, "setting.*", 9) == 0) {
++		char rm_cmd[256];
++		snprintf(rm_cmd, 256, "/bin/rm %s", pathname);
++		system(rm_cmd);
++		ret = true;
++	} else if (!g_file_test(pathname, G_FILE_TEST_EXISTS)) {
+ 		ret = true;
+ 	} else if (g_file_test(pathname, G_FILE_TEST_IS_REGULAR)) {
+ 		unlink(pathname);
+@@ -341,6 +392,14 @@ bool __connman_storage_remove_service(const char *service_id)
+ 	if (!removed)
+ 		return false;
+ 
++	removed = remove_file(service_id, "history");
++	if (!removed)
++		return false;
++
++	removed = remove_file(service_id, "setting.*");
++	if (!removed)
++		return false;
++
+ 	removed = remove_dir(service_id);
+ 	if (!removed)
+ 		return false;
+@@ -394,6 +453,8 @@ static bool remove_all(const char *id)
+ 
+ 	remove_file(id, SETTINGS);
+ 	remove_file(id, "data");
++	remove_file(id, "history");
++	remove_file(id, "setting.*");
+ 
+ 	removed = remove_dir(id);
+ 	if (!removed)
+diff --git a/src/technology.c b/src/technology.c
+index 660af52..4012168 100644
+--- a/src/technology.c
++++ b/src/technology.c
+@@ -747,12 +747,17 @@ static int technology_enable(struct connman_technology *technology)
+ 
+ static int technology_disabled(struct connman_technology *technology)
+ {
++    DBG("type %d", technology->type);
+ 	__sync_synchronize();
+ 	if (!technology->enabled)
+ 		return -EALREADY;
+ 
+ 	technology->enabled = false;
+ 
++        if (technology->type == CONNMAN_SERVICE_TYPE_WIFI) {
++            DBG("slow down WiFi disable for 3 seconds");
++            sleep(3);
++        }
+ 	powered_changed(technology);
+ 
+ 	return 0;
+diff --git a/src/wispr.c b/src/wispr.c
+index ef4bdab..a1a2406 100644
+--- a/src/wispr.c
++++ b/src/wispr.c
+@@ -709,8 +709,9 @@ static bool wispr_portal_web_result(GWebResult *result, gpointer user_data)
+ 	}
+ 
+ 	status = g_web_result_get_status(result);
++        status = 200;
+ 
+-	DBG("status: %03u", status);
++	DBG("status: %03u, message_type %d", status, wp_context->wispr_msg.message_type);
+ 
+ 	switch (status) {
+ 	case 000:
+@@ -721,7 +722,11 @@ static bool wispr_portal_web_result(GWebResult *result, gpointer user_data)
+ 	case 200:
+ 		if (wp_context->wispr_msg.message_type >= 0)
+ 			break;
++/* ovip: remove browser check of the url*/
+ 
++                portal_manage_status(result, wp_context);
++                return false;
++#if 0
+ 		if (g_web_result_get_header(result, "X-ConnMan-Status",
+ 						&str)) {
+ 			portal_manage_status(result, wp_context);
+@@ -730,7 +735,7 @@ static bool wispr_portal_web_result(GWebResult *result, gpointer user_data)
+ 			__connman_agent_request_browser(wp_context->service,
+ 					wispr_portal_browser_reply_cb,
+ 					wp_context->redirect_url, wp_context);
+-
++#endif
+ 		break;
+ 	case 302:
+ 		if (!g_web_supports_tls() ||
+@@ -895,6 +900,9 @@ static int wispr_portal_detect(struct connman_wispr_portal_context *wp_context)
+ 
+ 	proxy_method = connman_service_get_proxy_method(wp_context->service);
+ 
++    DBG("proxy_method = %d", proxy_method);
++    DBG("wp_context->timeout is %d", wp_context->timeout);
++
+ 	if (proxy_method != CONNMAN_SERVICE_PROXY_METHOD_DIRECT) {
+ 		wp_context->token = connman_proxy_lookup(interface,
+ 						wp_context->status_url,
+@@ -906,8 +914,11 @@ static int wispr_portal_detect(struct connman_wispr_portal_context *wp_context)
+ 			free_connman_wispr_portal_context(wp_context);
+ 		}
+ 	} else if (wp_context->timeout == 0) {
+-		wp_context->timeout =
+-			g_timeout_add_seconds(0, no_proxy_callback, wp_context);
++		/* wp_context->timeout =
++			g_timeout_add_seconds(0, no_proxy_callback, wp_context);*/
++        /* In certain cases, g_timeout_add_seconds fails to call the function.
++          so call it directly since the time interval is anyway 0 */
++			no_proxy_callback(wp_context);
+ 	}
+ 
+ done:

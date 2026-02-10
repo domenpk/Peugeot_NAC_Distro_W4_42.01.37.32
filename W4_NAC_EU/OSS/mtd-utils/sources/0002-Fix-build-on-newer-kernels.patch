@@ -1,0 +1,34 @@
+From b9f3c1f0bc32d831b0a8f3f5361bd7291b4d9392 Mon Sep 17 00:00:00 2001
+From: Brian Pomerantz <brian_pomerantz@mentor.com>
+Date: Mon, 17 Jul 2017 16:33:26 -0700
+Subject: [PATCH] Fix build on newer kernels
+
+Source: Mentor Graphics Corporation
+MR: COM-4025
+Type: Defect Fix
+Disposition: Local
+Description:
+
+The redefinition of iovec happens and causes a build failure on newer kernel
+headers.
+
+Signed-off-by: Brian Pomerantz <brian_pomerantz@mentor.com>
+---
+ summary.h | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/summary.h b/summary.h
+index 95f25c6..e9d95a5 100644
+--- a/summary.h
++++ b/summary.h
+@@ -12,7 +12,6 @@
+ #ifndef JFFS2_SUMMARY_H
+ #define JFFS2_SUMMARY_H
+ 
+-#include <linux/uio.h>
+ #include <linux/jffs2.h>
+ 
+ #define DIRTY_SPACE(x) do { typeof(x) _x = (x); \
+-- 
+2.7.4
+

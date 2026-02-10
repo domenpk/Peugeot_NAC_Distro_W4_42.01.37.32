@@ -1,0 +1,59 @@
+From 066883fbed5f6787e88b59512eb88db7295afae1 Mon Sep 17 00:00:00 2001
+From: Sandeep Gupta <Sandeep_Gupta2@mentor.com>
+Date: Fri, 24 Jan 2014 15:07:42 +0530
+Subject: [PATCH 08/12] Patchify: Integrate glib-gdbus-codegen-on-adk.patch
+
+Source: Mentor Graphics, Inc
+MR: COM-2648
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate the glib-gdbus-codegen-on-adk.patch file changes which is taken from MVATP-2.0 glib recipes file.
+
+Original history from the recipe collection:
+commit 072e6b408fe0b7fa5e6a0b70992a98ce19cfef8c
+Author: santosh <spadhy@mvista.com>
+Date:   Tue Oct 30 13:44:12 2012 +0530
+
+    gdbus-codegen from installed ADK does not work
+
+    Source: MontaVista Software, LLC
+    MR: 53106
+    Type: Defect Fix
+    Disposition: Local
+    Description:
+    As per the customer's request the following line
+
+    else:
+        path =
+    os.path.join('/home/local/CW01/uid65192/DevKits/MV_PINT_Imx6q/tmp/staging/i686-linux/usr/lib', 'gdbus-2.0')
+
+    has been replaced with
+
+    else:
+        path = os.path.join(os.getenv('ADK_PREFIX'), 'i686-linux/usr/lib', 'gdbus-2.0')
+
+    Signed-off-by: santosh <spadhy@mvista.com>
+
+Signed-off-by: Sandeep Gupta <sandep_gupta2@mentor.com>
+---
+ gio/gdbus-2.0/codegen/gdbus-codegen.in |    2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/gio/gdbus-2.0/codegen/gdbus-codegen.in b/gio/gdbus-2.0/codegen/gdbus-codegen.in
+index 34d8ee0..fe7f840 100644
+--- a/gio/gdbus-2.0/codegen/gdbus-codegen.in
++++ b/gio/gdbus-2.0/codegen/gdbus-codegen.in
+@@ -32,6 +32,8 @@ if srcdir is not None:
+ elif os.name == 'nt':
+     # Makes gdbus-codegen 'relocatable' at runtime on Windows.
+     path = os.path.join(os.path.dirname(__file__), '..', 'lib', 'gdbus-2.0')
++elif os.getenv('ADK_PREFIX') is not None:
++    path = os.path.join(os.getenv('ADK_PREFIX'), os.getenv('MACHINE_SYS'), 'usr/lib', 'gdbus-2.0')
+ else:
+     path = os.path.join('@libdir@', 'gdbus-2.0')
+ 
+-- 
+1.7.9.5
+

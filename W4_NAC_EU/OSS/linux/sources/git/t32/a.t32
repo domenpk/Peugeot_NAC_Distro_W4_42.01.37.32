@@ -1,0 +1,64 @@
+system.mode down
+reset
+system.cpu imx6quad         
+SYSTEM.JTAGCLOCK 21MHZ    
+system.option resbreak off 
+;;  system.option waitreset 11ms
+system.option waitreset 1s
+system.option mmuspaces  off
+B::history.type
+core.number 1
+core.assign 1
+;; system.option enreset off
+;; boot CPU
+system.mode up
+;; system.mode attach
+;; gosub set_ncpus
+
+B::data.load.elf vmlinux /nocode 
+b.set smp_init_cpus /onchip /cmd "gosub set_ncpus"
+go
+stop
+
+
+system.option mmuspaces  on
+B::system.mode attach
+B::MMU.FORMAT LINUX swapper_pg_dir 0xc0000000--0xc1ffffff 0x80000000
+
+translation.common 0xbf000000--0xffffffff
+translation.common 0xc0000000--0xffffffff
+translation.tablewalk on
+translation on
+
+
+task.config /opt/t32/demo/arm/kernel/linux/linux.t32
+menu.reprogram  /opt/t32/demo/arm/kernel/linux/linux.men
+help.filter.add rtoslinux
+
+setup.imaskasm on
+setup.imaskhll off
+;; do t32/win_a.cmm
+
+
+
+set_ncpus:
+	local &addr &v &cpu &as
+	&addr=0x20d8000
+	&v=data.long(AD:&addr)
+
+	&v= &v>>21+1
+
+	&cpu=2
+	&as="1"
+	while (&cpu<5)
+	(
+	   if ((1<<&cpu)&&v)==0
+		&as="&as, &cpu"
+	    &cpu=&cpu+1
+	)
+	print "cpu-on &as"
+	system.mode down
+	core.assign &as
+	system.mode attach
+enddo
+

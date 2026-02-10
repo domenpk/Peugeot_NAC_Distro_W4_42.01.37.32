@@ -1,0 +1,22 @@
+Source: Openembedded
+MR: COM-3815
+Type: Defect Fix
+Disposition: Backport from https://github.com/openembedded/openembedded/commit/1315d3eea6485be950966ec10839bfae0005a0fa#diff-edd12c38c13cfbd97c6348579c666407
+Description:
+
+This patch is backported from Openembedded:
+https://github.com/openembedded/openembedded/blob/1315d3eea6485be950966ec10839bfae0005a0fa/recipes/freetype/freetype/no-hardcode.patch
+
+Signed-off-by: Sandeep Gupta <sandeep_gupta2@mentor.com>
+
+--- freetype-2.1.10/builds/unix/freetype-config.in.old	2006-05-01 12:39:20.000000000 +0100
++++ freetype-2.1.10/builds/unix/freetype-config.in	2006-05-01 12:39:34.000000000 +0100
+@@ -16,7 +16,7 @@
+ libdir=@libdir@
+ enable_shared=@enable_shared@
+ wl=@wl@
+-hardcode_libdir_flag_spec='@hardcode_libdir_flag_spec@'
++hardcode_libdir_flag_spec=''
+ 
+ usage()
+ {

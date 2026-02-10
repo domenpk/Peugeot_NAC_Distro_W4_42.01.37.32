@@ -1,0 +1,78 @@
+Source: Mentor Graphics Corporation
+MR: COM-3845
+Type: Integration
+Disposition: Local
+Description:
+
+Backported from the following patch
+
+	Source: MontaVista Software, LLC
+	MR: 52218
+	Type: Enhancement
+	Disposition: Local
+	Description:
+	libfnv has been implemented as shared object.
+
+	Signed-off-by: Deepak Singal <dsingal@mvista.com>
+
+Refer CSP_WZ#505 for more details.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Naur fnv-5.0.2/Makefile fnv-5.0.2-mod/Makefile
+--- fnv-5.0.2/Makefile	2012-09-14 11:28:12.885068953 +0530
++++ fnv-5.0.2-mod/Makefile	2012-09-14 12:29:07.197069528 +0530
+@@ -30,7 +30,7 @@
+ # make tools
+ #
+ SHELL= /bin/sh
+-CFLAGS= -O3 -g3
++CFLAGS= -O3 -g3 -FPIC
+ #CFLAGS= -O2 -g3
+ #CC= cc
+ #AR= ar
+@@ -67,7 +67,7 @@
+ PROGS=	fnv032 fnv064 fnv132 fnv164 fnv1a32 fnv1a64
+ OBSOLETE_PROGS=	fnv0_32 fnv0_64 fnv1_32 fnv1_64 fnv1a_32 fnv1a_64
+ NO64BIT_PROGS= no64bit_fnv064 no64bit_fnv164 no64bit_fnv1a64
+-LIBS=	libfnv.a
++LIBS=	libfnv.so
+ LIBOBJ=	hash_32.o hash_64.o hash_32a.o hash_64a.o test_fnv.o
+ NO64BIT_OBJ= no64bit_fnv64.o no64bit_hash_64.o \
+ 	no64bit_hash_64a.o no64bit_test_fnv.o
+@@ -98,19 +98,17 @@
+ fnv32.o: fnv32.c longlong.h fnv.h
+ 	${CC} ${CFLAGS} fnv32.c -c
+ 
+-fnv032: fnv32.o libfnv.a
+-	${CC} fnv32.o libfnv.a -o fnv032
++fnv032: fnv32.o libfnv.so
++	${CC} fnv32.o libfnv.so -o fnv032
+ 
+ fnv64.o: fnv64.c longlong.h fnv.h
+ 	${CC} ${CFLAGS} fnv64.c -c
+ 
+-fnv064: fnv64.o libfnv.a
+-	${CC} fnv64.o libfnv.a -o fnv064
++fnv064: fnv64.o libfnv.so
++	${CC} fnv64.o libfnv.so -o fnv064
+ 
+-libfnv.a: ${LIBOBJ}
+-	rm -f $@
+-	${AR} rv $@ ${LIBOBJ}
+-	${RANLIB} $@
++libfnv.so: 
++	   ${CC} -shared -o libfnv.so ${LIBOBJ} 
+ 
+ fnv132: fnv032
+ 	-rm -f $@
+@@ -178,7 +176,8 @@
+ 	fi
+ 	${INSTALL} -m 0755 ${PROGS} ${DESTBIN}
+ 	${INSTALL} -m 0644 ${LIBS} ${DESTLIB}
+-	${RANLIB} ${DESTLIB}/libfnv.a
++#	${RANLIB} ${DESTLIB}/libfnv.so
++	${DESTLIB}/libfnv.so
+ 	${INSTALL} -m 0644 ${HSRC} ${DESTINC}
+ 	@# remove osolete programs
+ 	for i in ${OBSOLETE_PROGS}; do \

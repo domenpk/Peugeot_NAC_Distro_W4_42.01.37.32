@@ -1,0 +1,15 @@
+[Unit]
+Description=Node Startup Controller (NSC)
+DefaultDependencies=no
+Before=oip-cpi-mandatory.target
+After=recovery@%p:6.service
+OnFailure=recovery@%p:6.service
+
+[Service]
+Type = notify
+ExecStart = /usr/lib/node-startup-controller-1/node-startup-controller
+WatchdogSec = 5
+Environment="LUC_PATH=/var/lib/node-startup-controller/last-user-conext"
+   
+[Install]
+WantedBy=focussed.target

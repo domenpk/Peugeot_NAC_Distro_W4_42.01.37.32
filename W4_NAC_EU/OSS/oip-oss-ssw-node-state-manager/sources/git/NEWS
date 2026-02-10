@@ -1,0 +1,240 @@
+2.8.11
+=====
+* Fix return value for client rejecting in previous commit
+
+2.8.10
+======
+* Reject new IF clients registering to the "default" group
+
+2.8.9
+=====
+* Add traces for dbus errors
+
+2.8.8
+=====
+* Add unit test.
+
+2.8.7
+=====
+* Add traces before and after NSMC init
+
+2.8.6
+=====
+* Added mutex for protecting Application Mode
+
+2.8.5
+=====
+* Remove set/get BootMode tests.
+
+2.8.4
+=====
+* Fix bug for 64 bit machines
+
+2.8.3
+=====
+* Save/Get BootMode to/from persistency
+
+2.8.2
+=====
+* Avoid crash when NSMC triggers early D-Bus access
+* Removed unused function
+
+2.8.1
+=====
+* Set restart reason before setting the node state  upon requesting node restart.
+
+2.8.0
+====
+* The NodeStateManagerAccess (NSMA) library has been removed.
+  The code now is embedded into the NodeStateManager executable.
+* The coding style has been unified and documented
+
+2.7.3
+====
+* Fix race condition between client complete and remove
+  and removing of other client.
+
+2.7.2
+=====
+* Change ApplicationMode even with failed persistence
+
+2.7.1
+=====
+* Remove dangling g_mutex_unlock from wait_for_client.
+* Init the memory for the adjacency matrix with 0s.
+* Fix some traces.
+
+2.7.0
+=====
+* Switched major version to match GENIVI releases
+* Introduction of parallel shutdown feature
+
+1.6.1
+=====
+* Decreased log level for some dlt traces.
+
+1.6.0
+=====
+* Add trace in NSMA for getting the shutdown reason.
+
+1.5.9
+=====
+* Call  pclInitLibrary once, only when needed for reading/writing in persistency.
+
+1.5.8
+=====
+* Bugfix: send only valid busnames to GetConnectionUnixProcessID
+  Call next client if current client vanishes from bus
+
+1.5.7
+=====
+* Change pclInitLibrary to type NONE
+
+1.5.6
+=====
+* Unregister lifecycle clients that leave the DBus.
+
+1.5.5
+=====
+* Add a print to signal a slow/unresponsive client
+
+1.5.4
+=====
+* Cancel current normal shutdown lifecycle request
+  if fast shutdown is requested by NSMC.
+
+1.5.3
+=====
+* Bugfix: Mainloop blocked in g_main_context_wait.
+
+1.5.2
+=====
+* Bugfix: Inhibit dbus setnodestate if current node state is shutdown related to prevent false runup.
+
+1.5.1
+=====
+* Bugfix: Race condition on timer removal for LifecycleRequestComplete.
+  LifecycleRequestComplete - ok to be called only if client returned pending.
+
+1.5.0
+=====
+* Correct compilation error.
+
+1.4.9
+=====
+* Add error trace in LifecycleRequestFinish.
+  Bugfix: client was deleted first and removed after.
+
+1.4.8
+=====
+* Bugfix: Fixed a race condition that led to a crash when Life-
+  cycle consumers were unregistered while a shutdown was ongoing.
+
+1.4.7
+=====
+* Use two keys for current/next application mode, instead of one.
+  Remove mutexes guarding pcl read/write operations.
+
+1.4.6
+=====
+* Bugfix: Avoid autostart during proxy creation for shutdown
+  consumers. Without this, the NSM hangs if a client crashes
+  during registration.
+
+1.4.5
+=====
+* Adapt to PCL interface (pass service name for PCL init)
+
+1.4.4
+=====
+* Because systemd can't detect dbus services during early boot,
+  the NSM service is now of type notify. Please make sure to
+  update the service file, if not the distributed is used.
+
+1.4.3
+=====
+* Return error on dbus if AppMode can't be read from PCL or
+  written, via the dbus methods Set/GetApplicationMode.
+
+1.4.2
+=====
+* Improved systemd service file for NSM
+
+1.4.1
+=====
+* Fix and update for dbus service activation
+
+1.4.0
+=====
+* The NodeStateMachine (NSMC) is dynamically loaded as a plugin.
+  A config file has been introduced to adapt the NSM settings.
+
+1.3.9
+=====
+* Reject clients, who try to register with an invalid bus
+  name or object path. Libdbus 1.6.4 disconnects us from the
+  bus, if we are trying to use those wierd parameters.
+
+1.3.8
+=====
+* Adapted storage definition of ApplicationMode to store it
+  with correct Database ID.
+
+1.3.7
+=====
+* Bugfix to handle unexpected LifecycleRequestComplete calls
+
+1.3.6
+=====
+* Disabled tracing on console. From now on only DLT
+  is used.
+
+(2.0.1)
+=====
+* Introduced configure switch "--with-nsmc=" to compile
+  against different NodeStateMachines
+
+(2.0.0)
+=====
+* Extended interface of NodeStateMachine (NSMC)
+
+1.3.5
+=====
+* Extended interface of NodeStateMachine (NSMC)
+
+1.3.4
+=====
+* Temporary workaround for ApplicationMode handling
+* New startup dependency to "pas-daemon.service"
+
+1.3.3
+=====
+* Bugfix for PCL handling
+
+1.3.2
+=====
+* NSM stores ApplicationMode in persistence.
+
+1.2.2
+=====
+* NSM does not terminate automatically on dbus lost.
+* NSM prints version number at start up.
+
+1.2.1
+=====
+* Added enumeration values and functions to allow the
+* NodeStateMachine (NSMC) the registration of sessions.
+
+1.2.0
+=====
+* Set up 1.2.0 as version number for the first really
+* usable version, after some changes due to licensing
+* issues had to be done.
+* Included productive NodeStateAccess (NSMA) library
+* sources in NSM to avoid delivering a stub.
+
+0.1.0
+=====
+* Initial release of the NodeStateManager
+* Stubs used for NodeStateMAchine and NodeStateAccess
+* D-Bus interface wrappers, because of legal concerns

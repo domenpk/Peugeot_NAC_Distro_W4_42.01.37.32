@@ -1,0 +1,66 @@
+#! /bin/bash
+###########################################################################
+#
+# Copyright (c) 2011-2015 Qualcomm Technologies International, Ltd.
+#
+# All Rights Reserved.
+#
+###########################################################################/
+# hydra-reload-modules -- reload the hydra kernel modules
+
+function print_help {
+    cat <<EOF
+Usage: $0 [OPTION]...
+Reload all the kernel modules for the hydra driver stack.
+  -a  auto driver mode
+  -m  manual driver mode
+  -s  semi-auto driver mode
+  -h  display this help and exit
+EOF
+    exit 0
+}
+
+mode=0
+
+while getopts "ahms" opt; do
+    case $opt in
+        a) mode=0
+            ;;
+        h) print_help
+            ;;
+        m) mode=2
+            ;;
+        s) mode=1
+            ;;
+        *) print_help
+            ;;
+    esac
+done
+
+check_unload(){
+driver_name=$1
+# check if we have any open handle to any driver before trying to unload them
+VAR1=$(lsmod | grep -i $driver_name | awk -v dn=$driver_name '{if (($1== dn)&&($3 !=0)) print $3}');
+if [ "$VAR1" ]; then
+	echo -e "ERROR $driver_name has $VAR1 handles opened to it.\nCannot unload driver"
+	exit 1
+fi
+}
+
+pkill hciattach
+sleep 2
+
+check_unload uart_hif
+modprobe -r uart_hif
+
+check_unload hydra_sdio
+modprobe -r hydra_sdio
+
+check_unload hydra_core
+modprobe -r hydra_core
+
+sdioemb-reload-modules
+
+modprobe hydra_core mode=$mode
+modprobe hydra_sdio
+modprobe uart_hif

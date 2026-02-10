@@ -1,0 +1,7 @@
+DIRS = \
+	lib \
+	chip \
+	hif \
+	trb \
+	windows \
+	userspace

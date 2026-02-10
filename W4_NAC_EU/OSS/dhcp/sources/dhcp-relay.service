@@ -1,0 +1,12 @@
+[Unit]
+Description=DHCP Relay Agent Daemon
+After=syslog.target network.target
+
+[Service]
+Type=forking
+PIDFile=/var/run/dhcrelay.pid
+EnvironmentFile=/etc/default/dhcp-relay
+ExecStart=/usr/sbin/dhcrelay -q $OPTIONS `/etc/relay-options.sh` $SERVERS
+
+[Install]
+WantedBy=multi-user.target

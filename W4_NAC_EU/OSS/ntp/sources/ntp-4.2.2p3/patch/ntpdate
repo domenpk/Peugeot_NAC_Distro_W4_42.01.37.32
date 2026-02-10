@@ -1,0 +1,18 @@
+#!/bin/sh
+
+PATH=/sbin:/bin:/usr/bin
+
+test -f /usr/bin/ntpdate || exit 0
+
+if test -f /etc/default/ntpdate ; then
+. /etc/default/ntpdate
+else
+NTPSERVERS="pool.ntp.org"
+fi
+
+test -n "$NTPSERVERS" || exit 0
+
+echo -n "Running ntpdate to synchronize clock"
+/usr/bin/ntpdate -u -b -s $NTPOPTIONS $NTPSERVERS
+echo "."
+exit 0

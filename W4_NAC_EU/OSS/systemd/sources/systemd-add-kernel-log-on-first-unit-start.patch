@@ -1,0 +1,71 @@
+commit ae558dbffd46c0172fe8c799969f969f7f30ee2e
+Author: Brian Pomerantz <brian_pomerantz@mentor.com>
+Date:   Fri Feb 14 15:53:35 2014 -0800
+
+    systemd: add kernel log on first unit start
+    
+    Source: Mentor Graphics Corporation
+    MR: COM-2945
+    Type: Enhancement
+    Disposition: Local
+    Description:
+    
+    In order to track when the first unit file is started, a print message
+    is inserted into the kernel log (/dev/klog) to show up when running
+    dmesg.
+    
+    Signed-off-by: Brian Pomerantz <brian_pomerantz@mentor.com>
+
+diff --git a/src/core/unit.c b/src/core/unit.c
+index 9b36b22..49290ff 100644
+--- a/src/core/unit.c
++++ b/src/core/unit.c
+@@ -1039,6 +1039,28 @@ static void unit_status_log_starting_stopping_reloading(Unit *u, JobType t) {
+ }
+ #pragma GCC diagnostic pop
+ 
++ssize_t kprintf(const char *fmt, ...)
++{
++        int fd;
++        va_list ap;
++        ssize_t len;
++        ssize_t ret;
++	FILE *fout;
++
++        fd = open("/dev/kmsg", O_WRONLY|O_NOCTTY|O_CLOEXEC);
++        if (fd < 0)
++                return -errno;
++	fout = fdopen(fd, "w");
++
++        va_start(ap, fmt);
++        ret = vfprintf(fout, fmt, ap);
++        if (ret < 0)
++                ret = -errno;
++        va_end(ap);
++        fclose(fout);
++        return ret;
++}
++
+ /* Errors:
+  *         -EBADR:     This unit type does not support starting.
+  *         -EALREADY:  Unit is already started.
+@@ -1048,6 +1070,7 @@ static void unit_status_log_starting_stopping_reloading(Unit *u, JobType t) {
+ int unit_start(Unit *u) {
+         UnitActiveState state;
+         Unit *following;
++	static bool started_first_unit = 0;
+ 
+         assert(u);
+ 
+@@ -1094,6 +1117,11 @@ int unit_start(Unit *u) {
+ 
+         unit_add_to_dbus_queue(u);
+ 
++	if (!started_first_unit) {
++		started_first_unit++;
++		kprintf("Starting first unit: %s/%s", u->id, unit_type_to_string(u->type));
++	}
++
+         return UNIT_VTABLE(u)->start(u);
+ }
+ 

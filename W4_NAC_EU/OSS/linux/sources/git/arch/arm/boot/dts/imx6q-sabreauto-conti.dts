@@ -1,0 +1,166 @@
+/*
+ * Copyright 2012 Freescale Semiconductor, Inc.
+ * Copyright 2011 Linaro Ltd.
+ *
+ * The code contained herein is licensed under the GNU General Public
+ * License. You may obtain a copy of the GNU General Public License
+ * Version 2 or later at the following locations:
+ *
+ * http://www.opensource.org/licenses/gpl-license.html
+ * http://www.gnu.org/copyleft/gpl.html
+ */
+
+/dts-v1/;
+
+#include "imx6q.dtsi"
+#include "imx6qdl-sabreauto-conti.dtsi"
+
+/ {
+	model = "Freescale i.MX6 Quad Conti SABRE Automotive Board";
+	compatible = "fsl,imx6q-wave2", "fsl,imx6q-sabreauto", "fsl,imx6q";
+};
+
+&mxcfb1 { // ldb lvds-channel@0
+	status = "okay";
+};
+
+&mxcfb2 { // hdmi
+	status = "okay";
+};
+
+&mxcfb3 { // lcd
+	//status = "okay";
+};
+
+&mxcfb4 { // ldb lvds-channel@1
+	//status = "okay";
+};
+
+&sata {
+	status = "disabled";
+};
+
+&gpmi {
+	gpmikeepclocked    = <1>;
+	gpmisequentialread = <1>;
+	gpmicachedread     = <1>;
+	gpmisubpageread    = <1>;
+	// gpmierasethreshold = <50>;
+	gpmimetadatasize   = <1>;
+	gpmistatistics     = <0>;
+	status = "okay";
+	partition@0 {
+                label = "nba";
+                reg = <0x00000000 0x01800000>;
+        };
+        partition@1 {
+                label = "oops";
+                reg = <0x01800000 0x00800000>;
+        };
+        partition@2 {
+                label = "ubi";
+                reg = <0x02000000 0x3e000000>;
+        };
+};
+
+&esaisdmamux {
+	/* additional peripheral base configuration */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	dmas = <&sdma 23 21 0>, <&sdma 24 21 0>;
+	dma-names = "rx", "tx";
+	status = "okay";
+
+	/* esai tdm configuration */
+	tx_rx_config = "tx", "none", "none", "none", "rx", "rx";
+	slotsperpin = <2>; /* valid values: 1 to 8. 9 and above are currently broken */
+	slotsize = <32>; /* valid values: 16 or 32 */
+	bytespersample = <2>; /* valid value: 2. Don't change this */
+
+	/* transmitter audio format configuration */
+	tx-samplesperperiod = <48>; /* 1ms @ 48 KHz */
+	tx-slots = <2>; /* valid values: 1 to 8. 9 and above are currently broken */
+	tx-framerate = <48000>; /* typical values: 44100 or 48000 */
+	tx-fsearly = <1>; /* early transmit frame sync: 0 = disabled, 1 = enabled */
+	tx-fs1bit = <0>; /* transmit frame sync lenght: 0 = fs is slot length, 1 = fs is bit length */
+	tx-msbfirst = <1>; /* 0 = transmit lsb first, 1 = transmit msb first */
+	tx-fslowactive = <1>; /* transmit frame sync polarity: 0 = high active, 1 = low active */
+	tx-bclowactive = <1>; /* transmit bit clock polarity: 0 = high active, 1 = low active */
+
+	/* receiver audio format configuration */
+	rx-samplesperperiod = <48>; /* 1ms @ 48 KHz */
+	rx-slots = <4>; /* valid values: 1 to 8. 9 and above are currently broken */
+	rx-framerate = <48000>; /* typical values: 44100 or 48000 */
+	rx-fsearly = <1>; /* early frame sync: 0 = disabled, 1 = enabled */
+	rx-fs1bit = <0>; /* frame sync lenght: 0 = fs is slot length, 1 = fs is bit length */
+	rx-msbfirst = <1>; /* 0 = transmit lsb first, 1 = transmit msb first */
+	rx-fslowactive = <1>; /* receive frame sync polarity: 0 = high active, 1 = low active */
+	rx-bclowactive = <1>; /* receive bit clock polarity: 0 = high active, 1 = low active */
+
+	/* clocking and routing configuration */
+	syn  = <0>; /* when sync mode is enabled then hckr, sckr & fsr settings are ignored */
+	eti  = <1>; /* 0: route Fsys=133MHz to tx dividers, 1: route esai_clk_root to tx dividers */
+	eto  = <0>; /* 0: route post-module to HCKT,        1: route esai_clk_root to HCKT */
+	eri  = <1>; /* 0: route Fsys=133MHz to rx dividers, 1: route esai_clk_root to rx dividers */
+	ero  = <0>; /* 0: route post-module to HCKR,        1: route esai_clk_root to HCKR */
+	hckt = <1>; /* transmit high frequency clock signal direction: 0 = input, 1 = output */
+	sckt = <1>; /* transmit bit clock signal direction: 0 = input, 1 = output */
+	fst  = <1>; /* transmit framesync signal direction: 0 = input, 1 = output */
+	hckr = <1>; /* receive high frequency clock signal direction: 0 = input, 1 = output */
+	sckr = <1>; /* receive bit clock signal direction: 0 = input, 1 = output */
+	fsr  = <1>; /* receive framesync signal direction: 0 = input, 1 = output */
+	tpsr-bypass = <1>; /* transmit prescaler range bypass, applies to master mode, only */
+	tfp  = <1>; /* transmit high frequency clock divider, applies to master mode, only */
+	rpsr-bypass = <1>; /* receive prescaler range bypass, applies to master mode, only */
+	rfp  = <1>; /* receive high frequency clock divider, applies to master mode, only */
+
+	/* alsa interface configuration */
+	buffersizemax = <262144>; /* 256 KByte */
+	periodsmin = <2>; /* this one should not be changed */
+
+#if 0
+	/* multi-stereo output example */
+	override = <0>; /* allow alsa output override: 0 = off, 1 = bail at trigger, 2 = bail at prepare */
+	accurate32k = <0>; /* special hack for accurate 32 KHz support disabled */
+
+                 /*    OUTPUTS           INPUTS            */
+                 /* SLOTS  ASSIGN     SLOTS  ASSIGN    RATE */
+	interfaces = < 2    0x30         0    0       48000 >, /* hw:0,0   Primary Audio, stereo output at slots 0 to 1 */
+		     < 2    0x41         0    0       48000 >, /* hw:0,1   Reserved, stereo output at slots 2 to 3 */
+		     < 2    0x52         0    0       48000 >, /* hw:0,2   Reserved, stereo output at slots 4 to 5 */
+		     < 2    0x30         0    0       48000 >, /* hw:0,3   Overloaded stereo output at slots 0 to 1 */
+		     < 0    0            2    0x20    48000 >, /* hw:0,4   Microphone, stereo input at slots 0 to 1 */
+		     < 0    0            2    0x31    48000 >; /* hw:0,5   External Reference, stereo input at slots 2 to 3 */
+#else
+	/* six-channel output configuration with carplay override */
+	override = <1>; /* allow alsa output override: 0 = off, 1 on + block / no error, 2 = on + error */
+	accurate32k = <1>; /* special hack for accurate 32 KHz support enabled */
+
+                 /*    OUTPUTS           INPUTS            */
+                 /* SLOTS  ASSIGN     SLOTS  ASSIGN    RATE */
+	interfaces = < 2    0x10         0    0           0 >, /* hw:0,0   Primary Audio, stereo output at slots 0 to 1 */
+		     < 2    0x10         0    0           1 >, /* hw:0,1   Override stereo output at slots 0 to 1 */
+		     < 0    0            2    0x20    48000 >, /* hw:0,2   Microphone, stereo input at slots 0 to 1 */
+		     < 0    0            2    0x31    48000 >; /* hw:0,3   External Reference, stereo input at slots 2 to 3 */
+#endif
+
+};
+
+&esai {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "disabled";
+};
+
+&sdma {
+      irq-events = <17 18 19 20 21 22 /* ASRC */
+      		    23 24          /* ESAI */
+      		    25 26          /* UART1 */
+                    27 28          /* UART2 */
+                    29 30          /* UART3 */
+		    31 32          /* UART4 */
+		    33 34          /* UART5 */
+		    35 36 37 38    /* SSI1 */
+		    39 40 41 42    /* SSI2 */
+		    43 44 45 46>;  /* SSI3 */
+};

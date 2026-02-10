@@ -1,0 +1,4 @@
+fix-ltmain.sh.patch
+change-finding-path-of-nss.patch
+makefile-ptest.patch
+xmlsec1-examples-allow-build-in-separate-dir.patch

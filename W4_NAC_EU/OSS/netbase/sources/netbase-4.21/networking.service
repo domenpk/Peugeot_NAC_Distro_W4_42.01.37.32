@@ -1,0 +1,13 @@
+[Unit]
+Description=networking startup service
+After=syslog.target
+Wants=network.target
+Before=network.target
+
+[Service]
+ExecStart=/lib/systemd/systemd-networking-script start
+ExecStop=/lib/systemd/systemd-networking-script stop
+
+[Install]
+WantedBy=multi-user.target
+

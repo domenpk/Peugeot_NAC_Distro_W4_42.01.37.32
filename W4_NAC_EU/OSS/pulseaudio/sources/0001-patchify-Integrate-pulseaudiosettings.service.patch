@@ -1,0 +1,63 @@
+From 3cfad71f2f025e8a433f941645ca2ae6bcafb6c0 Mon Sep 17 00:00:00 2001
+From: Sanjeet Kumar <sanjeet_kumar2@mentor.com>
+Date: Mon, 21 Oct 2013 10:44:21 +0530
+Subject: [PATCH 1/4] patchify: Integrate pulseaudiosettings.service
+
+Source: Mentor Graphics, Inc
+MR: 54647
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate pulseaudiosettings.service into pulseaudio-2.1
+package source.
+
+Original history from the recipe collection:
+commit 1e182b5df536736be19023d2811488160cbccebe
+Author: Ashish Gupta <Ashish_Gupta3@mentor.com>
+Date:   Fri May 24 12:50:12 2013 +0530
+
+    pulseaudio: Patchify the files.
+
+    Source: Mentor Graphics Inc.
+    MR: 54525
+    Type: Integration
+    Disposition: Local
+    Description:
+
+    The following files of the package are integrated to patchify:
+
+    1. pulseaudiosettings.service
+    2. systemd-default_pulseaudio_settings
+    3. volatiles.04_pulse
+
+    In addition the systemd.class was inherited to add the service through this class.
+
+    Signed-off-by: Ashish Gupta <Ashish_Gupta3@mentor.com>
+
+Signed-off-by: Sanjeet Kumar <sanjeet_kumar2@mentor.com>
+Signed-off-by: Dean Jenkins <Dean_Jenkins@mentor.com>
+---
+ package-integration/pulseaudiosettings.service |   10 ++++++++++
+ 1 file changed, 10 insertions(+)
+ create mode 100644 package-integration/pulseaudiosettings.service
+
+diff --git a/package-integration/pulseaudiosettings.service b/package-integration/pulseaudiosettings.service
+new file mode 100644
+index 0000000..d53e524
+--- /dev/null
++++ b/package-integration/pulseaudiosettings.service
+@@ -0,0 +1,10 @@
++[Unit]
++Description=pulseaudio default settings for audio
++After=syslog.target
++
++[Service]
++ExecStart=/usr/lib/systemd/systemd-default_pulseaudio_settings
++
++[Install]
++WantedBy=multi-user.target
++
+-- 
+1.7.9.5
+

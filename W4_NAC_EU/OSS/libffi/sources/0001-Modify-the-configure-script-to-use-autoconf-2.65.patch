@@ -1,0 +1,36 @@
+From 9a71868d82aab48f4a926e1af7c39481313c6f24 Mon Sep 17 00:00:00 2001
+From: Puneet Gupta <puneet_gupta@mentor.com>
+Date: Tue, 28 Oct 2014 10:40:51 +0530
+Subject: [PATCH] Modify the configure script to use autoconf 2.65
+
+Source: Mentor Graphics Inc.
+MR: COM-3442
+Type: Integration
+Disposition: Local
+Description:
+
+The libffi version 3.1 requires autoconf version 2.68 in
+the configure script. As customer dont want to modify the
+version of autoconf, modified the configure script to use
+the autoconf version 2.65 which is present in our msd.
+
+Signed-off-by: Puneet Gupta <puneet_gupta@mentor.com>
+---
+ configure.ac |    2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/configure.ac b/configure.ac
+index d3b8b99..2bd301d 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -1,6 +1,6 @@
+ dnl Process this with autoconf to create configure
+ 
+-AC_PREREQ(2.68)
++AC_PREREQ(2.65)
+ 
+ AC_INIT([libffi], [3.1], [http://github.com/atgreen/libffi/issues])
+ AC_CONFIG_HEADERS([fficonfig.h])
+-- 
+1.7.9.5
+

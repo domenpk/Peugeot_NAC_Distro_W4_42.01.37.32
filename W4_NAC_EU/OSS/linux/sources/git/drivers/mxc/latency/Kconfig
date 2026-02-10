@@ -1,0 +1,14 @@
+#
+# latency measurement tool configuration
+#
+
+menu "MXC IRQ latency measurement support"
+
+config MXC_LATENCYDRIVER
+	  tristate "Support for MXC latency tracing"
+	  depends on (SOC_IMX6Q)
+	  default m
+	---help---
+          Provide latency tracing module
+
+endmenu

@@ -1,0 +1,172 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Building</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.76.1">
+<link rel="home" href="index.html" title="GENIVI Node Startup Controller Reference Manual">
+<link rel="up" href="part-building.html" title="Part II. Building">
+<link rel="prev" href="part-building.html" title="Part II. Building">
+<link rel="next" href="testing.html" title="Part III. Testing">
+<meta name="generator" content="GTK-Doc V1.18 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2"><tr valign="middle">
+<td><a accesskey="p" href="part-building.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="part-building.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GENIVI Node Startup Controller Reference Manual</th>
+<td><a accesskey="n" href="testing.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr></table>
+<div class="refentry">
+<a name="building"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle">Building</span></h2>
+<p>Building — How to build the Node Startup Controller</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsect1">
+<a name="id532107"></a><h2>Build dependencies</h2>
+<p>
+      The following additional libraries are required to build the
+      Node Startup Controller:
+    </p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term">automotive-dlt &gt;= 2.2.0</span></p></td>
+<td></td>
+</tr>
+<tr>
+<td><p><span class="term">glib-2.0 &gt;= 2.2.0</span></p></td>
+<td></td>
+</tr>
+<tr>
+<td><p><span class="term">gio-2.0 &gt;= 2.30.0</span></p></td>
+<td></td>
+</tr>
+<tr>
+<td><p><span class="term">gobject-2.0 &gt;= 2.30.0</span></p></td>
+<td></td>
+</tr>
+<tr>
+<td><p><span class="term">libsystemd-daemon &gt;= 183</span></p></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>
+      In addition to this, and apart from standard tools like autoconf, automake
+      and libtool, the following command-line utilities need to be available for
+      building:
+    </p>
+<div class="itemizedlist"><ul class="itemizedlist" type="disc">
+<li class="listitem">gdbus-codegen</li>
+<li class="listitem">
+        gtkdocize and related GTK-Doc tools (only needed for building the
+        reference manual)
+      </li>
+</ul></div>
+</div>
+<div class="refsect1">
+<a name="id529826"></a><h2>Build Instructions</h2>
+<p>
+      Building and installing the Node Startup Controller is done in the following
+      3-4 steps:
+    </p>
+<div class="orderedlist"><ol class="orderedlist" type="1">
+<li class="listitem">
+<p><b>Preparing the source tree. </b>
+            This step is only required when building from the git repository. It will
+            prepare the tree for building the reference manual and will generate the
+            final build scripts (<code class="literal">configure</code> and
+            <code class="literal">Makefile</code> files) from the templates shipped along with the
+            source code:
+            </p>
+<pre class="programlisting">(test -d m4 || mkdir m4) &amp;&amp; gtkdocize &amp;&amp; autoreconf -ivf</pre>
+<p>
+          </p>
+</li>
+<li class="listitem">
+<p><b>Checking dependencies and configuring the build. </b>
+            Checking for build-time dependencies and tweaking various build options, such as the
+            installation path etc. is done using the <code class="literal">configure</code> script, which
+            is called as follows in the toplevel directory of the source tree:
+            </p>
+<pre class="programlisting">./configure [options]</pre>
+<p>
+            The following custom configuration options are available:
+            </p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><code class="literal">--enable-debug=&lt;yes|no&gt;</code></span></p></td>
+<td>
+<p>
+                    Enables or disables debug builds. Enabling debugging will cause more
+                    compiler warnings to be generated that are then treated as errors
+                    and make the build fail. This is useful for catching problems during
+                    development.
+                  </p>
+<p>
+                    The default value is <code class="literal">no</code>.
+                  </p>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><code class="literal">--{enable,disable}-gtk-doc</code></span></p></td>
+<td><p>
+                    Specifies whether or not to build the HTML reference manual in
+                    <code class="literal">docs/reference/node-startup-controller/html/</code>.
+                  </p></td>
+</tr>
+<tr>
+<td><p><span class="term"><code class="literal">--with-prioritised-luc-types=&lt;comma separated integers&gt;</code></span></p></td>
+<td>
+<p>
+                    Allows to define an ordered list of LUC types to be prioritised
+                    during start-up. The start groups corresponding to these LUC types
+                    will be started before any other groups.
+                  </p>
+<p>
+                    The default is an empty list.
+                  </p>
+</td>
+</tr>
+</tbody>
+</table></div>
+<p>
+            For more information about all available configuration options (such as
+            installation paths), run:
+            </p>
+<pre class="programlisting">./configure --help</pre>
+<p>
+          </p>
+</li>
+<li class="listitem">
+<p><b>Building. </b>
+            To actually build the Node Startup Controller and its reference manual,
+            simply run the following:
+          </p>
+<pre class="programlisting">make</pre>
+</li>
+<li class="listitem">
+<p><b>Installing. </b>
+            To install the Node Startup Controller into the system using the paths
+            specified as part of the build configuration, simply run:
+          </p>
+<pre class="programlisting">make install</pre>
+</li>
+</ol></div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.18</div>
+</body>
+</html>

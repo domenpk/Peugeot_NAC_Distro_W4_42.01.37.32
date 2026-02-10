@@ -1,0 +1,3 @@
+check_fix.patch -p1
+gst-inspect-check-error.patch -p1
+0001-CSP_WZ-27463-gstreamer-common-add-patch-header-to-ge.patch -p1

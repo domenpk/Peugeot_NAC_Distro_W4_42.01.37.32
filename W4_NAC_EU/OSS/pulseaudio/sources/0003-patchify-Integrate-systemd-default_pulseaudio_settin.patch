@@ -1,0 +1,68 @@
+From e82179dd4595051925de8ccdf3e068b881d207fd Mon Sep 17 00:00:00 2001
+From: Sanjeet Kumar <sanjeet_kumar2@mentor.com>
+Date: Mon, 21 Oct 2013 11:04:18 +0530
+Subject: [PATCH 3/4] patchify: Integrate systemd-default_pulseaudio_settings
+
+Source: Mentor Graphics, Inc
+MR: 54647
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate the systemd-default_pulseaudio_settings into the package source.
+
+Original history from the recipe collection:
+commit 1e182b5df536736be19023d2811488160cbccebe
+Author: Ashish Gupta <Ashish_Gupta3@mentor.com>
+Date:   Fri May 24 12:50:12 2013 +0530
+
+    pulseaudio: Patchify the files.
+
+    Source: Mentor Graphics Inc.
+    MR: 54525
+    Type: Integration
+    Disposition: Local
+    Description:
+
+    The following files of the package are integrated to patchify:
+
+    1. pulseaudiosettings.service
+    2. systemd-default_pulseaudio_settings
+    3. volatiles.04_pulse
+
+    In addition the systemd.class was inherited to add the service through this class.
+
+    Signed-off-by: Ashish Gupta <Ashish_Gupta3@mentor.com>
+
+Signed-off-by: Sanjeet Kumar <sanjeet_kumar2@mentor.com>
+Signed-off-by: Dean Jenkins <Dean_Jenkins@mentor.com>
+---
+ .../systemd-default_pulseaudio_settings            |   16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+ create mode 100644 package-integration/systemd-default_pulseaudio_settings
+
+diff --git a/package-integration/systemd-default_pulseaudio_settings b/package-integration/systemd-default_pulseaudio_settings
+new file mode 100644
+index 0000000..495f89f
+--- /dev/null
++++ b/package-integration/systemd-default_pulseaudio_settings
+@@ -0,0 +1,16 @@
++#!/bin/sh
++#
++# manage network interfaces and configure some networking options
++
++PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
++
++amixer set Headphone 100%
++amixer set Headphone unmute
++amixer set 'MIXINR IN3R' 100%
++amixer set 'MIXINR IN3R' unmute
++amixer set 'MIXINL IN3L' 100%
++amixer set 'MIXINL IN3L' unmute
++amixer set Capture cap
++
++exit 0
++
+-- 
+1.7.9.5
+

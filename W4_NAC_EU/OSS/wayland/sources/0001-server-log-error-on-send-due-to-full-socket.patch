@@ -1,0 +1,55 @@
+From 85adac5c0aa4e28604e3f6f5c22ba4aea815ba14 Mon Sep 17 00:00:00 2001
+From: Mathias Fiedler <mathias_fiedler@mentor.com>
+Date: Thu, 3 Sep 2015 08:03:26 +0200
+Subject: [PATCH 1/5] server: log error on send due to full socket
+
+---
+ src/wayland-server.c | 16 ++++++++++++++--
+ 1 file changed, 14 insertions(+), 2 deletions(-)
+
+diff --git a/src/wayland-server.c b/src/wayland-server.c
+index f745e62..931acca 100644
+--- a/src/wayland-server.c
++++ b/src/wayland-server.c
+@@ -123,6 +123,12 @@ struct wl_resource {
+ 
+ static int debug_server = 0;
+ 
++static void
++log_full_socket(struct wl_client *client)
++{
++	wl_log("failed to send event to process %u\n", client->ucred.pid);
++}
++
+ WL_EXPORT void
+ wl_resource_post_event_array(struct wl_resource *resource, uint32_t opcode,
+ 			     union wl_argument *args)
+@@ -138,8 +144,11 @@ wl_resource_post_event_array(struct wl_resource *resource, uint32_t opcode,
+ 		return;
+ 	}
+ 
+-	if (wl_closure_send(closure, resource->client->connection))
++	if (wl_closure_send(closure, resource->client->connection)) {
++		if (errno == EAGAIN)
++			log_full_socket(resource->client);
+ 		resource->client->error = 1;
++	}
+ 
+ 	if (debug_server)
+ 		wl_closure_print(closure, object, true);
+@@ -178,8 +187,11 @@ wl_resource_queue_event_array(struct wl_resource *resource, uint32_t opcode,
+ 		return;
+ 	}
+ 
+-	if (wl_closure_queue(closure, resource->client->connection))
++	if (wl_closure_queue(closure, resource->client->connection)) {
++		if (errno == EAGAIN)
++			log_full_socket(resource->client);
+ 		resource->client->error = 1;
++	}
+ 
+ 	if (debug_server)
+ 		wl_closure_print(closure, object, true);
+-- 
+1.9.1
+

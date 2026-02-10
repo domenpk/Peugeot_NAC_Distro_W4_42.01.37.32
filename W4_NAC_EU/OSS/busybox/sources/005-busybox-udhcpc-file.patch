@@ -1,0 +1,55 @@
+Source: Mentor Graphics Corporation
+MR: COM-3985
+Type: Integration
+Disposition: Local
+Description:
+
+Added in following commit. Refer ticket CSP_WZ#3571.
+
+	commit ba17330d67fe6cca92f65312c9a770824ab63749
+	Author: Manmohan Singh <manmohan_singh@mentor.com>
+	Date:   Thu May 23 20:38:54 2013 +0530
+
+	    Patchify Busybox
+
+	    Source: Mentor Graphics Inc.
+	    MR: 54529
+	    Type: Enhancement
+	    Disposition:  Local
+	    Description:
+
+	    Patchify Busybox
+
+	    Signed-off-by: Manmohan Singh <manmohan_singh@mentor.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Nuar busybox-1.19.3-org/busybox-udhcpc busybox-1.19.3/busybox-udhcpc
+--- busybox-1.19.3-org/busybox-udhcpc	1970-01-01 05:30:00.000000000 +0530
++++ busybox-1.19.3/busybox-udhcpc	2013-05-22 11:23:58.075707895 +0530
+@@ -0,0 +1,25 @@
++#!/bin/sh
++#
++# (c) 2010-2011 Wind River Systems, Inc.
++#
++# Busybox udhcpc init script
++#
++# script to start the udpchc DHCP client on boots where
++# the parameter 'ip=dhcp' was included in the kernel parameters
++
++# ensure the required binaries are present
++[ -x /sbin/udhcpc ] || exit 1
++[ -x /bin/grep ] || exit 1
++[ -x /bin/mount ] || exit 1
++
++# ensure /proc is mounted
++if ! mount | grep -q "/proc "; then
++	exit 2
++fi
++
++rc=0
++if grep -q -E "\bip=dhcp\b" /proc/cmdline; then
++	/sbin/udhcpc -D -s /usr/share/udhcpc/default.script
++	rc=$?
++fi
++exit $rc

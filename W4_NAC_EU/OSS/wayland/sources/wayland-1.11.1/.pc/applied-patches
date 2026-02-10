@@ -1,0 +1,5 @@
+0001-server-log-error-on-send-due-to-full-socket.patch
+0002-server-log-reason-for-destroying-client-connection.patch
+0003-server-extend-debug-logging-with-client-info.patch
+0004-client-add-environment-variable-for-filtering-additi.patch
+0005-client-extend-seat-filtering-to-allow-list-of-seat-n.patch

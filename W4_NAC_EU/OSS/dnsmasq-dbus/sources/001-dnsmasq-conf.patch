@@ -1,0 +1,20 @@
+#########################################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# History:  
+# 09.01.2017 V.M.Popa Add additionally "<policy user="root"> rules
+# 10.03.2016 V.M.Popa Update the "policy user" to be "condhcp"
+#########################################################################
+--- dnsmasq-2.55-orig/dbus/dnsmasq.conf	2010-06-06 21:22:30.000000000 +0200
++++ dnsmasq-2.55/dbus/dnsmasq.conf	2017-01-09 11:44:52.548989946 +0100
+@@ -2,6 +2,10 @@
+  "-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN"
+  "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+ <busconfig>
++	<policy user="condhcp">
++		<allow own="uk.org.thekelleys.dnsmasq"/>
++		<allow send_destination="uk.org.thekelleys.dnsmasq"/>
++	</policy>
+ 	<policy user="root">
+ 		<allow own="uk.org.thekelleys.dnsmasq"/>
+ 		<allow send_destination="uk.org.thekelleys.dnsmasq"/>

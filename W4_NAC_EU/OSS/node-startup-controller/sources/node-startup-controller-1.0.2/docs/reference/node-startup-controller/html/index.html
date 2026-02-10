@@ -1,0 +1,186 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>GENIVI Node Startup Controller Reference Manual</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.76.1">
+<link rel="home" href="index.html" title="GENIVI Node Startup Controller Reference Manual">
+<link rel="next" href="overview.html" title="Part I. Node Startup Controller overview">
+<meta name="generator" content="GTK-Doc V1.18 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<div lang="en" class="book">
+<div class="titlepage">
+<div>
+<div><table class="navigation" id="top" width="100%" cellpadding="2" cellspacing="0"><tr><th valign="middle"><p class="title">GENIVI Node Startup Controller Reference Manual</p></th></tr></table></div>
+<div><div class="authorgroup">
+<div class="author">
+<h3 class="author">
+<span class="firstname">Ben</span> <span class="surname">Brewer</span>
+</h3>
+<div class="affiliation"><div class="address"><p><code class="email">&lt;<a class="email" href="mailto:ben.brewer@codethink.co.uk">ben.brewer@codethink.co.uk</a>&gt;</code></p></div></div>
+</div>
+<div class="author">
+<h3 class="author">
+<span class="firstname">Francisco Redondo</span> <span class="surname">Marchena</span>
+</h3>
+<div class="affiliation"><div class="address"><p><code class="email">&lt;<a class="email" href="mailto:francisco.marchena@codethink.co.uk">francisco.marchena@codethink.co.uk</a>&gt;</code></p></div></div>
+</div>
+<div class="author">
+<h3 class="author">
+<span class="firstname">Jannis</span> <span class="surname">Pohlmann</span>
+</h3>
+<div class="affiliation"><div class="address"><p><code class="email">&lt;<a class="email" href="mailto:jannis.pohlmann@codethink.co.uk">jannis.pohlmann@codethink.co.uk</a>&gt;</code></p></div></div>
+</div>
+<div class="author">
+<h3 class="author">
+<span class="firstname">Jonathan</span> <span class="surname">Maw</span>
+</h3>
+<div class="affiliation"><div class="address"><p><code class="email">&lt;<a class="email" href="mailto:jonathan.maw@codethink.co.uk">jonathan.maw@codethink.co.uk</a>&gt;</code></p></div></div>
+</div>
+</div></div>
+<div><p class="releaseinfo">Version 1.0.2
+</p></div>
+<div><p class="copyright">Copyright © 2012 GENIVI</p></div>
+<div><div class="legalnotice">
+<a name="legalnotice"></a><p>
+        This reference manual is released under
+        <a class="ulink" href="http://creativecommons.org/publicdomain/zero/1.0/" target="_top">Creative Commons CC0 1.0 Universal (CC0 1.0)</a>.
+        For more information and the legal code of this license, please see the
+        <a class="ulink" href="http://creativecommons.org/publicdomain/zero/1.0/" target="_top">license website</a>.
+      </p>
+</div></div>
+</div>
+<hr>
+</div>
+<div class="toc"><dl>
+<dt><span class="part"><a href="overview.html">I. Node Startup Controller overview</a></span></dt>
+<dd><dl>
+<dt>
+<span class="refentrytitle"><a href="about.html">About this document</a></span><span class="refpurpose"> — Understand the purpose of this document</span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="functional-overview.html">Functional scope</a></span><span class="refpurpose"> — An overview of the functionality provided by the Node Startup Controller</span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="public-interfaces.html">Public interfaces</a></span><span class="refpurpose"> — An overview of the public interfaces provided by the Node Startup Controller</span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="software-architecture.html">Software architecture</a></span><span class="refpurpose"> — Structure and components of the Node Startup Controller source code</span>
+</dt>
+</dl></dd>
+<dt><span class="part"><a href="part-building.html">II. Building</a></span></dt>
+<dd><dl><dt>
+<span class="refentrytitle"><a href="building.html">Building</a></span><span class="refpurpose"> — How to build the Node Startup Controller</span>
+</dt></dl></dd>
+<dt><span class="part"><a href="testing.html">III. Testing</a></span></dt>
+<dd><dl>
+<dt>
+<span class="refentrytitle"><a href="test-nsm-dummy.html">Testing against the Node State Manager dummy</a></span><span class="refpurpose"> — Important things to know when testing against the NSM dummy implementation</span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="test-environment-setup.html">Test environment setup</a></span><span class="refpurpose"> — Information on how to prepare the runtime environment for testing</span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="test-luc-management.html">Tests for LUC management</a></span><span class="refpurpose"> — 
+      How to verify that the NSC correctly sets the LUC and brings up apps in the LUC
+      correctly during start-up.
+    </span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="test-legacy-app-handling.html">Tests for legacy application handling</a></span><span class="refpurpose"> — 
+      How to verify that the legacy app handler correctly registers the units as shutdown
+      consumers, and that it correctly shuts them down when the Node State manager dummy
+      tells it to.
+    </span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="test-target-startup-monitoring.html">Tests for target startup monitoring</a></span><span class="refpurpose"> — 
+      How to verify that the target startup monitoring functionality of the
+      NSC correctly identifies targets have started, and sets the node state
+      accordingly via the NSM.
+    </span>
+</dt>
+</dl></dd>
+<dt><span class="part"><a href="public-api.html">IV. Public API</a></span></dt>
+<dd><dl>
+<dt>
+<span class="refentrytitle"><a href="gdbus-org.genivi.NodeStartupController1.NodeStartupController.html">org.genivi.NodeStartupController1.NodeStartupController</a></span><span class="refpurpose"> — Interface for managing the GENIVI LUC (Last User Context)</span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="legacy-app-handler.html">legacy-app-handler</a></span><span class="refpurpose"> — 
+      Helper binary for registering legacy apps with the GENIVI Node State Manager
+    </span>
+</dt>
+</dl></dd>
+<dt><span class="part"><a href="main-classes.html">V. Main classes of the Node Startup Controller</a></span></dt>
+<dd><dl>
+<dt>
+<span class="refentrytitle"><a href="node-startup-controller-NodeStartupControllerApplication.html">NodeStartupControllerApplication</a></span><span class="refpurpose"> — The main class that integrates all other components.</span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="node-startup-controller-JobManager.html">JobManager</a></span><span class="refpurpose"> — Manages systemd jobs.</span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="node-startup-controller-LAHandlerService.html">LAHandlerService</a></span><span class="refpurpose"> — Handles registration of legacy apps with the Node State Manager.</span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="node-startup-controller-LUCStarter.html">LUCStarter</a></span><span class="refpurpose"> — Starts the applications registered with the Last User Context.</span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="node-startup-controller-NodeStartupControllerService.html">NodeStartupControllerService</a></span><span class="refpurpose"> — Implements the <a class="link" href="gdbus-org.genivi.NodeStartupController1.NodeStartupController.html" title="org.genivi.NodeStartupController1.NodeStartupController">public D-Bus interface</a>
+                    of the Node Startup Controller.</span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="node-startup-controller-TargetStartupMonitor.html">TargetStartupMonitor</a></span><span class="refpurpose"> — Listens to JobRemoved signals and sets the node state.</span>
+</dt>
+</dl></dd>
+<dt><span class="part"><a href="generated-classes.html">VI. Generated D-Bus classes</a></span></dt>
+<dd><dl>
+<dt>
+<span class="refentrytitle"><a href="node-startup-controller-NodeStartupControllerSkeleton.html">NodeStartupControllerSkeleton</a></span><span class="refpurpose"></span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="node-startup-controller-LAHandlerSkeleton.html">LAHandlerSkeleton</a></span><span class="refpurpose"></span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="node-startup-controller-NSMConsumerSkeleton.html">NSMConsumerSkeleton</a></span><span class="refpurpose"></span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="node-startup-controller-NSMLifecycleControlSkeleton.html">NSMLifecycleControlSkeleton</a></span><span class="refpurpose"></span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="node-startup-controller-ShutdownConsumerSkeleton.html">ShutdownConsumerSkeleton</a></span><span class="refpurpose"></span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="node-startup-controller-SystemdManagerSkeleton.html">SystemdManagerSkeleton</a></span><span class="refpurpose"></span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="node-startup-controller-SystemdUnitSkeleton.html">SystemdUnitSkeleton</a></span><span class="refpurpose"></span>
+</dt>
+</dl></dd>
+<dt><span class="part"><a href="utilities.html">VII. Utilities</a></span></dt>
+<dd><dl>
+<dt>
+<span class="refentrytitle"><a href="node-startup-controller-ShutdownClient.html">ShutdownClient</a></span><span class="refpurpose"> — A class to bundle information about a <span class="type">ShutdownConsumer</span>.</span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="node-startup-controller-WatchdogClient.html">WatchdogClient</a></span><span class="refpurpose"> — Notifies the systemd watchdog in regular intervals.</span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="node-startup-controller-GLib-extensions.html">GLib extensions</a></span><span class="refpurpose"> — Auxiliary functions which are not provided by GLib.</span>
+</dt>
+<dt>
+<span class="refentrytitle"><a href="node-startup-controller-nsm-enum-types.html">nsm-enum-types</a></span><span class="refpurpose"></span>
+</dt>
+</dl></dd>
+<dt><span class="index"><a href="api-index-full.html">API index</a></span></dt>
+<dt><span class="glossary"><a href="annotation-glossary.html">Annotation Glossary</a></span></dt>
+</dl></div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.18</div>
+</body>
+</html>

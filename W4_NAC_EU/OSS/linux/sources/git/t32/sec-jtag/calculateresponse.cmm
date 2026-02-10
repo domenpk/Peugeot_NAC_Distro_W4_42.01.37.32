@@ -1,0 +1,10 @@
+; --------------------------------------------------------------------------------
+; @Props: NoMetaTags
+; @Copyright: (C) 1989-2014 Lauterbach GmbH, licensed for use with TRACE32(R) only
+; --------------------------------------------------------------------------------
+; $Id: calculateresponse.cmm 6750 2014-04-07 21:27:07Z servera $
+
+
+ENTRY &challenge
+&response=0x0
+ENTRY &response

@@ -1,0 +1,160 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>NodeStartupControllerApplication</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.76.1">
+<link rel="home" href="index.html" title="GENIVI Node Startup Controller Reference Manual">
+<link rel="up" href="main-classes.html" title="Part V. Main classes of the Node Startup Controller">
+<link rel="prev" href="main-classes.html" title="Part V. Main classes of the Node Startup Controller">
+<link rel="next" href="node-startup-controller-JobManager.html" title="JobManager">
+<meta name="generator" content="GTK-Doc V1.18 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="main-classes.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="main-classes.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GENIVI Node Startup Controller Reference Manual</th>
+<td><a accesskey="n" href="node-startup-controller-JobManager.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#node-startup-controller-NodeStartupControllerApplication.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#node-startup-controller-NodeStartupControllerApplication.description" class="shortcut">Description</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="node-startup-controller-NodeStartupControllerApplication"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="node-startup-controller-NodeStartupControllerApplication.top_of_page"></a>NodeStartupControllerApplication</span></h2>
+<p>NodeStartupControllerApplication — The main class that integrates all other components.</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsect1">
+<a name="node-startup-controller-NodeStartupControllerApplication.stability-level"></a><h2>Stability Level</h2>
+Internal, unless otherwise indicated
+</div>
+<div class="refsynopsisdiv">
+<a name="node-startup-controller-NodeStartupControllerApplication.synopsis"></a><h2>Synopsis</h2>
+<pre class="synopsis">                    <a class="link" href="node-startup-controller-NodeStartupControllerApplication.html#NodeStartupControllerApplication" title="NodeStartupControllerApplication">NodeStartupControllerApplication</a>;
+                    <a class="link" href="node-startup-controller-NodeStartupControllerApplication.html#NodeStartupControllerApplicationClass" title="NodeStartupControllerApplicationClass">NodeStartupControllerApplicationClass</a>;
+<a class="link" href="node-startup-controller-NodeStartupControllerApplication.html#NodeStartupControllerApplication" title="NodeStartupControllerApplication"><span class="returnvalue">NodeStartupControllerApplication</span></a> * <a class="link" href="node-startup-controller-NodeStartupControllerApplication.html#node-startup-controller-application-new" title="node_startup_controller_application_new ()">node_startup_controller_application_new</a>
+                                                        (<em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-The-Main-Event-Loop.html#GMainLoop"><span class="type">GMainLoop</span></a> *main_loop</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/gio/unstable/GDBusConnection.html"><span class="type">GDBusConnection</span></a> *connection</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> *job_manager</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a> *la_handler</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="type">NodeStartupControllerService</span></a> *node_startup_controller</code></em>);
+</pre>
+</div>
+<div class="refsect1">
+<a name="node-startup-controller-NodeStartupControllerApplication.description"></a><h2>Description</h2>
+<p>
+The <a class="link" href="node-startup-controller-NodeStartupControllerApplication.html#NodeStartupControllerApplication" title="NodeStartupControllerApplication"><span class="type">NodeStartupControllerApplication</span></a> is the main class, it is the place where all
+internal components of the Node Startup Controller are integrated.
+These components include:
+</p>
+<p>
+* The <a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a>.
+</p>
+<p>
+* The <a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a>.
+</p>
+<p>
+* The <a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="type">NodeStartupControllerService</span></a>.
+</p>
+<p>
+* The <a class="link" href="node-startup-controller-LUCStarter.html#LUCStarter" title="LUCStarter"><span class="type">LUCStarter</span></a>.
+</p>
+<p>
+* A <a class="link" href="node-startup-controller-WatchdogClient.html#WatchdogClient" title="WatchdogClient"><span class="type">WatchdogClient</span></a>.
+</p>
+<p>
+* Also, it owns its own <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> which it registers with the Node State
+  Manager and deregisters when it shuts down.
+</p>
+<p>
+When its systemd service is stopped, it receives a <code class="literal">SIGTERM</code> signal or the Node State 
+Manager tells it to shut down, the application will do the following in order:
+</p>
+<p>
+1. Tell the <a class="link" href="node-startup-controller-LUCStarter.html#LUCStarter" title="LUCStarter"><span class="type">LUCStarter</span></a> to cancel all starts.
+</p>
+<p>
+2. Tell the <a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a> to deregister all shutdown consumers.
+</p>
+<p>
+3. Deregister its own <a class="link" href="node-startup-controller-ShutdownClient.html#ShutdownClient" title="ShutdownClient"><span class="type">ShutdownClient</span></a> from the Node State Manager.
+</p>
+<p>
+4. Finishing deregistration will cause the application to quit.
+</p>
+</div>
+<div class="refsect1">
+<a name="node-startup-controller-NodeStartupControllerApplication.details"></a><h2>Details</h2>
+<div class="refsect2">
+<a name="NodeStartupControllerApplication"></a><h3>NodeStartupControllerApplication</h3>
+<pre class="programlisting">typedef struct _NodeStartupControllerApplication NodeStartupControllerApplication;</pre>
+<p>
+</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="NodeStartupControllerApplicationClass"></a><h3>NodeStartupControllerApplicationClass</h3>
+<pre class="programlisting">typedef struct _NodeStartupControllerApplicationClass NodeStartupControllerApplicationClass;</pre>
+<p>
+</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="node-startup-controller-application-new"></a><h3>node_startup_controller_application_new ()</h3>
+<pre class="programlisting"><a class="link" href="node-startup-controller-NodeStartupControllerApplication.html#NodeStartupControllerApplication" title="NodeStartupControllerApplication"><span class="returnvalue">NodeStartupControllerApplication</span></a> * node_startup_controller_application_new
+                                                        (<em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-The-Main-Event-Loop.html#GMainLoop"><span class="type">GMainLoop</span></a> *main_loop</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/gio/unstable/GDBusConnection.html"><span class="type">GDBusConnection</span></a> *connection</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> *job_manager</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a> *la_handler</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="type">NodeStartupControllerService</span></a> *node_startup_controller</code></em>);</pre>
+<p>
+Creates a new <a class="link" href="node-startup-controller-NodeStartupControllerApplication.html#NodeStartupControllerApplication" title="NodeStartupControllerApplication"><span class="type">NodeStartupControllerApplication</span></a> object.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>main_loop</code></em> :</span></p></td>
+<td>The application's main loop.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>connection</code></em> :</span></p></td>
+<td>A connection to the system bus.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>job_manager</code></em> :</span></p></td>
+<td>A <a class="link" href="node-startup-controller-JobManager.html#JobManager" title="JobManager"><span class="type">JobManager</span></a> object.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>la_handler</code></em> :</span></p></td>
+<td>A <a class="link" href="node-startup-controller-LAHandlerService.html#LAHandlerService" title="LAHandlerService"><span class="type">LAHandlerService</span></a> object.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>node_startup_controller</code></em> :</span></p></td>
+<td>A <a class="link" href="node-startup-controller-NodeStartupControllerService.html#NodeStartupControllerService" title="NodeStartupControllerService"><span class="type">NodeStartupControllerService</span></a> object.</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>A new instance of the <a class="link" href="node-startup-controller-NodeStartupControllerApplication.html#NodeStartupControllerApplication" title="NodeStartupControllerApplication"><span class="type">NodeStartupControllerApplication</span></a>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.18</div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+From f8da5303e982112e3c8486005f8d5bcd21f1c446 Mon Sep 17 00:00:00 2001
+From: Vandana Vuthoo <vandana.vuthoo@mentor.com>
+Date: Tue, 3 Dec 2013 17:03:26 +0530
+Subject: [PATCH] Forward port remove_fuse_sysV_init_script.patch
+ Source: Mentor Graphics, Inc
+ MR: COM-2510
+ Type: Integration
+ Disposition: Local
+ Description:
+
+1. Forward porting the following patch to fuse 2.9.0
+   Author: Puneet Gupta <Puneet_Gupta@mentor.com>
+   Date:   Tue Sep 3 14:43:15 2013 +0530
+   CSP_WZ#3335: Remove fuse SysV init script
+   Source: Mentor Graphics Inc.
+   MR: 54315
+   Type: Enhancement
+   Disposition: Local
+   Description:
+   Removed the fuse sysV init script from /etc/init.d folder as
+   sysV support has been removed
+   Signed-off-by: Puneet <Puneet_Gupta@mentor.com>
+
+Signed-off-by: Vandana Vuthoo<vandana_vuthoo@mentor.com>
+---
+ util/Makefile.am |    2 --
+ 1 files changed, 0 insertions(+), 2 deletions(-)
+
+diff --git a/util/Makefile.am b/util/Makefile.am
+index 927b98c..16c4f0a 100644
+--- a/util/Makefile.am
++++ b/util/Makefile.am
+@@ -37,8 +37,6 @@ INIT_D_PATH = @INIT_D_PATH@
+ install-exec-local:
+ 	$(mkdir_p) $(DESTDIR)$(MOUNT_FUSE_PATH)
+ 	$(INSTALL_PROGRAM) $(srcdir)/mount.fuse $(DESTDIR)$(MOUNT_FUSE_PATH)/mount.fuse
+-	$(mkdir_p) $(DESTDIR)$(INIT_D_PATH)
+-	$(INSTALL_SCRIPT) $(srcdir)/init_script $(DESTDIR)$(INIT_D_PATH)/fuse
+ 	@if test -x /usr/sbin/update-rc.d; then \
+ 		echo "/usr/sbin/update-rc.d fuse start 34 S . start 41 0 6 . || true"; \
+ 		/usr/sbin/update-rc.d fuse start 34 S . start 41 0 6 . || true; \
+-- 
+1.7.0.1
+

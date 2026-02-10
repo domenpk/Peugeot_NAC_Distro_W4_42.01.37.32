@@ -1,0 +1,22 @@
+#########################################################################
+# Copyright (C) 2018 Continental Automotive Systems, Inc.
+#
+# Description:  Conti patch to address autoconnect to unprotected network
+#########################################################################
+diff --git a/src/service.c b/src/service.c
+index e2af2dc..2ba63ec 100644
+--- a/src/service.c
++++ b/src/service.c
+@@ -3972,8 +3972,10 @@ static bool auto_connect_service(GList *services,
+ 		}
+ 
+ 		if (!service->favorite) {
+-			if (!preferred)
+-				return autoconnecting;
++			if (preferred)
++				continue;
++
++			return autoconnecting;
+ 		}
+ 
+ 		if (is_ignore(service) || service->state !=

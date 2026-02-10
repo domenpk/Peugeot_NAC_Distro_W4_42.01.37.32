@@ -1,0 +1,126 @@
+From 3fc0e288329c43c236b0d3e4c229910ab25f1885 Mon Sep 17 00:00:00 2001
+From: Brian Pomerantz <brian_pomerantz@mentor.com>
+Date: Wed, 3 Sep 2014 17:42:37 -0700
+Subject: [PATCH] Change location of cgroups file
+
+Source: Mentor Graphics Corporation
+MR: COM-3384
+Type: Defect Fix
+Disposition: Local
+Description:
+
+The cgroups shortcut file was previously set to /cgroups, this has
+been changed to /etc/cgroups.  Also, if the file is not found, it
+proceeds to use /proc/cgroups instead.
+
+Signed-off-by: Brian Pomerantz <brian_pomerantz@mentor.com>
+---
+ src/core/mount-setup.c | 41 +++++++++++++++++++++++++++--------------
+ 1 file changed, 27 insertions(+), 14 deletions(-)
+
+diff --git a/src/core/mount-setup.c b/src/core/mount-setup.c
+index fa478d8..c361b68 100644
+--- a/src/core/mount-setup.c
++++ b/src/core/mount-setup.c
+@@ -211,23 +211,30 @@ int mount_setup_early(void) {
+ }
+ 
+ static void *_mount_cgroup_controllers(void *arg) {
+-	char ***join_controllers = (char ***)arg;
+-        int r;
++        char ***join_controllers = (char ***)arg;
++        int r = 0;
+         char buf[LINE_MAX];
+         _cleanup_set_free_free_ Set *controllers = NULL;
+         _cleanup_fclose_ FILE *f;
+ 
+         /* Mount all available cgroup controllers that are built into the kernel. */
+ 
+-        f = fopen("/cgroups", "re");
++        f = fopen("/etc/cgroups", "re");
+         if (!f) {
+-                log_error("Failed to enumerate cgroup controllers: %m");
+-                return (void *)-errno;
++                log_error("Failed to open /etc/cgroups, trying /proc/cgroups: %m");
++                f = fopen("/proc/cgroups", "re");
++                if (!f) {
++                        r = -errno;
++                        log_error("Failed to enumerate cgroup controllers: %m");
++                        return (void *)r;
++                }
+         }
+ 
+         controllers = set_new(string_hash_func, string_compare_func);
+-        if (!controllers)
+-                return (void *)log_oom();
++        if (!controllers) {
++                r = log_oom();
++                goto out_close;
++        }
+ 
+         /* Ignore the header line */
+         (void) fgets(buf, sizeof(buf), f);
+@@ -242,7 +249,8 @@ static void *_mount_cgroup_controllers(void *arg) {
+                                 break;
+ 
+                         log_error("Failed to parse /proc/cgroups.");
+-                        return (void *)-EIO;
++                        r = -EIO;
++                        goto out_close;
+                 }
+ 
+                 if (!enabled) {
+@@ -253,7 +261,7 @@ static void *_mount_cgroup_controllers(void *arg) {
+                 r = set_consume(controllers, controller);
+                 if (r < 0) {
+                         log_error("Failed to add controller to set.");
+-                        return (void *)r;
++                        goto out_close;
+                 }
+         }
+ 
+@@ -297,8 +305,10 @@ static void *_mount_cgroup_controllers(void *arg) {
+                         *j = NULL;
+ 
+                         options = strv_join(*k, ",");
+-                        if (!options)
+-                                return (void *)log_oom();
++                        if (!options) {
++                                r = log_oom();
++                                goto out_close;
++                        }
+                 } else {
+                         options = controller;
+                         controller = NULL;
+@@ -309,7 +319,7 @@ static void *_mount_cgroup_controllers(void *arg) {
+ 
+                 r = mount_one(&p, true);
+                 if (r < 0)
+-                        return (void *)r;
++                        goto out_close;
+ 
+                 if (r > 0 && k && *k) {
+                         char **i;
+@@ -319,14 +329,17 @@ static void *_mount_cgroup_controllers(void *arg) {
+ 
+                                 r = symlink(options, t);
+                                 if (r < 0 && errno != EEXIST) {
++                                        r = -errno;
+                                         log_error("Failed to create symlink %s: %m", t);
+-                                        return (void *)-errno;
++                                        goto out_close;
+                                 }
+                         }
+                 }
+         }
+ 
+-        return (void *)0;
++out_close:
++
++        return (void *)r;
+ }
+ 
+ static pthread_t cgroup_thread;
+-- 
+1.7.11.7
+

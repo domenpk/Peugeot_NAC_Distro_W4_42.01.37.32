@@ -1,0 +1,11 @@
+Conti_sme_wext.patch
+unififw.patch
+wifi_build.patch
+unifi_interface.patch
+Conti_psid_debug.patch
+Sme_Assoc_Conti.patch
+GWM_Sha11375_null_pointer.patch
+CONN-1910-synergy-wifi-7181-test.patch
+CONN-1953-synergy-wifi-7181-GPL.patch
+CONN-CCP_FLT_v7_dev_branch.patch
+CONN-2054_REV_2_BETA_patch_synergy-wi-fi-7_1_12_build1_GPL.patch

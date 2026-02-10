@@ -1,0 +1,151 @@
+From bf1e5fd33d80581994bfc9fa5a02182fe5b3e189 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Karsten=20R=C3=BCcker?=
+ <Karsten.Ruecker@continental-corporation.com>
+Date: Mon, 30 May 2016 12:51:44 +0200
+Subject: [PATCH] Fix for Bug 439 use std::map [] instead of insert for
+ variables:     mlistActiveHandles    
+ mMapConnectionInterface     mMapHandleInterface
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Signed-off-by: Karsten Rücker <Karsten.Ruecker@continental-corporation.com>
+---
+ AudioManagerDaemon/src/CAmRoutingSender.cpp |   30 +++++++++++++--------------
+ 1 file changed, 15 insertions(+), 15 deletions(-)
+
+diff --git a/AudioManagerDaemon/src/CAmRoutingSender.cpp b/AudioManagerDaemon/src/CAmRoutingSender.cpp
+index 5f7f03a..f5e226e 100644
+--- a/AudioManagerDaemon/src/CAmRoutingSender.cpp
++++ b/AudioManagerDaemon/src/CAmRoutingSender.cpp
+@@ -211,8 +211,8 @@ am_Error_e CAmRoutingSender::asyncConnect(am_Handle_s& handle, const am_connecti
+     {
+         handleData.connectionID = connectionID;
+         handle = createHandle(handleData, H_CONNECT);
+-        mMapConnectionInterface.insert(std::make_pair(connectionID, iter->second));
+-        mMapHandleInterface.insert(std::make_pair(+ handle.handle, iter->second));
++        mMapConnectionInterface[connectionID] = iter->second;
++        mMapHandleInterface[+ handle.handle] = iter->second;
+         return (iter->second->asyncConnect(handle, connectionID, sourceID, sinkID, connectionFormat));
+     }
+ 
+@@ -228,7 +228,7 @@ am_Error_e CAmRoutingSender::asyncDisconnect(am_Handle_s& handle, const am_conne
+     {
+         handleData.connectionID = connectionID;
+         handle = createHandle(handleData, H_DISCONNECT);
+-        mMapHandleInterface.insert(std::make_pair(+ handle.handle, iter->second));
++        mMapHandleInterface[+ handle.handle] = iter->second;
+         am_Error_e returnVal = iter->second->asyncDisconnect(handle, connectionID);
+         return (returnVal);
+     }
+@@ -246,7 +246,7 @@ am_Error_e CAmRoutingSender::asyncSetSinkVolume(am_Handle_s& handle, const am_si
+         handleData.sinkID = sinkID;
+         handleData.volume = volume;
+         handle = createHandle(handleData, H_SETSINKVOLUME);
+-        mMapHandleInterface.insert(std::make_pair(+ handle.handle, iter->second));
++        mMapHandleInterface[+ handle.handle] = iter->second;
+         return (iter->second->asyncSetSinkVolume(handle, sinkID, volume, ramp, time));
+     }
+     return (E_NON_EXISTENT);
+@@ -262,7 +262,7 @@ am_Error_e CAmRoutingSender::asyncSetSourceVolume(am_Handle_s& handle, const am_
+         handleData.sourceID = sourceID;
+         handleData.volume = volume;
+         handle = createHandle(handleData, H_SETSOURCEVOLUME);
+-        mMapHandleInterface.insert(std::make_pair(+ handle.handle, iter->second));
++        mMapHandleInterface[+ handle.handle] = iter->second;
+         return (iter->second->asyncSetSourceVolume(handle, sourceID, volume, ramp, time));
+     }
+     return (E_NON_EXISTENT);
+@@ -278,7 +278,7 @@ am_Error_e CAmRoutingSender::asyncSetSourceState(am_Handle_s& handle, const am_s
+         handleData.sourceID = sourceID;
+         handleData.sourceState = state;
+         handle = createHandle(handleData, H_SETSOURCESTATE);
+-        mMapHandleInterface.insert(std::make_pair(+ handle.handle, iter->second));
++        mMapHandleInterface[+ handle.handle] = iter->second;
+         return (iter->second->asyncSetSourceState(handle, sourceID, state));
+     }
+     return (E_NON_EXISTENT);
+@@ -294,7 +294,7 @@ am_Error_e CAmRoutingSender::asyncSetSinkSoundProperty(am_Handle_s& handle, cons
+         handleData.sinkID = sinkID;
+         handleData.soundPropery = soundProperty;
+         handle = createHandle(handleData, H_SETSINKSOUNDPROPERTY);
+-        mMapHandleInterface.insert(std::make_pair(+ handle.handle, iter->second));
++        mMapHandleInterface[+ handle.handle] = iter->second;
+         return (iter->second->asyncSetSinkSoundProperty(handle, sinkID, soundProperty));
+     }
+     return (E_NON_EXISTENT);
+@@ -310,7 +310,7 @@ am_Error_e CAmRoutingSender::asyncSetSourceSoundProperty(am_Handle_s& handle, co
+         handleData.sourceID = sourceID;
+         handleData.soundPropery = soundProperty;
+         handle = createHandle(handleData, H_SETSOURCESOUNDPROPERTY);
+-        mMapHandleInterface.insert(std::make_pair(+ handle.handle, iter->second));
++        mMapHandleInterface[+ handle.handle] = iter->second;
+         return (iter->second->asyncSetSourceSoundProperty(handle, sourceID, soundProperty));
+     }
+     return (E_NON_EXISTENT);
+@@ -326,7 +326,7 @@ am_Error_e CAmRoutingSender::asyncSetSourceSoundProperties(am_Handle_s& handle,
+         handleData.sourceID = sourceID;
+         handleData.soundProperties = new std::vector<am_SoundProperty_s>(listSoundProperties);
+         handle = createHandle(handleData, H_SETSOURCESOUNDPROPERTIES);
+-        mMapHandleInterface.insert(std::make_pair(+ handle.handle, iter->second));
++        mMapHandleInterface[+ handle.handle] = iter->second;
+         return (iter->second->asyncSetSourceSoundProperties(handle, sourceID, listSoundProperties));
+     }
+     return (E_NON_EXISTENT);
+@@ -342,7 +342,7 @@ am_Error_e CAmRoutingSender::asyncSetSinkSoundProperties(am_Handle_s& handle, co
+         handleData.sinkID = sinkID;
+         handleData.soundProperties = new std::vector<am_SoundProperty_s>(listSoundProperties);
+         handle = createHandle(handleData, H_SETSINKSOUNDPROPERTIES);
+-        mMapHandleInterface.insert(std::make_pair(+ handle.handle, iter->second));
++        mMapHandleInterface[+ handle.handle] = iter->second;
+         return (iter->second->asyncSetSinkSoundProperties(handle, sinkID, listSoundProperties));
+     }
+     return (E_NON_EXISTENT);
+@@ -359,7 +359,7 @@ am_Error_e CAmRoutingSender::asyncCrossFade(am_Handle_s& handle, const am_crossf
+         handleData.crossfaderID = crossfaderID;
+         handleData.hotSink = hotSink;
+         handle = createHandle(handleData, H_CROSSFADE);
+-        mMapHandleInterface.insert(std::make_pair(+ handle.handle, iter->second));
++        mMapHandleInterface[+ handle.handle] = iter->second;
+         return (iter->second->asyncCrossFade(handle, crossfaderID, hotSink, rampType, time));
+     }
+     return (E_NON_EXISTENT);
+@@ -553,7 +553,7 @@ am_Handle_s CAmRoutingSender::createHandle(const am_handleData_c& handleData, co
+         mHandleCount=1;
+     handle.handle = mHandleCount;
+     handle.handleType = type;
+-    mlistActiveHandles.insert(std::make_pair(handle, handleData));
++    mlistActiveHandles[handle] = handleData;
+     if ((mlistActiveHandles.size()%100) == 0)
+         logInfo("CAmRoutingSender::createHandle warning: too many open handles, number of handles: ", mlistActiveHandles.size());
+     return (handle);
+@@ -657,7 +657,7 @@ am_Error_e CAmRoutingSender::asyncSetVolumes(am_Handle_s& handle, const std::vec
+     handleData.listVolumes= new std::vector<am_Volumes_s>(listVolumes);
+     handle = createHandle(handleData, H_SETVOLUMES);
+ 
+-    mMapHandleInterface.insert(std::make_pair(+ handle.handle, pRoutingInterface));
++    mMapHandleInterface[+ handle.handle] = pRoutingInterface;
+     return (pRoutingInterface->asyncSetVolumes(handle, listVolumes));
+ }
+ 
+@@ -671,7 +671,7 @@ am_Error_e CAmRoutingSender::asyncSetSinkNotificationConfiguration(am_Handle_s&
+         handleData.sinkID = sinkID;
+         handleData.notificationConfiguration = new am_NotificationConfiguration_s(notificationConfiguration);
+         handle = createHandle(handleData, H_SETSINKNOTIFICATION);
+-        mMapHandleInterface.insert(std::make_pair(+ handle.handle, iter->second));
++        mMapHandleInterface[+ handle.handle] = iter->second;
+         return (iter->second->asyncSetSinkNotificationConfiguration(handle, sinkID,notificationConfiguration));
+     }
+     return (E_NON_EXISTENT);
+@@ -687,7 +687,7 @@ am_Error_e CAmRoutingSender::asyncSetSourceNotificationConfiguration(am_Handle_s
+         handleData.sourceID = sourceID;
+         handleData.notificationConfiguration = new am_NotificationConfiguration_s(notificationConfiguration);
+         handle = createHandle(handleData, H_SETSOURCENOTIFICATION);
+-        mMapHandleInterface.insert(std::make_pair(+ handle.handle, iter->second));
++        mMapHandleInterface[+ handle.handle] = iter->second;
+         return (iter->second->asyncSetSourceNotificationConfiguration(handle, sourceID,notificationConfiguration));
+     }
+     return (E_NON_EXISTENT);
+-- 
+1.7.9.5
+

@@ -1,0 +1,20 @@
+#########################################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# Author:       Benjamin He
+# Date:         04-June-2015
+# Description:  Enable ptest in unifi_sdio.ko and unifi_helper for 9300 wifi tsw
+#########################################################################
+diff --git a/csr/synergy/wifi/config/csr_wifi_config.cmake b/csr/synergy/wifi/config/csr_wifi_config.cmake
+index a8e5d97..e3f2155 100644
+--- a/csr/synergy/wifi/config/csr_wifi_config.cmake
++++ b/csr/synergy/wifi/config/csr_wifi_config.cmake
+@@ -42,7 +42,7 @@ csr_define_cache_parameter(CSR_WIFI_NME_ENABLE
+
+ csr_define_cache_parameter(CSR_WIFI_PTEST_ENABLE
+                            TYPE BOOL
+-                           DEFAULT OFF
++                           DEFAULT ON
+                            DESCRIPTION "Enable Ptest Support")
+
+ csr_define_cache_parameter(CSR_WIFI_PTEST_CPP_VERSION_ENABLE

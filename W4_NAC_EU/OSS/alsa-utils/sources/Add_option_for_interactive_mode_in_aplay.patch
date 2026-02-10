@@ -1,0 +1,114 @@
+Source: git.alsa-project.org
+MR: COM-3848
+Type: Defect Fix
+Disposition: Backported from http://git.alsa-project.org/?p=alsa-utils.git;a=commit;h=d67a965aec800483ba48d6de736cb3851163e678
+Description:
+
+Backported from the following upstream patch
+
+	commit d67a965aec800483ba48d6de736cb3851163e678
+	Author: Takashi Iwai <tiwai@suse.de>
+	Date:   Fri Jun 3 12:41:26 2011 +0200
+
+	    aplay: Add -i option for interactive mode
+
+	    The recent addition of pause/resume control via keyboard brought
+	    a problem when aplay/arecord is invoked in background.  For avoiding
+	    regressions, it's safer to use non-interactive mode as default and
+	    enable the new feature via an option.
+
+	    Tested-by: Stephen Warren <swarren@nvidia.com>
+	    Signed-off-by: Takashi Iwai <tiwai@suse.de>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Naur alsa-utils-1.0.24.2.orig/aplay/aplay.1 alsa-utils-1.0.24.2/aplay/aplay.1
+--- alsa-utils-1.0.24.2.orig/aplay/aplay.1	2011-01-31 19:49:55.000000000 +0530
++++ alsa-utils-1.0.24.2/aplay/aplay.1	2012-05-25 16:07:07.338895976 +0530
+@@ -137,6 +137,10 @@
+ Record.  This is the default if the program is invoked
+ by typing arecord.
+ .TP
++\fI\-i, \-\-interactive\fP
++Allow interactive operation via stdin.
++Currently only pause/resume via space or enter key is implemented.
++.TP
+ \fI\-\-disable\-resample\fP
+ Disable automatic rate resample.
+ .TP
+diff -Naur alsa-utils-1.0.24.2.orig/aplay/aplay.c alsa-utils-1.0.24.2/aplay/aplay.c
+--- alsa-utils-1.0.24.2.orig/aplay/aplay.c	2011-01-31 19:49:55.000000000 +0530
++++ alsa-utils-1.0.24.2/aplay/aplay.c	2012-05-25 16:04:04.709843629 +0530
+@@ -103,6 +103,7 @@
+ static int start_delay = 0;
+ static int stop_delay = 0;
+ static int monotonic = 0;
++static int interactive = 0;
+ static int can_pause = 0;
+ static int verbose = 0;
+ static int vumeter = VUMETER_NONE;
+@@ -200,6 +201,7 @@
+ "-v, --verbose           show PCM structure and setup (accumulative)\n"
+ "-V, --vumeter=TYPE      enable VU meter (TYPE: mono or stereo)\n"
+ "-I, --separate-channels one file for each channel\n"
++"-i, --interactive       allow interactive operation from stdin\n"
+ "    --disable-resample  disable automatic rate resample\n"
+ "    --disable-channels  disable automatic channel conversions\n"
+ "    --disable-format    disable automatic format conversions\n"
+@@ -404,7 +406,7 @@
+ int main(int argc, char *argv[])
+ {
+ 	int option_index;
+-	static const char short_options[] = "hnlLD:qt:c:f:r:d:MNF:A:R:T:B:vV:IPC";
++	static const char short_options[] = "hnlLD:qt:c:f:r:d:MNF:A:R:T:B:vV:IPCi";
+ 	static const struct option long_options[] = {
+ 		{"help", 0, 0, 'h'},
+ 		{"version", 0, 0, OPT_VERSION},
+@@ -442,6 +444,7 @@
+ 		{"max-file-time", 1, 0, OPT_MAX_FILE_TIME},
+ 		{"process-id-file", 1, 0, OPT_PROCESS_ID_FILE},
+ 		{"use-strftime", 0, 0, OPT_USE_STRFTIME},
++		{"interactive", 0, 0, 'i'},
+ 		{0, 0, 0, 0}
+ 	};
+ 	char *pcm_name = "default";
+@@ -608,6 +611,9 @@
+ 			if (file_type == FORMAT_DEFAULT)
+ 				file_type = FORMAT_WAVE;
+ 			break;
++		case 'i':
++			interactive = 1;
++			break;
+ 		case OPT_DISABLE_RESAMPLE:
+ 			open_mode |= SND_PCM_NO_AUTO_RESAMPLE;
+ 			break;
+@@ -1205,6 +1211,9 @@
+ {
+ 	struct termios term;
+ 	long flags;
++	
++	if (!interactive)
++		return;
+ 
+ 	tcgetattr(fileno(stdin), &term);
+ 	term_c_lflag = term.c_lflag;
+@@ -1221,6 +1230,9 @@
+ {
+ 	struct termios term;
+ 
++	if (!interactive)
++		return;
++
+ 	if (fd == fileno(stdin) || term_c_lflag == -1)
+ 		return;
+ 	tcgetattr(fileno(stdin), &term);
+@@ -1258,6 +1270,9 @@
+ {
+ 	unsigned char b;
+ 
++	if (!interactive)
++		return;
++
+ 	if (fd != fileno(stdin)) {
+ 		while (read(fileno(stdin), &b, 1) == 1) {
+ 			if (b == ' ' || b == '\r') {

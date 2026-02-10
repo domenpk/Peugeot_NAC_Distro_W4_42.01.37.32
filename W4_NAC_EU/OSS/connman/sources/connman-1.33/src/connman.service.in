@@ -1,0 +1,17 @@
+[Unit]
+Description=Connection service
+After=wpa_supplicant.service
+BindsTo=wpa_supplicant.service
+
+[Service]
+Type=dbus
+BusName=net.connman
+
+ExecStartPre=/bin/mkdir -p /Data/mnt-wt/public/efs/connman
+ExecStartPre=/bin/sh -c "rm -rf  /Data/mnt-wt/public/efs/connman/settings.*"
+ExecStartPre=/bin/sh -c "rm -rf /Data/mnt-wt/public/efs/connman/ethernet_* "
+ExecStart=/usr/sbin/connmand -n -r --nodevice=eth0,eth_trace,unifi1,conti_pan -c /etc/connman/main.conf
+ExecStartPost=/usr/lib/node-startup-controller-1/legacy-app-handler -u connman.service -t 500 -m 1
+Restart=always
+[Install]
+WantedBy=unfocussed.target

@@ -1,0 +1,4 @@
+fix.inverted.LFS.logic.patch -p1
+Add-configure-ac.patch -p1
+Add-Makefile-am.patch -p1
+fix-pkgconfig.patch -p1

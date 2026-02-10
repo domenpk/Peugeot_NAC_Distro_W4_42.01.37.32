@@ -1,0 +1,14 @@
+0001-plugin.h-Change-visibility-to-default-for-debug-symb.patch
+add_xuser_dbus_permission.patch
+0001-Adding-ncurses-library-to-solve-dependencies.patch
+0001-connman-generate-.service-files.patch
+conti-migration-wifi-changes-1_33.patch
+conti-bluetooth-plugin-1_33.patch
+conti-build-1_33.patch
+gwm18444-patch.patch
+GWM_Sha#18923.patch
+gwm_20070.patch
+gwm_20079.patch
+dhcp-alignment-1531.patch
+autoconnect-timeout-changed.patch
+dns-update-failure-fix.patch

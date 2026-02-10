@@ -1,0 +1,42 @@
+Source: Mentor Graphics Corporation
+MR: COM-3985
+Type: Integration
+Disposition: Local
+Description:
+
+Integrated from MVATP-2.0.
+
+Original history from the recipe collection:
+
+	commit 21cff83c21bca2766d8f9ba660983845a7de692c
+	Author: Sanjeet Kumar <skumar@mvista.com>
+	Date:   Wed Jul 11 18:33:12 2012 +0530
+
+	    Pushing mvl6/genivi-updates.git (MVATP-2.0) sources to ps-conti-oip-mvatp-2.0-genivi-updates.git
+
+	    Source: MontaVista Software, LLC
+	    MR: 52017
+	    Type: Integration
+	    Disposition: Local
+	    Description:
+
+	    Pushing mvl6/genivi-updates.git (MVATP-2.0) sources to ps-conti-oip-mvatp-2.0-genivi-updates.git
+	    last commit id in mvl6/genivi-updates.git is: 42d434aaf71b026a396329e54141e60d5303dc67
+
+	    Signed-off-by: Sanjeet Kumar <skumar@mvista.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -bur expat-2.0.0~orig/configure.in expat-2.0.0/configure.in
+--- expat-2.0.0~orig/configure.in	2006-01-10 19:10:46.000000000 -0600
++++ expat-2.0.0/configure.in	2006-02-10 19:12:24.000000000 -0600
+@@ -50,9 +50,6 @@
+ 
+ AC_CONFIG_HEADER(expat_config.h)
+ 
+-sinclude(conftools/libtool.m4)
+-sinclude(conftools/ac_c_bigendian_cross.m4)
+-
+ AC_LIBTOOL_WIN32_DLL
+ AC_PROG_LIBTOOL
+ 

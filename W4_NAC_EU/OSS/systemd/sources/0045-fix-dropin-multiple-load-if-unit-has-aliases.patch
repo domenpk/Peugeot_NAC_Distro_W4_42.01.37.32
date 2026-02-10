@@ -1,0 +1,28 @@
+#########################################################
+#
+# Copyright (c) 2016 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+--- a/src/core/service.c	2016-03-28 09:09:26.000000000 +0300
++++ b/src/core/service.c	2016-03-28 09:03:56.000000000 +0300
+@@ -1212,10 +1212,15 @@ static int service_load(Unit *u, char *m
+         if (u->load_state == UNIT_STUB)
+                 return -ENOENT;
+ 
+-        /* We were able to load something, then let's add in the
+-         * dropin directories. */
+-        if ((r = unit_load_dropin(unit_follow_merge(u), map)) < 0)
+-                return r;
++        /* If we come form an alias, the id is null, so we don't want to load the dropins
++         * only load from an existing id*/
++        if(u->id != NULL)
++        {
++                /* We were able to load something, then let's add in the
++                 * dropin directories. */
++                if ((r = unit_load_dropin(unit_follow_merge(u), map)) < 0)
++                        return r;
++        }
+ 
+         /* This is a new unit? Then let's add in some extras */
+         if (u->load_state == UNIT_LOADED) {

@@ -1,0 +1,2405 @@
+commit 5900bda473b6f72d47cf53ede92d1e1557a7f688
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Oct 16 15:59:30 2012 +0100
+
+    Fix sections in the NEWS file
+
+commit 6940a19de633a9586ad808d87439e3a49a815c74
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Oct 10 14:03:31 2012 +0100
+
+    Emit "luc-group-started" even if failing to read the LUC
+    
+    If we don't do this, the callback provided by the application will
+    not always be called and thus, sd_notify() will only be called if
+    reading the LUC is attempted. That breaks starting the NSC service
+    through systemd.
+    
+    Signed-off-by: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+    Reviewed-by:   Jonathan Maw <jonathan.maw@codethink.co.uk>
+
+commit b180a1a98a2177315a306485acc019e9e27dfe32
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Oct 10 11:55:18 2012 +0100
+
+    Adjust NSM Consumer D-Bus interface to match the real NSM
+
+commit 1d2e704689d9aa3aff4e4f635c9c5fb1728fe826
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Wed Sep 26 12:20:50 2012 +0100
+
+    Release 1.0.1
+
+commit 48350c74e890fe4f66733369474ae9a698b4978d
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Sep 25 13:09:19 2012 +0100
+
+    Make systemd respond to "READY" notifications from the NSC (GT-2212)
+    
+    The type of the systemd service is now "notify", because systemd ignores
+    the "READY=1" notification for all other service types.
+
+commit 958e5ab2bc93ac0d885ca75f4f33988cbdd3e758
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Aug 10 12:01:57 2012 +0100
+
+    Release 1.0.0
+
+commit dcad7edbfa32f5e94367dbda90f91bf866b90f64
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Thu Aug 9 16:02:31 2012 +0100
+
+    Expand description for ShutdownClient
+    
+    Adds some information about the data it contains.
+
+commit 891bd72390cafd232f9446b43f07295cb04c27ff
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Thu Aug 9 14:54:56 2012 +0100
+
+    Fix minor inconsistencies in expected test output.
+    
+    In test-legacy-app-handling.xml, the timeout was wrong.
+    
+    In test-target-startup-monitoring, the phrase "Applied the node state N"
+    had been changed to "Node state N applied" in everywhere but one place.
+
+commit 32b833ead49a6b001e9a77ee89a045e62b8c2b97
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Thu Aug 9 14:13:26 2012 +0100
+
+    Rename all com.contiautomotive to org.genivi
+
+commit a4326808ad9e0500fb5785e7553cc2b46329542c
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Thu Aug 9 13:26:45 2012 +0100
+
+    Expand description of the NodeStartupControllerService
+    
+    Expands the description to explain what it does when it receives the
+    "handle-begin-lucregistration", "handle-register-with-luc" and
+    "handle-finish-lucregistration" signals.
+
+commit 6799c47afd8af085370a6668183b61d5b97c706f
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Thu Aug 9 11:14:16 2012 +0100
+
+    Expand description of the LAHandlerService
+    
+    Includes a step-by-step description of what happens when it receives a
+    method call.
+
+commit 0d034402c5c97c82a164996f9cd4e9c80cf9fde1
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Thu Aug 9 16:34:11 2012 +0100
+
+    Expand description for TargetStartupMonitor
+
+commit 129fb0a94d3134e211b3441f5ddc0c682481534a
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Thu Aug 9 11:31:02 2012 +0100
+
+    Expand description of the LUCStarter
+    
+    Includes a step-by-step description of how to start the Last User
+    Context.
+
+commit d7116927d002bf7a0a6a21997117c36418aa56f3
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Wed Aug 8 17:13:53 2012 +0100
+
+    Expand documentation for JobManager
+
+commit b1483f842beded2611d6fbff0ff040caa717f28c
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Thu Aug 9 15:40:47 2012 +0100
+
+    Remove the list of units and create D-Bus proxy only for wanted targets
+    
+    Remove the list of units which is not longer used.
+    When the TargetStarterMonitor receives a "job-removed" signal it
+    creates a D-Bus proxy to monitor the unit and check if the state
+    changes to "active". If it does the TargetStartupMonitor sets the node
+    state.
+    
+    The TargetStarterMonitor is only interested in monitoring
+    "focussed.target", "unfocussed.target" and "lazy.target" units. To
+    avoid creating the D-Bus proxy for unneeded units, it should check in
+    target_startup_monitor_job_removed if the unit is a unit which has to be
+    monitored.
+
+commit 9ce8952b117226ddda6b60e676dc9c6c7f9072b1
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Wed Aug 8 17:42:03 2012 +0100
+
+    Add callbacks that log when bus names are acquired or lost
+    
+    Callbacks added to both the Node Startup Controller and the NSM Dummy
+
+commit 275aee48b909b89109da910504f2bb83fcdabdfa
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Wed Aug 8 17:34:23 2012 +0100
+
+    Update log messages in the TargetStartupMonitor test case docs
+    
+    Replace the old DLT messages in the TargetStartupMonitor test case
+    documetnation with the ones we currently use.
+
+commit 35d875fbe680189b34539ce6fdfbcd9fa49d4a61
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Wed Aug 8 15:59:51 2012 +0100
+
+    Edit docs for NodeStartupControllerApplication to be more elaborate
+    
+    Rewrites the description of the NodeStartupControllerApplication to
+    be more explicit in what it contains and what it does.
+
+commit de2ae447f92ae489b5f5814f6646af5e82a53339
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Wed Aug 8 15:53:08 2012 +0100
+
+    Fix minor bugs in NodeStartupControllerApplication's SIGINT handler
+    
+    The SIGINT handler did not cancel the LUCStarter, it does now.
+    
+    The SIGINT handler made the application quit, but the asynchronous
+    call to deregister its shutdown consumer from the Node State Manager
+    does that when it is finished.
+
+commit ac88b01fc014f28484aa8520a962c24ea4fdc80a
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Wed Aug 8 13:54:53 2012 +0100
+
+    Fix segmentation faults and remove an unused variable
+    
+    Fix a segmentation fault in target_startup_monitor_finalize caused by
+    freeing the data of a list item instead of the actual unit list we want
+    to free.
+    
+    Fix another possible segmentation fault in
+    la_handler_service_handle_consumer_lifecycle_request_finish caused by
+    logging a message using the wrong GError.
+    
+    Remove an unused variable in la_handler_service_handle_register.
+
+commit 30e2d785d7ff2e042c315c2e1cd703c77e727c29
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Wed Aug 8 08:54:01 2012 +0100
+
+    Add documentation for the GLib extension functions
+
+commit bc2de7536836c74a5094106587b5a1b81a7e4aba
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Aug 7 17:09:06 2012 +0100
+
+    Document the NodeStartupControllerService class
+
+commit 9b910b87f0571dd1f74dc7f24ae72419797ac9e1
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Aug 8 11:47:42 2012 +0100
+
+    In README, point to building.xml for build deps and instructions
+
+commit 0eaf1f052e6eb785f2f846e7dc60ca512d4f1fab
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Tue Aug 7 11:01:02 2012 +0100
+
+    Remove empty lines in node-startup-controller-application.c
+
+commit afa3a2e986f6bd254c584edca83c55629292086b
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Wed Aug 8 10:54:39 2012 +0100
+
+    Document arguments and remove old function prototype of LAHandlerService
+    
+    Previous documentation of the LAHandlerService omitted explaining
+    the @service arguments.
+    
+    A function prototype existed in the header for the LAHandlerService and
+    was included in the documentation, but was never used or defined.
+
+commit 3b24e30b5406b3ff12a6c786eef37b2bda8b0e9c
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Tue Aug 7 17:10:38 2012 +0100
+
+    Document the LUCStarter class
+
+commit 00d029f81d24e71c32672660e866dd7de75729fe
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Aug 7 16:51:10 2012 +0100
+
+    Add documentation to the ShutdownClient class
+
+commit 934c03b4200461833fc6e19c741bf2aefb8e1e7e
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Tue Aug 7 11:01:02 2012 +0100
+
+    Add documentation for the NodeStartupControllerApplication class
+
+commit 23040a2255cb40b8c768d97a8988ce3b4ed0273e
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Aug 7 15:19:14 2012 +0100
+
+    License the reference manual under Creative Commons CC0 1.0 Universal
+    
+    Add a dedicated COPYING.docs file for this. The license is also
+    mentioned again in the reference manual itself.
+
+commit 8188ae8c8f46c8ddc6707ff897008d9d3864d30c
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Aug 7 15:03:59 2012 +0100
+
+    Improve WatchdogClient documentation a bit
+
+commit 9031d8581af77a649a91be6e1ddacdad9883c1ab
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Aug 7 13:24:34 2012 +0100
+
+    Add documentation for the WatchdogClient class
+
+commit 89d902aabd109633a3fed7abdbe1f2cfe19f6928
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Aug 7 14:51:46 2012 +0100
+
+    Improve class documentation a bit
+
+commit bddbe4bf80aba9a3e01559275d61df5c6a389848
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Aug 7 13:57:50 2012 +0100
+
+    Add documentation to the TargetStartupMonitor class
+
+commit 86f4c186aac58178f290777d703de49937f19c70
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Aug 7 14:44:11 2012 +0100
+
+    Fix name of the LAHandlerService class in the docs and in NEWS
+
+commit cd81b6838904ecadb388d6831aa18f0c8a70bf6d
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Aug 7 11:28:36 2012 +0100
+
+    Add docuumentation to the la-handler-service class
+
+commit cfbab85e29ecfe19fadfe9bfaa04fda46c4690ec
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Aug 7 10:02:37 2012 +0100
+
+    Add an explanation of the JobManagerCallback
+
+commit db5975faa4aff8b9f4e01196995bd22366770220
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Aug 7 09:25:13 2012 +0100
+
+    Update NEWS regarding the JobManager documentation
+
+commit 33cfe299c84c4576057080e8fb99a0e4c12a147e
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Aug 7 09:23:19 2012 +0100
+
+    Add documentation for JobManager's constructor
+
+commit bf11c8a59125171bbadc8f5b736d69eab41c1de2
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Mon Aug 6 17:21:26 2012 +0100
+
+    Document purpose and start/stop methods of job manager
+
+commit 1e430d3b577c5c8d0d979647046f035f83fcb453
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Aug 7 09:36:40 2012 +0100
+
+    Fix minor alignment issue in glib-extensions.c
+    
+    g_variant_string_array_has_string was partly aligned using tabs, which
+    only looks good when tab width is set to two spaces. Tabs have now been
+    replaced with spaces.
+
+commit 67d85d78e5cb4e7a21b352903d00ea407ad7763d
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Tue Aug 7 11:39:39 2012 +0100
+
+    Simplify g_variant_lookup_value_with_int_key
+    
+    An implementation custom-tailored towards "{ias}" dictionaries is
+    sufficient for us.
+
+commit ed137c3d30e6374bafb293a26a591a1618f6431a
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Aug 6 16:31:44 2012 +0100
+
+    Update the NEWS file
+
+commit 1010c9c829a046420477e59eabe00bb2c9bc633b
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Mon Aug 6 16:06:43 2012 +0100
+
+    Rewrite documentation for legacy app handler test
+    
+    Removed the requirement to restart the system for each test, instead
+    just restart the node startup controller for each test. The downside of
+    this is that the dlt.log file is not reset so may become very large.
+    
+    Reduced the number of DLT log messages to compare against the output.
+    Instead, only the most relevant lines are included for each test.
+    
+    Added separate test that the Node Startup Controller registers itself.
+    
+    Rewrote the descriptions for each test case to be more readable.
+    
+    Numbered each test case.
+    
+    Spelling and grammar fixes.
+
+commit f80125d705b1c1b05f8fc04ac70980cbfa005c6f
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Mon Aug 6 16:03:59 2012 +0100
+
+    Remove the bus_name_id member from LAHandlerService
+    
+    The bus_name_id member is not longer used in this class.
+
+commit 76cc715b864f284e282b0c7bc1e33fe501ea3ca9
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Aug 6 16:15:09 2012 +0100
+
+    Update NEWS
+
+commit fe5b6f0e9c2a6c57e66b87f6babbddc2db8b96a5
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Mon Aug 6 14:48:40 2012 +0100
+
+    Use a proper error code when unable to handle an unregister request
+    
+    Send NSM_ERROR_STATUS_ERROR rather than -1 back to the caller when an
+    unregister request could not be handled successfully.
+
+commit 00d31978f28e694c1d9c7d2a9c22fb907ffffda5
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Aug 3 17:30:00 2012 +0100
+
+    Release 0.9.1 - the first release candidate for 1.0.0
+
+commit bba79eb932a830751dee95f34021dc88d7e22c71
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Aug 2 16:05:32 2012 +0100
+
+    Update NEWS for the 0.9.1 release
+
+commit dcea74978728443cbe256fe9eb718300e281e523
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Aug 6 14:37:11 2012 +0100
+
+    Apply minor fixes for building the reference manual
+
+commit 48cf06b32c4a1efa15a953e812ab34184fbaa1f8
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Aug 6 14:18:23 2012 +0100
+
+    Make sure to set GTKDOC_CFLAGS/GTKDOC_LIBS properly
+
+commit 39dcfd5d9381c4494fad324b50588f9df1bc946e
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Aug 6 13:06:43 2012 +0100
+
+    Unregister all shutdown consumers when receiving SIGTERM
+    
+    systemd uses SIGTERM to stop its units. We want to cleanly shut down
+    the NSC when receiving this signal. Part of that is to unregister all
+    shutdown consumers. If we don't do this, the NSM will later during its
+    shutdown phase call all shutdown consumers registered by the NSC. And
+    if the NSC was no longer running, this would cause the NSM to wait for a
+    timeout for every single one of these shutdown consumers. Obviously,
+    that is not desirable.
+
+commit 53d25fc8ddba4de1340cad4885ba9fce880bc3fe
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Mon Aug 6 12:51:53 2012 +0100
+
+    Add a type check to avoid a proxy to skeleton cast to fail
+    
+    We use the "consumer" property of the ShutdownClient class to store a
+    proxy in the NSC code and a skeleton in the NSM dummy code. When
+    releasing the consumer in shutdown_client_finalize(), we may therefor
+    not cast to a ShutdownConsumerSkeleton unconditionally; otherwise
+    the NSM dummy will segfault when releasing ShutdownClient objects.
+
+commit 9d3c6b7b6e02e9f2c28fb9401fd6dcf6f48053da
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Fri Aug 3 17:10:58 2012 +0100
+
+    Fix Test legacy app handling purpose, error in logs and commands
+    
+    Fix in Test legacy app handling documentation the purpose, some
+    error logs and some commands.
+    Fix duplicate will in about.xml
+
+commit 0c82164144efd00d1643e64350bf6b30bc49c3ab
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Aug 3 15:55:46 2012 +0100
+
+    Fix a markup error in building.xml
+
+commit d9bd21b33f6bf61be921ed46f2b01b80d369671a
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Aug 3 15:49:44 2012 +0100
+
+    Document the --enable-gtk-doc configure option in the manual
+
+commit eece46578e8efac9d656ae8b9418186df4d1b197
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Fri Aug 3 15:42:04 2012 +0100
+
+    Use passive language in test-test-environment-setup.xml
+    
+    Changes the single instance of "we" in this file.
+    
+    Minor grammatical fixes.
+
+commit 3bb2b1bde128e30872de17925a8288891c436017
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Fri Aug 3 15:15:14 2012 +0100
+
+    Grammatical fix to test-nsm-dummy.xml
+    
+    It now uses passive language throughout.
+    
+    Other minor grammatical fixes
+
+commit 9df9c93e17b4ab4329b3ff5843aa8cdcc8070cc7
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Aug 3 15:24:53 2012 +0100
+
+    Make the description of the NSM dummy more clear to unfamiliar readers
+
+commit 13906dffb8a0174faf56d48afa837556fa607610
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Fri Aug 3 14:42:59 2012 +0100
+
+    Fix the link to test-luc-finish-only
+
+commit 678fa5d2383b77dbec71c0be344ca81341aa6eb5
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Aug 3 15:13:45 2012 +0100
+
+    Revert "Depend on systemd 37 to be able to build on Fedora 16"
+    
+    This reverts commit 5dfb47b1b80d3aa91b8493491050b9d70c31c57b.
+
+commit 38080147e3c99d709f6d1437d2c388744bcf5169
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Aug 3 15:13:02 2012 +0100
+
+    Finish documentation of build commands
+
+commit 9e397de31d44da310f59d75e72d8fc28669fb63d
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Aug 3 14:38:52 2012 +0100
+
+    Fix conflicting part/refentry IDs to make the building page show up
+
+commit 1d80188e8b475d29218b58a78f7929bd490f8773
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Aug 3 14:33:00 2012 +0100
+
+    Add required command line utilities to build dependency docs
+
+commit eaeb934ec087903be81ece83abb43cb200881234
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Aug 3 14:07:35 2012 +0100
+
+    Add library dependencies for building to the docs
+
+commit 5dfb47b1b80d3aa91b8493491050b9d70c31c57b
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Aug 3 14:07:12 2012 +0100
+
+    Depend on systemd 37 to be able to build on Fedora 16
+
+commit 195741988cce46d954cf7bb908e18137aace6571
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Aug 3 14:44:11 2012 +0100
+
+    Add parentheses in the shutdown mode rejection conditionals
+
+commit 18d7b4c8b4b4eba3eb645da6e062b76efdf01b12
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Fri Aug 3 14:31:57 2012 +0100
+
+    Make shutdown mode registration similar in NSC and helper binary
+    
+    The shutdown mode checker in the Node Startup Controller now uses the
+    same logging message as the legacy app handler helper binary.
+    
+    The shutdown mode checker in the helper binary now uses the condition
+    statement from the Node Startup Controller
+
+commit 91704f12f85626efd7ffad0b05c83befbd72ef4d
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Fri Aug 3 14:09:06 2012 +0100
+
+    Make legacy app handler refuse invalid shutdown modes
+    
+    Added code to the register signal handler to refuse any register signal
+    which is not a combination of NSM_SHUTDOWN_TYPE_NORMAL and
+    NSM_SHUTDOWN_TYPE_FAST and log an error.
+
+commit 775311e5803d4aedeee0aed02e9a84fbd8b02ee0
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Fri Aug 3 14:20:15 2012 +0100
+
+    Fix the title of the Test legacy application handler.
+    
+    Replace the previous title by "Tests for legazy application handling".
+    Fix some paragraphs.
+
+commit 63d30da219f80bcead74cffcbc63b94ae5a2f815
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Fri Aug 3 13:20:59 2012 +0100
+
+    Better test case titles and always set the node state in TSM tests
+    
+    Test titles are made more descriptive by including the name of the node
+    state which is being set.
+    
+    A link is included to the enum which defines the NSMNodeState.
+    
+    Tests are changed to always set the node state. This is done by
+    starting the unit twice in most cases. In addition, the less-important
+    lines in the DLT log output are no longer specified.
+    
+    Capitalization in titles has been cleaned up somewhat.
+
+commit 2dd344ea0ccb22e2f1a0d673ac1f2966915ed6f7
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Fri Aug 3 12:30:42 2012 +0100
+
+    Add the documentation for legacy app handling tests
+    
+    Add the documentation for legacy app handling tests.
+    The following tests are provided:
+     1. Register a normal and a fast shutdown consumer.
+       - Check that node-startup-controller.service registers itself
+         as a shutdown consumer.
+       - Check that the registration for the shutdown consumer are ok.
+       - Check that in the process of shutting down the fast consumers
+         shutting down first and the normal consumers second.
+       - Check that the shutdown consumers are unregister as a shutdown
+         consumers when they have been shutting down.
+       - Check that node-startup-controller.service unregisters itself
+         as a shutdown consumer when it has been shutting down.
+    
+     2. Register two normal shutdown consumers
+       - Check that in the process of shutting down the consumers are
+         shutting down in reverse order of registration.
+    
+     3. Register a shutdown consumer twice within different modes and timeouts
+       - Check that the re-registration modify the final mode to a combination
+         of both modes (normal and fast) and the timeout has been set to the
+         last registration value of timeout.
+       - Check that in the process of shutting down the consumer is shutting down
+         for the both modes.
+    
+     4. Register a shutdown consumer with invalid arguments
+      - Check that register a consumer without unit name fails.
+      - Check that register a consumer within mode 0 fails
+      - Check that register a consumer with a negative timeout fails.
+
+commit e9bcc84447fda02c80f2c937933d63d24ac1f143
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Fri Aug 3 10:27:27 2012 +0100
+
+    Document that timeout is non-mandatory parameter and its default value
+    
+    Modify in the documentation for legacy app handler that timeout is a
+    non-mandatory legacy app handler argument and its default value is
+    1000 milliseconds.
+
+commit 371b445ab2d9d0f9ad0fd28856095e6a291c7c59
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Aug 3 12:55:51 2012 +0100
+
+    Add NSM dummy documentation page
+
+commit 2f44cb427fcf669e16639225c4392e0eb09a0a57
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Fri Aug 3 11:33:58 2012 +0100
+
+    Restructure and number the Target Startup Monitoring tests
+    
+    Tests are restructured in the same way as the previous commit
+
+commit e373a5eb07c6ca9e12ff32e9e8964e1d00647e43
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Fri Aug 3 10:57:33 2012 +0100
+
+    Number and restructure luc management test cases
+    
+    Test cases are restructured into:
+    * Description
+    * Test Commands
+    * Desired behaviour and Output
+
+commit 10678852f3395fabfafcba7e9066efb8f0842e3d
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Aug 3 11:57:10 2012 +0100
+
+    Add missing XML files to the reference manual Makefile.am
+
+commit 74f5cb93d8738f9cdc74751cd9dfc02a37fcfada
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Aug 3 10:56:03 2012 +0100
+
+    Work on documentation of functional scope and interfaces
+    
+    Also fix a mistyped systemd command.
+
+commit 40a13202d5ad6cd6f09cc6f759358834696a209e
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Aug 2 18:42:22 2012 +0100
+
+    Rework reference manual a bit, start reworking test case layout
+
+commit 1f86809e5b3613e6ab6e7700f968fb84d904e730
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Thu Aug 2 15:20:51 2012 +0100
+
+    Split test scenarios into separate pages, add legacy app skeleton
+    
+    Each test scenario (i.e. luc, legacy app, tsm) has been split into a
+    separate file.
+    
+    Setup steps which have to be performed for every scenario are moved into
+    test-general-setup.xml
+    
+    Cross-references are used so that the test overview links to each test
+    case, and the "Testing" page links to the general setup and also each
+    test.
+    
+    test-example has been removed because it is no longer necessary.
+
+commit 8436dc84b15abd4bf77842412681ab7ce975e81a
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Thu Aug 2 09:44:33 2012 +0100
+
+    Add test scenarios for the Last User Context handling
+    
+    The following test scenarios are added to the documentation:
+    * Registration of a simple dictionary
+    * Registration does not happen on an isolated RegisterWithLUC() call
+    * An isolated FinishLUCRegistration() call will not change the LUC
+    * Registration of a complex dictionary
+    * Registration can happen with a series of RegisterWithLUC() calls
+    * Repeated registration of an app changes the order in the LUC
+
+commit 01149c2a14e5b96ec0f40d8570f3b557fc7c0e3c
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Wed Aug 1 14:08:41 2012 +0100
+
+    Specify difference between NSM and NSM dummy in docmentation
+    
+    Explicitly states the difference between the Node State Manager Dummy
+    and the real Node State Manager, i.e.
+    * The NSM dummy toggles between successfully setting the node state
+      and failing to set the node state.
+    * The NSM dummy toggles between the LUC being required, and the LUC
+      not being required.
+    * The NSM dummy will shut down its fast shutdown clients, then its
+      normal shutdown clients, on receiving the SIGHUP signal
+
+commit 930e5fa136f0d2e462de40939294d12aab6a9ab8
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Wed Aug 1 13:30:59 2012 +0100
+
+    Add TSM test and improve layout of test document
+    
+    The improvements to the layout of the test document are that the
+    individual tests will now show up on the table of contents.
+    
+    The Target Startup Monitor (TSM) tests check that the following cases
+    attempt to change the node state:
+    * The Node Startup Controller starting
+    * focussed.target starting
+    * unfocussed.target starting
+    * lazy.target starting
+    
+    The following case should not attempt to change the node state:
+    * focussed.target stopping
+
+commit bb96c5209f5acdde59aed7d68804134df772738d
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Wed Aug 1 10:22:54 2012 +0100
+
+    Add testing skeleton
+    
+    Lays out the structure of the test document XML
+
+commit 1cefe8ead4276dd027c9ca8d93818f4a765816fe
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Aug 2 15:15:55 2012 +0100
+
+    Change required version of systemd from 37 to 183
+
+commit 1b2ca617d0ea6d9af946acea1971d9299ed15ed7
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Aug 2 15:14:03 2012 +0100
+
+    Fix build instructions to include creating the m4 directory
+
+commit cad6ca7700b8525a1b6b558cdf6d5e1538bdc7c0
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Thu Aug 2 11:10:49 2012 +0100
+
+    Unregister exported D-Bus objects on finalization
+    
+    Adds unregistration to the following services:
+    * legacy app handler
+    * shutdown client
+    * node startup controller
+    * nsm dummy lifecycle control
+    * nsm dummy consumer
+
+commit d9eadf2a202564bb7308a6d40aa794c491e71a66
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Aug 1 17:31:50 2012 +0100
+
+    Rework log messages a bit to make them more readable
+
+commit a48b816c91b25e174a5c35110b72fcb8cc88acd0
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Aug 1 16:47:50 2012 +0100
+
+    Use DLT_LOG_INFO rather than DLT_LOG_DEBUG for everything
+    
+    We can't get DLT to log our debug messages, setting LoggingLevel to 7
+    (LOG_DEBUG) in /etc/dlt.conf does not work as expected. So for now we'll
+    have to resort to logging all debug messages as info messages.
+
+commit a85bb6d0d5f966d807de9a3693457904f2064939
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Aug 1 16:04:02 2012 +0100
+
+    Adjust DLT log levels (info -> debug, some warnings, some errors)
+
+commit dfedc09b1ebd7b66ad0198419802e4ce27fcef4f
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Aug 1 15:48:35 2012 +0100
+
+    Exclusively use DLT facilities to build log strings
+    
+    We used to build the log strings using g_strdup_printf() but this
+    results in a certain amount of overhead and extra code.
+
+commit eb072892102c2a819dd3ea5bb0f6e81e2b96a9a0
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Aug 1 13:48:09 2012 +0100
+
+    Fix the name used for the LUCStarter::node-startup-controller property
+
+commit 104988fe66fcb871f107be39a5c56d157b1ba5fb
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Aug 1 12:37:08 2012 +0100
+
+    Replace g_debug/g_warning calls with DLT logging
+
+commit 973caa05a5fb9bd051ad47b153f75a3c78f1ddde
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Aug 1 12:26:29 2012 +0100
+
+    Unregister the NSM dummy DLT connection at exit
+
+commit 3b2bd957c47dd357f87e889a2f09b7bab178e9d9
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jul 31 19:17:18 2012 +0100
+
+    Fix small issues in Makefiles to make "make distcheck" happy
+
+commit b6cdf99b810ea3646a1fecbb7d148bfc2804b1b3
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jul 31 19:06:03 2012 +0100
+
+    Rename all remaining bits and pieces
+
+commit f3ccbf4b6c1469beed53dbc8b1170db081f35206
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jul 31 18:41:33 2012 +0100
+
+    Rename service files and boot-manager binary
+
+commit ce957f1e14f6e350f049fa18b5529132760c0099
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jul 31 18:36:44 2012 +0100
+
+    Rename BMGR DLT app ID to NSC, rename MGR context to CTRL
+
+commit 3284f0fac73dae894987f7ccbcd28a4ffb391be6
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jul 31 18:32:30 2012 +0100
+
+    Rename BootManagerApplication to NodeStartupControllerApplication
+
+commit 20a5397339a16ab54a2413e21fdf8b686d53afa7
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jul 31 18:15:06 2012 +0100
+
+    Rename boot manager D-Bus interface and BootManagerService class
+
+commit 44591b3d0baa3003bca0380fe3664fb4c210b79f
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jul 31 17:45:10 2012 +0100
+
+    First step of renaming the Boot Manager to Node Startup Controller
+    
+    This includes mostly files, directories and the package/tarball name.
+    The classes and D-Bus interfaces will be renamed in the next step.
+
+commit 9d71065bfb59eb10fbd8ece605485d3864d08c08
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Tue Jul 31 16:52:06 2012 +0100
+
+    Query the "active-state" property of units in the "job-removed" handler
+    
+    Our previous attempt to fix the TargetStartupMonitor failed because when
+    a target is stopped, systemd drops the unit from the system bus and the
+    proxies we created in TargetStartupMonitor were no longer associated
+    with these unit objects that previously existed on the bus. When such a
+    target is started again, the proxy will no longer receive property
+    change signals from systemd.
+    
+    This commit tries to implement the TargetStartupMonitor in yet another
+    way, which is to listen to systemd's "job-removed" signal again. In
+    response to receiving "job-removed" signals, we now create a SystemdUnit
+    for the affected unit and query that for its current "active-state"
+    value. Perhaps this will work.
+
+commit 67227db2d1e6bc4937d33ba94fd753080e8eb31c
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Tue Jul 31 16:17:07 2012 +0100
+
+    Avoid a segmentation fault by fixing a GVariant format string
+
+commit 9a6b05383f3fde18b0345c7900c32170d47ef9cc
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Tue Jul 31 15:55:51 2012 +0100
+
+    Retrieve invalidated properties before emitting "g-properties-changed"
+    
+    It seems like the "active-state" property might be part of the
+    invalidated properties, not the changed ones. By passing
+    G_DBUS_PROXY_FLAGS_GET_INVALIDATED_PROPERTIES to the proxy constructor
+    we force GDBusProxy to retrieve the new "active-state" value before
+    calling "g-properties-changed".
+    
+    Hopefully this will fix TargetStartupMonitor for real.
+
+commit 6df6082ee17210e7d242f13d338d0b828423264e
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Tue Jul 31 15:34:23 2012 +0100
+
+    Try the units' "g-properties-changed" signal to monitor the active state
+    
+    For some reason the cached "active-state" property of the SystemdUnit
+    objects was NULL even when the "notify::active-state" signal had been
+    emitted.
+
+commit c911fcc33ef71f1a79426488c85d9de798a2ec74
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Tue Jul 31 14:55:35 2012 +0100
+
+    Remove the assertion for an unused parameter
+    
+    Apparently the callback for g_dbus_proxy_new() does not receive a
+    GDBusConnection as the first parameter, so this assertion fails.
+    However, since we don't need the parameter, we can just drop the
+    assertion.
+
+commit 98b1d8dd2970bb6ba37285b47ebd34bf425c0ab6
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jul 31 16:12:24 2012 +0100
+
+    Rework small bits of the legacy-app-handler documentation
+
+commit eb1e53fdf11467eb5535bdecffc97ed359722aa0
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Jul 31 15:57:40 2012 +0100
+
+    Document the legacy app handler API
+
+commit ff971c4977e5624c11779005080de959c876d2b4
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jul 31 13:20:06 2012 +0100
+
+    Rewrite TargetStartupMonitor to monitor ActiveState properties of units
+
+commit ee1e7d7e3a6fc5ba7fd92ab246ab94532c3e9006
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Tue Jul 31 11:17:05 2012 +0100
+
+    Try to query systemd jobs synchronously in the "job-removed" handler
+    
+    When we query the jobs asynchronously, systemd might have removed the
+    job we are looking for, and it will not be in the list of jobs it
+    returns. Perhaps querying jobs synchronously in the "job-removed"
+    handler helps to work around that.
+
+commit ed459578cb99b058aab40ffbc16a5328a3251d02
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Tue Jul 31 11:03:05 2012 +0100
+
+    Revert "Indicate the system manager that the job remove callback finished."
+    
+    This reverts commit 97e53e2458589c5a7f7ad65b5af45626fa4d1ea1.
+    
+    The "job-removed" signal doesn't expect signal handlers to return a
+    boolean value, so adding such a return value to our handlers will not
+    have any effect.
+
+commit 817496ba59094fadc644bc53099db45f13dbb1d3
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jul 31 10:59:17 2012 +0100
+
+    Fix built sources not always being built in common/Makefile.am
+
+commit 2f145cbef053e52886d52ab539e9754e9dea607e
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jul 31 10:52:06 2012 +0100
+
+    Add missing parentheses in macro definitions
+    
+    These are difficult to spot but shouldn't have caused any problems
+    so far because we never use the affected macros in our code.
+
+commit f191f29528b02a72d0803e8cf68959ddb73f7a90
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jul 31 10:45:28 2012 +0100
+
+    Remove LUC registration debug output
+
+commit 97e53e2458589c5a7f7ad65b5af45626fa4d1ea1
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Tue Jul 31 08:15:28 2012 +0100
+
+    Indicate the system manager that the job remove callback finished.
+    
+    Return a boolean to indicate is the job remove callback was
+    successful or failure.
+
+commit 7c4899b1aaeb86b807effee5e8eaac9eaaade256
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Mon Jul 30 18:04:31 2012 +0100
+
+    Add even more debug output to TargetStartupMonitor
+
+commit bd5b57aacfb1e4f149f4cb3a8c0d55f7137c9454
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Mon Jul 30 17:31:55 2012 +0100
+
+    Add more debugging output to TargetStartupMonitor
+
+commit b0fb58846f7c89af6018d522de38345cdb8b1cc6
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Mon Jul 30 17:09:33 2012 +0100
+
+    Fix missing build rules for .c files of generated D-Bus sources
+    
+    The order in which make processes the source files can be random. So
+    sometimes it will pick the -dbus.c file before the -dbus.h file. This
+    commit makes sure that we have a rule to build both in the Makefile.am
+    instead of just having a rule for the -dbus.h file.
+
+commit fd6eec568861b8835138bff561e7caf9570d7dc3
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Jul 30 15:51:04 2012 +0100
+
+    Remove unused org.freedesktop.systemd1.Manager D-Bus methods
+    
+    We don't need to generate code for these methods unless we actually
+    intend to use them.
+
+commit a1ff5cf033824fc8b81430dec5e0a0340600b61b
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Mon Jul 30 14:21:23 2012 +0100
+
+    Set the node state only in response to start jobs
+    
+    The node state only should be set it for systemd start jobs.
+    To avoid setting the node state for other types of jobs like kill,
+    stop etc. we query systemd for a list of all jobs and check if
+    the type of the removed job is "start". Only then do we change
+    the node state.
+
+commit 176a0bf692d9e5382b3e726ab2b07f73f63187d5
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Jul 30 15:43:14 2012 +0100
+
+    Apply a few changes to fix make distcheck and regular builds
+
+commit 62ca6dc614df714ad1f964ed00fbc8431460915c
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Jul 30 14:45:54 2012 +0100
+
+    Add initial version of the reference manual templates
+    
+    Most of the chapters in this manual still need to be written but this
+    is a start.
+
+commit 2a221711bf6b7ac889806adc8d4dff2b38111e56
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Jul 20 15:24:52 2012 +0100
+
+    Add rudimentary gtk-doc support to the project
+    
+    This includes adjusting the configure script to check for gtk-doc as
+    well as creating the necessary directories and Makefile.am files.
+    
+    At the moment, no documentation is generated. We'll have to add initial
+    templates that include the docbook XML generated for the D-Bus API.
+
+commit 4b001bc29888fa47a1c66777b26820f784bec609
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Fri Jul 20 12:41:29 2012 +0100
+
+    Add option to gdbus-codegen to generate DocBook for the public interface
+    
+    Add --generate-docbook to gdbus-codegen in Makefile.am in order to
+    get the documentation for org.genivi.BootManager1.BootManager
+    interface. It makes a .xml file called
+    boot-manager-dbus-doc-org.genivi.BootManager1.BootManager.xml
+
+commit ba278741c988cd54366423ce662fcc844fc9d3fb
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Jul 30 13:18:38 2012 +0100
+
+    Add build dependencies to the README file
+
+commit 0e903fe7c493fc5c5e8d62c351b01ec5c5246b82
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Jul 30 13:12:41 2012 +0100
+
+    Add licensing/build/testing instructions to the README file
+
+commit 87f8a728e87767a70e5be37c4835da5ad159d54b
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Jul 27 16:50:22 2012 +0100
+
+    Fix make distcheck, rework tests, reorganise files
+    
+    This commit fixes make distcheck by making the LUC handler test part of
+    "make installcheck" and by disabling the legacy app tests in "make
+    check".
+    
+    For the LUC handler test to not interfere with the LUC on the system,
+    the boot-manager binary is now aware of a LUC_PATH environment variable
+    that overrides the LUC_PATH string defined at build-time. This way we
+    can use a different LUC file for the test.
+    
+    This commit also drops the nsm-dummy/dbus/ and nsm-dummy/systemd/
+    directories and moves the corresponding files to nsm-dummy/.
+
+commit 8dd0b121add44e5a7ba7b5330c784b615b001ee5
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Sat Jul 28 16:27:08 2012 +0100
+
+    Fix a crash caused by using the old JobRemoved signature in JobManager
+    
+    The signature of the JobRemoved signal recently changed in systemd, when
+    a new "unit" parameter was added. This commit changes the JobManager to
+    include this parameter in its JobRemoved handler and thereby avoids
+    segmentation faults caused by assuming fourth parameter is a JobManager
+    object.
+
+commit 11e0ee8647fa4014b91370fee7b107e268ee4378
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Sat Jul 28 15:41:47 2012 +0100
+
+    Log more information when completing lifecycle requests
+
+commit 9a109aeb6e54e40223057b15def3e97480e0fd45
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Jul 27 17:43:15 2012 +0100
+
+    Use $(sysconfdir) and $(libdir) in NSM dummy Makefiles
+
+commit 84d98f1c3dd1c211151cf43811a544ab8b9f1993
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Fri Jul 27 13:55:18 2012 +0100
+
+    Set node state in the TargetStartupMonitor when certain targets started
+    
+    Set the node state from the TargetStartupMonitor when certain targets
+    have been started (focussed, unfocussed, lazy).
+    
+    Also, add a NSMNodeState enum type to nsm-enum-types.{c,h}.
+
+commit 645d787882cc98ddd0e57c00411c2356eb83d5d6
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Jul 27 14:27:15 2012 +0100
+
+    Use the WATCHDOG_USEC env variable to define the watchdog timeout
+    
+    Also, set WatchdogSec to 5 seconds in boot-manager.service.in and
+    nsm-dummy.service.in.
+    
+    The way this works is that systemd will take the WatchdogSec value,
+    convert it to micro-seconds and set the WATCHDOG_USEC environment
+    variable for the boot manager or nsm-dummy process. The boot manager
+    or NSM dummy then halves that value and creates the WatchdogClient
+    so that it calls sd_notify(0, WATCHDOG=1) twice in each
+    WATCHDOG_USEC interval. If WATCHDOG_USEC can't be parsed into a
+    number or if it is not set, the systemd watchdog timestamp is
+    never updated.
+    
+    This is what systemd's requires services to do in order to support its
+    watchdog feature properly.
+
+commit 9f82b60cbb9a931b8d9674e26e5abf7a51513b3a
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Jul 27 12:29:43 2012 +0100
+
+    Add 'luc-groups-started' signal to send sd_notify(READY=1) to systemd
+    
+    We need to notify systemd when the boot manager process has finished
+    starting the LUC. What we did so far was to call sd_notify() while
+    constructing the BootManagerApplication. This commit adds a
+    'luc-groups-started' signal to LUCStarter. BootManagerApplication now
+    connects to that in order to call sd_notify() at the right time.
+
+commit 67086acb8b384b705c94e5415a96dfeb689b4f4b
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Thu Jul 26 18:42:44 2012 +0100
+
+    Unregister the boot manager itself as a shutdown client
+    
+    Unregister the boot manager as a shutdown client after it has been
+    shutting down. Handle gracefully the application lifecycle request to
+    manage the shutting down and the unregistration correctly.
+
+commit 3f73c01f20ff27d5597f7f42988391a456259621
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Thu Jul 26 18:40:12 2012 +0100
+
+    Avoid compiler warnings due to casting pointers to uint
+
+commit 7ef67d0bf53c1e19ae45a559cf71fa346eaab371
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Thu Jul 26 16:26:40 2012 +0100
+
+    Check with NSM whether to load the LUC or not
+    
+    If the NSM is not available or the NSMLifecycleControl proxy cannot be
+    created, we assume that we should start the LUC anyway.
+
+commit d837c6099e8171699f76711ffd0569a5ddecfa35
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jul 26 17:25:35 2012 +0100
+
+    Upon receiving SIGHUP, shut down all clients asynchronously
+    
+    This is done by asynchronously processing the list of registered
+    shutdown clients once for each shutdown mode. We start with fast and
+    then continue with normal once all clients registered for fast shutdown
+    have been shut down.
+    
+    This commit also implements waiting for pending lifecycle requests using
+    a timeout and advances to the next client in the queue if the timeout is
+    triggered before LifecycleRequestComplete is called by the client we are
+    currently waiting for.
+
+commit 5b50b9123b4594722db3d8f2e6a2bd00e585e979
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jul 26 16:59:49 2012 +0100
+
+    Make sure to release the NSMConsumer in LAHandlerService
+    
+    Otherwise we'd be leaking memory
+
+commit f8c9896cae0d7bbd5cf5c83b452fc365684848d8
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jul 26 14:07:59 2012 +0100
+
+    Fix LifecycleRequest handler by returning a boolean value
+    
+    This caused a GLib-internal critical warning about g_object_unref being
+    called with something that wasn't a GObject. It works fine now.
+
+commit 21162d717fd8492b691975da9601d6e668215d20
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Thu Jul 26 12:12:31 2012 +0100
+
+    Register boot manager itself as a shutdown consumer asynchronously
+    
+    Replace the synchronous registration by an asynchronous
+    registration for the boot manager. Gracefully handle/ignore any
+    errors in the finish callback apart from logging them using the DLT
+    framework.
+
+commit c3a06f767cfb530dc638d0c6c0bfc66295c3832b
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jul 26 13:43:15 2012 +0100
+
+    Remove debugging output we no longer need
+
+commit e0f4fbfe118840c81d9464dc651bc2be38427718
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jul 26 13:41:33 2012 +0100
+
+    Make NSMShutdownType a flags type rather than an enum type
+    
+    This makes more sense because enums are not supposed to be combined
+    using bitwise operators. Flags, however, exist exactly for this
+    purpose.
+
+commit bdc7aa66fc88d1ebbe4e8b910845fec053e76f8f
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jul 26 13:39:11 2012 +0100
+
+    Move deregistration of shutdown consumers into LAHandlerService
+    
+    LAHandlerService is a better place for this functionalit than
+    BootManagerApplication. Apart from this deregistration, anything related
+    to legacy app shutdown consumers is already handled solely by the
+    LAHandlerService anyway, so it makes sense to move the deregistration
+    there as well.
+
+commit 84aad1c68ce56ebb0f6b5da10325e2dcaebd7d45
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jul 26 13:36:52 2012 +0100
+
+    Allow shutdown consumers for legacy apps to be re-registered
+    
+    Until now we always ignored re-registrations of legacy apps. In order
+    to allow the shutdown mode or timeout of a shutdown consumer for a
+    legacy app to be updated, however, this commit now forwards legacy app
+    re-registrations to the NSM.
+
+commit ba6fc0151d7df73489bde0ad579846d849d5e02f
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jul 26 11:51:35 2012 +0100
+
+    Use an int for the --shutdown-mode/-m option of legacy-app-handler
+    
+    This allows to register for multiple modes at the same time, e.g. by
+    passing in 3 for normal and fast.
+
+commit 216a57a8de2976c3750555578ca99bf6fcef2cdb
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jul 26 11:10:16 2012 +0100
+
+    Handle re-registration of shutdown clients by updating the mode/timeout
+    
+    Whenever a shutdown client (now identified only by the bus name and
+    object path instead of bus name, object path and shutdown mode) is
+    registered a second or third time, we simply update the shutdown mode
+    by combining the old and new one with a bitwise OR. The shutdown
+    timeout is also replaced with the new one.
+
+commit 0fcc6beb05cf22dbde51d133d72ce2f27682c95f
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Wed Jul 25 15:05:52 2012 +0100
+
+    Deregister shutdown consumer when shutting down boot manager
+    
+    Implement deregister shutdown consumer when boot manager is
+    shutting down. Change the shutdown tables replacing shutdown
+    consumers by shutdown clients. Modify in the same terms the
+    boot manager registration (from shutdown consumer registration
+    to shutdown client registration).
+
+commit 9a36ae3e6be7b6b7189b5914729357abd8cef896
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Jul 25 15:20:51 2012 +0100
+
+    Fix the previous commit, forgot to rename the SIGINT handler
+
+commit e1e01ba0d2950206cdd13a6375ade8b158217cc2
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Jul 25 14:55:27 2012 +0100
+
+    Use SIGHUP instead of SIGINT for simulating an NSM shutdown
+    
+    In the SIGHUP handler, we no longer shut down the NSM process so that we
+    can keep it around for debugging purposes.
+
+commit a23a8cb1f3e572a44eb91e6e2b991ee80e419125
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Jul 25 14:52:06 2012 +0100
+
+    Fix corrupted list after reverse shutdown client traversal
+    
+    The problem is that g_list_reverse() modifies the list in place, so in
+    order to not corrupt the shutdown client list of the NSMConsumerService,
+    we would have to copy the list. What this commit does instead is to not
+    call g_list_reverse() and instead traverse the list in reverse order
+    directly.
+    
+    This commit also improves the shutdown logging a bit.
+
+commit 01251809c3a022b91b09fbccab4f84baab300acc
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Jul 25 14:49:33 2012 +0100
+
+    Implement the LifecycleRequestComplete by logging request ID and status
+
+commit d9b375a252823772d93328bf566c22800b807eac
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Jul 25 14:45:44 2012 +0100
+
+    Start the boot manager D-Bus services in main()
+    
+    Before we started them in boot_manager_application_constructed() but
+    that meant that we could not react to errors properly. We now log a
+    fatal error using the DLT framework and exit if we can't bring up the
+    D-Bus services.
+
+commit 7678358c27903957b1434c311455fb5f8a4614fe
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jul 24 16:51:11 2012 +0100
+
+    Improve shutdown handling, keep shutdown clients around afterwards
+    
+    Use the new ShutdownClient class to bundle information about registered
+    shutdown clients and their units, modes and timeouts.
+    
+    Do not remove shutdown clients from the registered clients list after
+    shutting them down. Instead, wait for a separate unregister request.
+    
+    Shut clients down mode by mode when receiving SIGINT. Start with clients
+    registered for fast, then continue with clients registered for normal.
+    
+    Improve logging output a little bit.
+
+commit dbdeca8e3a208cfcaf55726812c2b95c5c5923be
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jul 24 17:18:14 2012 +0100
+
+    Add new ShutdownClient class to bundle information about consumers
+    
+    Objects of this class store the bus name, the object path, the shutdown
+    mode, the shutdown timeout and a ShutdownConsumer proxy or skeleton for
+    a shutdown consumer.
+
+commit 67b9e0eda698d5a1788694ef51de6a3f34eb7137
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Tue Jul 24 13:16:04 2012 +0100
+
+    Implement a shutdown consumer for the boot manager itself
+    
+    Create a ShutdownConsumer skeleton in BootManagerApplication and
+    implement its "handle-lifecycle-request" signal to shutdown the
+    process.
+    
+    In addition to that, the "handle-lifecycle-request" implementation also
+    cancels the LUC startup. It replaces the SIGINT handler, which is
+    removed with this commit.
+
+commit 9f4723ee1cdd8f4a7555a7dfc43710a6bacbd878
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jul 24 14:19:32 2012 +0100
+
+    Fix the systemd unit associated with the boot manager D-Bus service
+
+commit 8441b67c4bef8c0b2e9287f667f78c6770324369
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jul 24 14:18:50 2012 +0100
+
+    Rename gvariant_writer.c to gvariant-writer.c
+    
+    We don't use underscores in filenames anywhere else so why would we do
+    that here?
+
+commit 07e8943bd430ea4df5bff835ab33335c4dc97685
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Jul 23 17:41:17 2012 +0100
+
+    Add a stand-alone legacy-app-handler helper, work on tests
+    
+    The new legacy-app-helper binary translates the shutdown mode strings
+    into NSMShutdownType enum values and passes them on to the legacy app
+    handler D-Bus service. Thus, this commit also updates the
+    org.genivi.BootManager1.LegacyAppHandler interface to use an int for the
+    shutdown mode.
+    
+    This commit furthermore drops the old command-line handling code in
+    the boot manager and reworks the legacy-app-handler tests a little
+    bit.
+
+commit 0397f87cdadfd55e4f5ed5b7dfd9da2f5415a5ac
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Mon Jul 23 16:18:43 2012 +0100
+
+    Define enums for shutdown mode, error and status code.
+    
+    Define enums for shutdown mode, error and status code.
+
+commit 6dbde884617a6f5a8e4ab98229092969b2e64823
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Jul 20 17:06:42 2012 +0100
+
+    Drop GApplication, fix D-Bus activation, further NSM integration work
+    
+    We no longer want GApplication because (a) D-Bus already guarantees that
+    there is only one unique instance that provides a certain service, (b)
+    we no longer use the GApplication command-line forwarding anyway and (c)
+    there might be no session bus anyway. We want to own the bus names on
+    the system bus and GApplication doesn't help with that.
+    
+    The D-Bus activation did not work for various reasons: (a) the systemd
+    .service files had the type set to "notify" instead of "dbus" and also
+    had BusName set to "foo.bar.baz.service" where it should be just
+    "foo.bar.baz", (b) the NSM dummy .service files for D-Bus were pointing
+    to the wrong systemd .service files and were installed under the wrong
+    name (I think there needs to be one .service file per interface, but
+    this may not be 100% true).
+    
+    The rest of this commit is changes necessary for the integration of
+    the Node State Manager.
+
+commit 720c04999eac0a3ba6785e36ac75bdc3222600e9
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Fri Jul 20 11:14:02 2012 +0100
+
+    Update NSM-related D-Bus interfaces and codegen
+    
+    Change all instances of conti to contiautomotive in bus names, object
+    paths and interfaces.
+    
+    Change shutdown consumers' interface to
+    com.contiautomotive.NodeStateManager.LifeCycleConsumer and replace the
+    Shutdown() method with a LifecycleRequest() method which takes arguments
+    "Request", "RequestId" and returns "ErrorCode".
+    
+    In addition, this commit removes the ShutdownConsumerService object and
+    handles all shutdown consumers directly in the legacy app handler.
+
+commit 3468a67f64b2bca4718dca53cc133556ec85fd3d
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Mon Jul 23 11:28:18 2012 +0100
+
+    Install boot-manager.service to $(libdir) rather than /lib
+    
+    Installing to /lib causes troubly when building the boot manager as part
+    of the Yocto-based GENIVI Excalibur baseline.
+
+commit 309e4d73348d5d7bd1e99102fe7bc3214ea06777
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jul 19 16:24:08 2012 +0100
+
+    Improve use of GError and writing to the LUC
+    
+    Make use of convenience functions for clearing and propagating GErrors.
+    Drop g_file_create() because g_file_replace_contents() handles the
+    on-demand file creation for us.
+
+commit 140dae984b5f627a6105d9c879b1b734682a90d5
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jul 19 15:53:53 2012 +0100
+
+    Fix/finish implementation of integer-based LUC types
+    
+    This commit fixes the use of integers as keys for GHashTable. It also
+    parses the prioritised LUC types into integer values and stores them
+    in a GArray. The code for computing the start order is updated to also
+    use integers for the startup groups.
+    
+    This change also fixes luc_starter_compare_luc_types(), which (a) didn't
+    work at all and (b) had to be converted to comparing integers, not
+    strings.
+
+commit 3c0908d650718d12fb5ecaa4a1d8c62683b1e11b
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jul 19 13:46:11 2012 +0100
+
+    Use $(sysconfdir)/boot-manager/last-user-context to store the LUC file
+    
+    $(sysconfdir) is where system-wide configuration files belong.
+
+commit 92367ce3e9d9dc4d91380deb8f7c19af4effcbd6
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jul 19 13:28:58 2012 +0100
+
+    Improve the initial construction of the GVariant for the new LUC
+    
+    The GVariantBuilder is now statically allocated on the stack to avoid
+    memory allocations at run-time. Using g_variant_builder_end() is used
+    to obtain the new GVariant rather than allocating a new one from the
+    contents of the builder separately.
+
+commit ce5885b15b21ba0a89ef0915cb85efba642798bd
+Author: Francisco Redondo Marchena <francisco.marchena@codethink.co.uk>
+Date:   Mon Jun 25 18:15:00 2012 +0100
+
+    Add a dummy-implementation of the Node State Manager and use it
+    
+    The Node State Manager (NSM) dummy has all the interfaces relevant
+    to the Boot Manager, and can be instructed to shut down all its
+    shutdown consumers when a SIGINT signal is sent.
+    
+    The Legacy App Handler will connect to the NSM dummy and register
+    shutdown consumers to it.
+
+commit 7270826f10f98b3a926fa36b19a86a6f53fc58ce
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jul 19 12:01:57 2012 +0100
+
+    Move service files back to source directory, rename systemd service file
+
+commit cedacd5a2236e79e64c7f6fbb81811b85f552f95
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Jul 18 14:27:49 2012 +0100
+
+    Apply a few coding style fixes and adjust a few debug messages
+
+commit db6a9beb98383c1583ca265374661481299ea418
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Jul 18 11:08:43 2012 +0100
+
+    Include org.genivi.BootManager1.conf in EXTRA_DIST
+    
+    This is needed for "make dist" and "make distcheck" to work. However,
+    "make distcheck" currently doesn't work, most likely because the tests
+    cannot be executed automatically without test files being installed to
+    the system first.
+
+commit 5ef2daea0215f3f7472d009d3f1c9832d55bc776
+Merge: bbb6eb4 e9866eb
+Author: Ben Brewer <benbrewer@codethink.co.uk>
+Date:   Tue Jul 17 15:53:04 2012 +0100
+
+    Merge branch 'franred/drop-rebase' of roadtrain.codethink.co.uk:genivi/boot-manager
+    
+    Merge into one process, change D-Bus interfaces and write LUC to file
+    
+    The following changes were made:
+    - Restructure the D-Bus interfaces:
+    --  The old boot manager interface is removed, we are no longer
+        interested in being a remote controller of systemd.
+    --  The LUC Handler has been rewritten and renamed to
+        org.genivi.BootManager1.BootManager. It has the following
+        methods:
+    ---   BeginLUCRegistration() initializes the LUC registration
+          sequence at shutdown.
+    ---   RegisterWithLUC(a{ias}) registers one or more apps with
+          different LUC types.
+    ---   FinishLUCRegistration() finishes the LUC registration
+          sequence and atomically replaces the previous LUC.
+    --  The legacy application handler has been renamed to
+        org.genivi.BootManager1.LegacyAppHandler. This interface
+        is not for external use. It is meant only for the command-
+        line interface to communicate with the boot manager.
+    --  The LastUserContext property has been removed.
+    - The last user context is now stored in a file rather than with
+      GSettings. This was requested after the Gothenburg F2F, but is
+      included because it is easier to make the change now than modify
+      GSettings only to remove it later.
+    - All services run as part of the same process (i.e. boot-manager).
+    - All services run on the system bus. Because of this, the boot
+      manager's command-line interface is handled differently, as the
+      previous implementation, using GApplication, does not work on the
+      system bus. The command-line interface now works by making a D-Bus
+      call to the boot manager service, instead of using GApplication's
+      remote command-line functionality.
+    - The LUC Handler tests have been renamed to the boot manager
+      tests, and are changed in line with the new interface methods.
+
+commit e9866eb5348e1131edbf6ed9427eb05cab3c700e
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Mon Jul 9 12:53:25 2012 +0100
+
+    Merge into one process, change D-Bus interfaces and write LUC to file
+    
+    The following changes were made:
+    - Restructure the D-Bus interfaces:
+    --  The old boot manager interface is removed, we are no longer
+        interested in being a remote controller of systemd.
+    --  The LUC Handler has been rewritten and renamed to
+        org.genivi.BootManager1.BootManager. It has the following
+        methods:
+    ---   BeginLUCRegistration() initializes the LUC registration
+          sequence at shutdown.
+    ---   RegisterWithLUC(a{ias}) registers one or more apps with
+          different LUC types.
+    ---   FinishLUCRegistration() finishes the LUC registration
+          sequence and atomically replaces the previous LUC.
+    --  The legacy application handler has been renamed to
+        org.genivi.BootManager1.LegacyAppHandler. This interface
+        is not for external use. It is meant only for the command-
+        line interface to communicate with the boot manager.
+    --  The LastUserContext property has been removed.
+    - The last user context is now stored in a file rather than with
+      GSettings. This was requested after the Gothenburg F2F, but is
+      included because it is easier to make the change now than modify
+      GSettings only to remove it later.
+    - All services run as part of the same process (i.e. boot-manager).
+    - All services run on the system bus. Because of this, the boot
+      manager's command-line interface is handled differently, as the
+      previous implementation, using GApplication, does not work on the
+      system bus. The command-line interface now works by making a D-Bus
+      call to the boot manager service, instead of using GApplication's
+      remote command-line functionality.
+    - The LUC Handler tests have been renamed to the boot manager
+      tests, and are changed in line with the new interface methods.
+    
+    Note: The legacy app handler tests have not yet been modified to work
+          with these changes.
+
+commit bbb6eb400cf336bcbae844159f9ba989fd06aee4
+Merge: 005686e a077d42
+Author: Ben Brewer <benbrewer@codethink.co.uk>
+Date:   Tue Jul 10 15:53:05 2012 +0100
+
+    Make the legacy app handler work on the system bus
+    
+    This patch in its entirety makes the legacy app handler start on the
+    system bus, instead of the session bus, along with giving it fully-
+    functional command-line registration. It will start automatically if a
+    process tries to call one of its D-Bus methods.
+    
+    Merge branch 'jonathanmaw/legacy-app-handler-system-bus' of roadtrain:genivi/boot-manager
+
+commit 005686e4f44869b4049fca40e830eb5444299cd2
+Merge: 408b85b b037ff9
+Author: Ben Brewer <benbrewer@codethink.co.uk>
+Date:   Tue Jul 10 15:31:39 2012 +0100
+
+    Three ExecStartPost systemd unit files
+    
+    Having some services to test on is important. These three will acquire
+    a bus name and use the CLI to register themselves with the legacy app
+    handler.
+    
+    Merge branch 'jonathanmaw/legacy-app-handler-test' of roadtrain:genivi/boot-manager
+
+commit a077d424287efd8d82f03f5d5c31c2ec7f695d9a
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Mon Jul 9 16:15:07 2012 +0100
+
+    Rewrite legacy app handler's command-line to use D-Bus
+    
+    The GApplication object's command-line method does not work when the
+    application is running on the system bus. The solution is to use D-Bus
+    calls to communicate with the primary instance instead.
+    
+    If the executable is called with command-line arguments, instead of
+    starting a GApplication it calls the Register() and Deregister()
+    methods instead.
+    
+    This commit also adds all the necessary changes so that the legacy app
+    handler can be D-Bus activated on the system bus and started with
+    systemd.
+
+commit beac0e70767b2e4945a239bbac2cb3bcbea46faf
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Fri Jul 6 13:51:03 2012 +0100
+
+    Change legacy app handler to register on the system bus
+    
+    Makes the legacy app handler connect to the system bus instead of the
+    session bus.
+    
+    This commit also changes bus names to consistently use LegacyAppHandler1
+    instead of LAHandler1.
+    
+    This commit does not allow communication with the legacy app handler by
+    command-line. The following commit will provide this.
+    
+    This commit does not provide a way to start the legacy app handler
+    through systemd. The following commit also provides this.
+
+commit 408b85b55a1ca594b459aa00f4cf1f9e2912a46f
+Merge: 85a9ee7 7169b24
+Author: Ben Brewer <benbrewer@codethink.co.uk>
+Date:   Mon Jul 9 15:51:40 2012 +0100
+
+    Add shutdown consumers
+    
+    Significant changes:
+    - Getters were made to return const strings.
+    - The object_path property of the legacy app handler was made const.
+    - DLT log levels changed in some places.
+    - in la_handler_service_handle_consumer_shutdown_finish, logic has been
+      changed to not compare the value of "result" unless there were no
+      errors, because boot_manager_call_stop_finish does not necessarily
+      always give a valid pointer.
+
+commit b037ff91e2d985674e6ef6f0b78deef8c6f8d91b
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Thu Jun 28 15:06:42 2012 +0100
+
+    Define three systemd service unit files with ExecStartPost set
+    
+    Files org.genivi.LegacyAppHandler1.test{1,2,3}.service.in will build
+    into appropriate *.service files.
+    
+    Each one will run legacy-app-handler with --register as an
+    ExecStartPost.
+    
+    Each one is installed to /lib/systemd/system and has an ExecStart
+    process which is to acquire a Bus Name.
+    
+    A .conf file has rules to allow processes to own
+    org.genivi.LegacyAppHandler1.test{1,2,3}, and appears to work as
+    planned.
+
+commit 7169b246f37985773878be1bd23f742070e7f5e3
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Wed Jun 27 17:46:51 2012 +0100
+
+    Create a shutdown consumer object for every --register activation
+    
+    On receiving a --register command line, or a call to the Register()
+    method, the legacy app handler will create a shutdown consumer object
+    (although it will not register it with the NSM yet). When something
+    (e.g. the NSM) tells the shutdown consumer to shut down, it emits the
+    signal "shutdown-requested", which the Legacy App Handler listens for.
+    The Legacy App Handler responds to the "shutdown-requested" signal by
+    calling the boot manager's Stop() method.
+
+commit 85a9ee7e9b93d9dc7d16fbff3c3f35a5640efdea
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Jun 29 15:35:05 2012 +0100
+
+    Release 0.1.0!
+
+commit b645961d5e7bcbb35f818653faa28349c1a11cae
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Wed Jun 27 11:07:47 2012 +0100
+
+    Define D-Bus interface for Shutdown Consumers
+    
+    Shutdown Consumers are D-Bus objects that exist for every application
+    that does not have a Shutdown() method, and are registered with the Node
+    State Manager (NSM).
+    
+    When the NSM shuts down, it calls Shutdown() to all Shutdown Consumers
+    in reverse order to their registration. For legacy applications, a
+    Shutdown Consumer is created and registered with the NSM.
+    
+    When the Shutdown Consumer is told to shut down, it shuts down the
+    legacy application by signalling the Boot Manager.
+
+commit ef7bc8fd84e434e985459215624ce1798e92401b
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Thu Jun 28 09:54:01 2012 +0100
+
+    Add convenience library 'libcommon.la'
+    
+    Reference to individual components of the 'common' directory in
+    components' respective makefiles are replaced with reference to the
+    convenience library 'libcommon.la'
+
+commit 4923d259d87b4b17d10eba73a9cee3a1fe80dda2
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Jun 26 15:44:00 2012 +0100
+
+    Add --register command-line option to LegacyAppHandler
+    
+    When legacy-app-handler is called without arguments, it starts as a
+    service, and as the primary instance of the LegacyAppHandler
+    GApplication.
+    
+    When legacy-app-handler is called with arguments, it is started as a
+    remote instance of the LegacyAppHandler GApplication, which passes its
+    command-line arguments to the primary instance.
+    
+    On receiving command-line arguments from a remote instance, the Primary
+    instance will parse those arguments, expecting a command like the
+    following:
+      legacy-app-handler --register --unit="foo" --timeout=120 \
+      --shutdown-mode="normal"
+    
+    Timeout and shutdown-mode are optional, and if omitted will default to
+    0, and "normal", respectively.
+    
+    Because interaction with the Node State Manager is not yet implemented,
+    the Legacy App Handler will print the arguments to DLT, instead of
+    registering the app as a shutdown consumer.
+
+commit 084acbce717610fd50d9b706996af6c11712f40a
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Wed Jun 27 11:22:59 2012 +0100
+
+    Remove generated file from source tree
+    
+    org.genivi.LAHandler1.service is generated by
+    org.genivi.LAHandler1.service.in, so should not be tracked in the source
+    tree.
+
+commit 43ac4b702c4f9e4ba8839adb9d949ebd21517b2e
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Mon Jun 25 12:54:34 2012 +0100
+
+    Implement TargetStartupMonitor class
+    
+    This class listens to systemd's JobRemoved signal, and should respond if
+    it recognises one of the following units finishing:
+    - focussed.target
+    - unfocussed.target
+    - lazy.target
+    
+    With the currently-used version of systemd, the unit name is not given.
+    At the current state of the project, the Node State Manager is not
+    available to communicate with.
+
+commit 18918738ec5f1b27f65a54253b1e2b005ad2c6d2
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Fri Jun 22 14:56:09 2012 +0100
+
+    Log failure for the LUCStarter to start applications in DLT
+    
+    If the LUCStarter fails to start an application, it will log it as a
+    DLT_LOG_ERROR in DLT, instead of as a g_warning through GLib.
+
+commit 44683745a1893d2d10a06e0d4348ecc8d1373894
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Fri Jun 22 13:41:02 2012 +0100
+
+    Initialize/deinitialize DLT in boot-manager
+    
+    The BootManager application (BMGR) is registered with the boot manager
+    context (MGR) in the main loop for the boot-manager programme.
+
+commit 8c1f2ceb86db93df3e782923dadded0d23f84a0b
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Fri Jun 22 13:23:26 2012 +0100
+
+    Add dependency on DLT to the boot manager
+
+commit 2fdd7a46f04b1858a233ae000c8f5200214c30a5
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Thu Jun 21 15:41:25 2012 +0100
+
+    Allow SIGINT to cancel BootManagerService jobs
+    
+    The function boot_manager_service_cancel() allows any part of the boot
+    manager to cancel every job being started by the BootManagerService.
+    The SIGINT handler in the BootManagerApplication includes a call to
+    boot_manager_service_cancel().
+
+commit 9bdb052e380b23fdebd7d58726d7856ebfe2542f
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Thu Jun 21 14:58:41 2012 +0100
+
+    Make BootManagerService handlers cancellable
+    
+    All handlers get a cancellable which is associated with its invocation
+    in a GHashTable in the BootManagerService object.
+
+commit 3889cb3c69acb2708d21c6645f473ad2aaf1d25a
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Wed Jun 20 17:08:03 2012 +0100
+
+    Cancel all LUC app start operations when receiving SIGINT
+    
+    We add a signal handler for SIGINT which calls the luc_starter_cancel()
+    method. luc_starter_cancel(), in turn, cancels every D-Bus call to
+    create a start unit job.
+    Unfortunately, once a start unit job has been created, cancelling will
+    not cancel the job to start a unit.
+
+commit 89bc365aa5fd732e3cd02a2d252968baec68e66a
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Wed Jun 20 16:40:55 2012 +0100
+
+    Add GCancellable handling to LUCStarter
+    
+    When systemd is told to start an app, it is passed a GCancellable object
+    so that the LUCStarter can cancel the start call.
+    
+    Internally, the LUCStarter has a GHashTable associating each app with
+    its GCancellable.
+    
+    Because start_app_finish requires the LUCStarter to start the next group
+    of apps, the LUCStarter must persist until all start jobs have finished.
+    For this reason, the start_app method increases the reference count to
+    the LUCStarter, and the start_app_finish method decreases the reference
+    count.
+
+commit b80eaed845a010943120b599d359ad48e06c15b3
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Jun 19 15:40:57 2012 +0100
+
+    Add signal handler for List() method
+    
+    Boot-manager calls the systemd method ListUnits, and replies with only the unit
+    names.
+
+commit efe36b16524f809dfbf9928a4625907765b40ccb
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jun 19 15:52:59 2012 +0100
+
+    Remove accidentally second implementation of --enable-debug
+    
+    Something must have gone wrong while rebasing a feature branch
+    against master.
+
+commit 9870823a1ce207a25826304bdb08ea406da7de7a
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jun 19 10:07:00 2012 +0100
+
+    Make sure to release starter order/groups when destroying LUCStarter
+
+commit 4b67a34b5eed030e241da78d82be631a76930ee0
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jun 19 09:57:30 2012 +0100
+
+    Implement basic asynchronous LUC startup without error handling
+    
+    This commit adds support for LUC startup to LUCStarter. It first
+    creates the parallel startup groups, then sorts their names according
+    to PRIORITISED_LUC_TYPES and then asynchronously processes group by
+    group, starting all apps in a group in parallel.
+    
+    The implementation does not support cancellation nor error handling
+    at this point.
+
+commit 60192fbdb6f75d3c3440fa071d601e0397d71e79
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Jun 18 11:04:44 2012 +0100
+
+    Link LUCHandler and LUCStarter. Parse prioritised LUC types
+
+commit bf24b0e665d32aa154035163b244f7c1133b230c
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Jun 15 16:42:00 2012 +0100
+
+    Add LUCHandler class skeleton and "luc-handler" property in the app
+
+commit 20c26653cf1d1b5d9713a8c7fd65a27a3124e177
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Jun 15 16:29:09 2012 +0100
+
+    Add --with-prioritised-luc-types=foo,bar configure option
+    
+    This option results in a PRIORITISED_LUC_TYPES define in config.h. The
+    LUCStarter can then parse that to find out in which order to start the
+    applications in the LUC.
+
+commit 4724b4a524e7137ec6972615e819fe5f34fa08c0
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Jun 19 12:31:22 2012 +0100
+
+    Add Isolate() method handler
+    
+    Isolate() is different from Start() and Stop() in that it does not have
+    its own method. Instead, it is done by calling StartUnit() with the
+    special mode "isolate".
+
+commit c771c1be3b175ce3b96adea60a6b28c7dc8d32f7
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Jun 19 11:41:56 2012 +0100
+
+    Add Restart() handler
+    
+    Restart() functions almost identically to Start() and Stop(), with the
+    same input and output arguments.
+
+commit 5b0679421bf6036c32c90b91aaed8c9753fd66e0
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Mon Jun 18 11:01:48 2012 +0100
+
+    Add boot-manager Kill() method
+    
+    The Kill() method differs from Start() and Stop() in the following ways:
+    - Systemd does not create jobs for KillUnit() operations, so it doesn't
+      send a "job-removed" signal.
+    - The systemd method KillUnit() has different arguments. As well as the
+      name and the mode, it also takes 'who' and 'signal' number.
+      The 'who', 'mode' and 'signal' arguments currently use the default
+      parameters of "all", "control-group" and SIGKILL, respectively.
+
+commit 50832f6f8aa1bc5b5c6c59b7640743947ad73653
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Mon Jun 18 12:07:07 2012 +0100
+
+    Remove shadow warning from compiling
+    
+    Removed because shadowing was caused by an automatically-generated file
+    (luc-handler-dbus.c), as generated with gdbus-codegen.
+    When using --enable-debug=yes in ./configure, compiling will fail on
+    warnings.
+
+commit bb8708db33aa547989ded2aac299fbc99a713904
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Mon Jun 18 11:37:13 2012 +0100
+
+    Remove unused variable from boot_manager_application_startup
+
+commit 61d4cf797664cc174f6f6f54963c34275e530a3b
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Jun 18 10:40:24 2012 +0100
+
+    Add Jannis Pohlmann to the AUTHORS file
+
+commit 26f135420ac2b7c86aed81292371e1d19a8b057e
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Jun 18 10:18:54 2012 +0100
+
+    Apply a small amount of coding style fixes
+
+commit 945bfed36b23ad1eb8e3c6fe2f3248588dd6fafa
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Fri Jun 15 10:57:08 2012 +0100
+
+    Add skeleton for the legacy-app-handler service application
+    
+    This is analogue to the boot-manager and luc-handler skeletons and
+    involves a GApplication subclass (LAHandlerApplication), an (empty)
+    implementation of the org.genivi.LegacyAppHandler1 D-Bus interface
+    (LAHandlerService) and an org.genivi.LegacyAppHandler1.service
+    file to allow D-Bus to activate the service on demand.
+
+commit bac096b296a042e5688f198c122519fdf57a3de3
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Jun 15 17:09:16 2012 +0100
+
+    Fix compiler warnings and add --enable-debug=no to make distcheck
+
+commit a736726c6b39085194c9a8667ea4465842a383f8
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Fri Jun 15 17:06:21 2012 +0100
+
+    Add --enable-debug={yes,no} configure option
+    
+    Building with --enable-debug=yes will help catch a lot of programming
+    mistakes. It enables -Werror -Wall and a lot of other useful compiler
+    flags.
+
+commit 4502332dfc7f0687ff932340b1af22ce8fc1cbf8
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jun 14 10:28:00 2012 +0100
+
+    Implement org.genivi.BootManager1.Start/Stop
+    
+    This commit introduces a fully functional implementation of the
+    org.genivi.BootManager.Start() and org.genivi.BootManager.Stop()
+    methods.
+    
+    It drops the BootManagerJob class and the BootManagerJobType enum type
+    in favor of a more simple BootManagerServiceJob struct typedef used
+    internally in BootManagerService.
+    
+    BootManagerService now has two public methods called
+    boot_manager_service_start() and boot_manager_service_stop() that
+    call systemd to start/stop a unit. Both methods create
+    BootManagerServiceJobs and link them to the name of the corresponding
+    job created by systemd. Both methods also take callback and user data to
+    allow the result to be reported back to the caller.
+    
+    The implementations of "handle-start" and "handle-stop" use the above
+    methods and report the results back to the GDBusMethodInvocation in
+    a callback.
+    
+    Most other methods (e.g. Kill() or Isolate()) can be implemented in
+    pretty much the same way.
+    
+    NOTE: systemd-manager-dbus.xml was changed to support an older signature
+    for the JobRemoved() signal. We will have to change this once we develop
+    using systemd 183 (where JobRemoved() has an additional unit name
+    argument).
+
+commit 3871ebfdd38874fc32e70ee6923ff6a13669d7ce
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jun 14 10:26:55 2012 +0100
+
+    Add stub for implementing BootManager1.Start()
+    
+    This will soon be filled with life, erm, code.
+
+commit fcbfadd2c5ab74988205258a0cfb309ba3c918a9
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jun 14 10:23:35 2012 +0100
+
+    Create the watchdog client in the application init method
+    
+    This way it is always created and systemd's watchdog timestamp is
+    updated as early as possible and not later in the app's startup method.
+
+commit 41a2b47de0e78353ec3027472af79feef52103ec
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Thu Jun 14 17:12:34 2012 +0100
+
+    Include test-luc-handler in the tarballs generated by make distcheck
+
+commit b945db52a7aaad7ccb4b91733ebedc985170aa3f
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Thu Jun 14 17:05:53 2012 +0100
+
+    Add tests for LUC handler register/deregister
+    
+    The testing suite makes register/deregister calls to the LUC handler,
+    and compares the LastUserContext after the request to what is expected.
+
+commit 3912306a2c88388bcdc57174d378f69199692d0f
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Thu Jun 14 10:29:20 2012 +0100
+
+    Implement org.genivi.LUCHandler1.Deregister()
+    
+    This commit implements the "handle-deregister" signal handler of the
+    LUCHandler interface skeleton. It essentially copies the current last
+    user context and drops all the apps that are part of the Deregister()
+    call. It then updates the org.genivi.LUCHandler1:LastUserContext
+    property.
+    
+    The deregistration algorithm makes sure that LUC types for which no apps
+    are registered anymore are dropped from the LUC entirely.
+
+commit 3fa5e7efbe9c51d660980b9e80cca5762cd4ebbe
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Wed Jun 13 15:13:55 2012 +0100
+
+    Implement org.genivi.LUCHandler1.Register()
+    
+    This commit implements the "handle-register" signal handler of the
+    LUCHandler interface skeleton by merging the current LUC and the
+    newly registered LUC types/apps and updating the
+    org.genivi.LUCHandler1:LastUserContext property.
+    
+    It makes sure that the order in which LUC types are added to the final
+    GVariant as dictionary keys is always the same (alphabetical order).
+    This makes testing easier as D-Bus and GVariant both preserve the order
+    of dictionary keys (unlike with a GHashTable).
+    
+    This commit also introduces common/glib-extensions.{c,h} where we can
+    dump functions that extend GLib in simple ways. The first helper
+    function is g_variant_string_array_has_string() which we use to check if
+    a string is included in a string array GVariant.
+
+commit 8e261979e815e6aef12e27482ef11c8d8c64da5c
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Jun 13 14:09:15 2012 +0100
+
+    Add XML spec and code generation for org.fd.systemd1.Manager
+    
+    This will cause the SystemdManagerProxy class to be generated that
+    we can use to communicate with the systemd manager to start/stop units
+    etc.
+
+commit d55455243767a21b05a48406e7237dc5b6d6ebf2
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Jun 13 13:38:46 2012 +0100
+
+    Fix coding style, parameter alignments and an unused variable
+
+commit a444906e89729b30b8793c8824231fc5478318d7
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Jun 13 13:37:06 2012 +0100
+
+    Add initial classes for the boot manager service implementation
+    
+    This includes BootManagerApplication, BootManagerService (which at this
+    point does not implement any of the D-Bus method handlers yet) and the
+    classes generated by gdbus-codegen from the XML interface specification.
+    
+    This commit also introduces the .service file for the boot manager.
+
+commit 1f93dcd790347061621841233e2b1f95b23aea8f
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Jun 13 11:46:08 2012 +0100
+
+    Add rudimentary test suite with a LUC Handler test script
+    
+    For now the LUC Handler test only does the following:
+    
+      1. reset the LUC to be empty
+      2. attempt to register one foreground app
+    
+    In the future we have to add more tests to it.
+
+commit 82b3f5922bf76d451508228578d34aeb6d63b6aa
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Jun 13 12:18:37 2012 +0100
+
+    Use GApplication to gain bus ownership of org.genivi.LUCHandler1
+    
+    In order for the service to respond to client requests properly, we
+    need to own the org.genivi.LUCHandler1 name on the bus. GApplication
+    transparently handles this for us. This commit adds a new
+    LUCHandlerApplication class and uses that for managing the daemon's
+    lifecycle, including bus ownership, main loop and shutdown after a
+    period of inactivity.
+
+commit 3571efc391f7e86d92401f8e46814a8fd343c87f
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Jun 13 11:07:40 2012 +0100
+
+    Update systemd's watchdog timeout in luc-handler using WatchdogClient
+    
+    WatchdogClient is a new class that takes a timeout and asks systemd to
+    update its watchdog timeout in regular intervals using sd_notify().
+
+commit 974ef8bbb35b8fa9d9fff8af8ab300f8e066de83
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Jun 12 18:15:40 2012 +0100
+
+    Make last-user-context property binding work by using mapping functions
+    
+    g_settings_bind() cannot automatically convert between GVariant and
+    GValue if the value type is a dictionary (a{sas} in our case). We
+    therefore have to implement the mapping ourselves to bind the GSettings
+    key and the last-user-context D-Bus property together.
+
+commit 6aca942bc9929edeb454960408a7a1952dfd2d97
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Jun 12 17:16:51 2012 +0100
+
+    Bind GSetting key to D-Bus property
+    
+    Modifications made to luc-handler/luc-handler-service.c
+    In struct _LUCHandlerService:
+    - Added GSettings object to store the settings with the handler.
+    
+    In luc_handler_service_init:
+    - Initialized the GSettings object.
+    - Bound the last-user-context of the settings to the last-user-context
+      of the interface.
+    
+    In luc_handler_service_finalize:
+    - Finalize the GSettings object (It is unnecessary to unbind the settings
+      because they belong to the object they are bound to, and are unbound
+      when the object is finalized)
+
+commit eb19a39e56b0cb7ae35c0259a11ca7524c5f0532
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jun 12 16:10:48 2012 +0100
+
+    Fix Makefile.am rules for installing the GSettings schema
+
+commit 1d9750e2c9a431800a276675f917c4ef3975c8d7
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Jun 12 14:16:59 2012 +0100
+
+    Add GSettings schema for LUC handler
+    
+    The Last User Context will be stored/accessed using GSettings. This
+    requires:
+    - a schema of the data that will be stored.
+    - a modification to Makefile.am to validate and install the schema.
+    - modifications to the code to use GSettings.
+    
+    This commit adds the schema and changes to Makefile.am. The
+    org.genivi.LUCHandler1.gschema.xml file is generated from
+    org.genivi.LUCHandler1.gschema.xml.in when ./configure is executed.
+    This is to allow the schema ID and base path to include the
+    BOOT_MANAGER_VERSION_API defined in configure.ac, in case we ever
+    decide to break the API or GSettings key structure.
+    
+    The default value for the "last-user-context" key is an empty dictionary
+    for now.
+
+commit c825f846c893d2c69045031bfeadc4ca190df9a9
+Author: Jonathan Maw <jonathan.maw@codethink.co.uk>
+Date:   Tue Jun 12 14:18:49 2012 +0100
+
+    Add Jonathan Maw to AUTHORS
+
+commit aa2bb9db774e4fcf2033d192ed35fd1131d28f76
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jun 12 10:11:02 2012 +0100
+
+    Add LUCHandler1 API docs, rename "Content" property to "LastUserContext"
+
+commit aab5e8f5e239a57886c7017ad33f5f26fcb06151
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Tue Jun 12 09:36:41 2012 +0100
+
+    Fix args in XML interface spec, add example code to handle Register()
+    
+    The XML element name for D-Bus method parameters is "arg", not "param".
+    
+    luc_handler_service_handle_register() now has a "GVariant *apps"
+    parameter and reads/prints the foreground apps that are passed to it.
+    This is just example code to demonstrate how this can be done. It
+    will later be replaced with the real implementation.
+
+commit a7dea176a83f1adcefd7d823bc65342824db8cca
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Jun 11 17:32:21 2012 +0100
+
+    Connect to the "handle-deregister" signal and fix debug messages
+
+commit 2b0198f9bc0c7458ae06dea228a91f797188fd13
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Jun 11 17:27:13 2012 +0100
+
+    Add skeleton for the org.genivi.LUCHandler1 service implementation
+    
+    This skeleton has stubs for the implementation of the Register() and
+    Deregister() methods. It currently uses the session bus to make it
+    easier to test as a regular user.
+    
+    The implementation does not use the DLT yet, neither does it register
+    with systemd's watchdog mechanism. It also does not register with the
+    NSM as a shutdown consumer yet.
+    
+    GDBus appears to need a little help to add parameters to the generated
+    C functions, so we'll probably have to extend the XML interface
+    definition with a few annotations.
+
+commit b993f6e9d3366dc3b31d1e2e6c4e91a4bff46554
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Jun 11 11:54:06 2012 +0100
+
+    Add gio-unix-2.0 dependency, add service file for the LUC handler
+
+commit 663c7bb969099354fb60f9cbac860a5fe40076d9
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Mon Jun 11 11:47:56 2012 +0100
+
+    Drop intltool, depend on systemd 37 for now
+    
+    Since the boot manager will run in the background as a service, we'll
+    probably not need translations. Systemd 183 is not available on all
+    Linux distributions yet, so in order to get started, we'll build on top
+    of 37 for now. 37 doesn't have all the features we need but it's good
+    enough to develop the LUC handler at least.
+
+commit 1883ca5c9cb7b15bcf3b3f8f2086cbbc3e7292be
+Author: Francisco Marchena <francisco.marchena@codethink.co.uk>
+Date:   Wed Jun 6 17:26:55 2012 +0100
+
+    Add AUTHORS and NEWS needed for autoreconf
+
+commit 68ffde40eeeefa8d02da9cfa0a0f0d581fd1dc66
+Author: Francisco Marchena <francisco.marchena@codethink.co.uk>
+Date:   Wed Jun 6 17:18:55 2012 +0100
+
+    Add luc-handler-dbus.xml and basic main.c
+
+commit 27a4a2c097934b4038f6283a11f16f8e54ab0ddd
+Author: Francisco Marchena <francisco.marchena@codethink.co.uk>
+Date:   Wed Jun 6 17:03:17 2012 +0100
+
+    Add Makefile.am for main and luc-handler directories
+
+commit 7408188865f2f23ed5eb63ad6d29d3e4f349c2ae
+Author: Francisco Marchena <francisco.marchena@codethink.co.uk>
+Date:   Wed Jun 6 16:26:39 2012 +0100
+
+    Add .gitignore
+
+commit bdafd41cbab552781a11845411e4fad57ece4311
+Author: Francisco Marchena <francisco.marchena@codethink.co.uk>
+Date:   Wed Jun 6 16:24:56 2012 +0100
+
+    Add initial configure.ac
+
+commit bee88608a10f8d3fb471fd7a2f446a44a2a65454
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Jun 6 17:11:53 2012 +0100
+
+    Add copyright and license header information to CODING_STYLE
+
+commit af0cc45f15324c332334cc1278aa470abf1cec58
+Author: Jannis Pohlmann <jannis.pohlmann@codethink.co.uk>
+Date:   Wed Jun 6 14:19:09 2012 +0100
+
+    Add MPL license, coding style and commit message guidelines.
+    
+    The license is MPL 2.0 as required by GENIVI.
+    
+    The coding style is adopted from GLib-based projects such as Clutter
+    but has been extended with best practices from the Xfce community.
+    
+    The guidelines for git commit messages are taken from the GNOME
+    community among others and are commonly used in the open source world.

@@ -1,0 +1,62 @@
+/*
+ * fsl_asrc.h - ALSA ASRC interface
+ *
+ * Copyright (C) 2013-2014 Freescale Semiconductor, Inc.  This file is licensed
+ * under the terms of the GNU General Public License version 2.  This
+ * program is licensed "as is" without any warranty of any kind, whether
+ * express or implied.
+ */
+
+#ifndef _FSL_ASRC_P2P_H
+#define _FSL_ASRC_P2P_H
+
+#include <linux/mxc_asrc.h>
+#include <sound/dmaengine_pcm.h>
+#include <linux/platform_data/dma-imx.h>
+
+enum peripheral_device_type {
+	UNKNOWN,
+	SSI1,
+	SSI2,
+	SSI3,
+	ESAI,
+};
+
+struct fsl_asrc_p2p {
+	int output_rate;
+	int output_width;
+
+	enum asrc_pair_index asrc_index_tx;
+	enum asrc_pair_index asrc_index_rx;
+
+	enum peripheral_device_type per_dev;
+	struct asrc_p2p_ops asrc_ops;
+
+	struct snd_dmaengine_dai_dma_data dma_params_tx;
+	struct snd_dmaengine_dai_dma_data dma_params_rx;
+	struct imx_dma_data filter_data_tx;
+	struct imx_dma_data filter_data_rx;
+	struct snd_pcm_substream *substream[2];
+
+	struct dma_async_tx_descriptor  *asrc_p2p_desc_tx;
+	struct dma_chan                 *asrc_p2p_dma_chan_tx;
+	struct imx_dma_data              asrc_p2p_dma_data_tx;
+
+	struct dma_async_tx_descriptor  *asrc_p2p_desc_rx;
+	struct dma_chan                 *asrc_p2p_dma_chan_rx;
+	struct imx_dma_data              asrc_p2p_dma_data_rx;
+	
+	struct platform_device *soc_platform_pdev;
+
+	int playback_inclk, playback_outclk;
+	int capture_inclk, capture_outclk;
+	int playback_inwidth, playback_outwidth;
+	int capture_inwidth, capture_outwidth;
+
+	int dmarx[3];
+	int dmatx[3];
+
+	char name[32];
+};
+
+#endif

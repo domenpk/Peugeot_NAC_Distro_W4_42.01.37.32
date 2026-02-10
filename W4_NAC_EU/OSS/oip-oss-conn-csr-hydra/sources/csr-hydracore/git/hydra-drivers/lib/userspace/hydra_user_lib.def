@@ -1,0 +1,10 @@
+LIBRARY   hydra_user_lib
+EXPORTS
+   hydra_mbuf_reuse
+   hydra_mbuf_pull
+   hydra_mbuf_push
+   hydra_mbuf_put
+   hydra_mbuf_realloc
+   hydra_mbuf_free
+   hydra_mbuf_alloc_atomic
+   hydra_mbuf_alloc

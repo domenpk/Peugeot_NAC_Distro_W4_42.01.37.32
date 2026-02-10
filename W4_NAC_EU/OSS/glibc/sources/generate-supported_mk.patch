@@ -1,0 +1,56 @@
+From f8abdb9a49a23765d9d4192badea591a26946a8e Mon Sep 17 00:00:00 2001
+From: Sandeep Gupta <Sandeep_Gupta2@mentor.com>
+Date: Tue, 15 Jul 2014 11:24:27 +0530
+Subject: [PATCH] ToolChain Upgrade: Porting of glibc-2.18
+
+Source: Mentor Graphics, Inc
+MR: COM-3016
+Type: Integration
+Disposition: Local
+Description:
+
+Porting the glibc-2.18 from the existing glibc-2.11 recipe files.
+
+Change Summary:
+
+1. Deleted the do_munge task which was copying the glibc_port addons from the 
+toolchain.
+   The glibc_ports is now part of glibc-2.18 source code in the port directory.
+
+2. Removed the patches appiled on the glibc-2.11 version which
+   is not required. eg AF_BUS patch
+
+3. All the PR version is initialise to 1.
+
+4. Removed the follwoing files which was pathed and was being copied to 
+glibc-2.11:
+  generic-bits_select_h.patch
+  generic-bits_time_h.patch
+  generic-bits_types_h.patch
+  generic-bits_typesizes_h.patch
+
+5. Other minor changes for source path related variables.
+
+TODO:
+1. Need to go through all the bug fixes done for glibc-2.11 and port them to
+   glibc-2.18.
+2. GPLv3 related files need to be removed.
+
+Signed-off-by: Sandeep Gupta <sandeep_gupta2@mentor.com>
+Signed-off-by: Manmohan Singh <Manmohan_Singh@mentor.com>
+
+diff -Naur glibc-2.11-2010q1-mvl6_org/generate-supported.mk glibc-2.11-2010q1-mvl6/generate-supported.mk
+--- glibc-2.11-2010q1-mvl6_org/generate-supported.mk	1970-01-01 05:30:00.000000000 +0530
++++ glibc-2.11-2010q1-mvl6/generate-supported.mk	2013-09-24 10:34:50.120366819 +0530
+@@ -0,0 +1,11 @@
++#!/usr/bin/make
++
++include $(IN)
++
++all:
++	rm -f $(OUT)
++	touch $(OUT)
++	for locale in $(SUPPORTED-LOCALES); do \
++		[ $$locale = true ] && continue; \
++		echo $$locale | sed 's,/, ,' >> $(OUT); \
++	done

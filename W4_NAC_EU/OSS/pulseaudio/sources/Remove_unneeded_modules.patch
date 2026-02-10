@@ -1,0 +1,244 @@
+From 1601455de6bfdfaaccbf35cb3aae10ba5f0d35e3 Mon Sep 17 00:00:00 2001
+From: Puneet Gupta <Puneet_Gupta@mentor.com>
+Date: Tue, 29 Oct 2013 14:31:34 +0530
+Subject: [part of PATCH] CSP_WZ#3514: Remove the unneeded modules from pulseaudio
+
+Source: Mentor Graphics Inc.
+MR: 54707
+Type: Integration
+Disposition: Local
+Description:
+Added a new patch Remove_unneeded_modules.patch and added
+--disable-esound and --disable-systemd options in the configure
+stage for removing the unneeded pulseaudio modules from the rootfs.
+
+Modules to be removed:
+
+pulseaudio-module-echo-cancel
+pulseaudio-lib-protocol-esound
+pulseaudio-module-detect
+pulseaudio-module-esound-compat-spawnfd
+pulseaudio-module-esound-compat-spawnpid
+pulseaudio-module-esound-protocol-tcp
+pulseaudio-module-esound-protocol-unix
+pulseaudio-module-esound-sink
+pulseaudio-module-ladspa-sink
+pulseaudio-module-sine
+pulseaudio-module-sine-source
+pulseaudio-module-tunnel-sink
+pulseaudio-module-tunnel-source
+pulseaudio-module-mmkbd-evdev
+pulseaudio-module-systemd-login
+
+With the --disable-esound option , all the modules which uses esound
+sound system will be removed and with --disable-systemd,
+pulseaudio-module-systemd-login is removed. After the patch
+(Remove_unneeded_modules.patch) is applied , Rest of the unneeded modules
+are removed and pulseaudio will be compiled in a way that the mentioned
+unneeded modules modules will not be used (linked) by pulseaudio.
+
+Signed-off-by: Puneet <Puneet_Gupta@mentor.com>
+
+diff -Naur pulseaudio-2.1.org/src/Makefile.am pulseaudio-2.1/src/Makefile.am
+--- pulseaudio-2.1.org/src/Makefile.am	2013-10-25 11:42:27.084957000 +0530
++++ pulseaudio-2.1/src/Makefile.am	2013-10-29 11:09:37.108463000 +0530
+@@ -989,8 +989,6 @@
+ 		module-simple-protocol-tcp.la \
+ 		module-null-sink.la \
+ 		module-null-source.la \
+-		module-sine-source.la \
+-		module-detect.la \
+ 		module-volume-restore.la \
+ 		module-device-manager.la \
+ 		module-device-restore.la \
+@@ -1001,17 +999,12 @@
+ 		module-rescue-streams.la \
+ 		module-intended-roles.la \
+ 		module-suspend-on-idle.la \
+-		module-echo-cancel.la \
+ 		module-http-protocol-tcp.la \
+-		module-sine.la \
+ 		module-native-protocol-tcp.la \
+ 		module-native-protocol-fd.la \
+ 		module-combine.la \
+ 		module-combine-sink.la \
+ 		module-remap-sink.la \
+-		module-ladspa-sink.la \
+-		module-tunnel-sink.la \
+-		module-tunnel-source.la \
+ 		module-position-event-sounds.la \
+ 		module-augment-properties.la \
+ 		module-role-cork.la \
+@@ -1176,11 +1169,6 @@
+ endif
+ 
+ 
+-if HAVE_EVDEV
+-modlibexec_LTLIBRARIES += \
+-		module-mmkbd-evdev.la
+-endif
+-
+ if HAVE_JACK
+ modlibexec_LTLIBRARIES += \
+ 		module-jack-sink.la \
+@@ -1274,24 +1262,18 @@
+ 		module-native-protocol-tcp-symdef.h \
+ 		module-native-protocol-unix-symdef.h \
+ 		module-native-protocol-fd-symdef.h \
+-		module-sine-symdef.h \
+ 		module-combine-symdef.h \
+ 		module-combine-sink-symdef.h \
+ 		module-remap-sink-symdef.h \
+-		module-ladspa-sink-symdef.h \
+ 		module-equalizer-sink-symdef.h \
+ 		module-match-symdef.h \
+-		module-tunnel-sink-symdef.h \
+-		module-tunnel-source-symdef.h \
+ 		module-null-sink-symdef.h \
+ 		module-null-source-symdef.h \
+-		module-sine-source-symdef.h \
+ 		module-zeroconf-publish-symdef.h \
+ 		module-zeroconf-discover-symdef.h \
+ 		module-bonjour-publish-symdef.h \
+ 		module-lirc-symdef.h \
+ 		module-xenpv-sink-symdef.h \
+-		module-mmkbd-evdev-symdef.h \
+ 		module-http-protocol-tcp-symdef.h \
+ 		module-http-protocol-unix-symdef.h \
+ 		module-rygel-media-server-symdef.h \
+@@ -1307,7 +1289,6 @@
+ 		module-coreaudio-device-symdef.h \
+ 		module-solaris-symdef.h \
+ 		module-waveout-symdef.h \
+-		module-detect-symdef.h \
+ 		module-rtp-send-symdef.h \
+ 		module-rtp-recv-symdef.h \
+ 		module-jackdbus-detect-symdef.h \
+@@ -1323,7 +1304,6 @@
+ 		module-rescue-streams-symdef.h \
+ 		module-intended-roles-symdef.h \
+ 		module-suspend-on-idle-symdef.h \
+-		module-echo-cancel-symdef.h \
+ 		module-hal-detect-symdef.h \
+ 		module-udev-detect-symdef.h \
+ 		module-systemd-login-symdef.h \
+@@ -1480,10 +1460,6 @@
+ 
+ # Fake sources/sinks
+ 
+-module_sine_la_SOURCES = modules/module-sine.c
+-module_sine_la_LDFLAGS = $(MODULE_LDFLAGS)
+-module_sine_la_LIBADD = $(MODULE_LIBADD)
+-
+ module_null_sink_la_SOURCES = modules/module-null-sink.c
+ module_null_sink_la_LDFLAGS = $(MODULE_LDFLAGS)
+ module_null_sink_la_LIBADD = $(MODULE_LIBADD)
+@@ -1492,10 +1468,6 @@
+ module_null_source_la_LDFLAGS = $(MODULE_LDFLAGS)
+ module_null_source_la_LIBADD = $(MODULE_LIBADD)
+ 
+-module_sine_source_la_SOURCES = modules/module-sine-source.c
+-module_sine_source_la_LDFLAGS = $(MODULE_LDFLAGS)
+-module_sine_source_la_LIBADD = $(MODULE_LIBADD)
+-
+ # Couplings
+ 
+ module_combine_la_SOURCES = modules/module-combine.c
+@@ -1526,11 +1498,6 @@
+ module_remap_sink_la_LDFLAGS = $(MODULE_LDFLAGS)
+ module_remap_sink_la_LIBADD = $(MODULE_LIBADD)
+ 
+-module_ladspa_sink_la_SOURCES = modules/module-ladspa-sink.c modules/ladspa.h
+-module_ladspa_sink_la_CFLAGS = -DLADSPA_PATH=\"$(libdir)/ladspa:/usr/local/lib/ladspa:/usr/lib/ladspa:/usr/local/lib64/ladspa:/usr/lib64/ladspa\" $(AM_CFLAGS)
+-module_ladspa_sink_la_LDFLAGS = $(MODULE_LDFLAGS)
+-module_ladspa_sink_la_LIBADD = $(MODULE_LIBADD) $(LIBLTDL)
+-
+ module_equalizer_sink_la_SOURCES = modules/module-equalizer-sink.c
+ module_equalizer_sink_la_CFLAGS = $(AM_CFLAGS) $(SERVER_CFLAGS) $(DBUS_CFLAGS) $(FFTW_CFLAGS)
+ module_equalizer_sink_la_LDFLAGS = $(MODULE_LDFLAGS)
+@@ -1540,15 +1507,6 @@
+ module_match_la_LDFLAGS = $(MODULE_LDFLAGS)
+ module_match_la_LIBADD = $(MODULE_LIBADD)
+ 
+-module_tunnel_sink_la_SOURCES = modules/module-tunnel.c
+-module_tunnel_sink_la_CFLAGS = -DTUNNEL_SINK=1 $(AM_CFLAGS)
+-module_tunnel_sink_la_LDFLAGS = $(MODULE_LDFLAGS)
+-module_tunnel_sink_la_LIBADD = $(MODULE_LIBADD)
+-
+-module_tunnel_source_la_SOURCES = modules/module-tunnel.c
+-module_tunnel_source_la_LDFLAGS = $(MODULE_LDFLAGS)
+-module_tunnel_source_la_LIBADD = $(MODULE_LIBADD)
+-
+ module_loopback_la_SOURCES = modules/module-loopback.c
+ module_loopback_la_LDFLAGS = $(MODULE_LDFLAGS)
+ module_loopback_la_LIBADD = $(MODULE_LIBADD)
+@@ -1700,25 +1658,12 @@
+ module_xenpv_sink_la_CFLAGS = $(AM_CFLAGS) $(XEN_CFLAGS) -I$(top_srcdir)/src/modules/xen
+ 
+ 
+-# Linux evdev
+-
+-module_mmkbd_evdev_la_SOURCES = modules/module-mmkbd-evdev.c
+-module_mmkbd_evdev_la_LDFLAGS = $(MODULE_LDFLAGS)
+-module_mmkbd_evdev_la_LIBADD = $(MODULE_LIBADD)
+-module_mmkbd_evdev_la_CFLAGS = $(AM_CFLAGS)
+-
+ # Windows waveout
+ module_waveout_la_SOURCES = modules/module-waveout.c
+ module_waveout_la_LDFLAGS = $(MODULE_LDFLAGS)
+ module_waveout_la_LIBADD = $(MODULE_LIBADD) -lwinmm
+ module_waveout_la_CFLAGS = $(AM_CFLAGS)
+ 
+-# Hardware autodetection module
+-module_detect_la_SOURCES = modules/module-detect.c
+-module_detect_la_LDFLAGS = $(MODULE_LDFLAGS)
+-module_detect_la_LIBADD = $(MODULE_LIBADD)
+-module_detect_la_CFLAGS = $(AM_CFLAGS)
+-
+ # Volume restore module
+ module_volume_restore_la_SOURCES = modules/module-volume-restore.c
+ module_volume_restore_la_LDFLAGS = $(MODULE_LDFLAGS)
+@@ -1808,43 +1753,6 @@
+ module_suspend_on_idle_la_LIBADD = $(MODULE_LIBADD)
+ module_suspend_on_idle_la_CFLAGS = $(AM_CFLAGS)
+ 
+-# echo-cancel module
+-module_echo_cancel_la_SOURCES = \
+-		modules/echo-cancel/module-echo-cancel.c modules/echo-cancel/echo-cancel.h
+-module_echo_cancel_la_LDFLAGS = $(MODULE_LDFLAGS)
+-module_echo_cancel_la_LIBADD = $(MODULE_LIBADD) $(LIBSPEEX_LIBS)
+-module_echo_cancel_la_CFLAGS = $(AM_CFLAGS) $(SERVER_CFLAGS) $(LIBSPEEX_CFLAGS)
+-if HAVE_ADRIAN_EC
+-module_echo_cancel_la_SOURCES += \
+-		modules/echo-cancel/adrian-aec.c modules/echo-cancel/adrian-aec.h \
+-		modules/echo-cancel/adrian.c modules/echo-cancel/adrian.h
+-module_echo_cancel_la_CFLAGS += -DHAVE_ADRIAN_EC=1
+-if HAVE_ORC
+-ORC_SOURCE += modules/echo-cancel/adrian-aec
+-nodist_module_echo_cancel_la_SOURCES = \
+-		modules/echo-cancel/adrian-aec-orc-gen.c \
+-		modules/echo-cancel/adrian-aec-orc-gen.h
+-module_echo_cancel_la_LIBADD += $(ORC_LIBS)
+-module_echo_cancel_la_CFLAGS += $(ORC_CFLAGS) -I$(top_builddir)/src/modules/echo-cancel
+-endif
+-endif
+-if HAVE_SPEEX
+-module_echo_cancel_la_SOURCES += modules/echo-cancel/speex.c
+-endif
+-if HAVE_WEBRTC
+-# The webrtc code is split off into a helper library to avoid having automake
+-# link module-echo-cancel with C++ (which it does if there are any C++ deps,
+-# even conditional ones).
+-modlibexec_LTLIBRARIES += libwebrtc-util.la
+-
+-libwebrtc_util_la_SOURCES = modules/echo-cancel/webrtc.cc
+-libwebrtc_util_la_CXXFLAGS = $(AM_CXXFLAGS) $(SERVER_CFLAGS) $(WEBRTC_CFLAGS) -DHAVE_WEBRTC=1
+-libwebrtc_util_la_LIBADD = $(WEBRTC_LIBS)
+-libwebrtc_util_la_LDFLAGS = -avoid-version
+-
+-module_echo_cancel_la_CFLAGS += -DHAVE_WEBRTC=1
+-module_echo_cancel_la_LIBADD += libwebrtc-util.la
+-endif
+ 
+ # RTP modules
+ module_rtp_send_la_SOURCES = modules/rtp/module-rtp-send.c

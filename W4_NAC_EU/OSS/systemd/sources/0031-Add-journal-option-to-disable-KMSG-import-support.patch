@@ -1,0 +1,108 @@
+From 91a08bc9ef9da68987eee9bb527859946660e75f Mon Sep 17 00:00:00 2001
+Date: Thu, 16 Apr 2015 15:47:59 +0200
+Subject: [PATCH] Add journal option to disable KMSG import support
+
+#########################################################
+#
+# Copyright (c) 2015 Continental Automotive Systems, Inc.
+#
+#########################################################
+---
+ src/journal/journald-gperf.gperf |    1 +
+ src/journal/journald-kmsg.c      |   31 +++++++++++++++++--------------
+ src/journal/journald-server.c    |    2 ++
+ src/journal/journald-server.h    |    2 ++
+ src/journal/journald.conf        |    1 +
+ 5 files changed, 23 insertions(+), 14 deletions(-)
+
+diff --git a/src/journal/journald-gperf.gperf b/src/journal/journald-gperf.gperf
+index 2ecba3b..91c83a3 100644
+--- a/src/journal/journald-gperf.gperf
++++ b/src/journal/journald-gperf.gperf
+@@ -38,3 +38,4 @@ Journal.MaxLevelSyslog,     config_parse_level,     0, offsetof(Server, max_leve
+ Journal.MaxLevelKMsg,       config_parse_level,     0, offsetof(Server, max_level_kmsg)
+ Journal.MaxLevelConsole,    config_parse_level,     0, offsetof(Server, max_level_console)
+ Journal.SplitMode,          config_parse_split_mode,0, offsetof(Server, split_mode)
++Journal.DisableKMsg,        config_parse_bool,      0, offsetof(Server, disable_kmsg)
+diff --git a/src/journal/journald-kmsg.c b/src/journal/journald-kmsg.c
+index 2f53632..cbbf337 100644
+--- a/src/journal/journald-kmsg.c
++++ b/src/journal/journald-kmsg.c
+@@ -385,22 +385,25 @@ int server_open_dev_kmsg(Server *s) {
+                 return 0;
+         }
+ 
+-        zero(ev);
+-        ev.events = EPOLLIN;
+-        ev.data.fd = s->dev_kmsg_fd;
+-        if (epoll_ctl(s->epoll_fd, EPOLL_CTL_ADD, s->dev_kmsg_fd, &ev) < 0) {
+-
+-                /* This will fail with EPERM on older kernels where
+-                 * /dev/kmsg is not readable. */
+-                if (errno == EPERM)
+-                        return 0;
+-
+-                log_error("Failed to add /dev/kmsg fd to epoll object: %m");
+-                return -errno;
++        if (s->disable_kmsg == false)
++        {
++            zero(ev);
++            ev.events = EPOLLIN;
++            ev.data.fd = s->dev_kmsg_fd;
++            if (epoll_ctl(s->epoll_fd, EPOLL_CTL_ADD, s->dev_kmsg_fd, &ev) < 0) {
++
++                    /* This will fail with EPERM on older kernels where
++                     * /dev/kmsg is not readable. */
++                    if (errno == EPERM)
++                            return 0;
++
++                    log_error("Failed to add /dev/kmsg fd to epoll object: %m");
++                    return -errno;
++            }
++
++            s->dev_kmsg_readable = true;
+         }
+ 
+-        s->dev_kmsg_readable = true;
+-
+         return 0;
+ }
+ 
+diff --git a/src/journal/journald-server.c b/src/journal/journald-server.c
+index 952efe8..94e8cf6 100644
+--- a/src/journal/journald-server.c
++++ b/src/journal/journald-server.c
+@@ -1366,6 +1366,8 @@ int server_init(Server *s) {
+ 
+         s->forward_to_syslog = true;
+ 
++        s->disable_kmsg = false;
++
+         s->max_level_store = LOG_DEBUG;
+         s->max_level_syslog = LOG_DEBUG;
+         s->max_level_kmsg = LOG_NOTICE;
+diff --git a/src/journal/journald-server.h b/src/journal/journald-server.h
+index 129f7e8..8ed5802 100644
+--- a/src/journal/journald-server.h
++++ b/src/journal/journald-server.h
+@@ -85,6 +85,8 @@ typedef struct Server {
+         bool forward_to_syslog;
+         bool forward_to_console;
+ 
++        bool disable_kmsg;
++
+         unsigned n_forward_syslog_missed;
+         usec_t last_warn_forward_syslog_missed;
+ 
+diff --git a/src/journal/journald.conf b/src/journal/journald.conf
+index 5410477..019675b 100644
+--- a/src/journal/journald.conf
++++ b/src/journal/journald.conf
+@@ -31,3 +31,4 @@
+ #MaxLevelSyslog=debug
+ #MaxLevelKMsg=notice
+ #MaxLevelConsole=info
++#DisableKMsg=no
+-- 
+1.7.0.1
+

@@ -1,0 +1,411 @@
+# -----------------------------------------------------------------------------
+# FILE: os_linux/Kbuild
+#
+# PURPOSE:
+#       Build instructions for UniFi linux driver for 2.6 kernels.
+#
+# Copyright (c) 2016, The Linux Foundation.
+# All rights reserved.
+# Redistribution and use in source and binary forms, with or without 
+# modification, are permitted (subject to the limitations in the disclaimer 
+# below) provided that the following conditions are met : 
+#  	Redistributions of source code must retain the above copyright notice,
+#	   this list of conditions and the following disclaimer. 
+#  	Redistributions in binary form must reproduce the above copyright 
+#	   notice, this list of conditions and the following disclaimer in the
+#   	   documentation and/or other materials provided with the distribution.
+# NO EXPRESS OR IMPLIED LICENSES TO ANY PARTYS PATENT RIGHTS ARE GRANTED BY 
+# THIS LICENSE. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND 
+# CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT 
+# NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR  
+# A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER
+# OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, 
+# EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, 
+# PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+# OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, 
+# WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR 
+# OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF 
+# ADVISED OF THE POSSIBILITY OF SUCH DAMAGE
+#
+#-------------------------------------------------------------------------------
+
+SDIO_DRIVER=mmc
+SME=wext
+
+DRIVER_ROOT  := $(src)
+
+SYNERGY_ROOT := ../../../..
+FRW_ROOT     := ./frw
+WIFI_ROOT    := ./wifi
+HIP_ROOT     := $(WIFI_ROOT)/src/hip
+
+# SDIOemb with CSR SDIO API in UniFi driver
+#
+ifeq ($(SDIO_DRIVER),emb)
+
+SDIO_DEFS = -DSDIO_EXPORTS_STRUCT_DEVICE
+SDIO_INCLUDES ?= -I$(SDIODIR)/include
+
+SDIO_OBJS := \
+          sdio_emb.o \
+          sdio_stubs.o
+endif
+
+# SDIOemb with CSR SDIO API in SDIOemb
+#
+ifeq ($(SDIO_DRIVER),emb_csr)
+
+SDIO_DEFS = -DCSR_SDIO_API_EMB #-DSDIO_EXPORTS_STRUCT_DEVICE
+SDIO_INCLUDES ?= -I$(SDIODIR)/include
+
+SDIO_OBJS := \
+          sdio_emb_csr.o
+endif
+
+# Freescale MMC driver
+#
+ifeq ($(SDIO_DRIVER),mmc_fs)
+
+SDIO_INCLUDES ?= -I.
+
+SDIO_OBJS := \
+          sdio_mmc_fs.o \
+          sdio_stubs.o
+endif
+
+
+# Standard Linux SDIO/MMC driver
+#
+ifeq ($(SDIO_DRIVER),mmc)
+
+SDIO_DEFS = -DSDIO_EXPORTS_STRUCT_DEVICE -DCSR_WIFI_SUPPORT_MMC_DRIVER
+
+SDIO_INCLUDES =
+
+SDIO_OBJS := \
+          sdio_mmc.o \
+          sdio_stubs.o
+endif
+
+
+SYNERGY_INC      = $(DRIVER_ROOT)/$(SYNERGY_ROOT)/inc
+FRW_BSP_INC      = $(DRIVER_ROOT)/$(FRW_ROOT)/bsp/inc
+FRW_BSP_PORT_INC = $(DRIVER_ROOT)/$(FRW_ROOT)/bsp/ports/pclin/inc
+FRW_GSP_INC      = $(DRIVER_ROOT)/$(FRW_ROOT)/gsp/inc
+WIFI_INC         = $(DRIVER_ROOT)/$(WIFI_ROOT)/inc
+WIFI_SRC_INC     = $(DRIVER_ROOT)/$(WIFI_ROOT)/src/inc
+HIP_INC          = $(DRIVER_ROOT)/$(HIP_ROOT)/inc
+HIP_LIB_INC      = $(DRIVER_ROOT)/$(HIP_ROOT)/lib_hip
+
+FRW_OBJS := \
+    $(FRW_ROOT)/bsp/ports/pclin/src/kernel/framework_ext/csr_framework_ext.o \
+    $(FRW_ROOT)/bsp/ports/pclin/src/kernel/time/csr_time.o \
+    $(FRW_ROOT)/bsp/ports/pclin/src/kernel/panic/csr_panic.o \
+    $(FRW_ROOT)/bsp/ports/pclin/src/kernel/pmem/csr_pmem.o \
+    $(FRW_ROOT)/bsp/ports/pclin/src/kernel/util/csr_util.o \
+    $(FRW_ROOT)/gsp/src/utils/formatted_io/csr_formatted_io.o \
+    $(FRW_ROOT)/gsp/src/utils/msgconv/csr_msgconv.o \
+    $(FRW_ROOT)/gsp/src/utils/msgconv/csr_serialize_primitive_types.o \
+    $(FRW_ROOT)/gsp/src/utils/unicode/csr_utf16.o
+
+
+# SME related staff
+ifeq ($(SME), nme)
+
+SME_DEFS = -DCSR_SME_USERSPACE \
+           -DCSR_SUPPORT_SME
+
+OS_OBJS := \
+    sme_csr/sme_userspace.o             \
+    sme_csr/csr_wifi_sme_sef.o          \
+    sme_csr/csr_wifi_router_sef.o       \
+    sme_csr/csr_wifi_router_ctrl_sef.o  \
+    sme_csr/csr_wifi_router_transport.o \
+    ${WIFI_ROOT}/src/interfaces/mib/csr_wifi_mib.o \
+    $(WIFI_ROOT)/src/interfaces/router/csr_wifi_router_converter_init.o \
+    $(WIFI_ROOT)/src/interfaces/router/csr_wifi_router_serialize.o \
+    $(WIFI_ROOT)/src/interfaces/router/csr_wifi_router_free_downstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/router/csr_wifi_router_free_upstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/router_ctrl/csr_wifi_router_ctrl_converter_init.o \
+    $(WIFI_ROOT)/src/interfaces/router_ctrl/csr_wifi_router_ctrl_serialize.o \
+    $(WIFI_ROOT)/src/interfaces/router_ctrl/csr_wifi_router_ctrl_free_downstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/router_ctrl/csr_wifi_router_ctrl_free_upstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/sme/csr_wifi_sme_converter_init.o \
+    $(WIFI_ROOT)/src/interfaces/sme/csr_wifi_sme_serialize.o \
+    $(WIFI_ROOT)/src/interfaces/sme/csr_wifi_sme_free_downstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/sme/csr_wifi_sme_free_upstream_contents.o \
+    $(WIFI_ROOT)/src/wifi_util/msgconv/csr_wifi_serialize_primitive_types.o \
+    csr_log_text.o                      \
+    os.o                                \
+    sme_sys.o                           \
+    sme_blocking.o                      \
+    sme_mgt.o                           \
+    unifi_sme.o                         \
+    data_tx.o                           \
+    drv.o                          \
+    netdev.o                            \
+    inet.o                              \
+    instance_util.o			\
+    unifi_event.o                       \
+    ul_int.o                            \
+    putest.o                            \
+    csr_wifi_firmware_patch.o		\
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_ba.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_bh.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_configuration.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_controlled_port.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_firmware.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_init_hw.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_io.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_os.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_pdu_processing.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_raw_sdio.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_timer.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_traffic_analysis.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_util.o
+
+WEXT_OBJS :=
+endif
+
+
+ifeq ($(SME), wext)
+
+SME_DEFS = -DCSR_SME_USERSPACE \
+           -DCSR_SUPPORT_WEXT \
+           -DCSR_SUPPORT_SME
+
+OS_OBJS := \
+    sme_csr/sme_userspace.o             \
+    sme_csr/csr_wifi_sme_sef.o          \
+    sme_csr/csr_wifi_router_sef.o       \
+    sme_csr/csr_wifi_router_ctrl_sef.o  \
+    sme_csr/csr_wifi_router_transport.o \
+    ${WIFI_ROOT}/src/interfaces/mib/csr_wifi_mib.o \
+    $(WIFI_ROOT)/src/interfaces/router/csr_wifi_router_converter_init.o \
+    $(WIFI_ROOT)/src/interfaces/router/csr_wifi_router_serialize.o \
+    $(WIFI_ROOT)/src/interfaces/router/csr_wifi_router_free_downstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/router/csr_wifi_router_free_upstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/router_ctrl/csr_wifi_router_ctrl_converter_init.o \
+    $(WIFI_ROOT)/src/interfaces/router_ctrl/csr_wifi_router_ctrl_serialize.o \
+    $(WIFI_ROOT)/src/interfaces/router_ctrl/csr_wifi_router_ctrl_free_downstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/router_ctrl/csr_wifi_router_ctrl_free_upstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/sme/csr_wifi_sme_converter_init.o \
+    $(WIFI_ROOT)/src/interfaces/sme/csr_wifi_sme_serialize.o \
+    $(WIFI_ROOT)/src/interfaces/sme/csr_wifi_sme_free_downstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/sme/csr_wifi_sme_free_upstream_contents.o \
+    $(WIFI_ROOT)/src/wifi_util/msgconv/csr_wifi_serialize_primitive_types.o \
+    csr_log_text.o                      \
+    os.o                                \
+    sme_sys.o                           \
+    unifi_sme.o                         \
+    data_tx.o                           \
+    drv.o                               \
+    netdev.o                            \
+    unifi_event.o                       \
+    ul_int.o                            \
+    inet.o                              \
+    putest.o                            \
+    csr_wifi_firmware_patch.o		\
+    instance_util.o			\
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_ba.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_bh.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_configuration.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_controlled_port.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_firmware.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_init_hw.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_io.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_os.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_pdu_processing.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_raw_sdio.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_timer.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_traffic_analysis.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_util.o
+
+WEXT_OBJS := \
+    sme_mgt.o      \
+    sme_blocking.o \
+    wext_events.o  \
+    sme_wext.o
+endif
+
+ifeq ($(SME), wext_ap)
+
+SME_DEFS = -DCSR_SME_USERSPACE \
+           -DCSR_SUPPORT_WEXT \
+           -DCSR_SUPPORT_SME  \
+           -DCSR_SUPPORT_WEXT_AP
+
+
+OS_OBJS := \
+    sme_csr/sme_userspace.o             \
+    sme_csr/csr_wifi_sme_sef.o          \
+    sme_csr/csr_wifi_nme_ap_sef.o       \
+    sme_csr/csr_wifi_router_sef.o       \
+    sme_csr/csr_wifi_router_ctrl_sef.o  \
+    sme_csr/csr_wifi_router_transport.o \
+    ${WIFI_ROOT}/src/interfaces/mib/csr_wifi_mib.o \
+    $(WIFI_ROOT)/src/interfaces/router/csr_wifi_router_converter_init.o \
+    $(WIFI_ROOT)/src/interfaces/router/csr_wifi_router_serialize.o \
+    $(WIFI_ROOT)/src/interfaces/router/csr_wifi_router_free_downstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/router/csr_wifi_router_free_upstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/router_ctrl/csr_wifi_router_ctrl_converter_init.o \
+    $(WIFI_ROOT)/src/interfaces/router_ctrl/csr_wifi_router_ctrl_serialize.o \
+    $(WIFI_ROOT)/src/interfaces/router_ctrl/csr_wifi_router_ctrl_free_downstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/router_ctrl/csr_wifi_router_ctrl_free_upstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/sme/csr_wifi_sme_converter_init.o \
+    $(WIFI_ROOT)/src/interfaces/sme/csr_wifi_sme_serialize.o \
+    $(WIFI_ROOT)/src/interfaces/sme/csr_wifi_sme_free_downstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/sme/csr_wifi_sme_free_upstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/nme/csr_wifi_nme_converter_init.o \
+    $(WIFI_ROOT)/src/interfaces/nme/csr_wifi_nme_serialize.o \
+    $(WIFI_ROOT)/src/interfaces/nme/csr_wifi_nme_free_downstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/nme/csr_wifi_nme_free_upstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/nme_ap/csr_wifi_nme_ap_converter_init.o \
+    $(WIFI_ROOT)/src/interfaces/nme_ap/csr_wifi_nme_ap_serialize.o \
+    $(WIFI_ROOT)/src/interfaces/nme_ap/csr_wifi_nme_ap_free_downstream_contents.o \
+    $(WIFI_ROOT)/src/interfaces/nme_ap/csr_wifi_nme_ap_free_upstream_contents.o \
+    $(WIFI_ROOT)/src/wifi_util/msgconv/csr_wifi_serialize_primitive_types.o \
+    csr_log_text.o                   \
+    os.o                             \
+    sme_sys.o                        \
+    unifi_sme.o                      \
+    data_tx.o                        \
+    drv.o                            \
+    netdev.o                         \
+    unifi_event.o                    \
+    ul_int.o                         \
+    inet.o                           \
+    putest.o                         \
+    csr_wifi_firmware_patch.o		\
+    instance_util.o			\
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_ba.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_bh.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_configuration.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_controlled_port.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_firmware.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_init_hw.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_io.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_os.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_pdu_processing.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_raw_sdio.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_timer.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_traffic_analysis.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_util.o
+
+WEXT_OBJS := \
+    sme_mgt.o      \
+    sme_blocking.o \
+    wext_events.o  \
+    sme_wext.o
+endif
+
+
+ifeq ($(SME), native)
+SME_DEFS = -DCSR_NATIVE_LINUX -DCSR_NATIVE_SOFTMAC -DCSR_WIFI_HIP_FULL_SIGNAL_SET -DCSR_WIFI_AP_ENABLE
+
+OS_OBJS := \
+    sme_native/mlme.o           \
+    sme_native/sme_native.o     \
+    data_tx.o                   \
+    drv.o  		\
+    netdev.o                    \
+    os.o                        \
+    unifi_event.o               \
+    ul_int.o                    \
+    putest.o                    \
+    csr_log_text.o              \
+    instance_util.o		\
+    csr_wifi_firmware_patch.o   \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_ba.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_bh.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_configuration.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_controlled_port.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_firmware.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_init_hw.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_io.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_os.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_pdu_processing.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_raw_sdio.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_timer.o \
+    $(WIFI_ROOT)/src/hip/hal/csr_wifi_hip_util.o
+
+WEXT_OBJS := \
+
+endif
+
+# CSR_WIFI_DFS_ENABLE should be defined in all cases. It is provided for temporarily excluding the new DFS code. 
+# Once the DFS code is validated by customers, replace all references to CSR_WIFI_DFS_ENABLE to CSR_WIFI_11H_ENABLE in make files and source files
+SME_DEFS += -DCSR_WIFI_DFS_ENABLE
+
+
+# HIP objects used in all cases
+HIP_OBJS := \
+        $(HIP_ROOT)/lib_hip/csr_wifi_hip_card_sdio.o \
+        $(HIP_ROOT)/lib_hip/csr_wifi_hip_card_sdio_mem.o \
+        $(HIP_ROOT)/lib_hip/csr_wifi_hip_card_sdio_intr.o\
+        $(HIP_ROOT)/lib_hip/csr_wifi_hip_radar.o \
+        $(HIP_ROOT)/lib_hip/csr_wifi_hip_send.o \
+        $(HIP_ROOT)/lib_hip/csr_wifi_hip_signals.o \
+        $(HIP_ROOT)/lib_hip/csr_wifi_hip_ta_sampling.o \
+        $(HIP_ROOT)/lib_hip/csr_wifi_hip_udi.o \
+        $(HIP_ROOT)/lib_hip/csr_wifi_hip_unifi_signal_names.o \
+        $(HIP_ROOT)/lib_hip/csr_wifi_hip_packing.o \
+        $(HIP_ROOT)/lib_hip/csr_wifi_ps_circ.o \
+        $(HIP_ROOT)/lib_hip/csr_wifi_ps.o \
+        $(HIP_ROOT)/lib_hip/csr_wifi_ps_dwrr.o \
+        $(HIP_ROOT)/lib_hip/csr_wifi_ps_if.o \
+        $(HIP_ROOT)/lib_hip/csr_wifi_ps_q.o 
+
+ifneq ($(CSR_WIFI_DRIVER_HYDRA),ON)
+
+OS_OBJS+= \
+    putest.o 
+
+# Add HIP objects used in non-Hydra cases
+HIP_OBJS+= \
+        $(HIP_ROOT)/lib_hip/csr_wifi_hip_download.o \
+        $(HIP_ROOT)/lib_hip/csr_wifi_hip_xbv.o \
+        $(HIP_ROOT)/lib_hip/csr_wifi_hip_chiphelper.o
+endif
+
+
+# Use Hydra Driver framework?
+ifeq ($(CSR_WIFI_DRIVER_USE_HYDRA_DRIVER), ON)
+# Hydra Driver uses OSKA
+HYDRA_INCLUDES ?= -I$(HYDRADIR)/include
+HYDRA2_INCLUDES ?= -I$(HYDRADIR)/../common/interface/gen/host
+OSKA_INCLUDES ?= -I$(OSKADIR)/include
+HYDRA_DRV_INCLUDES := $(HYDRA_INCLUDES) $(HYDRA2_INCLUDES) $(OSKA_INCLUDES)
+endif
+
+obj-m := unifi_sdio.o
+
+unifi_sdio-y :=    \
+    $(SDIO_OBJS)   \
+    $(HIP_OBJS)    \
+    $(OS_OBJS)     \
+    $(FRW_OBJS)    \
+    $(SME_OBJS)    \
+    $(WEXT_OBJS)
+
+
+U_INCLUDES = \
+    -I$(src) \
+	-I$(HIP_INC) \
+	-I$(HIP_LIB_INC) \
+    -I$(WIFI_INC) \
+    -I$(WIFI_SRC_INC) \
+	-I$(FRW_GSP_INC) \
+	-I$(FRW_BSP_PORT_INC) \
+	-I$(FRW_BSP_INC) \
+	-I$(SYNERGY_INC) \
+	$(SDIO_INCLUDES) \
+    $(HYDRA_DRV_INCLUDES)
+
+U_DEFINES = -DMODULE -D__KERNEL__ -DUNIFI_DEBUG $(SDIO_DEFS) $(SME_DEFS)
+
+EXTRA_CFLAGS += -g $(U_DEFINES) $(U_INCLUDES) $(EXTRA_DRV_CFLAGS) -DCSR_WIFI_HIP_USE_HYDRA_IO_THREAD

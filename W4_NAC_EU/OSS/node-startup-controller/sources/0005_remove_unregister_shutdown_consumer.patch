@@ -1,0 +1,23 @@
+###############################################################################
+#
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+###############################################################################
+
+###############################################################################
+#
+# Changes: Remove unregister shutdown consumer
+#
+###############################################################################
+
+--- a/node-startup-controller/node-startup-controller-application.c	2014-09-01 11:49:57.324850763 +0200
++++ b/node-startup-controller/node-startup-controller-application.c	2014-08-29 17:18:33.000000000 +0200
+@@ -502,7 +502,7 @@ node_startup_controller_application_hand
+   la_handler_service_deregister_consumers (application->la_handler);
+ 
+   /* deregister the shutdown consumer of the application itself */
+-  node_startup_controller_application_unregister_shutdown_consumer (application);
++  //node_startup_controller_application_unregister_shutdown_consumer (application);
+ 
+   /* let the NSM know that we have handled the lifecycle request */
+   shutdown_consumer_complete_lifecycle_request (consumer, invocation,

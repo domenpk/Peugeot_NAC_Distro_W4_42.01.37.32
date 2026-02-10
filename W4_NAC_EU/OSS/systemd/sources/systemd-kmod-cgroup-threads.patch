@@ -1,0 +1,219 @@
+commit 08a55a23367d71bbb11b3a03f0bf73c00a7da171
+Author: Brian Pomerantz <brian_pomerantz@mentor.com>
+Date:   Tue Dec 31 16:27:25 2013 -0800
+
+    Do some initialization in threads
+    
+    Source: Mentor Graphics Corporation
+    MR: COM-2885
+    Type: Enhancement
+    Disposition: Local
+    Description:
+    
+    The cgroup-mount initialization and the kmod_setup (modprobing missing
+    modules) can be done concurrently with other intialization.  These
+    routines have been moved to worker threads and are joined prior to the
+    work they do getting used.
+    
+    Signed-off-by: Brian Pomerantz <brian_pomerantz@mentor.com>
+
+diff --git a/src/core/kmod-setup.c b/src/core/kmod-setup.c
+index e4885fb..1392615 100644
+--- a/src/core/kmod-setup.c
++++ b/src/core/kmod-setup.c
+@@ -24,6 +24,7 @@
+ #include <string.h>
+ #include <errno.h>
+ #include <libkmod.h>
++#include <pthread.h>
+ 
+ #include "macro.h"
+ #include "execute.h"
+@@ -47,7 +48,7 @@ static void systemd_kmod_log(
+ 
+ #pragma GCC diagnostic pop
+ 
+-int kmod_setup(void) {
++static void *_kmod_setup(void *arg) {
+ 
+         static const char kmod_table[] =
+                 /* This one we need to load explicitly, since
+@@ -80,7 +81,7 @@ int kmod_setup(void) {
+                 if (!ctx) {
+                         ctx = kmod_new(NULL, NULL);
+                         if (!ctx)
+-                                return log_oom();
++                                return (void *)log_oom();
+ 
+                         kmod_set_log_fn(ctx, systemd_kmod_log, NULL);
+                         kmod_load_resources(ctx);
+@@ -106,5 +107,19 @@ int kmod_setup(void) {
+         if (ctx)
+                 kmod_unref(ctx);
+ 
+-        return 0;
++        return (void *)0;
++}
++
++static pthread_t kmod_thread;
++int kmod_setup(void) {
++	int ret;
++	ret = pthread_create(&kmod_thread, NULL, _kmod_setup, NULL);
++	//ret = (int)_kmod_setup(NULL);
++	return ret;
++}
++
++int kmod_setup_wait(void) {
++	void *ret = NULL;
++	pthread_join(kmod_thread, &ret);
++	return (int)ret;
+ }
+diff --git a/src/core/kmod-setup.h b/src/core/kmod-setup.h
+index 24dcddd..6b8a3e5 100644
+--- a/src/core/kmod-setup.h
++++ b/src/core/kmod-setup.h
+@@ -22,3 +22,4 @@
+ ***/
+ 
+ int kmod_setup(void);
++int kmod_setup_wait(void);
+diff --git a/src/core/main.c b/src/core/main.c
+index 8059f6a..bf2b137 100644
+--- a/src/core/main.c
++++ b/src/core/main.c
+@@ -1729,6 +1729,7 @@ int main(int argc, char *argv[]) {
+                 }
+         }
+ 
++        kmod_setup_wait();
+         for (;;) {
+                 r = manager_loop(m);
+                 if (r < 0) {
+diff --git a/src/core/manager.c b/src/core/manager.c
+index c7f8f20..dba533b 100644
+--- a/src/core/manager.c
++++ b/src/core/manager.c
+@@ -490,6 +490,7 @@ int manager_new(SystemdRunningAs running_as, Manager **_m) {
+         if (r < 0)
+                 goto fail;
+ 
++	mount_cgroup_controllers_wait();
+         r = manager_setup_cgroup(m);
+         if (r < 0)
+                 goto fail;
+diff --git a/src/core/mount-setup.c b/src/core/mount-setup.c
+index 4629808..d73dee1 100644
+--- a/src/core/mount-setup.c
++++ b/src/core/mount-setup.c
+@@ -28,6 +28,7 @@
+ #include <assert.h>
+ #include <unistd.h>
+ #include <ftw.h>
++#include <pthread.h>
+ 
+ #include "mount-setup.h"
+ #include "dev-setup.h"
+@@ -209,7 +210,8 @@ int mount_setup_early(void) {
+         return r;
+ }
+ 
+-int mount_cgroup_controllers(char ***join_controllers) {
++static void *_mount_cgroup_controllers(void *arg) {
++	char ***join_controllers = (char ***)arg;
+         int r;
+         char buf[LINE_MAX];
+         _cleanup_set_free_free_ Set *controllers = NULL;
+@@ -220,12 +222,12 @@ int mount_cgroup_controllers(char ***join_controllers) {
+         f = fopen("/proc/cgroups", "re");
+         if (!f) {
+                 log_error("Failed to enumerate cgroup controllers: %m");
+-                return 0;
++                return (void *)-errno;
+         }
+ 
+         controllers = set_new(string_hash_func, string_compare_func);
+         if (!controllers)
+-                return log_oom();
++                return (void *)log_oom();
+ 
+         /* Ignore the header line */
+         (void) fgets(buf, sizeof(buf), f);
+@@ -240,7 +242,7 @@ int mount_cgroup_controllers(char ***join_controllers) {
+                                 break;
+ 
+                         log_error("Failed to parse /proc/cgroups.");
+-                        return -EIO;
++                        return (void *)-EIO;
+                 }
+ 
+                 if (!enabled) {
+@@ -251,7 +253,7 @@ int mount_cgroup_controllers(char ***join_controllers) {
+                 r = set_consume(controllers, controller);
+                 if (r < 0) {
+                         log_error("Failed to add controller to set.");
+-                        return r;
++                        return (void *)r;
+                 }
+         }
+ 
+@@ -296,7 +298,7 @@ int mount_cgroup_controllers(char ***join_controllers) {
+ 
+                         options = strv_join(*k, ",");
+                         if (!options)
+-                                return log_oom();
++                                return (void *)log_oom();
+                 } else {
+                         options = controller;
+                         controller = NULL;
+@@ -307,7 +309,7 @@ int mount_cgroup_controllers(char ***join_controllers) {
+ 
+                 r = mount_one(&p, true);
+                 if (r < 0)
+-                        return r;
++                        return (void *)r;
+ 
+                 if (r > 0 && k && *k) {
+                         char **i;
+@@ -318,15 +320,28 @@ int mount_cgroup_controllers(char ***join_controllers) {
+                                 r = symlink(options, t);
+                                 if (r < 0 && errno != EEXIST) {
+                                         log_error("Failed to create symlink %s: %m", t);
+-                                        return -errno;
++                                        return (void *)-errno;
+                                 }
+                         }
+                 }
+         }
+ 
+-        return 0;
++        return (void *)0;
+ }
+ 
++static pthread_t cgroup_thread;
++int mount_cgroup_controllers(char ***join_controllers) {
++	int ret;
++	ret = pthread_create(&cgroup_thread, NULL, _mount_cgroup_controllers, (void *)join_controllers);
++	return ret;
++}
++
++int mount_cgroup_controllers_wait(void) {
++	void *ret = NULL;
++	pthread_join(cgroup_thread, &ret);
++	return (int)ret;
++ }
++
+ static int nftw_cb(
+                 const char *fpath,
+                 const struct stat *sb,
+diff --git a/src/core/mount-setup.h b/src/core/mount-setup.h
+index 4b521ad..6f56551 100644
+--- a/src/core/mount-setup.h
++++ b/src/core/mount-setup.h
+@@ -28,6 +28,7 @@ int mount_setup_early(void);
+ int mount_setup(bool loaded_policy);
+ 
+ int mount_cgroup_controllers(char ***join_controllers);
++int mount_cgroup_controllers_wait(void);
+ 
+ bool mount_point_is_api(const char *path);
+ bool mount_point_ignore(const char *path);

@@ -1,0 +1,6 @@
+libxml-64bit.patch -p1
+ansidecl.patch -p1
+runtest.patch -p1
+python-sitepackages-dir.patch -p1
+libxml-m4-use-pkgconfig.patch -p1
+0001-CSP_WZ-27468-libxml2-add-patch-header.patch -p1

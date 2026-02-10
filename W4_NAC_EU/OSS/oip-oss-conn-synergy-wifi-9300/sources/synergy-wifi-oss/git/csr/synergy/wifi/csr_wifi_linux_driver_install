@@ -1,0 +1,215 @@
+#!/bin/bash
+# Copyright (c) 2012-2016 Qualcomm Technologies International, Ltd.
+#
+#     Script to install UniFi driver only on a linux system
+#
+#
+# All Rights Reserved.
+#  
+
+# Include csr_wifi_linux_paths to pick up the correct <TECH> paths
+source $(dirname $0)/csr_wifi_linux_paths
+
+echo ""
+echo "-------------------------------------------------"
+echo "Csr Wifi Linux Driver Install"
+echo "-------------------------------------------------"
+echo "Usage: (Argument order does not matter)"
+echo "   sudo bash ./csr_wifi_linux_driver_install [<sdio driver> <unifi_driver> <help>]"
+echo "Where:"
+echo "   <sdio driver>               : Low level SDIO driver type. One of 'emb' or 'mmc'. Default = 'emb'" 
+echo "   <unifi driver>              : Unifi driver type. One of 'native', 'wext', 'wext_ap' or 'nme'. Default = 'native'" 
+echo "   <install>                   : Use 'install' to install the driver (requires root privileges)" 
+echo "   <hydra mib fetch enable>    : If MIB file fetch via Hydra is desired, provide "hydra-mib-fetch". By default this is disabled"
+echo "   <help>                      : Use 'help' to print this and exit"
+echo "-------------------------------------------------"
+
+sdio_config="emb"
+unifi_config="native"
+arch=""
+install_config=""
+hydra_platform=""
+debug_config=""
+hydra_mib_fetch_flag="OFF"
+
+for ARG in "$@"
+do
+    echo $ARG
+    case "$ARG" in
+        emb | mmc )                      sdio_config="$ARG" ;;
+        native | wext | nme | wext_ap |  wext_ap_shim )  unifi_config="$ARG" ;;
+	hydra | HYDRA)                   hydra_platform="$ARG" ;;
+        debug | release)                   debug_config="$ARG" ;;
+        install )                        install_config="$ARG" ;;
+        help )                           helpme="$ARG" ;;
+        hydra-mib-fetch )         hydra_mib_fetch_flag="ON" ;;
+    esac
+done
+
+cmake_debug_options=""
+if [ $debug_config = "debug" ]; then
+    cmake_debug_options="-DCSR_LOG_ENABLE=ON -DCMAKE_BUILD_TYPE=Debug"
+else
+    cmake_debug_options="-DCSR_LOG_ENABLE=OFF -DCMAKE_BUILD_TYPE="
+fi
+
+if [ "$helpme" = "help" ]; then
+    exit 0
+fi
+
+if [ "$install_config" = "install" ]; then
+    if [ "$(id -u)" != 0 ]; then
+        echo "Install step requires root privileges. Remove 'install' to build without installing."
+        exit 1
+    fi
+fi
+
+echo ""
+echo "-------------------------------------------------"
+echo "Csr Wifi Linux Driver Install: Selected Config"
+echo "-------------------------------------------------"
+echo "  sdio_config          = '$sdio_config'"
+echo "  unifi_config         = '$unifi_config'"
+echo "  CSR_FRW_ROOT         = '$CSR_FRW_ROOT'"
+echo "  hydra_platform        = '$hydra_platform'"
+echo "-------------------------------------------------"
+
+# Need to derive the CSR_WIFI_CONFIG
+csr_wifi_config="default" # unifi_config == native
+if [ "$unifi_config" = "wext_ap_shim" ]; then
+    csr_wifi_config="Nme-Ap-Shim"
+fi
+if [ "$unifi_config" = "wext_ap" ]; then
+    csr_wifi_config="Nme-Ap"
+fi
+if [ "$unifi_config" = "wext" ]; then
+    csr_wifi_config="wext"
+fi
+if [ "$unifi_config" = "nme" ]; then
+    csr_wifi_config="Nme"
+fi
+
+# Script can not be packaged in the Synergy top level directory
+# so cd up from the wifi directory
+wifidir=`pwd`
+cp porting/files/patches/A07/subsys2_patch0_fw0000063D.hcf /lib/firmware/
+
+if [ -d ../wifi ]; then
+    cd ..
+else
+    # Assume building from packages and wifi version directory is present
+    cd ../..
+fi
+
+# Define the build directory where the driver will be built.
+build_dir=output/linux
+if [ "$arch" = "" ]; then
+    build_dir=${build_dir}-default/${csr_wifi_config}
+else
+    build_dir=${build_dir}-${arch}/${csr_wifi_config}
+fi
+
+[ -d ${build_dir} ] || mkdir -p ${build_dir}
+
+cd $build_dir
+# Generate the build system by calling cmake
+# No option is passed into the script to indicate whether logging should be enabled or not
+# so assuming that it should be.
+if [ "$hydra_platform" = "" ]; then
+
+cmake -DCSR_FRW_ROOT=$CSR_FRW_ROOT -DCSR_WIFI_ROOT=$wifidir -DCSR_WIFI_CONFIG=$csr_wifi_config -DCSR_PLATFORM=LINUX -DCSR_WIFI_DRIVER_SDIO_DRIVER=$sdio_config -DCSR_LOG_ENABLE=ON $CSR_FRW_ROOT
+else
+
+cmake -DCSR_FRW_ROOT=$CSR_FRW_ROOT -DCSR_WIFI_ROOT=$wifidir -DCSR_WIFI_CONFIG=$csr_wifi_config -DCSR_PLATFORM=LINUX -DCSR_WIFI_DRIVER_SDIO_DRIVER=$sdio_config ${cmake_debug_options} $CSR_FRW_ROOT -DCSR_WIFI_DRIVER_HYDRA=ON -DCSR_WIFI_DRIVER_HYDRA_PATH=$HYDRADIR -DCSR_WIFI_DRIVER_OSKA_PATH=$OSKADIR -DCSR_WIFI_DRIVER_SDIO_EMB_PATH=$SDIOEMBDIR -DCSR_WIFI_HYDRA_MIB_FETCH=${hydra_mib_fetch_flag}
+fi
+
+if [ $? != 0 ]; then echo "UniFi driver build failed"; exit 1; fi
+make csr_wifi_driver
+if [ $? != 0 ]; then echo "UniFi driver build failed"; exit 1; fi
+if [ "$install_config" = "install" ]; then
+    make csr_wifi_driver_install
+    if [ $? != 0 ]; then echo "UniFi driver build failed"; exit 1; fi
+fi
+
+# Can only build the tools if the required zip file was extracted so check if the directory is present
+if [ -d ${wifidir}/platforms/pclin/tools ]; then
+    tools_c_file_count=`find ${wifidir}/platforms/pclin/tools -name *.c | wc -l`
+    if [ $(echo ${tools_c_file_count} | egrep [1-9] ) ]; then
+        make csr_wifi_driver_tools
+        if [ $? != 0 ]; then echo "UniFi driver tools build failed"; exit 1; fi
+        if [ "$install_config" = "install" ]; then
+            make csr_wifi_driver_tools_install
+            if [ $? != 0 ]; then echo "UniFi driver tools build failed"; exit 1; fi
+        fi
+    else
+        echo "No .c/.h files found in ${wifidir}/platforms/pclin/tools not building driver tools"
+    fi
+fi
+
+cd $wifidir
+
+# Update the system module dependencies
+if [ "$install_config" = "install" ]; then
+    depmod
+    sync
+
+    # Currently don't have patches for the firmware as we are using LPCs
+    if [ -d /lib/firmware/unifi-sdio-0 ]; then
+        if [ -f /lib/firmware/unifi-sdio-0/sta.xbv ]; then
+            echo "WARNING: Detected /lib/firmware/unifi-sdio-0/sta.xbv please remove."
+        fi
+    fi
+    echo
+    #echo "If a ufmib.dat was provided with your UniFi module, install it in:"
+    #echo "   /lib/firmware/unifi-sdio-0"
+    #echo
+    echo "Done."
+
+    if [ -f "/etc/redhat-release" ]; then
+        #
+        # Add CSR UniFi to module-info for system-config-network tool,
+        # if not already there.
+        #
+        if [ -f /usr/share/system-config-network/module-info ]; then
+            grep -q unifi_sdio /usr/share/system-config-network/module-info || \
+            cat >>/usr/share/system-config-network/module-info <<EOF
+
+unifi_sdio
+	eth
+	"CSR UniFi SDIO"
+EOF
+        fi
+    fi
+
+    # can not remove the existing modules if cross-compiling
+    if [ -z "$arch" ]; then
+        if [ "$install_config" = "install" ]; then
+            echo "removing any previous modules"
+            killall -q -w unifi_manager
+            killall -q -w unifi_helper
+            # modprobe will not return if it is unable to remove the module so check if
+            # rmmod is present and if it is then use that instead, as it returns an error
+            if [ -f /sbin/rmmod ]; then
+                grep -q -e "^unifi_sdio\b" /proc/modules && /sbin/rmmod unifi_sdio
+                grep -q -e "^slot_shc\b" /proc/modules && /sbin/rmmod slot_shc
+                grep -q -e "^sdio\b" /proc/modules && /sbin/rmmod sdio
+                grep -q -e "^oska\b" /proc/modules && /sbin/rmmod oska
+            else
+                grep -q -e "^unifi_sdio\b" /proc/modules && modprobe --remove unifi_sdio
+                grep -q -e "^slot_shc\b" /proc/modules && modprobe --remove slot_shc
+                grep -q -e "^sdio\b" /proc/modules && modprobe --remove sdio
+                grep -q -e "^oska\b" /proc/modules && modprobe --remove oska
+            fi
+        fi
+    fi
+
+    sync
+    if [ -z "$arch" ]; then
+        echo "loading modules"
+        if [ "$sdio_config" = "sdioemb" ]; then
+            /sbin/modprobe slot_shc
+        fi
+
+        modprobe unifi_sdio
+    fi
+fi

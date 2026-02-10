@@ -1,0 +1,47 @@
+if system.mode()==0xb&&(!run())
+	gosub set_ncpus
+enddo
+
+
+
+
+set_ncpus:
+	local &addr &v &cpu &as &y
+	&addr=0x20d8000
+	if run()
+		break
+
+	&v=data.long(AD:&addr)
+
+	&v= ((&v>>0x15)&0xf)+1
+
+	&cpu=0
+	&as=""
+	&ncpu=0
+	while ((1<<&cpu)<=&v)
+	(
+	   &cpu=&cpu+1
+	   if ((1<<(&cpu-1)&&v)!=0)
+	   (
+		&as="&as &cpu"
+		&ncpu=&ncpu+1
+	   )
+	)
+	print "cpu-on &as"
+
+	system.mode down
+	core.number &ncpu
+	core.assign &as
+	system.mode attach
+	&cpu=0
+	&y=0.0
+	while ((1<<&cpu)<=&v)
+	(
+	   winpos 198.57 &y 64 10
+	   &y=&y+20.0
+	   if ((1<<&cpu)&&v)!=0
+		list /core &cpu
+	    &cpu=&cpu+1
+	)
+enddo
+

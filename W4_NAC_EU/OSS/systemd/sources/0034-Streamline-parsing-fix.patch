@@ -1,0 +1,23 @@
+#########################################################
+#
+# Copyright (c) 2015 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+diff -rupN a/src/core/manager.c b/src/core/manager.c
+--- a/src/core/manager.c	2015-06-03 16:14:28.000000000 +0200
++++ b/src/core/manager.c	2015-06-24 12:00:25.438390220 +0200
+@@ -2825,10 +2825,11 @@ int manager_read_pack_file(Manager *m, c
+ 	{
+ 		loc = calloc(1, sizeof(*loc));
+ 		*loc = *(UnitLoc *)cur;
+-		cur += sizeof(*loc);
++		cur += sizeof(*loc); //(24 Byte)
+ 		loc->id = cur + sizeof(char) + sizeof(char);
+-		cur += loc->id_len;
++        cur += loc->id_len + sizeof(char) + sizeof(char);
+ 		loc->path = cur;
++        // move the "cur"-pointer to the next UnitLoc-struct
+ 		cur += loc->path_len + sizeof(char) + sizeof(char);
+ 		ret = hashmap_put(map->index, loc->id, loc);
+ 		if (ret == -EEXIST)

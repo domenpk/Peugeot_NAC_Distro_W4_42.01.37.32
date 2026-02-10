@@ -1,0 +1,37 @@
+Source: Mentor Graphics Corporation
+MR: COM-3845
+Type: Integration
+Disposition: Local
+Description:
+
+Backported from the following patch
+
+	Source: MontaVista Software, LLC
+	MR: 48937
+	Type: Integration
+	Disposition: Local
+	Description:
+
+	FNV hashes are designed to be fast while maintaining a low collision
+	rate. The FNV speed allows one to quickly hash lots of data while
+	maintaining a reasonable collision rate. The high dispersion of the FNV
+	hashes makes them well suited for hashing nearly identical strings such
+	as URLs, hostnames, filenames, text, IP addresses, etc.
+
+	Signed-off-by: Srikanth Krishnakar <skrishna@mvista.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+Index: fnv-5.0.2/fnv.h
+===================================================================
+--- fnv-5.0.2.orig/fnv.h
++++ fnv-5.0.2/fnv.h
+@@ -160,7 +160,7 @@ extern const Fnv64_t fnv0_64_init;
+ #define FNV1_64_INIT ((Fnv64_t)0xcbf29ce484222325ULL)
+ #define FNV1A_64_INIT FNV1_64_INIT
+ #else /* HAVE_64BIT_LONG_LONG */
+-extern const fnv1_64_init;
++extern const Fnv64_t fnv1_64_init;
+ extern const Fnv64_t fnv1a_64_init;
+ #define FNV1_64_INIT (fnv1_64_init)
+ #define FNV1A_64_INIT (fnv1a_64_init)

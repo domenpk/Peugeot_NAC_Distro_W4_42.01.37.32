@@ -1,0 +1,12 @@
+23.09.2016 Liviu Ciocanta <Liviu.Ciocanta@continental-corporation.com>
+  * Update coding style for oss delivery
+
+11.03.2015 Corneliu Manea <corneliu.manea@continental-corporation.com>
+  * Remove oip cgroup reference for memory watching
+
+03 October 2014 Liviu Ciocanta <Liviu.Ciocanta@continental-corporation.com>
+  * Read soft and hard limits from node-resource-monitor.conf file
+
+03 September 2014 Corneliu Manea 
+  * Initial revision
+

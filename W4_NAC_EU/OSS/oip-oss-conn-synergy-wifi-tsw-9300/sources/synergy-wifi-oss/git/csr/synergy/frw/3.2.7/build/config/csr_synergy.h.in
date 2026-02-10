@@ -1,0 +1,143 @@
+#ifndef _CSR_SYNERGY_H
+#define _CSR_SYNERGY_H
+/****************************************************************************
+ *
+ *       Copyright (c) 2015 The Linux Foundation.All rights reserved.
+ *
+ *
+ *       Redistribution and use in source and binary forms, with or without
+ * modification, are permitted (subject to the limitations in the disclaimer
+ * below) provided that the following conditions are met:
+ *
+ *    * Redistributions of source code must retain the above copyright notice,
+ *      this list of conditions and the following disclaimer.
+ *    * Redistributions in binary form must reproduce the above copyright
+ *      notice, this list of conditions and the following disclaimer in the
+ *      documentation and/or other materials provided with the distribution.
+
+ *       NO EXPRESS OR IMPLIED LICENSES TO ANY PARTYS PATENT RIGHTS ARE GRANTED BY
+ * THIS LICENSE. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+ * CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING,
+ * BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+ * HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+ * OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+ * OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+ * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ ****************************************************************************/
+#include "csr_components.h"
+
+#define CSR_PLATFORM_${CSR_PLATFORM}
+
+#define CSR_FUNCATTR_NORETURN(x) ${CSR_FUNCATTR_NORETURN}
+
+/* Versioning */
+#define CSR_VERSION_NUMBER(major,minor,fix) ((major * 10000) + (minor * 100) + fix)
+
+/* Overall configuration */
+#ifndef CSR_ENABLE_SHUTDOWN
+#cmakedefine CSR_ENABLE_SHUTDOWN
+#endif
+
+#ifndef CSR_EXCEPTION_HANDLER
+#cmakedefine CSR_EXCEPTION_HANDLER
+#endif
+
+#ifndef CSR_EXCEPTION_PANIC
+#cmakedefine CSR_EXCEPTION_PANIC
+#endif
+
+#ifndef CSR_CHIP_MANAGER_TEST_ENABLE
+#cmakedefine CSR_CHIP_MANAGER_TEST_ENABLE
+#endif
+
+#ifndef CSR_CHIP_MANAGER_QUERY_ENABLE
+#cmakedefine CSR_CHIP_MANAGER_QUERY_ENABLE
+#endif
+
+#ifndef CSR_CHIP_MANAGER_ENABLE
+#cmakedefine CSR_CHIP_MANAGER_ENABLE
+#endif
+
+#ifndef CSR_BUILD_DEBUG
+#cmakedefine CSR_BUILD_DEBUG
+#endif
+
+#ifndef CSR_INSTRUMENTED_PROFILING_SERVICE
+#cmakedefine CSR_INSTRUMENTED_PROFILING_SERVICE
+#endif
+
+#ifndef CSR_LOG_ENABLE
+#cmakedefine CSR_LOG_ENABLE
+#endif
+
+#ifndef CSR_AMP_ENABLE
+#cmakedefine CSR_AMP_ENABLE
+#endif
+
+#ifndef CSR_BT_LE_ENABLE
+#cmakedefine CSR_BT_LE_ENABLE
+#endif
+
+#cmakedefine CSR_FRW_BUILDSYSTEM_AVAILABLE
+#ifdef CSR_FRW_BUILDSYSTEM_AVAILABLE
+#include "csr_frw_config.h"
+#endif
+
+#ifdef CSR_COMPONENT_BT
+#include "csr_bt_config.h"
+#endif
+
+#cmakedefine CSR_WIFI_BUILDSYSTEM_AVAILABLE
+#ifdef CSR_WIFI_BUILDSYSTEM_AVAILABLE
+#include "csr_wifi_config.h"
+#endif
+
+#cmakedefine CSR_MERCURY_BUILDSYSTEM_AVAILABLE
+#ifdef CSR_MERCURY_BUILDSYSTEM_AVAILABLE
+#include "csr_mercury_config.h"
+#endif
+
+/* Do not edit this area - Start */
+#ifdef CSR_LOG_ENABLE
+#ifndef CSR_LOG_INCLUDE_FILE_NAME_AND_LINE_NUMBER
+#define CSR_LOG_INCLUDE_FILE_NAME_AND_LINE_NUMBER
+#endif
+#endif
+
+#ifdef CSR_BUILD_DEBUG
+#ifndef MBLK_DEBUG
+#define MBLK_DEBUG
+#endif
+#endif
+
+#ifdef CSR_ENABLE_SHUTDOWN
+#ifndef ENABLE_SHUTDOWN
+#define ENABLE_SHUTDOWN
+#endif
+#endif
+
+#ifndef CSR_EXCEPTION_HANDLER
+#ifndef EXCLUDE_CSR_EXCEPTION_HANDLER_MODULE
+#define EXCLUDE_CSR_EXCEPTION_HANDLER_MODULE
+#endif
+#endif
+
+#ifdef CSR_EXCEPTION_PANIC
+#ifndef EXCEPTION_PANIC
+#define EXCEPTION_PANIC
+#endif
+#endif
+
+#ifndef FTS_VER
+#define FTS_VER "${CSR_EXTERNAL_FTS_VER}"
+#endif
+
+/* Do not edit this area - End */
+
+void CsrSupressEmptyCompilationUnit(void);
+
+#endif /* _CSR_SYNERGY_H */

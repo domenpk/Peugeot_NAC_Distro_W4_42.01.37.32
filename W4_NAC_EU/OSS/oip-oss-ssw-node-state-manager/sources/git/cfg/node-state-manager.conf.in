@@ -1,0 +1,15 @@
+################################################################################
+#
+# This is the configuration file of the NodeStateManager (NSM).
+# All keys are optional. If a key is not configured or set to an
+# invalid value, a NSM internal default value will be used.
+#
+# Copyright (c) 2016 Continental Automotive Systems, Inc.
+#
+################################################################################
+
+[machine]
+
+# The setting defines the NodeStateMachine (NSMC) library which is loaded as a
+# plugin by the NSM. Defaults to "/usr/lib/libNodeStateMachine.so".
+nsmc_path = @libdir@/libNodeStateMachine.so

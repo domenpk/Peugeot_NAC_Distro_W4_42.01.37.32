@@ -1,0 +1,24 @@
+#############################################################################
+#
+# Copyright (c) 2011-2015 Qualcomm Technologies International, Ltd.
+#
+# All Rights Reserved.
+#
+#############################################################################
+!include $(HYDRADIR)\tests\trb\mux\muxtest\windows\Sources.common
+USER_INCLUDES=$(HYDRADIR)\tests\trb\mux\muxtest\include
+
+TARGETNAME=trbmuxlib
+TARGETTYPE=DRIVER_LIBRARY
+
+BUILD_PASS2_PRODUCES=trbmuxlib.lib
+
+SOURCES = \
+		..\muxdebug.c \
+		..\muxqueue.c \
+		..\muxschedpolicy.c \
+		..\muxscheduler.c \
+		..\trbapi.c
+
+
+RUN_WPP = $(SOURCES) -km -scan:$(OSKADIR)\windows\kmdf\trace.h

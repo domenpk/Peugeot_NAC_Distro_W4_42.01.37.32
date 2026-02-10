@@ -1,0 +1,74 @@
+Source: Mentor Graphics Corporation
+MR: COM-3985
+Type: Integration
+Disposition: Local
+Description:
+
+Added in following commit. Refer ticket CSP_WZ#3571.
+
+	commit ba17330d67fe6cca92f65312c9a770824ab63749
+	Author: Manmohan Singh <manmohan_singh@mentor.com>
+	Date:   Thu May 23 20:38:54 2013 +0530
+
+	    Patchify Busybox
+
+	    Source: Mentor Graphics Inc.
+	    MR: 54529
+	    Type: Enhancement
+	    Disposition:  Local
+	    Description:
+
+	    Patchify Busybox
+
+	    Signed-off-by: Manmohan Singh <manmohan_singh@mentor.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Nuar busybox-1.19.3-org/busybox-httpd busybox-1.19.3/busybox-httpd
+--- busybox-1.19.3-org/busybox-httpd	1970-01-01 05:30:00.000000000 +0530
++++ busybox-1.19.3/busybox-httpd	2013-05-22 11:23:57.879707895 +0530
+@@ -0,0 +1,44 @@
++#!/bin/sh
++DAEMON=/usr/sbin/httpd
++NAME=httpd
++DESC="Busybox HTTP Daemon"
++HTTPROOT="/srv/www"
++ARGS="-h $HTTPROOT"
++
++test -f $DAEMON || exit 0
++
++set -e
++
++case "$1" in
++    start)
++        echo -n "starting $DESC: $NAME... "
++	if [ ! -d $HTTPROOT ]; then
++		echo "$HTTPROOT is missing."
++		exit 1
++	fi
++	start-stop-daemon -S -b -n $NAME -a $DAEMON -- $ARGS
++	echo "done."
++	;;
++    stop)
++        echo -n "stopping $DESC: $NAME... "
++	start-stop-daemon -K -n $NAME
++	echo "done."
++	;;
++    restart)
++        echo "restarting $DESC: $NAME... "
++ 	$0 stop
++	$0 start
++	echo "done."
++	;;
++    reload)
++    	echo -n "reloading $DESC: $NAME... "
++    	killall -HUP $(basename ${DAEMON})
++	echo "done."
++	;;
++    *)
++	echo "Usage: $0 {start|stop|restart|reload}"
++	exit 1
++	;;
++esac
++
++exit 0

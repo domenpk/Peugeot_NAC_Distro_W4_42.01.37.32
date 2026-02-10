@@ -1,0 +1,292 @@
+<!-- ##### SECTION Title ##### -->
+NodeStartupControllerSkeleton
+
+<!-- ##### SECTION Short_Description ##### -->
+
+
+<!-- ##### SECTION Long_Description ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION See_Also ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION Stability_Level ##### -->
+
+
+<!-- ##### SECTION Image ##### -->
+
+
+<!-- ##### STRUCT NodeStartupControllerIface ##### -->
+<para>
+
+</para>
+
+@parent_iface: 
+@handle_begin_lucregistration: 
+@handle_finish_lucregistration: 
+@handle_register_with_luc: 
+
+<!-- ##### STRUCT NodeStartupControllerProxy ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### STRUCT NodeStartupControllerProxyClass ##### -->
+<para>
+
+</para>
+
+@parent_class: 
+
+<!-- ##### STRUCT NodeStartupControllerSkeleton ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### STRUCT NodeStartupControllerSkeletonClass ##### -->
+<para>
+
+</para>
+
+@parent_class: 
+
+<!-- ##### FUNCTION node_startup_controller_call_begin_lucregistration ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION node_startup_controller_call_begin_lucregistration_finish ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION node_startup_controller_call_begin_lucregistration_sync ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION node_startup_controller_call_finish_lucregistration ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION node_startup_controller_call_finish_lucregistration_finish ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION node_startup_controller_call_finish_lucregistration_sync ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION node_startup_controller_call_register_with_luc ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@arg_apps: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION node_startup_controller_call_register_with_luc_finish ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION node_startup_controller_call_register_with_luc_sync ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@arg_apps: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION node_startup_controller_complete_begin_lucregistration ##### -->
+<para>
+
+</para>
+
+@object: 
+@invocation: 
+
+
+<!-- ##### FUNCTION node_startup_controller_complete_finish_lucregistration ##### -->
+<para>
+
+</para>
+
+@object: 
+@invocation: 
+
+
+<!-- ##### FUNCTION node_startup_controller_complete_register_with_luc ##### -->
+<para>
+
+</para>
+
+@object: 
+@invocation: 
+
+
+<!-- ##### FUNCTION node_startup_controller_interface_info ##### -->
+<para>
+
+</para>
+
+@void: 
+@Returns: 
+
+
+<!-- ##### FUNCTION node_startup_controller_override_properties ##### -->
+<para>
+
+</para>
+
+@klass: 
+@property_id_begin: 
+@Returns: 
+
+
+<!-- ##### FUNCTION node_startup_controller_proxy_new ##### -->
+<para>
+
+</para>
+
+@connection: 
+@flags: 
+@name: 
+@object_path: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION node_startup_controller_proxy_new_finish ##### -->
+<para>
+
+</para>
+
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION node_startup_controller_proxy_new_for_bus ##### -->
+<para>
+
+</para>
+
+@bus_type: 
+@flags: 
+@name: 
+@object_path: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION node_startup_controller_proxy_new_for_bus_finish ##### -->
+<para>
+
+</para>
+
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION node_startup_controller_proxy_new_for_bus_sync ##### -->
+<para>
+
+</para>
+
+@bus_type: 
+@flags: 
+@name: 
+@object_path: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION node_startup_controller_proxy_new_sync ##### -->
+<para>
+
+</para>
+
+@connection: 
+@flags: 
+@name: 
+@object_path: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION node_startup_controller_skeleton_new ##### -->
+<para>
+
+</para>
+
+@void: 
+@Returns: 
+
+

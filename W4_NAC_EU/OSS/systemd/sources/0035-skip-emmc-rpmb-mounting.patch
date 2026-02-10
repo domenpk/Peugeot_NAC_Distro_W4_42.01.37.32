@@ -1,0 +1,20 @@
+#########################################################
+#
+# Copyright (c) 2015 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+diff -rupN systemd-204_org/rules/60-persistent-storage.rules systemd-204/rules/60-persistent-storage.rules
+--- systemd-204_org/rules/60-persistent-storage.rules	2015-08-18 13:45:24.047177907 +0200
++++ systemd-204/rules/60-persistent-storage.rules	2015-08-18 13:50:20.858823829 +0200
+@@ -3,6 +3,10 @@
+ # persistent storage links: /dev/disk/{by-id,by-uuid,by-label,by-path}
+ # scheme based on "Linux persistent device names", 2004, Hannes Reinecke <hare@suse.de>
+ 
++# Prevent "rpmb" sections from being mounted. They need a special 
++# security handling and user land would block while accessing them.
++KERNEL=="mmcblk[0-9]rpmb", SUBSYSTEM=="block", GOTO="persistent_storage_end"
++
+ # forward scsi device event to corresponding block device
+ ACTION=="change", SUBSYSTEM=="scsi", ENV{DEVTYPE}=="scsi_device", TEST=="block", ATTR{block/*/uevent}="change"
+ 

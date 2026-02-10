@@ -1,0 +1,52 @@
+From c2ef2929118f55d077a7949c5dfaa186f4743fa4 Mon Sep 17 00:00:00 2001
+From: Dean Jenkins <Dean_Jenkins@mentor.com>
+Date: Fri, 18 Oct 2013 17:20:44 +0100
+Subject: [PATCH 10/10] patchify: Integrate po-Makefile
+
+Source: Mentor Graphics, Inc
+MR: 54539
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate the po-Makefile into the package source.
+
+Original history from the recipe collection:
+Commit: 8398bd388edf6948a81c57d53c9c47d902f76050
+Author: Sanjeet Kumar <skumar@mvista.com>
+Date:   Wed Jul 11 18:20:14 2012 +0530
+
+    Pushing mvl6/genivi-compliance.git (MVATP-2.0) sources to ps-conti-oip-mvatp-2.0-genivi-compliance.git
+
+    Source: MontaVista Software, LLC
+    MR: 52017
+    Type: Integration
+    Disposition: Local
+    Description:
+
+    Pushing mvl6/genivi-compliance.git (MVATP-2.0) sources to ps-conti-oip-mvatp-2.0-genivi-compliance.git
+    last commit id in mvl6/genivi-compliance.git is: 78451170a0b44fd49d986a09d64aaae6b56f256e
+
+    Signed-off-by: Sanjeet Kumar <skumar@mvista.com>
+Signed-off-by: Dean Jenkins <Dean_Jenkins@mentor.com>
+---
+ package-integration/po-Makefile |    7 +++++++
+ 1 file changed, 7 insertions(+)
+ create mode 100644 package-integration/po-Makefile
+
+diff --git a/package-integration/po-Makefile b/package-integration/po-Makefile
+new file mode 100644
+index 0000000..d2b7554
+--- /dev/null
++++ b/package-integration/po-Makefile
+@@ -0,0 +1,7 @@
++all:
++	echo "hi"
++
++install:
++	echo "hi"
++clean:
++	echo "hi"
+-- 
+1.7.9.5
+

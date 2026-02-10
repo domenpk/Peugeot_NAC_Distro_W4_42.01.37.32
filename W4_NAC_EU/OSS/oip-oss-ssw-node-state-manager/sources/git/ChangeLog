@@ -1,0 +1,257 @@
+13th Jul 2017 Liviu Ciocanta
+  - Fix return value for client rejecting in previous commit
+
+03rd Jul 2017 Liviu Ciocanta
+  - Reject new IF clients registering to the "default" group
+
+18th May 2017 Corneliu Manea
+  - Add traces for dbus errors
+
+08th May 2017 Liviu Ciocanta
+  - Add unit test.
+
+17th Nov 2016 Liviu Ciocanta
+  - Add traces before and after NSMC init
+
+14th Sep 2016 Alexander Rogin
+  - Added mutex for protecting Application Mode
+
+06th Sep 2016 Liviu Ciocanta
+  - Removed set/get BootMode testcases
+
+01st Sep 2016 Kevin Stroeher:
+  - Fix crash on 64 bit machines
+  - Fix warnings on 64 bit machines
+  - Add req_id to NsmLcClientDbusOld as unique number
+    used for client complete request
+    rather than casting a pointer to integer!
+
+18th Aug 2016 Liviu Ciocanta:
+  - Save/Get BootMode to/from persistency
+
+10th Jun. 2016 Jean-Pierre Bogler:
+  - Avoid crash when NSMC triggers early D-Bus access
+  - Removed unused function
+
+06th Jun. 2016 Liviu Ciocanta
+  -  Set restart reason before setting the node state
+     upon requesting node restart.
+
+31st May 2016
+  - Merged NSMA into NSM executable
+  - Unified and documented coding style.
+
+31th Mar. 2016
+  - Fix race condition between client complete and remove
+    and removing of other client.
+
+23th Mar 2016
+  - Change ApplicationMode even with failed persistence
+
+15th Mar. 2016
+  - Remove dangling g_mutex_unlock from wait_for_client.
+  - Init the memory for the adjacency matrix with 0s.
+  - Fix some traces.
+
+11th Mar. 2016 Jean-Pierre Bogler/Liviu Ciocanta:
+  - Introuction of parallel shutdown
+
+17th Sep. 2015 Liviu Ciocanta
+  - Decreased log level for traces printed :
+     When a default session that is not currently set is attempted to be set to "Inactive"
+     When there was no session registered for the application that failed.
+
+19th Aug. 2015 Liviu Ciocanta
+  - Add trace in NSMA for getting the shutdown reason.
+
+11th Aug. 2015 Liviu Ciocanta
+  - Removed pclInitLibrary from main, added inside a new function,
+    to call pclInitLibrary once, but only when needed for reading or
+    writing from/to persistency.
+
+11th Jun. 2015, Jean-Pierre Bogler:
+  - Contribution from Ansgar Wehrle:
+    - Introduced configure switch "---with-nsmc"
+      in configure.ac.
+    - Restructured project to either compile using
+      the test or stub NSMC
+    - Add "run_tests.sh" as a convenient way to
+      start tests.
+
+11th Jun. 2015 Sorin Moldoveanu
+  - Bugfix: send only valid busnames to GetConnectionUnixProcessID
+  - Call next client if current client vanishes from bus
+
+8th Jun. 2015 Liviu Ciocanta
+  - Change pclInitLibrary to type NONE
+
+24th Apr. 2015 Sorin Moldoveanu
+  - Unregister lifecycle clients that leave the DBus.
+    Both memory and DBus calls are optimised
+
+22th Apr. 2015 Sorin Moldoveanu
+  - Correct tests for runup/fast shutdown.
+    Since setting node state via dbus during shutdown states is
+    no longer possible, these tests should always be successfull.
+
+21th Apr. 2015 Sorin Moldoveanu
+  - Add a print to signal a slow/unresponsive client
+    When a client exceeds half of its allocated shutdown
+    time the PID and process name will be indicated in traces.
+
+08th Apr. 2015 Sorin Moldoveanu
+  - Cancel current normal shutdown lifecycle request
+    if fast shutdown is requested by NSMC.
+
+07th Apr. 2015 Sorin Moldoveanu
+  - Bugfix: Mainloop blocked in g_main_context_wait.
+    Use own g_main context in NSMA instead of default context.
+
+27th Mar. 2015, Sorin Moldoveanu
+  - Bugfix: If shutdown is triggered before node is fully operational, NSC will change node state during
+    shutdown and cause a false runup. Only NSMC should request runup. Inhibit dbus setnodestate if
+    current node state is shutdown related.
+
+20th Mar. 2015, Sorin Moldoveanu
+  - Bugfix: Race condition on timer removal for LifecycleRequestComplete.
+    Timer was stopped after the status was passed to NSM. In race condition NSM can call next client twice.
+    LifecycleRequestComplete - ok to be called only if client returned pending. Add a variable to keep
+    the return value of the last LcClient.
+
+11th Mar. 2015, Sorin Moldoveanu
+  - Add defines to correct compilation error caused by fix from 27 feb 2015.
+
+27th Feb. 2015, Sorin Moldoveanu
+  - Add trace in Access lib to debug dbus errors in LifecycleRequestFinish.
+  - Correct a bug: NSM__enOnHandleUnRegisterLifecycleClient : client was deleted first and removed after.
+
+27th Feb. 2015, Liviu Ciocanta:
+  - Introduce alternate testcases replacing the ones removed on 06th Nov. 2014.
+06th Nov. 2014, Jean-Pierre Bogler:
+  - Removed Set- and GetApplicationMode tests from the integration
+    test of the NSM, because the results are indeterministic. This
+    decreased the total test step count to 159. Function coverage
+    is 91 %, condition coverage 75 %.
+
+05th Nov. 2014, Jean-Pierre Bogler:
+  - Fixed two bugs within the shutdown sequence:
+
+      1. If a NSMC with an own glib context set the NodeState
+         e. g. to "shutting down", the client callbacks were
+         attached to the NSMC context. Therefore, client
+         callbacks and e.g. unregister calls could be processed
+         in parallel! The problem was fixed by changing the
+         g_main_context when NSM is accessed in NsmSetData and
+         NsmGetData.
+
+      2. A race condition: While an NSMC initiates a shutdown
+         sequence from its own thread (NSM__enSetNodeState) the
+         NSM could process a LC unregister dbus call in parallel.
+         Both threads access the LC client list, which could lead
+         to a crash. => Introduced "NSM__pLcClientListMutex".
+
+22th Oct. 2014, Liviu Ciocanta:
+  - Use a new ERG key, ERG_PKV_NSM_CURRENT_APPMODE,
+    for current app. mode. The next app. mode handling
+    is done in the old key, ERG_OIP_NSM_NODE_APPMODE.
+    The new key should be in wtinfolog.
+    Remove mutexes guarding pcl read/write operations.
+
+09th Oct. 2014, Jean-Pierre Bogler:
+  - Bugfix in "NSMA_hCreateLcConsumer", which is used to create LC
+    consumer proxies. The proxy creation should not lead to an on-
+    demand start of the LC client. In a given error case, a client
+    registered with its unique bus name and crashed immediately.
+    The NSM who still received the call wanted to create the LC
+    client and run into the default dbus timeout. Therefore, clients
+    are created now, using G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START in
+    "NSMA_hCreateLcConsumer".
+
+06th Oct. 2014, Jean-Pierre Bogler:
+  - Adapt to PCL: The generic function "NSM__sGetUnitName" has been
+    implemented to determine the systemd service that started the NSM.
+    The service name is used to initialize PCL.
+
+15th Aug. 2014, Jean-Pierre Bogler:
+  - Changed the service type from "dbus" to "notify", because
+    during early boot systemd can't detect dbus services.
+
+08th Jul. 2014, Jean-Pierre Bogler:
+  - Changed implementation in GetApplicationMode and
+    SetApplicationMode dbus interfaces. There will be
+    an error returned now, when the AppMode can't be
+    read from PCL or written to it.
+
+07th Mar. 2013, Jean-Pierre Bogler:
+  - Adapted nodestatemanager-daemon.service:
+    - Removed dependency to pas-daemon.service,
+      since it is not officially available yet.
+    - Removed dependency to dbus.service, because
+      systemd adds them automatically
+    - Set dependency to dlt.service correctly,
+      instead of using the unofficial dlt-daemon.
+
+19th Feb. 2014, Jean-Pierre Bogler:
+  - Renamed org.genivi.NodeStateManager.LifecycleControl.service.in
+    to org.genivi.NodeStateManager.service
+  - Removed service.in file from configure script
+  - Adapted Makefile to install org.genivi.NodeStateManager.service
+
+29th Nov. 2013, Jean-Pierre Bogler:
+  - Introduced new functions to load NSMC as a plugin:
+      - NSM__boLoadMachine
+      - NSM__boUnloadMachine
+      - NSM__sGetMachinePath
+  - Load and unload the NSMC in main()
+  - Introduced installation of node-state-manager.conf
+    in NodeStateManager/Makefile.am
+  - Renamed config directory to cfg
+  - Cutted comments to 80 columns
+
+15th Nov. 2013, Jean-Pierre Bogler:
+  - Added verfication of bus name and object path in
+    "NSM__enOnHandleRegisterLifecycleClient" to reject
+    clients which want to register with invalid values.
+    Libdbus 1.6.4 disconnected us from the bus when we
+    tried to use wrong bus names and object paths.
+
+14th Nov. 2013, Jean-Pierre Bogler:
+  - Changed NSM_PERS_APPLICATION_MODE_DB from 0xFF to 0x00
+    because of changed PCL data handling (local/shared keys)
+
+08th Nov. 2013, Jean-Pierre Bogler:
+  - Bugfix: Protect NSM from unexpected LifecycleCompleteRequest
+    calls where ID 0 is passed and processed.
+
+21st Oct. 2013, Jean-Pierre Bogler:
+  - Disabled tracing on console by removing DLT_ENABLE_LOCAL_PRINT
+
+16th Oct. 2013, Jean-Pierre Bogler:
+  - Introduced parameters for restart reason and
+    type in NSMC call.
+
+19th Sep. 2013, Jean-Pierre Bogler:
+  - Temporary fix to return the ApplicationMode
+    in which we initially were in and not the
+    ApplicationMode that recently was set.
+  - Added dependency to pas-daemon.service to
+    assert stable PCL handling.
+
+09th Sep. 2013, Jean-Pierre Bogler:
+  - Moved reading of "ApplicationMode" via PCL in
+    the "Getter function", since we can't use PCL
+    until the dbus interface is exported (because
+    the PCL needs the dbus interface to register)
+
+02nd Aug. 2013, Jean-Pierre Bogler:
+  - Introduced PCL in NSM to store ApplicationMode
+
+01st Aug. 2013, Jean-Pierre Bogler:
+  - Minor fixes and changes
+
+18th Apr. 2013, Jean-Pierre Bogler:
+  - Allow NSMC to register sessions
+
+15th Mar. 2013, Jean-Pierre Bogler:
+  - Introduced NodeStateAccess
+  - Introduced NodeStateTest

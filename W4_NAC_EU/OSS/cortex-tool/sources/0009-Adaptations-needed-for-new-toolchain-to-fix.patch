@@ -1,0 +1,77 @@
+######################################################################
+#
+# Author:  Paula Grosu <paula.grosu@continental-corporation.com>
+# Date:    Thu, 14 Apr 2016 14:00:31 +0300
+# Change:  Adaptations needed for new toolchain, to fix the conflict
+#          between '-Werror' and '-Wno-xxx'
+# Copyright (C) 2016 Continental Automotive Romania SRL
+#
+######################################################################
+
+diff --git git/Makefile.in git/Makefile.in
+index d7af5b8..c4d8310 100644
+--- git/Makefile.in
++++ git/Makefile.in
+@@ -37,8 +37,15 @@ ARCH_CFLAGS	?= $(CFLAGS_@cpu_arch@)
+ BFD_ARCH	?= $(BFD_ARCH_@cpu_arch@)
+ BFD_MACH	?= $(BFD_MACH_@cpu_arch@)
+ 
+-CFLAGS		+= -Isrc -Wall -Wextra -Wno-char-subscripts -Wno-unused-parameter -Wno-format
+-CFLAGS		+= $(ARCH_CFLAGS) -DBFD_ARCH=$(BFD_ARCH) -DBFD_MACH=$(BFD_MACH)
++CFLAGS      += -Isrc -Wall -Wextra
++ifeq (,$(findstring -Werror,$(CFLAGS)))
++   CFLAGS   += -Wno-char-subscripts -Wno-unused-parameter -Wno-format
++else
++   $(info   WARNING: do not add -Wno-xxx because of -Werror)
++endif
++CFLAGS      += $(ARCH_CFLAGS) -DBFD_ARCH=$(BFD_ARCH) -DBFD_MACH=$(BFD_MACH)
++$(info CFLAGS="$(CFLAGS)")
++
+ 
+ OBJ 		= src/cortex_elf.o \
+ 			src/cortex_out.o \
+diff --git git/src/cortex_out.c git/src/cortex_out.c
+index 64ec693..cd5d27f 100644
+--- git/src/cortex_out.c
++++ git/src/cortex_out.c
+@@ -93,13 +93,13 @@ static void cortex_output_write_generic(struct cortex_proc_info *info,
+ 	fprintf(output, "  uid/gid: %d/%d\n", info->info->pr_uid,
+ 		info->info->pr_gid);
+ 
+-	fprintf(output, "  utime/stime: %u.%u/%u.%u\n",
++	fprintf(output, "  utime/stime: %ld.%ld/%ld.%ld\n",
+ 		info->threads[0]->pr_utime.tv_sec,
+ 		info->threads[0]->pr_utime.tv_usec,
+ 		info->threads[0]->pr_stime.tv_sec,
+ 		info->threads[0]->pr_stime.tv_usec);
+ 
+-	fprintf(output, "  cutime/cstime: %u.%u/%u.%u\n",
++	fprintf(output, "  cutime/cstime: %ld.%ld/%ld.%ld\n",
+ 		info->threads[0]->pr_cutime.tv_sec,
+ 		info->threads[0]->pr_cutime.tv_usec,
+ 		info->threads[0]->pr_cstime.tv_sec,
+@@ -149,7 +149,7 @@ static void cortex_output_write_maps(struct cortex_proc_info *info,
+ 					FILE * output)
+ {
+     fprintf(output, "[memory maps]\n");
+-    fprintf(output, g_sMapFileString);
++    fprintf(output, "%s", g_sMapFileString);
+     fprintf(output, "\n");
+ }
+ 
+@@ -164,10 +164,10 @@ static void cortex_output_write_registers(struct cortex_proc_info *info,
+ 			fprintf(output, "  ");
+ 
+ 		if (info->cpu_regs[i].size == 4) {
+-			fprintf(output, "%s %08x  ", info->cpu_regs[i].name,
++			fprintf(output, "%s %08lx  ", info->cpu_regs[i].name,
+ 				info->cpu_regs[i].value);
+ 		} else if (info->cpu_regs[i].size == 8) {
+-			fprintf(output, "%s %016x  ", info->cpu_regs[i].name,
++			fprintf(output, "%s %016lx  ", info->cpu_regs[i].name,
+ 				info->cpu_regs[i].value);
+ 		}
+ 
+-- 
+2.7.4
+

@@ -1,0 +1,47 @@
+#########################################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# Description:  Conti patch on top of 1.33
+#########################################################################
+PR .= ".1"
+SRC_URI += "file://conti-migration-wifi-changes-1_33.patch \
+	    file://conti-bluetooth-plugin-1_33.patch \
+	    file://conti-build-1_33.patch \
+	    file://gwm18444-patch.patch \
+	    file://GWM_Sha#18923.patch \
+            file://gwm_20070.patch \
+            file://gwm_20079.patch \
+            file://dhcp-alignment-1531.patch \
+            file://autoconnect-timeout-changed.patch \
+            file://dns-update-failure-fix.patch \
+	   "
+
+EXTRA_OECONF += "\
+    --disable-gadget \
+    GLIB_LIBS="-lgio-2.0" \
+    DBUS_LIBS="-ldbus_gpl-1" \
+"
+
+do_configure_append () {
+	sed -i '/ExecStartPre=-\/usr\/lib\/connman\/wired-setup/d' ${S}/src/connman.service
+}
+
+PACKAGECONFIG = " bluetooth wifi"
+PACKAGECONFIG[bluetooth] = "--enable-bluetooth, --disable-bluetooth"
+
+do_install_append() {
+    install -m 0755 ${S}/client/.libs/connmanctl ${D}${bindir}
+    install -m 0755 -d ${D}/${datadir}/dbus-1/system-services
+    install -m 0644 ${S}/src/net.connman.service  ${D}/${datadir}/dbus-1/system-services
+    install -m 0755 -d ${D}${systemd_unitdir}/system/connman.service.d/
+    install -m 0444 ${S}/src/restrict.conf ${D}${systemd_unitdir}/system/connman.service.d/restrict.conf
+    install -d ${D}/${localstatedir}/lib
+    install -d ${D}/etc/connman
+    cd ${D}/${localstatedir}/lib && ln -s /Data/mnt-wt/public/efs/connman connman
+    cd ${D}/etc/connman && ln -s /Data/mnt-wt/connman/defaultData/main.conf main.conf
+}
+
+RDEPENDS_${PN} = "\
+	dbus \
+	${@base_contains('PACKAGECONFIG', 'wifi','wpa-supplicant', '', d)} \
+	"

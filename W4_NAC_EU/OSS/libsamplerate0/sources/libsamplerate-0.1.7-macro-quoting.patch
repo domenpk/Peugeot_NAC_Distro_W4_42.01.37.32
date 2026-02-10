@@ -1,0 +1,47 @@
+Source: Openembedded
+MR: COM-3860
+Type: Defect Fix
+Disposition: Backport from https://github.com/trini/openembedded/commit/dd651f27f6c62a043e06025c9825f38264245229
+Description:
+
+This patch is backported from following openembedded commit:
+
+From dd651f27f6c62a043e06025c9825f38264245229 Mon Sep 17 00:00:00 2001
+From: Holger Hans Peter Freyther <zecke@selfish.org>
+Date: Tue, 23 Mar 2010 16:30:55 +0800
+Subject: [PATCH] libsamplerate0-0.1.7: Fix configure run with recent autoconf
+
+* Remove the oe_runconf overload and just go through the normal
+  autoreconf process
+* Take gentoo patch to fix the quoting of the macro and make
+  building go past the configure task.
+---
+ .../files/libsamplerate-0.1.7-macro-quoting.patch  | 21 ++++++++++++++++++++
+ .../files/libsamplerate-0.1.7-tests.patch          | 23 ++++++++++++++++++++++
+ recipes/libsamplerate/libsamplerate0_0.1.7.bb      | 13 ++++++------
+ 3 files changed, 50 insertions(+), 7 deletions(-)
+ create mode 100644 recipes/libsamplerate/files/libsamplerate-0.1.7-macro-quoting.patch
+ create mode 100644 recipes/libsamplerate/files/libsamplerate-0.1.7-tests.patch
+
+
+Signed-off-by: Sandeep Gupta <sandeep_gupta2@mentor.com>
+
+--- acinclude.m4.old	2009-02-16 20:40:05.000000000 +0000
++++ acinclude.m4	2009-02-16 20:43:42.000000000 +0000
+@@ -135,7 +135,6 @@
+ 	fi
+ 
+ )
+-]
+ 
+ if test $ac_cv_c_byte_order = big ; then
+ 	ac_cv_c_big_endian=1
+@@ -154,7 +153,7 @@
+ 	AC_MSG_WARN([[*****************************************************************]])
+ 	fi
+ 
+-)# AC_C_FIND_ENDIAN
++])# AC_C_FIND_ENDIAN
+ 
+ 
+ 

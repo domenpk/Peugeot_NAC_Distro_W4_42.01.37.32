@@ -1,0 +1,595 @@
+/*
+ * Copyright 2014 Freescale Semiconductor, Inc.
+ * Copyright 2011 Linaro Ltd.
+ *
+ * The code contained herein is licensed under the GNU General Public
+ * License. You may obtain a copy of the GNU General Public License
+ * Version 2 or later at the following locations:
+ *
+ * http://www.opensource.org/licenses/gpl-license.html
+ * http://www.gnu.org/copyleft/gpl.html
+ */
+
+/dts-v1/;
+#include "imx6q.dtsi"
+#include "imx6q-ovipb2-i2c-config.dtsi"
+
+/ {
+	model = "Freescale i.MX6 Quad OVIP B2 Board";
+	compatible = "fsl,imx6q-ovip", "fsl,imx6q";
+
+	memory {
+		reg = <0x10000000 0x40000000>;
+	};
+
+	regulators {
+		compatible = "simple-bus";
+
+		reg_3p3v: 3p3v {
+			compatible = "regulator-fixed";
+			regulator-name = "3P3V";
+			regulator-min-microvolt = <3300000>;
+			regulator-max-microvolt = <3300000>;
+			regulator-always-on;
+		};
+
+		reg_usb_vbus: usb_vbus {
+			compatible = "regulator-fixed";
+			regulator-name = "usb_vbus";
+			regulator-min-microvolt = <5000000>;
+			regulator-max-microvolt = <5000000>;
+			regulator-always-on;
+		};
+	};
+
+	aliases {
+		mxcfb0 = &mxcfb1;
+		mxcfb1 = &mxcfb2;
+		spi0 = &ecspi1;
+		spi1 = &ecspi2;
+		spi2 = &ecspi3;
+		spi3 = &ecspi4;
+		spi4 = &ecspi5;
+		mmc0 = &usdhc1; /* WIFI    = mmcblk0 */
+		mmc1 = &usdhc3; /* eMMC    = mmcblk1 */
+		mmc2 = &usdhc2; /* SD card = mmcblk2 */
+	};
+
+	ovipusbhub {
+		compatible = "fsl,ovipusbhub";
+		status = "okay";
+	};
+
+	mxcfb1: fb@0 {
+		compatible = "fsl,mxc_sdc_fb";
+		disp_dev = "ldb";
+		interface_pix_fmt = "RGB666";
+		default_bpp = <32>;
+		int_clk = <0>;
+		late_init = <0>;
+		status = "okay";
+	};
+
+	mxcfb2: fb@1 {
+		compatible = "fsl,mxc_sdc_fb";
+		disp_dev = "ldb";
+		interface_pix_fmt = "RGB666";
+		default_bpp = <32>;
+		int_clk = <0>;
+		late_init = <0>;
+		status = "okay";
+	};
+
+	v4l2_out {
+		compatible = "fsl,mxc_v4l2_output";
+		status = "okay";
+	};
+
+	v4l2_cap_0 {
+		compatible = "fsl,imx6q-v4l2-capture";
+		ipu_id = <0>;
+		csi_id = <0>;
+		mclk_source = <0>;
+                rolling_slow_threshold = <33320>;
+                rolling_fast_threshold = <41000>;
+                rolling_trigger = <5>;
+		status = "okay";
+	};
+
+	v4l2_cap_1 {
+		compatible = "fsl,imx6q-v4l2-capture";
+		ipu_id = <1>;
+		csi_id = <1>;
+		mclk_source = <0>;
+                rolling_slow_threshold = <33320>;
+                rolling_fast_threshold = <41000>;
+                rolling_trigger = <5>;
+		status = "okay";
+	};
+
+	codec_bt: ovipbt@0 {
+		compatible = "fsl,ovipbt";
+	};
+
+	sound_bt {
+		compatible = "fsl,imx6q-arm2-ovipbt",
+			     "fsl,imx-audio-ovipbt";
+		model = "ovipbt-audio";
+		ssi-controller = <&ssi1>;
+		audio-codec = <&codec_bt>;
+		mux-int-port = <1>;
+		mux-ext-port = <6>;
+	};
+
+	vlowhandler {
+		compatible = "fsl,imx-vlowhandler";
+		vlow-gpio1 = <&gpio5 5 GPIO_ACTIVE_HIGH>;
+		vlow-gpio2 = <&gpio4 28 GPIO_ACTIVE_LOW>;
+		vlowcommit = <0>;
+		status = "okay";
+	};
+
+	contiwdog {
+		compatible = "conti,watchdog";
+		showtoggle = <0>;
+		lifesign-gpio = <&gpio1 25 0>;
+		state1-gpio = <&gpio5 8 0>;
+		state2-gpio = <&gpio5 0 0>;
+		usestate34 = <0>;
+		state3-gpio = <&gpio4 28 0>;
+		state4-gpio = <&gpio4 27 0>;
+		states = /bits/ 8 <0x00 0x01>;
+		status = "okay";
+	};
+
+	gpio_helper {
+		compatible = "gpio-of-helper";
+		pinctrl-names = "default";
+		pinctrl-0 = <>;
+		status = "okay";
+
+		USB-OTG-ID {
+			output;
+			gpio = <&gpio4 16 0>;
+			init-low;
+		};
+	};
+};
+
+&cpu0 {
+	operating-points = <
+		/* kHz    uV */
+		1200000 1275000
+		996000  1250000
+		852000  1250000
+		792000  1250000
+		396000  1250000
+		>;
+	fsl,soc-operating-points = <
+		/* ARM kHz  SOC-PU uV */
+		1200000       1275000
+		996000        1250000
+		852000        1250000
+		792000        1250000
+		396000        1250000
+		>;
+};
+
+&tempmon {
+                compatible = "fsl,imx6q-tempmon";
+                fsl,temp_passive= <0>; /* Disable cooling*/
+};
+
+
+&uart1 { /* GPS */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	dmas = <&sdma 25 4 0>, <&sdma 26 4 0>;
+	status = "okay";
+};
+
+&uart2 { /* BT */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	fsl,uart-has-rtscts;
+	dmas = <&sdma 27 4 0>, <&sdma 28 4 0>;
+	status = "okay";
+};
+
+&uart3 { /* LVDS1 */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	dmas = <>;
+	status = "okay";
+};
+
+&uart4 { /* Console */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	dmas = <>;
+	status = "okay";
+};
+
+&uart5 { /* LVDS2 */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	dmas = <>;
+	status = "okay";
+};
+
+&i2c1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&i2c2 {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+
+	ovipusbhub@2c {
+		compatible = "fsl,ovipusbhub";
+		reg = <0x2c>;
+
+		init-string@1 {
+			i2c-data = /bits/ 8 <0x00 0x11 0x24 0x04 0x14 0x25 0x00 0x00 0x9b 0x38 0x00 0x02 0x00 0x00 0x01 0x64 0x01 0x64 0x32>;
+		};
+
+		init-string@2 {
+			i2c-data = /bits/ 8 <0xf6 0x01 0x01>;
+		};
+
+		init-string@3 {
+			i2c-data = /bits/ 8 <0xf8 0x01 0x01>;
+		};
+
+		init-string@4 {
+			i2c-data = /bits/ 8 <0xfa 0x01 0x02>;
+		};
+
+		init-string@5 {
+			i2c-data = /bits/ 8 <0xff 0x01 0x01>;
+		};
+	};
+
+	adv7182@20 {
+		compatible = "adv,adv7182";
+		reg = <0x20>;
+		pinctrl-names = "default";
+		pinctrl-0 = <>;
+		clocks = <&clks IMX6QDL_CLK_CKO>;
+		clock-names = "csi_mclk";
+		csi_id = <1>;
+		mclk = <24000000>;
+		mclk_source = <0>;
+		cvbs = <0>;
+		allways-powered = <1>;
+		simplified-powerup = <1>;
+		bgnd-y = <0x22>;
+		bgnd-c = <0x88>;
+	};
+
+	adv7182@21 {
+		compatible = "adv,adv7182";
+		reg = <0x21>;
+		pinctrl-names = "default";
+		pinctrl-0 = <>;
+		clocks = <&clks IMX6QDL_CLK_CKO>;
+		clock-names = "csi_mclk";
+		csi_id = <0>;
+		mclk = <24000000>;
+		mclk_source = <0>;
+		cvbs = <0>;
+		allways-powered = <1>;
+		simplified-powerup = <1>;
+		bgnd-y = <0x22>;
+		bgnd-c = <0x88>;
+	};
+
+};
+
+&ecspi1 {
+	status = "okay";
+};
+
+&ecspi2 { /* IPOD */
+	fsl,spi-num-chipselects = <1>;
+	cs-gpios = <&gpio5 12 0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+	spidev {
+		compatible = "spidev";
+		spi-max-frequency = <100000>;
+		spi-cpha = <1>;
+		spi-cs-alwaysactive = <1>;
+		reg = <0>;
+	};
+};
+
+&flexcan1 { /* LSCAN (RX-only) */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&flexcan2 { /* HSCAN */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&fec { /* Ethernet on debug board */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	phy-mode = "rgmii";
+	phy-reset-gpios = <&gpio3 22 0>;
+	status = "okay";
+};
+
+&usbotg { /* USB */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	disable-over-current;
+	status = "okay";
+};
+
+&usbh1 { /* USB */
+        vbus-supply = <&reg_usb_vbus>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	disable-over-current;
+	status = "okay";
+};
+
+&usdhc1 { /* WIFI */
+	vmmc-supply = <&reg_3p3v>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	manualscan;
+	bus-width = <4>;
+	no-1-8-v;
+	status = "okay";
+};
+
+&usdhc2 { /* SD card slot */
+	vmmc-supply = <&reg_3p3v>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	cd-gpios = <&gpio1 4 0>;
+	bus-width = <4>;
+	no-1-8-v;
+	status = "okay";
+};
+
+&usdhc3 { /* mNAND */
+	vmmc-supply = <&reg_3p3v>;
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	non-removable;
+	bus-width = <8>;
+	no-1-8-v;
+	status = "okay";
+};
+
+&gpmi { /* NAND flash */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+	gpmikeepclocked    = <1>;
+	gpmisequentialread = <1>;
+	gpmicachedread     = <1>;
+	gpmisubpageread    = <1>;
+	// gpmierasethreshold = <50>;
+	gpmimetadatasize   = <1>;
+	gpmistatistics     = <0>;
+	gpmilifecyclemarkers = <2>;
+	gpmibbtscan2ndpage   = <1>;
+	gpmibbtscanlastpage  = <0>;
+	gpmibbtfastscan      = <1>;
+	// don't change as long as it is not clear why this
+	// setting does not work on all boards -> CSP_WZ#17523 gpminumplanes        = <2>;
+	gpmiforceaddress     = <0>;
+
+	partition@0 {
+		label = "nba";
+		reg = <0x00000000 0x01800000>;
+	};
+	partition@1 {
+		label = "oops";
+		reg = <0x01800000 0x00800000>;
+	};
+	partition@2 {
+		label = "ubi";
+		reg = <0x02000000 0x3e000000>;
+	};
+};
+
+&ldb {
+	status = "okay";
+
+	lvds-channel@0 {
+		fsl,data-mapping = "spwg";
+		fsl,data-width = <18>;
+		crtc = "ipu1-di0";
+		primary;
+		status = "okay";
+
+		display-timings {
+			native-mode = <&timing0>;
+			/* Perfect match for dgt2, dgt4tp, dgt7 */
+			timing0: dgt2 {
+				clock-frequency = <33264000>;
+				hactive = <800>;
+				vactive = <480>;
+				hback-porch = <200>;
+				hfront-porch = <40>;
+				vback-porch = <30>;
+				vfront-porch = <13>;
+				hsync-len = <16>;
+				vsync-len = <2>;
+				linux,phandle = <&timing0>;
+			};
+			/* placeholder for persistency override */
+			timing1: custom {
+				clock-frequency = <33264000>;
+				hactive = <800>;
+				vactive = <480>;
+				hback-porch = <200>;
+				hfront-porch = <40>;
+				vback-porch = <30>;
+				vfront-porch = <13>;
+				hsync-len = <16>;
+				vsync-len = <2>;
+				linux,phandle = <&timing1>;
+			};
+		};
+	};
+
+	lvds-channel@1 {
+		fsl,data-mapping = "spwg";
+		fsl,data-width = <18>;
+		crtc = "ipu2-di0";
+		status = "okay";
+
+		display-timings {
+			native-mode = <&timing2>;
+			/* Perfect match for dgt2, dgt4tp, dgt7 */
+			timing2: dgt2 {
+				clock-frequency = <33264000>;
+				hactive = <800>;
+				vactive = <480>;
+				hback-porch = <200>;
+				hfront-porch = <40>;
+				vback-porch = <30>;
+				vfront-porch = <13>;
+				hsync-len = <16>;
+				vsync-len = <2>;
+				linux,phandle = <&timing2>;
+			};
+			/* placeholder for persistency override */
+			timing3: custom {
+				clock-frequency = <33264000>;
+				hactive = <800>;
+				vactive = <480>;
+				hback-porch = <200>;
+				hfront-porch = <40>;
+				vback-porch = <30>;
+				vfront-porch = <13>;
+				hsync-len = <16>;
+				vsync-len = <2>;
+				linux,phandle = <&timing3>;
+			};
+		};
+	};
+};
+
+&ssi1 {
+	fsl,mode = "i2s-slave";
+	status = "okay";
+};
+
+&audmux {
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	status = "okay";
+};
+
+&esaitdm {
+	/* additional peripheral base configuration */
+	pinctrl-names = "default";
+	pinctrl-0 = <>;
+	dmas = <&sdma 23 21 0>, <&sdma 24 21 0>;
+	dma-names = "rx", "tx";
+	status = "okay";
+
+	/* esai tdm configuration */
+	tx_rx_config = "none", "none", "tx", "none", "none", "rx";
+	slotsperpin = <8>; /* valid values: 1 to 8. 9 and above are currently broken */
+	slotsize = <16>; /* valid values: 16 or 32 */
+	bytespersample = <2>; /* valid value: 2. Don't change this */
+
+	tx-samplesperperiod = <2205>; /* 2205 is 50ms @ 44.1 KHz */
+	tx-slots = <8>; /* valid values: 1 to 8. 9 and above are currently broken */
+	tx-periods = <2>; /* valid values: 2 to 16. keep it low to minimize the latencies */
+	tx-framerate = <44100>; /* valid values: 44100 or 48000 */
+	tx-fsearly = <1>; /* early transmit frame sync: 0 = disabled, 1 = enabled */
+	tx-fs1bit = <1>; /* transmit frame sync lenght: 0 = fs is slot length, 1 = fs is bit length */
+	tx-msbfirst = <1>; /* 0 = transmit lsb first, 1 = transmit msb first */
+	tx-fslowactive = <0>; /* transmit frame sync polarity: 0 = high active, 1 = low active */
+	tx-bclowactive = <0>; /* transmit bit clock polarity: 0 = high active, 1 = low active */
+
+	rx-samplesperperiod = <2205>; /* 2205 is 60ms @ 44.1 KHz */
+	rx-slots = <8>; /* valid values: 1 to 8. 9 and above are currently broken */
+	rx-periods = <2>; /* valid values: 2 to 16. keep it low to minimize the latencies */
+	rx-framerate = <44100>; /* typical values: 44100 or 48000 */
+	rx-fsearly = <1>; /* early frame sync: 0 = disabled, 1 = enabled */
+	rx-fs1bit = <1>; /* frame sync lenght: 0 = fs is slot length, 1 = fs is bit length */
+	rx-msbfirst = <1>; /* 0 = transmit lsb first, 1 = transmit msb first */
+	rx-fslowactive = <0>; /* receive frame sync polarity: 0 = high active, 1 = low active */
+	rx-bclowactive = <0>; /* receive bit clock polarity: 0 = high active, 1 = low active */
+
+	syn  = <1>; /* when sync mode is enabled then hckr, sckr & fsr settings are ignored */
+	eti  = <0>; /* 0: route Fsys=133MHz to tx dividers, 1: route esai_clk_root to tx dividers */
+	eto  = <0>; /* 0: route post-module to HCKT,        1: route esai_clk_root to HCKT */
+	eri  = <0>; /* 0: route Fsys=133MHz to rx dividers, 1: route esai_clk_root to rx dividers */
+	ero  = <0>; /* 0: route post-module to HCKR,        1: route esai_clk_root to HCKR */
+	hckt = <0>; /* transmit high frequency clock signal direction: 0 = input, 1 = output */
+	sckt = <0>; /* transmit bit clock signal direction: 0 = input, 1 = output */
+	fst  = <0>; /* transmit framesync signal direction: 0 = input, 1 = output */
+	hckr = <0>; /* receive high frequency clock signal direction: 0 = input, 1 = output */
+	sckr = <0>; /* receive bit clock signal direction: 0 = input, 1 = output */
+	fsr  = <0>; /* receive framesync signal direction: 0 = input, 1 = output */
+	tpsr-bypass = <1>; /* transmit prescaler range bypass, applies to master mode, only */
+	tfp  = <1>; /* transmit high frequency clock divider, applies to master mode, only */
+	tpm  = <12>; /* transmit prescale modulus select, applies to master mode, only */
+	rpsr-bypass = <1>; /* receive prescaler range bypass, applies to master mode, only */
+	rfp  = <1>; /* receive high frequency clock divider, applies to master mode, only */
+	rpm  = <12>; /* receive prescale modulus select, applies to master mode, only */
+	dmaprefilladjust = <120>; /* total dma prefill of 128 words */
+
+	/* alsa interface configuration */
+	buffersizemax = <262144>; /* 256 KByte */
+	periodsmin = <2>; /* this one should not be changed */
+	subslotdivider = <5>;
+
+#if 0 /* original assignment */
+                 /*        OUTPUTS            INPUTS           */
+                 /* SLOTS START INCR   SLOTS START INCR   RATE */
+	interfaces = < 6    0    1         0    0    1    44100 >, /* hw:0,0   six channel output at slots 0 to 5 (MAIN) */
+		     < 0    0    1         2    0    1    44100 >, /* hw:0,1   stereo input at slots 0 to 1 (AUX1) */
+	             < 0    0    1         2    2    1    44100 >, /* hw:0,2   stereo input at slots 2 to 3 (AUX2) */
+	             < 0    0    1         2    4    1    44100 >, /* hw:0,3   stereo input at slots 4 to 5 (RADIO) */
+	             < 0    0    1         1    6    1    44100 >, /* hw:0,4   mono input at slot 6 (PHONE) */
+	             < 1    6    1         0    0    1    44100 >, /* hw:0,5   mono output at slot 6 (SECONDARY) */
+	             < 0    0    1         1    7    1    44100 >, /* hw:0,6   mono input at slot 7 (MICRO) */
+	             < 1    7    1         0    0    1    44100 >; /* hw:0,7   mono output at slot 7 (SPARE) */
+#else /* SOP2 assignement */
+                 /*        OUTPUTS            INPUTS           */
+                 /* SLOTS START INCR   SLOTS START INCR   RATE */
+	interfaces = < 2    0    1         2    0    1    44100 >, /* hw:0,0   TDM_MAIN at slots 0 and 1 */
+		     < 2    2    1         2    2    1    44100 >, /* hw:0,1   TDM_DIPO_ALT+TDM_ECNR at slots 2 and 3 */
+	             < 2    4    1         2    4    1    44100 >, /* hw:0,2   TDM_DIPO_MAIN+TDM_MUX_MIC at slots 4 and 5 */
+	             < 1    6    1         1    6    1    44100 >, /* hw:0,3   TDM_SPEECH at slot 6 */
+	             < 1    7    1         1    7    1     8000 >, /* hw:0,4   TDM_MUX_PHONE at slot 7 */
+	             < 1    7    1         1    7    1    16000 >, /* hw:0,5   TDM_MUX_WIDEBAND at slot 7 */
+	             < 1    7    1         1    7    1    44100 >; /* hw:0,6   TDM_MUX_44100 at slot 7 */
+#endif
+};
+
+&wdog1 {
+	status = "disabled";
+};
+
+&sdma {
+      irq-events = <23 24          /* ESAI */
+      		    25 26          /* UART1 */
+                    27 28          /* UART2 */
+                    29 30          /* UART3 */
+		    31 32          /* UART4 */
+		    33 34          /* UART5 */
+		    35 36 37 38    /* SSI1 */
+		    39 40 41 42    /* SSI2 */
+		    43 44 45 46>;  /* SSI3 */
+};

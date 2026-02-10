@@ -1,0 +1,2 @@
+makefile-cross-compilation.patch
+add_config_to_use_libnl-3.patch

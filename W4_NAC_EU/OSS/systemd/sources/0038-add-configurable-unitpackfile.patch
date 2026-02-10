@@ -1,0 +1,110 @@
+#########################################################
+#
+# Copyright (c) 2015 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+From 35d1da3803d388d3a176bdbe1c81ab2d8104802a Mon Sep 17 00:00:00 2001
+Date: Mon, 14 Sep 2015 16:02:59 +0300
+Subject: [PATCH] OvipRbt#40644 Add configurable unit_pack_file
+
+This patch adds a DefaultUnitPackFile tag in system.conf.
+This option is read by systemd when creating the unit_pack_file.
+---
+ src/core/main.c    |    6 ++++++
+ src/core/manager.c |    5 +++--
+ src/core/manager.h |    2 ++
+ src/core/unit.c    |    3 ++-
+ 4 files changed, 13 insertions(+), 3 deletions(-)
+
+diff --git a/src/core/main.c b/src/core/main.c
+index bfcd544..366e2ac 100644
+--- a/src/core/main.c
++++ b/src/core/main.c
+@@ -99,6 +99,9 @@ static usec_t arg_shutdown_watchdog = 10 * USEC_PER_MINUTE;
+ static struct rlimit *arg_default_rlimit[RLIMIT_NLIMITS] = {};
+ static uint64_t arg_capability_bounding_set_drop = 0;
+ static nsec_t arg_timer_slack_nsec = (nsec_t) -1;
++static char*   arg_unit_pack_file = NULL;
++static const char default_unit_pack_file[] = "/sys-uni";
++
+ 
+ static FILE* serialization = NULL;
+ 
+@@ -676,6 +679,7 @@ static int parse_config_file(void) {
+                 { "Manager", "DefaultLimitRTTIME",    config_parse_limit,        0, &arg_default_rlimit[RLIMIT_RTTIME]},
+                 { "Manager", "DefaultKillSignalLast", config_parse_default_kill_signal_last,        0, NULL           },
+                 { "Manager", "DefaultTimeoutAbortSec",service_parse_default_timeout_abort,          0, NULL           },
++                { "Manager", "DefaultUnitPackFile",   config_parse_string,       0, &arg_unit_pack_file               },
+                 { NULL, NULL, NULL, 0, NULL }
+         };
+ 
+@@ -1589,6 +1593,7 @@ int main(int argc, char *argv[]) {
+                 manager_build_unit_path_cache(m);
+         }
+ 
++        m->unit_pack_file = (arg_unit_pack_file) ? arg_unit_pack_file : default_unit_pack_file;
+         manager_preload_units(m);
+ 
+         /* Make sure we leave a core dump without panicing the
+@@ -1867,6 +1872,7 @@ finish:
+         free(arg_default_unit);
+         strv_free(arg_default_controllers);
+         free_join_controllers();
++        free(arg_unit_pack_file);
+ 
+         dbus_shutdown();
+         label_finish();
+diff --git a/src/core/manager.c b/src/core/manager.c
+index 9f4d915..9e14f11 100644
+--- a/src/core/manager.c
++++ b/src/core/manager.c
+@@ -1071,7 +1071,8 @@ pthread_t manager_preload_thread;
+ pthread_mutex_t manager_load_lock = PTHREAD_MUTEX_INITIALIZER;
+ void *_manager_preload_units(void *arg) {
+ 	Manager *m = (Manager *)arg;
+-	return (void *) manager_read_pack_file(m, "/sys-uni");
++    log_info("preload_units: unit_pack_file = %s", m->unit_pack_file);
++	return (void *) manager_read_pack_file(m, m->unit_pack_file);
+ }
+ 
+ int manager_preload_units(Manager *m) {
+@@ -2915,7 +2916,7 @@ int manager_read_pack_file(Manager *m, const char *filename) {
+ 		return -1;
+ 	}
+ 
+-	log_error("manager_read_pack_file: search and open for unit_pack_file -> OK");
++	log_info("manager_read_pack_file: search and open for unit_pack_file -> OK");
+ 
+ 	map = calloc(1, sizeof(*map));
+ 	if (!map) {
+diff --git a/src/core/manager.h b/src/core/manager.h
+index 95978b3..31544c8 100644
+--- a/src/core/manager.h
++++ b/src/core/manager.h
+@@ -259,6 +259,8 @@ struct Manager {
+         char *switch_root;
+         char *switch_root_init;
+         UnitPackMap *unit_pack;
++        
++        char* unit_pack_file;
+ };
+ 
+ int manager_new(SystemdRunningAs running_as, Manager **m);
+diff --git a/src/core/unit.c b/src/core/unit.c
+index 0e2dc03..bf77305 100644
+--- a/src/core/unit.c
++++ b/src/core/unit.c
+@@ -1124,7 +1124,8 @@ int unit_start(Unit *u) {
+         }
+ 
+         if (!strcmp(u->id, "unit-select.service")) {
+-                manager_write_pack_file(u->manager, "/sys-uni");
++                log_info("unit_start: unit_pack_file = %s", u->manager->unit_pack_file);
++                manager_write_pack_file(u->manager, u->manager->unit_pack_file);
+         }
+         return UNIT_VTABLE(u)->start(u);
+ }
+-- 
+1.7.9.5
+

@@ -1,0 +1,29 @@
+Source: Continental
+MR: COM-3843
+Type: Integration
+Disposition: Backported from patch shared by Continental.
+Description:
+
+Patch created by OVIP and shared with Mentor to be applied to libcurl.
+
+Refer OvipRbt@24940(COM-3507) for further details.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+From ec60642d11a63e5f92ddf4489bdd4229cd80d050 Mon Sep 17 00:00:00 2001
+From: Alexandru Gandrabur <agandrabur@tremend.ro>
+Date: Thu, 6 Nov 2014 18:04:13 +0200
+Subject: [PATCH] Return SSL error details 7.38.0
+
+diff -Naur a/lib/vtls/openssl.c b/lib/vtls/openssl.c
+--- a/lib/vtls/openssl.c	2014-11-04 18:21:16.000000000 +0530
++++ b/lib/vtls/openssl.c	2014-12-05 11:26:13.488701848 +0530
+@@ -2001,6 +2001,8 @@
+       }
+ 
+       /* Could be a CERT problem */
++      data->set.ssl.certverifyresult = errdetail;
++
+       failf(data, "%s%s", cert_problem ? cert_problem : "", error_buffer);
+ 
+       return result;i

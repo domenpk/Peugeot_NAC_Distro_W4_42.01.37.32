@@ -1,0 +1,45 @@
+Source: Openembedded
+MR: COM-3837
+Type: Defect Fix
+Disposition: Backport from https://github.com/openembedded/openembedded/commit/878bf07cfb2c25a1cc87252f9fb7b1d478fe3d17
+Description:
+
+This patch is backported from following openembedded commit:
+
+From 878bf07cfb2c25a1cc87252f9fb7b1d478fe3d17 Mon Sep 17 00:00:00 2001
+From: Marcin Juszkiewicz <marcin@juszkiewicz.com.pl>
+Date: Mon, 15 Mar 2010 16:10:38 +0100
+Subject: [PATCH] procps: added 3.2.8 and dropped older
+
+This version no longer complain about unknown Hz value during boot.
+
+Signed-off-by: Sandeep Gupta <sandeep_gupta2@mentor.com>
+
+
+--- procps-3.2.5.virgin/Makefile	2005-01-26 05:55:26.000000000 +0100
++++ procps-3.2.5/Makefile	2005-08-03 04:55:26.346984488 +0200
+@@ -30,7 +30,10 @@
+ install  := install -D --owner 0 --group 0
+ 
+ # Lame x86-64 /lib64 and /usr/lib64 abomination:
+-lib64    := lib$(shell [ -d /lib64 ] && echo 64)
++# lib64    := lib$(shell [ -d /lib64 ] && echo 64)
++
++# Equally lame hack to work around makefile lameness when the host arch is 64bit, but the target is not.
++lib64      := lib
+ 
+ usr/bin                  := $(DESTDIR)/usr/bin/
+ bin                      := $(DESTDIR)/bin/
+@@ -211,10 +214,10 @@
+ ###### install
+ 
+ $(BINFILES) : all
+-	$(install) --mode a=rx $(notdir $@) $@
++	$(install) -m 555 $(notdir $@) $@
+ 
+ $(MANFILES) : all
+-	$(install) --mode a=r $(notdir $@) $@
++	$(install) -m 444 $(notdir $@) $@
+ 
+ install: $(filter-out $(SKIP) $(addprefix $(DESTDIR),$(SKIP)),$(INSTALL))
+ 	cd $(usr/bin) && $(ln_f) skill snice

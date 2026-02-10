@@ -1,0 +1,57 @@
+Source: openembedded
+MR: COM-3843
+Type: Defect Fix
+Disposition: Backport from http://cgit.openembedded.org/openembedded-core/commit/meta/recipes-support/curl/curl/pkgconfig_fix.patch?id=b0c541236b4c4670ce77f55886b6ce02c562b8c2
+Description:
+
+This patch is backported from openembedded-core
+"b0c54123 curl: update to upstream version 7.29.0".
+
+	commit b0c541236b4c4670ce77f55886b6ce02c562b8c2
+	Author: Marko Lindqvist <cazfi74@gmail.com>
+	Date:   Sun Feb 17 10:53:10 2013 +0200
+
+	    curl: update to upstream version 7.29.0
+
+	    - obsolete_automake_macros.patch removed as it's part of upstream.
+	    - dont_override_ac_config_macro_dir.patch removed as no longer
+	      needed.
+	    - pkgconfig_fix.patch updated to apply cleanly
+
+	    Signed-off-by: Marko Lindqvist <cazfi74@gmail.com>
+	    Signed-off-by: Saul Wold <sgw@linux.intel.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+Upstream-Status: Inappropriate [packaging]
+
+diff -Nurd curl-7.29.0/configure.ac curl-7.29.0/configure.ac
+--- curl-7.29.0/configure.ac	2013-02-06 11:47:19.000000000 +0200
++++ curl-7.29.0/configure.ac	2013-02-16 12:32:22.132327764 +0200
+@@ -1883,6 +1883,7 @@
+        AC_SUBST(USE_GNUTLS, [1])
+        GNUTLS_ENABLED=1
+        USE_GNUTLS="yes"
++       GNUTLS_REQUIRED="gnutls"
+        curl_ssl_msg="enabled (GnuTLS)"
+        ],
+        [
+@@ -1953,6 +1954,8 @@
+    ])
+ fi
+ 
++AC_SUBST(GNUTLS_REQUIRED)
++
+ dnl ----------------------------------------------------
+ dnl check for PolarSSL
+ dnl ----------------------------------------------------
+diff -Nurd curl-7.29.0/libcurl.pc.in curl-7.29.0/libcurl.pc.in
+--- curl-7.29.0/libcurl.pc.in	2012-12-12 00:32:22.000000000 +0200
++++ curl-7.29.0/libcurl.pc.in	2013-02-16 12:33:27.063844337 +0200
+@@ -35,5 +35,5 @@
+ Description: Library to transfer files with ftp, http, etc.
+ Version: @CURLVERSION@
+ Libs: -L${libdir} -lcurl
+-Libs.private: @LIBCURL_LIBS@
++Libs.private: -ldl -lz
+ Cflags: -I${includedir} @CPPFLAG_CURL_STATICLIB@

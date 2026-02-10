@@ -1,0 +1,161 @@
+From 0ee11f0ca2d0f2ce58814aac01b80ea93cbc2e17 Mon Sep 17 00:00:00 2001
+From: Manmohan Singh <Manmohan_Singh@mentor.com>
+Date: Tue, 14 Jul 2015 12:37:14 +0530
+Subject: [PATCH] sqlite3: sort the empty elements at the end
+
+Source: Continental
+MR: COM-3676
+Type: Integration
+Disposition: Local
+Description:
+
+adapted conti suggested change for SQLite with
+the posibility to sort the empty elements at
+the end based on a variable environement called
+SQLIGHT_EMPTY_END_SORTED.
+
+Copyright (c) 2018 Continental AG and subsidiaries.
+
+Signed-off-by: Manmohan Singh <Manmohan_Singh@mentor.com>
+---
+ sqlite3.c |   52 +++++++++++++++++++++++++++++++++++++++++++++++++---
+ sqlite3.h |   36 ++++++++++++++++++++++++++++++++++++
+ 2 files changed, 85 insertions(+), 3 deletions(-)
+
+diff --git a/sqlite3.c b/sqlite3.c
+index 1083311..fb3c326 100644
+--- a/sqlite3.c
++++ b/sqlite3.c
+@@ -55076,10 +55076,33 @@ SQLITE_PRIVATE int sqlite3VdbeMemSetStr(
+   return SQLITE_OK;
+ }
+ 
++
++
++/*
++** If true, if an element in a table used for sorting is NULL or is a 0 length
++** string will be placed at the end by an ORDER BY criteria instead of the
++** default behaviour, which is to place it at the begining.
++**
++*/
++SQLITE_PRIVATE int isEmptyEndSorted;
++
++/*
++** Used for placing at the end of the empty elements in an ORDER BY criteria.
++**
++** If an element in a table used for sorting is NULL or is a 0 length string it
++** will be placed at the end if enabled is true instead of the default bahviour
++** to place it at the begining.
++**
++*/
++SQLITE_API void sqlite3_enable_empty_end_sorted(int enabled){
++	isEmptyEndSorted = enabled;
++}
++
+ /*
+ ** Compare the values contained by the two memory cells, returning
+ ** negative, zero or positive if pMem1 is less than, equal to, or greater
+-** than pMem2. Sorting order is NULL's first, followed by numbers (integers
++** than pMem2. Sorting order is NULL's first (unless isEmptyEndSorted is true 
++** in which case NULL's are at the end), followed by numbers (integers
+ ** and reals) sorted numerically, followed by text ordered by the collating
+ ** sequence pColl and finally blob's ordered by memcmp().
+ **
+@@ -55095,11 +55118,17 @@ SQLITE_PRIVATE int sqlite3MemCompare(const Mem *pMem1, const Mem *pMem2, const C
+   combined_flags = f1|f2;
+   assert( (combined_flags & MEM_RowSet)==0 );
+  
+-  /* If one value is NULL, it is less than the other. If both values
++  /* If one value is NULL, it is less than the other unless isEmptyEndSorted is
++  ** true in which case NULL is bigger then any value. If both values
+   ** are NULL, return 0.
+   */
+   if( combined_flags&MEM_Null ){
+-    return (f2&MEM_Null) - (f1&MEM_Null);
++     if(isEmptyEndSorted){
++          return (f1&MEM_Null) - (f2&MEM_Null);
++     }
++     else{
++         return (f2&MEM_Null) - (f1&MEM_Null);
++     }
+   }
+ 
+   /* If one value is a number and the other is not, the number is less.
+@@ -55148,6 +55177,21 @@ SQLITE_PRIVATE int sqlite3MemCompare(const Mem *pMem1, const Mem *pMem2, const C
+       return -1;
+     }
+ 
++    /* Compare for 0 length string, isEmptyEndSorted will specify if an empty
++	** string is bigger or not then a value (true means bigger).
++	*/
++    if(isEmptyEndSorted){
++        if((pMem1->n == 0) && (pMem2->n == 0)){
++           return 0;
++        }
++        if((pMem1->n == 0)){
++           return 1;
++        }
++        if((pMem2->n == 0)){
++           return -1;
++        }
++    }
++
+     assert( pMem1->enc==pMem2->enc );
+     assert( pMem1->enc==SQLITE_UTF8 || 
+             pMem1->enc==SQLITE_UTF16LE || pMem1->enc==SQLITE_UTF16BE );
+@@ -105130,6 +105174,8 @@ SQLITE_API int sqlite3_initialize(void){
+   */
+   if( sqlite3GlobalConfig.isInit ) return SQLITE_OK;
+ 
++  isEmptyEndSorted = 0;
++
+   /* Make sure the mutex subsystem is initialized.  If unable to 
+   ** initialize the mutex subsystem, return early with the error.
+   ** If the system is so sick that we are unable to allocate a mutex,
+diff --git a/sqlite3.h b/sqlite3.h
+index 75f96dd..51ed4e1 100644
+--- a/sqlite3.h
++++ b/sqlite3.h
+@@ -6327,3 +6327,39 @@ struct sqlite3_rtree_geometry {
+ 
+ #endif  /* ifndef _SQLITE3RTREE_H_ */
+ 
++/*
++** 2015 June 23
++**
++** The author disclaims copyright to this source code.  In place of
++** a legal notice, here is a blessing:
++**
++**    May you do good and not evil.
++**    May you find forgiveness for yourself and forgive others.
++**    May you share freely, never taking more than you give.
++**
++*************************************************************************
++*/
++
++#ifndef _SQLITE3_EMPTY_END_SORTED_
++#define _SQLITE3_EMPTY_END_SORTED_
++
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++/*
++** Used for placing at the end of the empty elements in an ORDER BY criteria.
++**
++** If an element in a table used for sorting is NULL or is a 0 length string it
++** will be placed at the end if enabled is true instead of the default bahviour
++** to place it at the begining.
++**
++*/
++SQLITE_API void sqlite3_enable_empty_end_sorted(int enabled);
++
++#ifdef __cplusplus
++}  /* end of the 'extern "C"' block */
++#endif
++
++#endif  /* ifndef _SQLITE3_SQLIGHT_EMPTY_END_SORTED_ */
+-- 
+1.7.9.5
+

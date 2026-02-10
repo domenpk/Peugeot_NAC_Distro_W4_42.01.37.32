@@ -1,0 +1,82 @@
+<!-- ##### SECTION Title ##### -->
+job-manager
+
+<!-- ##### SECTION Short_Description ##### -->
+
+
+<!-- ##### SECTION Long_Description ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION See_Also ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION Stability_Level ##### -->
+
+
+<!-- ##### SECTION Image ##### -->
+
+
+<!-- ##### STRUCT JobManager ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### USER_FUNCTION JobManagerCallback ##### -->
+<para>
+
+</para>
+
+@manager: 
+@unit: 
+@result: 
+@error: 
+@user_data: 
+
+
+<!-- ##### STRUCT JobManagerClass ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### FUNCTION job_manager_new ##### -->
+<para>
+
+</para>
+
+@connection: 
+@systemd_manager: 
+@Returns: 
+
+
+<!-- ##### FUNCTION job_manager_start ##### -->
+<para>
+
+</para>
+
+@manager: 
+@unit: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION job_manager_stop ##### -->
+<para>
+
+</para>
+
+@manager: 
+@unit: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+

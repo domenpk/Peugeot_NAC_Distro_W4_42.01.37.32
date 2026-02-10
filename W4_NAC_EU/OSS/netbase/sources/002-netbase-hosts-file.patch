@@ -1,0 +1,17 @@
+Source: openembedded
+MR: COM-3827
+Type: Defect Fix
+Disposition: Patchified from http://cgit.openembedded.org/openembedded/commit/recipes/netbase/netbase/hosts?id=709c4d66e0b107ca606941b988bad717c0b45d9b
+Description:
+
+The file 'hosts' is patchified from the openembedded commit mentioned in
+Disposition.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Naur netbase-4.21-org/hosts netbase-4.21/hosts
+--- netbase-4.21-org/hosts	1970-01-01 05:30:00.000000000 +0530
++++ netbase-4.21/hosts	2013-05-29 17:13:54.959098954 +0530
+@@ -0,0 +1,2 @@
++127.0.0.1	localhost.localdomain		localhost
++

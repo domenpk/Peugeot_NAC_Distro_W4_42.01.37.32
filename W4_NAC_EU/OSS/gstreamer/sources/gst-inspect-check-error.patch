@@ -1,0 +1,39 @@
+Source: YoctoProject
+MR: COM-4126
+Type: integration
+Disposition: Backported from https://git.yoctoproject.org/cgit/cgit.cgi/poky/commit/meta?id=2c2b1e5d3a0dfb2df52009c27e607ac738f63204
+Description:
+
+Part of following patch:
+
+	commit 2c2b1e5d3a0dfb2df52009c27e607ac738f63204
+	Author: Dongxiao Xu <dongxiao.xu@intel.com>
+	Date:   Sat Jun 26 14:51:07 2010 +0800
+
+	    gstreamer: Upgraded to version 0.10.29
+
+	    Rebase check_fix.patch
+	    Remove po-makefile-fix.patch since it is not being used
+	    Remove do_configure_prepend since ${S}/common/m4/lib-link.m4 is not exist in the latest version
+	    Change the local file directory name to ${PN}-${PV}
+
+	    Signed-off-by: Dongxiao Xu <dongxiao.xu@intel.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+# Fix crash with gst-inspect
+# Chris Lord <chris@openedhand.com>
+
+Upstream-Status: Pending
+
+--- gstreamer-0.10.9/tools/gst-inspect.c.old	2006-09-12 11:56:53.000000000 +0100
++++ gstreamer-0.10.9/tools/gst-inspect.c	2006-09-12 11:57:27.000000000 +0100
+@@ -1123,7 +1123,7 @@
+   g_option_context_add_main_entries (ctx, options, GETTEXT_PACKAGE);
+   g_option_context_add_group (ctx, gst_init_get_option_group ());
+   if (!g_option_context_parse (ctx, &argc, &argv, &err)) {
+-    g_print ("Error initializing: %s\n", err->message);
++    g_print ("Error initializing: %s\n", err ? err->message : "(null)");
+     exit (1);
+   }
+   g_option_context_free (ctx);

@@ -1,0 +1,13 @@
+[Unit]
+Description= HW random generator service
+Conflicts=shutdown.target
+DefaultDependencies=no
+ConditionPathExists=/dev/hwrng
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/rngd --foreground -r /dev/hwrng -o /dev/random 
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,20 @@
+PR .= ".p7"
+
+SRC_URI += "${@base_contains("TARGET_ARCH", "x86_64", "", "file://propagate_unarchive_errors.patch", d)}"
+SRC_URI += "file://opkglibdir.patch"
+SRC_URI += "file://opkg_fix_installed_time.patch"
+SRC_URI += "file://opkg_fix_compare_versions.patch"
+SRC_URI += "file://opkg_fix_half_installed.patch"
+SRC_URI += "${@base_contains("TARGET_ARCH", "x86_64", "file://force-overwrite.patch", "", d)}"
+
+
+# opkg lock file will be placed in /tmp now (only on target)
+OPKGLOCKFILE_CONF = "--with-opkglockfile=/tmp/lock_opkg"
+EXTRA_OECONF  += "${@base_contains("TARGET_ARCH", "x86_64", "", "${OPKGLOCKFILE_CONF}", d)}"
+
+
+do_install_append () {
+   # We need to comment the lists_dir option from conf file because we don't want it here
+   sed -i 's!\(^option lists_dir.*$\)!# \1!' ${D}${sysconfdir}/opkg/opkg.conf
+}
+

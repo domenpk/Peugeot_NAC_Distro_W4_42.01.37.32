@@ -1,0 +1,40 @@
+<node>
+   <interface name="org.genivi.persistence.admin">
+      <method name="RegisterPersAdminNotification">
+         <arg name="BusName" type="s" direction="in"/>
+         <arg name="ObjName" type="s" direction="in"/>
+         <arg name="AppName" type="s" direction="in"/>
+         <arg name="NotificationFlag" type="i" direction="in"/>
+         <arg name="TimeoutMs" type="u" direction="in"/>
+         <arg name="ErrorCode" type="i" direction="out"/>
+      </method>
+      <method name="UnRegisterPersAdminNotification">
+         <arg name="BusName" type="s" direction="in"/>
+         <arg name="ObjName" type="s" direction="in"/>
+         <arg name="NotificationFlag" type="i" direction="in"/>
+         <arg name="ErrorCode" type="i" direction="out"/>
+      </method>
+      <method name="PersistenceAdminRequestCompleted">
+         <arg name="RequestId" type="u" direction="in"/>
+         <arg name="Status" type="i" direction="in"/>
+         <arg name="ErrorCode" type="i" direction="out"/>
+      </method>
+      <signal name="ServiceRestart"/>
+   </interface>
+   <interface name="org.genivi.persistence.adminconsumer">
+      <method name="PersistenceAdminRequest">
+         <arg name="Request" type="i" direction="in"/>
+         <arg name="RequestId" type="i" direction="in"/>
+         <arg name="ErrorCode" type="i" direction="out"/>
+      </method>
+   </interface>
+   <interface name="org.genivi.persistence.pcl">
+      <signal name="PersistenceResChange">
+         <arg name="Status" type ="u"/>
+         <arg name="Key" type="s"/>
+         <arg name="LDBID" type="u"/>
+         <arg name="User" type="u"/>
+         <arg name="Seat" type="u"/>
+      </signal>
+   </interface>
+</node>

@@ -1,0 +1,90 @@
+<!--
+*
+* Copyright (C) 2013 Continental Automotive Systems, Inc.
+*
+* Author: corneliu.manea@continental-corporation.com
+*
+* Describes the "Info" interface of the NodeResourceManager
+*
+* This Source Code Form is subject to the terms of the Mozilla Public
+* License, v. 2.0. If a copy of the MPL was not distributed with this
+* file, You can obtain one at http://mozilla.org/MPL/2.0/.
+*
+-->
+
+<node name="/org/genivi/NodeResourceManager">
+  <!-- org.genivi.NodeResourceManager.Info:
+       This is a DBUS interface that is used to interact between interested parties and the Node Resource Manager.
+   -->
+  <interface name="org.genivi.NodeResourceManager.Info">
+    <!-- GetMemoryStatus:
+         @GroupName: Type='STRING'; Description='Cgroup name to be read, if this value is NULL then the MemoryStatus for the Node will be returned instead'
+         @MemoryStatus: Type='NrmMemStatus_e'; Description='Status of the memory compared to soft and hard limits'
+         @CurrentUsage: Type='UINT32'; Description='Current memory usage in the cgroup'
+         @ErrorStatus: Type='NrmErrorStatus_e'; Description='This will be used to state whether the method call was succesful or not'
+         
+         This method can be called by an interested client to find out the memory status of a particular cgroup or of the complete node
+     -->
+    <method name="GetMemoryStatus">
+      <arg name="GroupName" type="s" direction="in" />
+      <arg name="MemoryStatus" type="i" direction="out" />
+      <arg name="CurrentUsage" type="u" direction="out" />
+      <arg name="ErrorStatus" type="i" direction="out" />
+    </method>
+
+    <!-- GetProcessorUsage:
+         @GroupName: Type='STRING'; Description='This will be the name of the cgroup for whom a client wants to read the status. If this value is NULL then it will be assumed that the Node CPU status is requested'
+         @UserTime: Type='int'; Description='Time spent by tasks of the cgroup in user mode'
+         @SystemTime: Type='int'; Description='Time spent by tasks of the cgroup in kernel mode'
+         @ErrorStatus: Type='NrmErrorStatus_e'; Description='This will be used to indicate the state of the method call'
+         
+         This method will allow a client to read either the current CPU usage a cgroup or for the complete node dependent on the contents of parameter 1.
+     -->
+    <method name="GetProcessorUsage">
+      <arg name="GroupName" type="s" direction="in" />
+      <arg name="UserTime" type="u" direction="out" />
+      <arg name="SystemTime" type="u" direction="out" />
+      <arg name="ErrorStatus" type="i" direction="out" />
+    </method>
+
+    <!-- CgroupMemoryStatus:
+         @GroupName: Type='STRING'; Description='This is the name of the cgroup that has reached a soft limit. This name can be used with DBUS to ask for notifications about a particular group'
+         @Status: Type='NrmMemStatus_e'
+         
+         This signal is sent to registered clients when the memory status of a particular cgroup is changed. The client can register for notification about a specific cgroup through the use of the GroupName parameter.
+     -->
+    <signal name="CgroupMemoryStatus">
+      <arg name="GroupName" type="s" />
+      <arg name="Status" type="i" />
+    </signal>
+
+    <!-- NodeMemoryStatus:
+         @Status: Type='NrmMemStatus_e'
+         
+         This signal is sent to registered clients when the memory status of the node is changed. 
+         
+         The status will be based on the NrmMemStatus_e (Normal, Soft, Hard) and will be signalled only when the status changes from one form to another
+     -->
+    <signal name="NodeMemoryStatus">
+      <arg name="Status" type="i" />
+    </signal>
+
+  </interface>
+
+  <!-- Type declarations...
+/** This enum will be used to report the memory status of a cgroup */
+typedef enum NrmMemStatus_e
+{
+    NrmMemStatus_Normal, /**< Used when the memory of a cgroup is under the soft limit */
+    NrmMemStatus_Soft, /**< Used when the memory of a cgroup has exceeded the soft limit */
+    NrmMemStatus_Hard, /**< Used when the memory of a cgroup has exceeded the hard limit */
+};
+/** This enum will be used for indicating the status of method calls */
+typedef enum NrmErrorStatus_e
+{
+    NrmErrorStatus_Ok, /**< This value will be used to state that the method worked as expected */
+    NrmErrorStatus_Error, /**< This value can be used to state that an error occurred handling the request */
+    NrmErrorStatus_UnknownCgroup, /**< This value will be set when the passed string does not correspond to a known cgroup in the system */
+};
+  -->
+</node>

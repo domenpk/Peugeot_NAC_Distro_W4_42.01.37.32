@@ -1,0 +1,45 @@
+<!-- ##### SECTION Title ##### -->
+target-startup-monitor
+
+<!-- ##### SECTION Short_Description ##### -->
+
+
+<!-- ##### SECTION Long_Description ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION See_Also ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION Stability_Level ##### -->
+
+
+<!-- ##### SECTION Image ##### -->
+
+
+<!-- ##### STRUCT TargetStartupMonitor ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### STRUCT TargetStartupMonitorClass ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### FUNCTION target_startup_monitor_new ##### -->
+<para>
+
+</para>
+
+@systemd_manager: 
+@Returns: 
+
+

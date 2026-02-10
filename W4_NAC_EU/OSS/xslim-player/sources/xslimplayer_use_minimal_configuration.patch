@@ -1,0 +1,236 @@
+commit 06427b6fee66cbccce17fc9a45e4ce3763a24e63
+Author: Johannes Baeuerle <Johannes_Baeuerle@mentor.com>
+Date:   Wed Mar 9 13:07:28 2016 +0100
+
+    Downsizing of binary size and changes to avoid GPLv2 by excluding the
+    postprocessing library.
+
+diff --git a/configure b/configure
+index c18ee51..b17ea27 100755
+--- a/configure
++++ b/configure
+@@ -581,7 +581,7 @@ libavencoders=$(echo $libavencoders_all | sed -e 's/ LIB[A-Z0-9_]*_ENCODER//g' -
+ libavparsers_all=$(sed -n 's/^[^#]*PARSER.*(.*, *\(.*\)).*/\1_parser/p' libavcodec/allcodecs.c | tr '[a-z]' '[A-Z]')
+ libavparsers=$libavparsers_all
+ libavbsfs_all=$(sed -n 's/^[^#]*BSF.*(.*, *\(.*\)).*/\1_bsf/p' libavcodec/allcodecs.c | tr '[a-z]' '[A-Z]')
+-libavbsfs=$libavbsfs_all
++libavbsfs=H264_MP4TOANNEXB_BSF
+ libavhwaccels_all=$(sed -n 's/^[^#]*HWACCEL.*(.*, *\(.*\)).*/\1_hwaccel/p' libavcodec/allcodecs.c | tr '[a-z]' '[A-Z]')
+ # Disable all hardware accelerators for now.
+ libavhwaccels=
+@@ -2530,15 +2530,15 @@ fi # if darwin && test "$cc_vendor" = "gnu" ; then
+ # Checking for CFLAGS
+ _install_strip="-s"
+ if test "$_profile" != "" || test "$_debug" != "" ; then
+-  CFLAGS="-W -Wall -O2 $_march $_mcpu $_pipe $_debug $_profile"
++  CFLAGS="-W -Wall -Os $_march $_mcpu $_pipe $_debug $_profile"
+   _install_strip=
+ elif test -z "$CFLAGS" ; then
+   if test "$cc_vendor" = "intel" ; then
+-    CFLAGS="-O2 $_march $_mcpu $_pipe -fomit-frame-pointer -wd167 -wd556 -wd144"
++    CFLAGS="-Os $_march $_mcpu $_pipe -fomit-frame-pointer -wd167 -wd556 -wd144"
+   elif test "$cc_vendor" = "sun" ; then
+-    CFLAGS="-O2 $_march $_mcpu $_pipe -xc99 -xregs=frameptr"
++    CFLAGS="-Os $_march $_mcpu $_pipe -xc99 -xregs=frameptr"
+   elif test "$cc_vendor" != "gnu" ; then
+-    CFLAGS="-O2 $_march $_mcpu $_pipe"
++    CFLAGS="-Os $_march $_mcpu $_pipe"
+   else
+     CFLAGS="-Wall -Wno-switch -Wpointer-arith -Wredundant-decls -O4 $_march $_mcpu $_pipe -ffast-math -fomit-frame-pointer"
+     extra_ldflags="$extra_ldflags -ffast-math"
+@@ -6469,17 +6469,17 @@ echores "$_zlib"
+ 
+ echocheck "bzlib"
+ bzlib=no
+-def_bzlib='#define CONFIG_BZLIB 0'
+-cat > $TMPC << EOF
++#def_bzlib='#define CONFIG_BZLIB 0'
++#cat > $TMPC << EOF
+ #include <bzlib.h>
+-int main(void) { BZ2_bzlibVersion(); return 0; }
+-EOF
+-cc_check -lbz2 && bzlib=yes
+-if test "$bzlib" = yes ; then
+-  def_bzlib='#define CONFIG_BZLIB 1'
+-  extra_ldflags="$extra_ldflags -lbz2"
+-fi
+-echores "$bzlib"
++#int main(void) { BZ2_bzlibVersion(); return 0; }
++#EOF
++#cc_check -lbz2 && bzlib=yes
++#if test "$bzlib" = yes ; then
++#  def_bzlib='#define CONFIG_BZLIB 1'
++#  extra_ldflags="$extra_ldflags -lbz2"
++#fi
++#echores "$bzlib"
+ 
+ 
+ echocheck "RTC"
+@@ -7568,11 +7568,6 @@ if test "$_x264" = yes ; then
+   def_x264='#define CONFIG_X264 1'
+   codecmodules="x264 $codecmodules"
+   test "$_x264_lavc" = auto && _x264_lavc=yes
+-  if test "$_x264_lavc" = yes ; then
+-    def_x264_lavc='#define CONFIG_LIBX264 1'
+-    libs_mplayer="$libs_mplayer $_ld_x264"
+-    libavencoders="$libavencoders LIBX264_ENCODER"
+-  fi
+ else
+   _x264_lavc=no
+   def_x264='#undef CONFIG_X264'
+@@ -7780,18 +7775,18 @@ echores "$_mp3lame"
+ fi # test "$_mencoder" != no
+ 
+ echocheck "mencoder"
+-if test "$_mencoder" = yes ; then
+-  def_muxers='#define CONFIG_MUXERS 1'
+-else
+-  # mpeg1video for vf_lavc, snow for vf_uspp / vf_mcdeint,
+-  # png for vf_screenshot, mjpeg for zr
+-  libavencoders="MPEG1VIDEO_ENCODER SNOW_ENCODER"
+-  test "$_zlib" = yes && libavencoders="$libavencoders PNG_ENCODER"
+-  test "$_zr" = yes && libavencoders="$libavencoders MJPEG_ENCODER"
+-  libavmuxers=""
+-  def_muxers='#define CONFIG_MUXERS 0'
+-fi
+-echores "$_mencoder"
++#if test "$_mencoder" = yes ; then
++#  def_muxers='#define CONFIG_MUXERS 1'
++#else
++#  # mpeg1video for vf_lavc, snow for vf_uspp / vf_mcdeint,
++#  # png for vf_screenshot, mjpeg for zr
++#  libavencoders="MPEG1VIDEO_ENCODER SNOW_ENCODER"
++#  test "$_zlib" = yes && libavencoders="$libavencoders PNG_ENCODER"
++#  test "$_zr" = yes && libavencoders="$libavencoders MJPEG_ENCODER"
++#  libavmuxers=""
++#  def_muxers='#define CONFIG_MUXERS 0'
++#fi
++#echores "$_mencoder"
+ 
+ 
+ echocheck "UnRAR executable"
+@@ -8762,16 +8757,16 @@ LIBNAME       = \$(LIBPREF)\$(NAME)\$(LIBSUF)
+ FULLNAME      = \$(NAME)\$(BUILDSUF)
+ 
+ # Some FFmpeg codecs depend on these. Enable them unconditionally for now.
+-CONFIG_AANDCT  = yes
+-CONFIG_DCT     = yes
+-CONFIG_DWT     = yes
+-CONFIG_FFT     = yes
++CONFIG_AANDCT  = no
++CONFIG_DCT     = no
++CONFIG_DWT     = no
++CONFIG_FFT     = no
+ CONFIG_GOLOMB  = yes
+ CONFIG_H264DSP = yes
+-CONFIG_LPC     = yes
+-CONFIG_LSP     = yes
+-CONFIG_MDCT    = yes
+-CONFIG_RDFT    = yes
++CONFIG_LPC     = no
++CONFIG_LSP     = no
++CONFIG_MDCT    = no
++CONFIG_RDFT    = no
+ 
+ $mak_hardcoded_tables
+ $mak_libavcodec_mpegaudio_hp
+@@ -8779,14 +8774,14 @@ $mak_libavcodec_mpegaudio_hp
+ CONFIG_LIBRTMP  = $_librtmp
+ 
+ CONFIG_BZLIB    = $bzlib
+-CONFIG_ENCODERS = yes
+-CONFIG_GPL      = yes
+-CONFIG_MLIB     = $_mlib
+-CONFIG_MUXERS   = $_mencoder
+-CONFIG_POSTPROC = yes
+-CONFIG_VDPAU    = $_vdpau
+-CONFIG_XVMC     = $_xvmc
+-CONFIG_ZLIB     = $_zlib
++CONFIG_ENCODERS = no
++CONFIG_GPL      = no
++CONFIG_MLIB     = no
++CONFIG_MUXERS   = no
++CONFIG_POSTPROC = no
++CONFIG_VDPAU    = no
++CONFIG_XVMC     = no
++CONFIG_ZLIB     = no
+ 
+ HAVE_PTHREADS   = $_pthreads
+ HAVE_SHM        = $_shm
+@@ -8836,7 +8831,7 @@ cat > $TMPH << EOF
+    -stereo has three possible values (0 for stereo, 1 for left-only, 2 for
+    right-only), with 0 being the default.
+    */
+-#define CONFIG_FAKE_MONO 1
++#undef CONFIG_FAKE_MONO
+ 
+ /* set up max. outburst. use 65536 for ALSA 0.5, for others 16384 is enough */
+ #define MAX_OUTBURST 65536
+@@ -9214,7 +9209,7 @@ $def_libswscale_a
+ $def_libswscale_so
+ 
+ #define CONFIG_DECODERS 1
+-#define CONFIG_ENCODERS 1
++#define CONFIG_ENCODERS 0
+ #define CONFIG_DEMUXERS 1
+ $def_muxers
+ 
+@@ -9250,13 +9245,13 @@ $def_yasm
+ 
+ #define CONFIG_FASTDIV 0
+ #define CONFIG_FFSERVER 0
+-#define CONFIG_GPL 1
++#define CONFIG_GPL 0
+ #define CONFIG_GRAY 0
+ #define CONFIG_LIBVORBIS 0
+ #define CONFIG_POWERPC_PERF 0
+ #define CONFIG_SHARED 0
+ #define CONFIG_SMALL 0
+-#define CONFIG_SWSCALE_ALPHA 1
++#define CONFIG_SWSCALE_ALPHA 0
+ 
+ #if defined(HAVE_AF_INET6) && (!defined(_WIN32) || defined(__CYGWIN__))
+ #define CONFIG_IPV6 1
+@@ -9281,15 +9276,15 @@ $def_yasm
+ #define HAVE_VIRTUALALLOC 0
+ 
+ /* Some FFmpeg codecs depend on these. Enable them unconditionally for now. */
+-#define CONFIG_AANDCT 1
+-#define CONFIG_DCT 1
+-#define CONFIG_DWT 1
+-#define CONFIG_FFT 1
+-#define CONFIG_GOLOMB 1
++#define CONFIG_AANDCT 0
++#define CONFIG_DCT 0
++#define CONFIG_DWT 0
++#define CONFIG_FFT 0
++#define CONFIG_GOLOMB 0
+ #define CONFIG_H264DSP 1
+-#define CONFIG_LPC 1
+-#define CONFIG_MDCT 1
+-#define CONFIG_RDFT 1
++#define CONFIG_LPC 0
++#define CONFIG_MDCT 0
++#define CONFIG_RDFT 0
+ 
+ /* Use these registers in FFmpeg x86 inline asm. No proper detection yet. */
+ $def_ebx_available
+@@ -9299,8 +9294,8 @@ $def_ebx_available
+ #define HAVE_EBP_AVAILABLE 0
+ #endif
+ 
+-#define FFMPEG_CONFIGURATION "--enable-gpl --enable-postproc"
+-#define FFMPEG_LICENSE "GPL version 2 or later"
++#define FFMPEG_CONFIGURATION "--disable-gpl --disable-postproc"
++#define FFMPEG_LICENSE "LGPL version 2 or later"
+ 
+ /* External libraries used through libavcodec. */
+ $def_faac_lavc
+@@ -9315,6 +9310,7 @@ $def_mp3lame_lavc
+ $def_x264_lavc
+ $def_xvid_lavc
+ 
++
+ $(ff_config_enable "$libavdecoders_all"  "$libavdecoders")
+ $(ff_config_enable "$libavencoders_all"  "$libavencoders")
+ $(ff_config_enable "$libavparsers_all"   "$libavparsers")

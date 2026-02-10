@@ -1,0 +1,24 @@
+LIBRARY   hydra_user
+EXPORTS
+   hydra_isp_register
+   hydra_isp_from_host_send
+   hydra_isp_unregister
+   hydra_ptap_open
+   hydra_ptap_close
+   hydra_ptap_read
+   hydra_ptap_write
+   hydra_mbuf_reuse
+   hydra_mbuf_pull
+   hydra_mbuf_push
+   hydra_mbuf_put
+   hydra_mbuf_realloc
+   hydra_mbuf_free
+   hydra_mbuf_alloc_atomic
+   hydra_mbuf_alloc
+   hydra_service_driver_register
+   hydra_service_driver_unregister
+   hydra_service_enqueue
+   hydra_service_destroy_q_pair
+   hydra_service_create_q_pair
+   hydra_service_enable
+   hydra_service_disable

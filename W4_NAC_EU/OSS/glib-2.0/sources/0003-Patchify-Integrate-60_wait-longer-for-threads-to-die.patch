@@ -1,0 +1,68 @@
+From 5f8f3c9dc21eb5fdcffbdc318083025ddb79e863 Mon Sep 17 00:00:00 2001
+From: Sandeep Gupta <Sandeep_Gupta2@mentor.com>
+Date: Fri, 24 Jan 2014 14:48:48 +0530
+Subject: [PATCH 03/12] Patchify: Integrate
+ 60_wait-longer-for-threads-to-die.patch
+
+Source: Mentor Graphics, Inc
+MR: COM-2648
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate the 60_wait-longer-for-threads-to-die.patch file changes which is taken from MVATP-2.0 glib recipes file.
+
+Original history from the recipe collection:
+commit 21cff83c21bca2766d8f9ba660983845a7de692c
+Author: Sanjeet Kumar <skumar@mvista.com>
+Date:   Wed Jul 11 18:33:12 2012 +0530
+
+    Pushing mvl6/genivi-updates.git (MVATP-2.0) sources to ps-conti-oip-mvatp-2.0-genivi-updates.git
+
+    Source: MontaVista Software, LLC
+    MR: 52017
+    Type: Integration
+    Disposition: Local
+    Description:
+
+    Pushing mvl6/genivi-updates.git (MVATP-2.0) sources to ps-conti-oip-mvatp-2.0-genivi-updates.git
+    last commit id in mvl6/genivi-updates.git is: 42d434aaf71b026a396329e54141e60d5303dc67
+
+    Signed-off-by: Sanjeet Kumar <skumar@mvista.com>
+
+Signed-off-by: Sandeep Gupta <sandep_gupta2@mentor.com>
+---
+ tests/threadpool-test.c |    8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/tests/threadpool-test.c b/tests/threadpool-test.c
+index cc22103..abfb26c 100644
+--- a/tests/threadpool-test.c
++++ b/tests/threadpool-test.c
+@@ -5,8 +5,8 @@
+ 
+ #include <glib.h>
+ 
+-#define DEBUG_MSG(x)
+-/* #define DEBUG_MSG(args) g_printerr args ; g_printerr ("\n");  */
++/* #define DEBUG_MSG(x) */
++#define DEBUG_MSG(args) g_printerr args ; g_printerr ("\n");
+ 
+ #define WAIT                5    /* seconds */
+ #define MAX_THREADS         10
+@@ -130,10 +130,10 @@ test_thread_stop_unused (void)
+            test_count_threads () == 0)
+          break;
+ 
+-       DEBUG_MSG (("[unused] waiting ONE second for threads to die"));
++       DEBUG_MSG (("[unused] waiting FIVE second for threads to die"));
+ 
+        /* Some time for threads to die. */
+-       g_usleep (G_USEC_PER_SEC);
++       g_usleep (5 * G_USEC_PER_SEC);
+      }
+ 
+    DEBUG_MSG (("[unused] stopped idle threads, %d remain, %d threads still exist",
+-- 
+1.7.9.5
+

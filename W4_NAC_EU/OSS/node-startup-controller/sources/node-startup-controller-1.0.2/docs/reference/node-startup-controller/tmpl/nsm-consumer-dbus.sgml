@@ -1,0 +1,317 @@
+<!-- ##### SECTION Title ##### -->
+NSMConsumerSkeleton
+
+<!-- ##### SECTION Short_Description ##### -->
+
+
+<!-- ##### SECTION Long_Description ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION See_Also ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION Stability_Level ##### -->
+
+
+<!-- ##### SECTION Image ##### -->
+
+
+<!-- ##### STRUCT NSMConsumerIface ##### -->
+<para>
+
+</para>
+
+@parent_iface: 
+@handle_lifecycle_request_complete: 
+@handle_register_shutdown_client: 
+@handle_un_register_shutdown_client: 
+
+<!-- ##### STRUCT NSMConsumerProxy ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### STRUCT NSMConsumerProxyClass ##### -->
+<para>
+
+</para>
+
+@parent_class: 
+
+<!-- ##### STRUCT NSMConsumerSkeleton ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### STRUCT NSMConsumerSkeletonClass ##### -->
+<para>
+
+</para>
+
+@parent_class: 
+
+<!-- ##### FUNCTION nsm_consumer_call_lifecycle_request_complete ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@arg_RequestId: 
+@arg_Status: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION nsm_consumer_call_lifecycle_request_complete_finish ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@out_ErrorCode: 
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_consumer_call_lifecycle_request_complete_sync ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@arg_RequestId: 
+@arg_Status: 
+@out_ErrorCode: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_consumer_call_register_shutdown_client ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@arg_BusName: 
+@arg_ObjName: 
+@arg_ShutdownMode: 
+@arg_TimeoutMs: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION nsm_consumer_call_register_shutdown_client_finish ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@out_ErrorCode: 
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_consumer_call_register_shutdown_client_sync ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@arg_BusName: 
+@arg_ObjName: 
+@arg_ShutdownMode: 
+@arg_TimeoutMs: 
+@out_ErrorCode: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_consumer_call_un_register_shutdown_client ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@arg_BusName: 
+@arg_ObjName: 
+@arg_ShutdownMode: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION nsm_consumer_call_un_register_shutdown_client_finish ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@out_ErrorCode: 
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_consumer_call_un_register_shutdown_client_sync ##### -->
+<para>
+
+</para>
+
+@proxy: 
+@arg_BusName: 
+@arg_ObjName: 
+@arg_ShutdownMode: 
+@out_ErrorCode: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_consumer_complete_lifecycle_request_complete ##### -->
+<para>
+
+</para>
+
+@object: 
+@invocation: 
+@ErrorCode: 
+
+
+<!-- ##### FUNCTION nsm_consumer_complete_register_shutdown_client ##### -->
+<para>
+
+</para>
+
+@object: 
+@invocation: 
+@ErrorCode: 
+
+
+<!-- ##### FUNCTION nsm_consumer_complete_un_register_shutdown_client ##### -->
+<para>
+
+</para>
+
+@object: 
+@invocation: 
+@ErrorCode: 
+
+
+<!-- ##### FUNCTION nsm_consumer_interface_info ##### -->
+<para>
+
+</para>
+
+@void: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_consumer_override_properties ##### -->
+<para>
+
+</para>
+
+@klass: 
+@property_id_begin: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_consumer_proxy_new ##### -->
+<para>
+
+</para>
+
+@connection: 
+@flags: 
+@name: 
+@object_path: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION nsm_consumer_proxy_new_finish ##### -->
+<para>
+
+</para>
+
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_consumer_proxy_new_for_bus ##### -->
+<para>
+
+</para>
+
+@bus_type: 
+@flags: 
+@name: 
+@object_path: 
+@cancellable: 
+@callback: 
+@user_data: 
+
+
+<!-- ##### FUNCTION nsm_consumer_proxy_new_for_bus_finish ##### -->
+<para>
+
+</para>
+
+@res: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_consumer_proxy_new_for_bus_sync ##### -->
+<para>
+
+</para>
+
+@bus_type: 
+@flags: 
+@name: 
+@object_path: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_consumer_proxy_new_sync ##### -->
+<para>
+
+</para>
+
+@connection: 
+@flags: 
+@name: 
+@object_path: 
+@cancellable: 
+@error: 
+@Returns: 
+
+
+<!-- ##### FUNCTION nsm_consumer_skeleton_new ##### -->
+<para>
+
+</para>
+
+@void: 
+@Returns: 
+
+

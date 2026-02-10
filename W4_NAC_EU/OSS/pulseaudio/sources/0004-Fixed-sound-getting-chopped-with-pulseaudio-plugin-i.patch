@@ -1,0 +1,56 @@
+From 7a78bfa245547b85feca75d0b3c187e091f6892e Mon Sep 17 00:00:00 2001
+From: Sanjeet Kumar <sanjeet_kumar2@mentor.com>
+Date: Mon, 21 Oct 2013 10:36:36 +0530
+Subject: [PATCH 4/4] Fixed sound getting chopped with pulseaudio plugin issue
+
+Source: Mentor Graphics, Inc
+MR: 54647
+Type: Integration
+Disposition: patch by Manish Gupta<mgupta@mvista.com>
+Description:
+
+The PulseAudio sound server uses timer-based audio scheduling instead of
+the traditional interrupt-driven approach. However, timer-based
+scheduling may expose issues in some Alsa drivers.Hence ,timer-based
+scheduling is turned off.
+
+    original history from recipe collection:
+    commit 4da8a3b43e1bfd4f4b98d67a1b0e4dc4ce1aa61b
+    Author: Manish Gupta <mgupta@mvista.com>
+    Date:   Thu Dec 20 19:56:57 2012 +0530
+
+    Fix sound getting chopped with pulseaudio plugin
+
+    Source: MontaVista Software, LLC
+    MR: 53557
+    Type: Defect Fix
+    Disposition: Local
+    Description:
+
+    The PulseAudio sound server uses timer-based audio scheduling instead of the
+    traditional interrupt-driven approach. However, timer-based scheduling may
+    expose issues in some Alsa drivers.Hence ,timer-based scheduling is turned off .
+
+    Signed-off-by: Manish Gupta <mgupta@mvista.com>
+
+Signed-off-by: Sanjeet Kumar <sanjeet_kumar2@mentor.com>
+---
+ src/daemon/default.pa.in |    2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/daemon/default.pa.in b/src/daemon/default.pa.in
+index 88b5944..7e1d657 100755
+--- a/src/daemon/default.pa.in
++++ b/src/daemon/default.pa.in
+@@ -66,7 +66,7 @@ ifelse(@HAVE_MKFIFO@, 1, [dnl
+ ### Automatically load driver modules depending on the hardware available
+ ifelse(@HAVE_UDEV@, 1, [dnl
+ .ifexists module-udev-detect@PA_SOEXT@
+-load-module module-udev-detect
++load-module module-udev-detect tsched=0
+ .else
+ ], @HAVE_HAL@, 1, [dnl
+ .ifexists module-hal-detect@PA_SOEXT@
+-- 
+1.7.9.5
+

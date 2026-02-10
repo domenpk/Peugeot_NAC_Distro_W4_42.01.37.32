@@ -1,0 +1,84 @@
+From 72afaf30fac9f73abb20b89b7c4cde0923350364 Mon Sep 17 00:00:00 2001
+From: Sandeep Gupta <Sandeep_Gupta2@mentor.com>
+Date: Mon, 21 Jul 2014 13:15:12 +0530
+Subject: [PATCH] ToolChain Upgrade: Fix for glibc-2.11 build failure with
+ make-3.81
+
+Source: Mentor Graphics, Inc
+MR: COM-3016
+Type: Integration
+Disposition: Local
+Description:
+
+The build failure is seen on glibc-2.18 version also.
+Porting the patch from the old recipe.
+
+Original history from the recipe collection:
+
+commit bff08a65c629cb14afd742488fc20af7e3e552c4
+Author: Sanjeet Kumar <sanjeet_kumar2@mentor.com>
+Date:   Thu Mar 27 09:52:19 2014 +0530
+
+    Fix for glibc-2.11 build failure with make-3.81
+
+    Source: Mentor Graphics Inc.
+    MR: COM-2532
+    Type: Defect Fix
+    Disposition: Local
+    Description:
+    CSP_WZ#6069: OIP_Mentor: buildproblems if not using prebuild binaries from Mentor
+    Fix for glibc-2.11 build failure with make-3.81
+
+    Signed-off-by: Sanjeet Kumar <sanjeet_kumar2@mentor.com>
+
+Signed-off-by: Sandeep Gupta <sandeep_gupta2@mentor.com>
+Signed-off-by: Manmohan Singh <Manmohan_Singh@mentor.com>
+
+--- glibc-2.18/Makerules_org	2014-07-21 13:20:55.664967803 +0530
++++ glibc-2.18/Makerules	2014-07-21 13:21:33.857738855 +0530
+@@ -454,25 +454,19 @@
+ else
+ # binutils only position loadable notes into the first page for binaries,
+ # not for shared objects
+-$(common-objpfx)shlib.lds: $(common-objpfx)config.make $(..)Makerules
+-	$(LINK.o) -shared -Wl,-O1 \
+-		  -nostdlib -nostartfiles \
+-		  $(sysdep-LDFLAGS) $(rtld-LDFLAGS) $(LDFLAGS.so) \
+-		  -Wl,--verbose 2>&1 | \
+-	  sed > $@T \
+-	      -e '/^=========/,/^=========/!d;/^=========/d' \
++shlib-lds-hash = -e '/^=========/,/^=========/!d;/^=========/d' \
+ 	      $(if $(filter yes,$(have-hash-style)), \
+ 		   -e 's/^.*\.gnu\.hash[ 	]*:.*$$/  .note.ABI-tag : { *(.note.ABI-tag) } &/' \
+ 		   -e '/^[ 	]*\.hash[ 	]*:.*$$/{h;d;}' \
+ 		   -e '/DATA_SEGMENT_ALIGN/{H;g}' \
+ 		, \
+ 		   -e 's/^.*\.hash[ 	]*:.*$$/  .note.ABI-tag : { *(.note.ABI-tag) } &/' \
+-	       ) \
+-	      -e 's/^.*\*(\.dynbss).*$$/& \
++	       )
++shlib-lds-dynbss = -e 's/^.*\*(\.dynbss).*$$/& \
+ 		 PROVIDE(__start___libc_freeres_ptrs = .); \
+ 		 *(__libc_freeres_ptrs) \
+-		 PROVIDE(__stop___libc_freeres_ptrs = .);/'\
+-	      -e 's@^.*\*(\.jcr).*$$@& \
++		 PROVIDE(__stop___libc_freeres_ptrs = .);/'
++shlib-lds-jcr = -e 's@^.*\*(\.jcr).*$$@& \
+ 		 PROVIDE(__start___libc_subfreeres = .);\
+ 		 __libc_subfreeres : { *(__libc_subfreeres) }\
+ 		 PROVIDE(__stop___libc_subfreeres = .);\
+@@ -483,6 +477,14 @@
+ 		 __libc_thread_subfreeres : { *(__libc_thread_subfreeres) }\
+ 		 PROVIDE(__stop___libc_thread_subfreeres = .);\
+ 		 /DISCARD/ : { *(.gnu.glibc-stub.*) }@'
++$(common-objpfx)shlib.lds: $(common-objpfx)config.make $(..)Makerules
++	$(LINK.o) -shared -Wl,-O1 \
++		  -nostdlib -nostartfiles \
++		  $(sysdep-LDFLAGS) $(config-LDFLAGS) $(LDFLAGS.so) \
++		  -Wl,--verbose 2>&1 | \
++	  sed > $@T \
++	      $(shlib-lds-hash) $(shlib-lds-dynbss) $(shlib-lds-jcr)
++	test -s $@T
+ 	test -s $@T
+ 	mv -f $@T $@
+ common-generated += shlib.lds

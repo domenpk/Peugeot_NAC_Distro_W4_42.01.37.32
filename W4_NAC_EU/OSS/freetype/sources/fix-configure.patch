@@ -1,0 +1,24 @@
+Source: Openembedded
+MR: COM-3815
+Type: Defect Fix
+Disposition: Backport from https://github.com/openembedded/openembedded/commit/b6e9c76028d1efdef616af2e22bf9dc80a5a1080
+Description:
+
+This patch is backported from Openembedded:
+https://github.com/openembedded/openembedded/commit/b6e9c76028d1efdef616af2e22bf9dc80a5a1080
+
+Signed-off-by: Sandeep Gupta <sandeep_gupta2@mentor.com>
+
+Index: freetype-2.4.4/builds/unix/configure.ac
+===================================================================
+--- freetype-2.4.4.orig/builds/unix/configure.ac
++++ freetype-2.4.4/builds/unix/configure.ac
+@@ -650,8 +650,6 @@ AC_SUBST([FT2_EXTRA_LIBS])
+ AC_SUBST([SYSTEM_ZLIB])
+ 
+ 
+-LT_INIT(win32-dll)
+-
+ AC_SUBST([hardcode_libdir_flag_spec])
+ AC_SUBST([wl])
+ AC_SUBST([build_libtool_libs])

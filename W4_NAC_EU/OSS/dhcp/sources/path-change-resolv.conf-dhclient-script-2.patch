@@ -1,0 +1,14 @@
+diff -Naur a/client/scripts/linux b/client/scripts/linux
+--- a/client/scripts/linux	2013-11-20 13:26:48.000000000 +0530
++++ b/client/scripts/linux	2014-01-30 16:24:53.661246552 +0530
+@@ -27,8 +27,8 @@
+ 
+ make_resolv_conf() {
+ 
+-   TMPFILE=/etc/resolv.conf.dhclient
+-   TMPFILE6=/etc/resolv.conf.dhclient6
++   TMPFILE=/tmp/resolv.conf.dhclient
++   TMPFILE6=/tmp/resolv.conf.dhclient6
+    RESOLVCONF=/var/run/resolv.conf
+ 	
+   if [ x"$new_domain_name_servers" != x ]; then

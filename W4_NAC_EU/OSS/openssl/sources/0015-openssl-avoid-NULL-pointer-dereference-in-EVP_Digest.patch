@@ -1,0 +1,46 @@
+From 7b6c8fcf6fee43206439317ae629c89dc049c4dc Mon Sep 17 00:00:00 2001
+From: Manmohan Singh <Manmohan_Singh@mentor.com>
+Date: Fri, 24 Apr 2015 12:53:12 +0530
+Subject: [PATCH 15/19] openssl: avoid NULL pointer dereference in
+ EVP_DigestInit_ex
+
+Source: Mentor Graphics, Inc
+MR: COM-3621
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate patch to maintain old compatibility with
+openssl-1.0.1m.
+
+avoid NULL pointer dereference in EVP_DigestInit_ex()
+
+We should avoid accessing the type pointer if it's NULL,
+this could happen if ctx->digest is not NULL.
+
+	Upstream-Status: Submitted
+	http://www.mail-archive.com/openssl-dev@openssl.org/msg32860.html
+
+	Signed-off-by: Xufeng Zhang <xufeng.zhang@windriver.com>
+
+Signed-off-by: Manmohan Singh <Manmohan_Singh@mentor.com>
+---
+ crypto/evp/digest.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/crypto/evp/digest.c b/crypto/evp/digest.c
+index 4db1796..52fee28 100644
+--- a/crypto/evp/digest.c
++++ b/crypto/evp/digest.c
+@@ -211,7 +211,7 @@ int EVP_DigestInit_ex(EVP_MD_CTX *ctx, const EVP_MD *type, ENGINE *impl)
+         type = ctx->digest;
+     }
+ #endif
+-    if (ctx->digest != type) {
++    if (type && ctx->digest != type) {
+         if (ctx->digest && ctx->digest->ctx_size) {
+             OPENSSL_free(ctx->md_data);
+             ctx->md_data = NULL;
+-- 
+2.4.11
+

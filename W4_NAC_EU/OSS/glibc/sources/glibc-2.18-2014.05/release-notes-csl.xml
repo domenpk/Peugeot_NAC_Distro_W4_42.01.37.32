@@ -1,0 +1,155 @@
+<!-- This file contains a series of release note fragments processed
+     by gnu-notes.  To add a note to it, use "gnu-notes -a
+     $release_config glibc".  The TARGET line should contain a
+     list of shell glob patterns for target names to which the note is
+     relevant; it may be removed if it is relevant to all targets.
+ -->
+
+      <!-- UUID: 526d4b31-5f8a-478a-88db-13f1dcdc132e -->
+      <!-- TARGET: * -->
+      <!-- SORT: glibc -->
+      <!-- ISSUE: ITS-9  BGTHREE-1036 -->
+      <formalpara>
+        <title>Fix for <function>malloc</function> failure deadlock</title>
+        <para>
+          A bug in the implementation of <function>malloc</function> has been
+	  fixed that caused deadlock when reporting an allocation failure.
+        </para>
+      </formalpara>
+
+      <!-- UUID: 83af9076-ba88-483a-8f99-5c7345014bba -->
+      <!-- TARGET: * -->
+      <!-- SORT: glibc -->
+      <!-- ISSUE: -->
+      <formalpara>
+        <title>Fix CVE 2015-7547 <function>getaddrinfo</function></title>
+        <para>
+          CVE 2015-7547, where a stack-based buffer overrun in
+	  <function>getaddrinfo</function> could cause denial of
+	  service or possibly arbitrary code execution via crafted DNS
+	  responses, has been fixed.
+        </para>
+      </formalpara>
+
+      <!-- UUID: f4ae520e-5196-4483-9ffa-f88b3b90836a -->
+      <!-- TARGET: mips-linux* -->
+      <!-- SORT: glibc -->
+      <!-- ISSUE: 16048 -->
+      <formalpara>
+        <title>Math library performance improvements</title>
+        <para>
+	  Several of the math library functions have now been optimized
+	  for speed.
+        </para>
+      </formalpara>
+
+      <!-- UUID: ebf79002-45a3-49af-a89b-dc3ca8bbaea2 -->
+      <!-- TARGET: arm-none-linux-gnueabi -->
+      <!-- SORT: glibc -->
+      <!-- ISSUE: CB-3570 -->
+      <formalpara>
+        <title>Busy loop bug fix</title>
+        <para>
+          A bug that caused an unnecessary busy loop in
+          GLIBC's <function>pthread_mutex_timedlock</function>
+	  implementation has been fixed.
+        </para>
+      </formalpara>
+
+      <!-- UUID: 05c7555e-2fcd-4dcc-a071-238a4456f24c -->
+      <!-- TARGET: * -->
+      <!-- SORT: glibc -->
+      <!-- ISSUE: CB-3486 -->
+      <formalpara>
+        <title><function>get_nprocs</function> bug fix</title>
+        <para>
+          A bug that caused <function>get_nprocs</function> to
+          return an incorrect result when the time is zero
+          seconds after the Unix Epoch has been fixed.
+        </para>
+      </formalpara>
+
+      <!-- UUID: bb97fe53-088f-4d50-80d9-570a1abb5eb0 -->
+      <!-- TARGET: * -->
+      <!-- SORT: glibc -->
+      <!-- ISSUE: Issue #15920 -->
+      <formalpara>
+        <title><filename class='headerfile'>sys/ptrace.h</filename> bug fix</title>
+        <para>
+          A bug that caused GCC to issue errors of the form
+          <literal>
+          error: redefinition of 'struct ptrace_peeksiginfo_args'
+          </literal>
+          when including <filename class='headerfile'>sys/ptrace.h</filename>
+	  has been fixed.
+        </para>
+      </formalpara>
+
+      <!-- UUID: de4612aa-5a95-4f02-9edc-288e55402293 -->
+      <!-- TARGET: mips-linux* -->
+      <!-- SORT: glibc -->
+      <!-- ISSUE: 15518 15519 -->
+      <formalpara>
+        <title>Math library performance improvements</title>
+        <para>
+	  Several of the math library functions have now been optimized
+	  for speed.
+        </para>
+      </formalpara>
+
+      <!-- UUID: 5281b517-2011-4b5c-9619-36c8d91e4e1f -->
+      <!-- TARGET: mips*-linux* -->
+      <!-- SORT: glibc -->
+      <!-- ISSUE: 15520 -->
+      <formalpara>
+        <title>Optimized <function>memset</function></title>
+        <para>
+	  <function>memset</function> has now been optimized for speed.
+        </para>
+      </formalpara>
+
+      <!-- UUID: 1edb0684-aa69-410b-a3da-9bee4e45abe1 -->
+      <!-- TARGET: * -->
+      <!-- SORT: glibc -->
+      <!-- ISSUE: CB-2411 -->
+      <formalpara>
+        <title>Add <literal>AF_BUS</literal> definition</title>
+        <para>
+          GLIBC now supports the <literal>AF_BUS</literal> socket address
+          family for kernel interprocess communication.  It complies with
+          the GENIVI 3.0 specification.  For more information, refer to
+          <xref linkend="sec-genivi"/>.
+        </para>
+      </formalpara>
+
+      <!-- UUID: cd6475ab-d31c-47aa-be87-f42b273e1c8a -->
+      <!-- TARGET: * -->
+      <!-- SORT: glibc -->
+      <!-- ISSUE: glibc BZ #15522 -->
+      <formalpara>
+        <title>GLIBC NaN string conversion bug fix</title>
+        <para>
+          A bug in GLIBC's <function>strtof</function>,
+          <function>strtod</function>, and <function>strtold</function>
+          functions has been fixed that caused them to incorrectly return a
+          signaling NaN rather than a quiet NaN given input of the form
+          <literal>"nan(N)"</literal>.  The bug also affected the
+          <function>nanf</function>, <function>nan</function>, and
+          <function>nanl</function> functions given a non-empty input string.
+        </para>
+      </formalpara>
+
+      <!-- UUID: 38f8e078-ef1c-4cea-a372-ce9881c4a209 -->
+      <!-- SORT: glibc -->
+      <!-- ISSUE: CB-2407 -->
+      <formalpara>
+        <title>EGLIBC version 2.18</title>
+        <para>
+          &csl_prod; for &csl_target_name; now includes EGLIBC version 2.18
+          library which is based on GNU C Library version 2.18.
+          For more information about changes, see
+          <uri>http://www.eglibc.org/news#eglibc_2_18</uri>.
+        </para>
+      </formalpara>
+
+<!-- Release notes end here.  -->

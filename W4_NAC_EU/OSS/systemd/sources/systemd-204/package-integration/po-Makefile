@@ -1,0 +1,7 @@
+all:
+	echo "hi"
+
+install:
+	echo "hi"
+clean:
+	echo "hi"

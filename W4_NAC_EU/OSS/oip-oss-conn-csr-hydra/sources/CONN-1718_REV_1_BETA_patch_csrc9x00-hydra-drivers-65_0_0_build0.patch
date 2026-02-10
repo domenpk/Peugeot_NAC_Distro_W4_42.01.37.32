@@ -1,0 +1,188 @@
+#########################################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# Description:  Patch for NULL pointer check
+#########################################################################
+--- csr-hydra/hydra-drivers/chip/file_server.c	2016-07-06 16:52:40.000000000 0100
++++ csr-hydra/hydra-drivers/chip/file_server.c	2016-07-06 17:33:57.000000000 0100
+@@ -206,6 +206,7 @@
+ 			hydra_file_close(file->fh);
+ #endif
+ 			os_list_del(&file->node);
++                     os_free(file);
+ 		}
+ 	}
+ }
+
+---  csr-hydra/hydra-drivers/chip/isp.c	2016-07-06 16:52:40.000000000 0100
++++  csr-hydra/hydra-drivers/chip/isp.c	2016-07-06 17:33:57.000000000 0100
+@@ -135,7 +135,7 @@
+ 			       struct hydra_mbuf *mbuf)
+ {
+ 
+-	if (isp_client != NULL){
++	if (isp_client != NULL && isp_network != NULL){
+ 		if(HYDRA_ISP_SUBMSG_ADDR(isp_client->address)){
+ 			CsrIspExtendedHeader *isp_header_ptr;
+ 			hydra_mbuf_push(mbuf, ISP_EXTENDED_HEADER_BYTE_SIZE);
+@@ -372,6 +372,13 @@
+     struct os_list_node      *node;
+ 	struct hydra_isp_network *isp_network = debug_if->isp_network;
+ 
++
++	if(NULL==isp_network)
++	{
++		os_trace_err("hydra_isp_network_submsg_shutdown: invalid isp_network");
++		return 0;
++	}
++
+     debug_if->hif->shutdown(debug_if->hif,NULL);
+ 
+     os_mutex_lock(&isp_mutex);
+@@ -406,7 +413,8 @@
+ 	hydra_q_flush(isp_network->router_q);
+ 	hydra_q_unref(isp_network->router_q);
+ 	os_free(debug_if->isp_network);
+-    return 0;
++	debug_if->isp_network = NULL;
++	return 0;
+ }
+ 
+ int hydra_isp_network_hostmsg_shutdown(struct hydra_service_manager *service_manager)
+@@ -414,6 +422,13 @@
+ 	struct hydra_isp_network *isp_network = service_manager->isp_network;
+ 	struct os_list_node      *node;
+ 
++
++	if(NULL==isp_network)
++	{
++		os_trace_err("hydra_isp_network_hostmsg_shutdown: invalid isp_network");
++		return 0;
++	}
++
+ 	os_mutex_lock(&isp_mutex);
+ 
+ 	/* call network_removed for every isp client */
+@@ -437,6 +452,7 @@
+ 
+ 	hydra_q_unref(isp_network->router_q);
+ 	os_free(service_manager->isp_network);
++	service_manager->isp_network = NULL;
+ 
+ 	return 0;
+ }
+
+---  csr-hydra/hydra-drivers/chip/ptap_service_driver_api_ops.c	2016-07-06 16:52:40.000000000 0100
++++  csr-hydra/hydra-drivers/chip/ptap_service_driver_api_ops.c	2016-07-06 17:33:57.000000000 0100
+@@ -358,6 +358,7 @@
+ 	os_mutex_unlock(&drivers_mutex);
+ 
+ 	os_free(service_id);
++	service->driver_data = NULL;
+ }
+ 
+ static int ptap_service_driver_register(struct hydra_service_driver *driver)
+
+---  csr-hydra/hydra-drivers/generic/driver.c	2016-07-06 16:52:40.000000000 0100
++++  csr-hydra/hydra-drivers/generic/driver.c	2016-07-06 17:33:57.000000000 0100
+@@ -108,6 +108,7 @@
+ 	os_mutex_unlock(&hydra_services_mutex);
+ 
+ 	os_free(drv);
++	driver->priv = NULL;
+ }
+ 
+ int hydra_hif_create_child(struct hydra_hif *hif, struct hydra_service *service, bool is_hif)
+
+---  csr-hydra/hydra-drivers/hif/loopback/loopback_hif.c	2016-07-06 16:52:40.000000000 0100
++++  csr-hydra/hydra-drivers/hif/loopback/loopback_hif.c	2016-07-06 17:33:57.000000000 0100
+@@ -264,4 +264,5 @@
+ 	hydra_hif_unref(shif->hif);
+ 
+ 	os_free(shif);
++	dev->drv_data = NULL;
+ }
+
+---  csr-hydra/hydra-drivers/hif/uart/bcsp/csr_abcsp_tx_rx_msg_intf.c	2016-07-06 16:52:40.000000000 0100
++++  csr-hydra/hydra-drivers/hif/uart/bcsp/csr_abcsp_tx_rx_msg_intf.c	2016-07-06 17:33:57.000000000 0100
+@@ -138,6 +138,7 @@
+ 	struct bcsp_msg_structure      *mm = (struct bcsp_msg_structure *)(msg);
+ 
+ 	os_free(mm->buf);
++	mm->buf = NULL;
+ 
+ 	UART_DRV_TX_DONE(_this->Drv_Instance); 
+ }
+
+---  csr-hydra/hydra-drivers/hif/uart/bcsp/uart_hif_bcsp_glue.c	2016-07-06 16:52:40.000000000 0100
++++  csr-hydra/hydra-drivers/hif/uart/bcsp/uart_hif_bcsp_glue.c	2016-07-06 17:33:57.000000000 0100
+@@ -64,8 +64,9 @@
+     os_trace_dbg("bcsp: Protocol Exit");
+     bg = (struct bcsp_glue *)uhif->CsrUartInstanceData;
+     CsrAbcspDeinit(bg->CsrAbcspInstanceData);
+-    os_free(bg);
++
+     os_free(bg->CsrAbcspInstanceData);
++    os_free(bg);
+
+     uhif->CsrUartInstanceData = NULL;
+ }
+
+---  csr-hydra/hydra-drivers/linux/core_driver.c	2016-07-06 16:52:40.000000000 0100
++++  csr-hydra/hydra-drivers/linux/core_driver.c	2016-07-06 17:33:57.000000000 0100
+@@ -107,6 +107,7 @@
+ 
+ 	driver_unregister(&hdrv->driver);
+ 	kfree(hdrv);
++	driver->priv = NULL;
+ }
+ EXPORT_SYMBOL(hydra_service_driver_unregister);
+ 
+
+---  csr-hydra/hydra-drivers/linux/hif/uart/uart_hif.c	2016-07-06 16:52:40.000000000 0100
++++  csr-hydra/hydra-drivers/linux/hif/uart/uart_hif.c	2016-07-07 09:01:42.000000000 0100
+@@ -607,6 +607,7 @@
+ 			while (ttyptr != NULL && ttyptr->in_use == 1) {
+ 				if (uhif == ttyptr->uart_hif) {
+ 					ttyptr->in_use = 0;
++					ttyptr->uart_hif = NULL;
+ 					os_trace_info("uart hif: %p IN USE = 0", ttyptr->tty);
+ 					break;
+ 				}
+
+---  csr-hydra/hydra-drivers/linux/hif_bus.c	2016-07-06 16:52:40.000000000 0100
++++  csr-hydra/hydra-drivers/linux/hif_bus.c	2016-07-06 17:33:57.000000000 0100
+@@ -121,6 +121,7 @@
+ 
+ 	driver_unregister(&hdrv->driver);
+ 	kfree(hdrv);
++	hif_driver->priv = NULL;
+ }
+ EXPORT_SYMBOL(hydra_hif_driver_unregister);
+ 
+
+---  csr-hydra/hydra-drivers/trb/mux/muxscheduler.c	2016-07-06 16:52:40.000000000 0100
++++  csr-hydra/hydra-drivers/trb/mux/muxscheduler.c	2016-07-06 17:33:57.000000000 0100
+@@ -103,8 +103,10 @@
+ 				os_thread_stop(dev_contxt->sch_thread, dev_contxt->dev_disconnect); //Make sure thread is stopped
+ 			}
+ 			os_free((void *)dev_contxt->sch_thread);                                    //free space allocated for os_thread_t
++			dev_contxt->sch_thread = NULL;
+ 			os_spinlock_destroy(dev_contxt->thread_state_lock);                         //destroy spinlock
+ 			os_free((void *)dev_contxt->thread_state_lock);                             //free space allocated for spinlock
++			dev_contxt->thread_state_lock = NULL;
+ 			status = TRB_STATUS_SUCCESS;
+ 		}
+ 	return status;
+
+---  csr-hydra/hydra-drivers/userspace/service_driver_user_space.c	2016-07-06 16:52:40.000000000 0100
++++  csr-hydra/hydra-drivers/userspace/service_driver_user_space.c	2016-07-06 17:33:57.000000000 0100
+@@ -287,6 +287,7 @@
+ 	hydra_ptap_close(sd_au->ptap_handle);
+ 
+ 	os_free(sd_au);
++	driver->priv = NULL;
+ }
+ 
+ int hydra_service_create_q_pair(struct hydra_service *service, uint16_t conid,
+

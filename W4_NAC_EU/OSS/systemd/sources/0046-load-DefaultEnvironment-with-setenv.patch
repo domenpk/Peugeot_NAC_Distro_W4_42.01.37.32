@@ -1,0 +1,156 @@
+#########################################################
+#
+# Copyright (c) 2016 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+diff -rupN a/src/core/load-fragment.c b/src/core/load-fragment.c
+--- a/src/core/load-fragment.c	2016-04-08 09:38:53.000000000 +0200
++++ b/src/core/load-fragment.c	2016-04-08 08:59:28.000000000 +0200
+@@ -1606,6 +1606,72 @@ int config_parse_environ(const char *uni
+         return 0;
+ }
+ 
++int config_parse_set_environ(const char *unit,
++                         const char *filename,
++                         unsigned line,
++                         const char *section,
++                         const char *lvalue,
++                         int ltype,
++                         const char *rvalue,
++                         void *data,
++                         void *userdata) {
++
++        Unit *u = userdata;
++        char *w, *state;
++        size_t l;
++        int r;
++        _cleanup_free_ char *k = NULL;
++
++        assert(filename);
++        assert(lvalue);
++        assert(rvalue);
++
++        if (isempty(rvalue)) {
++                return 0;
++        }
++
++        if (u)
++                k = unit_full_printf(u, rvalue);
++        else
++                k = strdup(rvalue);
++
++        if (!k)
++                return log_oom();
++
++        FOREACH_WORD_QUOTED(w, l, k, state) {
++                _cleanup_free_ char *n;
++                char **x;
++                char *eq;
++
++                n = cunescape_length(w, l);
++                if (!n)
++                        return log_oom();
++
++                eq = strchr(n, '=');
++
++                if (!eq) {
++                        if (!env_name_is_valid(n))
++                                log_warning("Environment variable name '%s' is not valid. Ignoring.", n);
++                        else  {
++                                r = unsetenv(n);
++                                if (r < 0)
++                                        log_warning("Unsetting environment variable '%s' failed, ignoring: %m", n);
++                        }
++                } else {
++                        if (!env_assignment_is_valid(n))
++                                log_warning("Environment variable assignment '%s' is not valid. Ignoring.", n);
++                        else {
++                                *eq = 0;
++                                r = setenv(n, eq + 1, 1);
++                                if (r < 0)
++                                        log_warning("Setting environment variable '%s=%s' failed, ignoring: %m", n, eq + 1);
++                        }
++                }
++        }
++
++        return 0;
++}
++
+ int config_parse_ip_tos(const char *unit,
+                         const char *filename,
+                         unsigned line,
+diff -rupN a/src/core/load-fragment.h b/src/core/load-fragment.h
+--- a/src/core/load-fragment.h	2016-04-08 09:38:43.000000000 +0200
++++ b/src/core/load-fragment.h	2016-04-06 14:30:42.000000000 +0200
+@@ -78,6 +78,7 @@ int config_parse_unit_cgroup_attr_pretty
+ int config_parse_unit_requires_mounts_for(const char *unit, const char *filename, unsigned line, const char *section, const char *lvalue, int ltype, const char *rvalue, void *data, void *userdata);
+ int config_parse_syscall_filter(const char *unit, const char *filename, unsigned line, const char *section, const char *lvalue, int ltype, const char *rvalue, void *data, void *userdata);
+ int config_parse_environ(const char *unit, const char *filename, unsigned line, const char *section, const char *lvalue, int ltype, const char *rvalue, void *data, void *userdata);
++int config_parse_set_environ(const char *unit, const char *filename, unsigned line, const char *section, const char *lvalue, int ltype, const char *rvalue, void *data, void *userdata);
+ 
+ /* gperf prototypes */
+ const struct ConfigPerfItem* load_fragment_gperf_lookup(const char *key, unsigned length);
+diff -rupN a/src/core/main.c b/src/core/main.c
+--- a/src/core/main.c	2016-04-08 09:38:53.000000000 +0200
++++ b/src/core/main.c	2016-04-08 10:16:19.000000000 +0200
+@@ -96,7 +96,6 @@ static ExecOutput arg_default_std_output
+ static ExecOutput arg_default_std_error = EXEC_OUTPUT_INHERIT;
+ static usec_t arg_runtime_watchdog = 0;
+ static usec_t arg_shutdown_watchdog = 10 * USEC_PER_MINUTE;
+-static char **arg_default_environment = NULL;
+ static struct rlimit *arg_default_rlimit[RLIMIT_NLIMITS] = {};
+ static uint64_t arg_capability_bounding_set_drop = 0;
+ static nsec_t arg_timer_slack_nsec = (nsec_t) -1;
+@@ -662,7 +661,7 @@ static int parse_config_file(void) {
+                 { "Manager", "ShutdownWatchdogSec",   config_parse_sec,          0, &arg_shutdown_watchdog   },
+                 { "Manager", "CapabilityBoundingSet", config_parse_bounding_set, 0, &arg_capability_bounding_set_drop },
+                 { "Manager", "TimerSlackNSec",        config_parse_nsec,         0, &arg_timer_slack_nsec    },
+-                { "Manager", "DefaultEnvironment",    config_parse_environ,      0, &arg_default_environment },
++                { "Manager", "DefaultEnvironment",    config_parse_set_environ,  0, NULL                     },
+                 { "Manager", "DefaultLimitCPU",       config_parse_limit,        0, &arg_default_rlimit[RLIMIT_CPU]},
+                 { "Manager", "DefaultLimitFSIZE",     config_parse_limit,        0, &arg_default_rlimit[RLIMIT_FSIZE]},
+                 { "Manager", "DefaultLimitDATA",      config_parse_limit,        0, &arg_default_rlimit[RLIMIT_DATA]},
+@@ -1695,9 +1694,6 @@ int main(int argc, char *argv[]) {
+         if (arg_default_controllers)
+                 manager_set_default_controllers(m, arg_default_controllers);
+ 
+-        if (arg_default_environment)
+-                manager_set_default_environment(m, arg_default_environment);
+-
+         manager_set_show_status(m, arg_show_status);
+ 
+         /* Remember whether we should queue the default job */
+diff -rupN a/src/core/manager.c b/src/core/manager.c
+--- a/src/core/manager.c	2016-04-08 09:38:53.000000000 +0200
++++ b/src/core/manager.c	2016-04-11 09:34:42.000000000 +0200
+@@ -2599,18 +2599,6 @@ void manager_undo_generators(Manager *m)
+         remove_generator_dir(m, &m->generator_unit_path_late);
+ }
+ 
+-int manager_set_default_environment(Manager *m, char **environment) {
+-
+-        char **e = NULL;
+-        assert(m);
+-        e = strv_env_merge(2, m->environment, environment);
+-        if (!e)
+-                return -ENOMEM;
+-        strv_free(m->environment);
+-        m->environment = e;
+-        return 0;
+-}
+-
+ int manager_set_default_controllers(Manager *m, char **controllers) {
+         char **l;
+ 
+diff -rupN a/src/core/manager.h b/src/core/manager.h
+--- a/src/core/manager.h	2016-04-08 09:38:53.000000000 +0200
++++ b/src/core/manager.h	2016-04-11 09:34:55.000000000 +0200
+@@ -291,7 +291,6 @@ unsigned manager_dispatch_load_queue(Man
+ unsigned manager_dispatch_run_queue(Manager *m);
+ unsigned manager_dispatch_dbus_queue(Manager *m);
+ 
+-int manager_set_default_environment(Manager *m, char **environment);
+ int manager_set_default_controllers(Manager *m, char **controllers);
+ int manager_set_default_rlimits(Manager *m, struct rlimit **default_rlimit);
+ 

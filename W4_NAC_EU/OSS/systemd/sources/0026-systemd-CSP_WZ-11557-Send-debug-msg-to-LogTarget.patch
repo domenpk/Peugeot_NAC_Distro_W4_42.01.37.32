@@ -1,0 +1,53 @@
+From fb9523ff95d78637479671230b9706156af7e6b6 Mon Sep 17 00:00:00 2001
+From: Sandeep Gupta <sandeep_gupta2@mentor.com>
+Date: Thu, 14 Aug 2014 12:07:06 +0530
+Subject: [PATCH] systemd: CSP_WZ#11557: Send debug msg to LogTarget as
+ specified in system.conf
+
+Source: Mentor Graphics Corporation
+MR: COM-3378
+Type: Defect Fix
+Disposition: Local
+Description:
+
+Systemd inbuilt function log_debug() sent the debug message to set log target
+(console, journal, syslog, kmsg, journal-or-kmsg, syslog-or-kmsg, null) as
+sepcified in the system.conf.
+
+Using log_debug instead of kprintf funtion to send debug message as per the
+value of LogTarget and LogLevel specified in the system.conf.
+
+Signed-off-by: Sandeep Gupta <sandeep_gupta2@mentor.com>
+---
+ src/core/manager.c |    1 -
+ src/core/unit.c    |    2 +-
+ 2 files changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/src/core/manager.c b/src/core/manager.c
+index 56a52f9..348a01c 100644
+--- a/src/core/manager.c
++++ b/src/core/manager.c
+@@ -2906,7 +2906,6 @@ void manager_write_pack_file(Manager *m, const char *filename) {
+ 
+ 	ret = stat(filename, &sb);
+ 	if (ret == 0) {
+-		kprintf("<0>unit_pack_file already written\n");
+ 		log_info("unit_pack_file already written\n");
+ 		return;
+ 	}
+diff --git a/src/core/unit.c b/src/core/unit.c
+index c46a079..205f76e 100644
+--- a/src/core/unit.c
++++ b/src/core/unit.c
+@@ -1120,7 +1120,7 @@ int unit_start(Unit *u) {
+ 
+         if (!started_first_unit) {
+                 started_first_unit++;
+-                kprintf("<0>Starting first unit: %s/%s\n", u->id, unit_type_to_string(u->type));
++                log_debug("Starting first unit: %s/%s", u->id, unit_type_to_string(u->type));
+         }
+ 
+         if (!strcmp(u->id, "unit-select.service")) {
+-- 
+1.7.9.5
+

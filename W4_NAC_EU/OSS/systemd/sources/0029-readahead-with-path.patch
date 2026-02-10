@@ -1,0 +1,172 @@
+#########################################################
+#
+# Copyright (c) 2014 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+Binary files a/src/readahead/readahead-analyze.o and b/src/readahead/readahead-analyze.o differ
+diff -rupN a/src/readahead/readahead.c b/src/readahead/readahead.c
+--- a/src/readahead/readahead.c	2013-04-03 20:12:57.000000000 +0200
++++ b/src/readahead/readahead.c	2014-11-14 08:21:34.000000000 +0100
+@@ -125,7 +125,8 @@ static int parse_argv(int argc, char *ar
+         }
+ 
+         if (optind != argc-1 &&
+-            optind != argc-2) {
++	        optind != argc-2 &&
++            optind != argc-3) {
+                 help();
+                 return -EINVAL;
+         }
+@@ -135,6 +136,7 @@ static int parse_argv(int argc, char *ar
+ 
+ int main(int argc, char *argv[]) {
+         int r;
++        char third_param[50] = {0};
+ 
+         log_set_target(LOG_TARGET_SAFE);
+         log_parse_environment();
+@@ -146,10 +148,15 @@ int main(int argc, char *argv[]) {
+         if (r <= 0)
+                 return r < 0 ? EXIT_FAILURE : EXIT_SUCCESS;
+ 
++        if(argv[optind+1] && argv[optind+2])
++        {
++                memcpy(third_param, argv[optind+2], sizeof(third_param));
++        }
++
+         if (streq(argv[optind], "collect"))
+-                return main_collect(argv[optind+1]);
++                return main_collect(argv[optind+1], third_param);
+         else if (streq(argv[optind], "replay"))
+-                return main_replay(argv[optind+1]);
++                return main_replay(argv[optind+1], third_param);
+         else if (streq(argv[optind], "analyze"))
+                 return main_analyze(argv[optind+1]);
+ 
+diff -rupN a/src/readahead/readahead-collect.c b/src/readahead/readahead-collect.c
+--- a/src/readahead/readahead-collect.c	2013-04-24 15:34:38.000000000 +0200
++++ b/src/readahead/readahead-collect.c	2014-11-14 08:45:15.000000000 +0100
+@@ -227,7 +227,7 @@ static int qsort_compare(const void *a,
+         return strcmp(i->path, j->path);
+ }
+ 
+-static int collect(const char *root) {
++static int collect(const char *root, const char *storepath) {
+         enum {
+                 FD_FANOTIFY,  /* Get the actual fs events */
+                 FD_SIGNAL,
+@@ -250,8 +250,9 @@ static int collect(const char *root) {
+         bool previous_block_readahead_set = false;
+ 
+         assert(root);
++	    assert(storepath);
+ 
+-        if (asprintf(&pack_fn, "%s/.readahead", root) < 0) {
++        if (asprintf(&pack_fn, "%s", storepath) < 0) {
+                 r = log_oom();
+                 goto finish;
+         }
+@@ -509,7 +510,7 @@ done:
+         on_btrfs = statfs(root, &sfs) >= 0 && F_TYPE_CMP(sfs.f_type, BTRFS_SUPER_MAGIC);
+         log_debug("On btrfs: %s", yes_no(on_btrfs));
+ 
+-        if (asprintf(&pack_fn_new, "%s/.readahead.new", root) < 0) {
++        if (asprintf(&pack_fn_new, "%s.new", storepath) < 0) {
+                 r = log_oom();
+                 goto finish;
+         }
+@@ -618,10 +619,15 @@ finish:
+         return r;
+ }
+ 
+-int main_collect(const char *root) {
++int main_collect(const char *root, const char *storepath) {
+ 
+         if (!root)
++        {
+                 root = "/";
++                storepath = "/.readahead";
++        }
++        if (*storepath == 0)
++                storepath = "/.readahead";
+ 
+         /* Skip this step on read-only media. Note that we check the
+          * underlying block device here, not he read-only flag of the
+@@ -645,7 +651,7 @@ int main_collect(const char *root) {
+         shared->collect = getpid();
+         __sync_synchronize();
+ 
+-        if (collect(root) < 0)
++        if (collect(root, storepath) < 0)
+                 return EXIT_FAILURE;
+ 
+         return EXIT_SUCCESS;
+Binary files a/src/readahead/readahead-collect.o and b/src/readahead/readahead-collect.o differ
+diff -rupN a/src/readahead/readahead-common.h b/src/readahead/readahead-common.h
+--- a/src/readahead/readahead-common.h	2012-07-19 12:30:59.000000000 +0200
++++ b/src/readahead/readahead-common.h	2014-11-11 10:38:11.000000000 +0100
+@@ -56,6 +56,6 @@ int block_bump_request_nr(const char *p)
+ int block_get_readahead(const char *p, uint64_t *bytes);
+ int block_set_readahead(const char *p, uint64_t bytes);
+ 
+-int main_collect(const char *root);
+-int main_replay(const char *root);
++int main_collect(const char *root, const char *storepath);
++int main_replay(const char *root, const char *storepath);
+ int main_analyze(const char *pack_path);
+Binary files a/src/readahead/readahead-common.o and b/src/readahead/readahead-common.o differ
+Binary files a/src/readahead/readahead.o and b/src/readahead/readahead.o differ
+diff -rupN a/src/readahead/readahead-replay.c b/src/readahead/readahead-replay.c
+--- a/src/readahead/readahead-replay.c	2013-01-07 22:50:49.000000000 +0100
++++ b/src/readahead/readahead-replay.c	2014-11-14 08:45:03.000000000 +0100
+@@ -135,7 +135,7 @@ finish:
+         return r;
+ }
+ 
+-static int replay(const char *root) {
++static int replay(const char *root, const char *storepath) {
+         FILE *pack = NULL;
+         char line[LINE_MAX];
+         int r = 0;
+@@ -146,10 +146,11 @@ static int replay(const char *root) {
+         int inotify_fd = -1;
+ 
+         assert(root);
++        assert(storepath);
+ 
+         block_bump_request_nr(root);
+ 
+-        if (asprintf(&pack_fn, "%s/.readahead", root) < 0) {
++        if (asprintf(&pack_fn, "%s", storepath) < 0) {
+                 r = log_oom();
+                 goto finish;
+         }
+@@ -287,10 +288,15 @@ finish:
+         return r;
+ }
+ 
+-int main_replay(const char *root) {
++int main_replay(const char *root, const char *storepath) {
+ 
+         if (!root)
++        {
+                 root = "/";
++                storepath = "/.readahead";
++        }
++        if (*storepath == 0)
++                storepath = "/.readahead";
+ 
+         if (!enough_ram()) {
+                 log_info("Disabling readahead replay due to low memory.");
+@@ -304,7 +310,7 @@ int main_replay(const char *root) {
+         shared->replay = getpid();
+         __sync_synchronize();
+ 
+-        if (replay(root) < 0)
++        if (replay(root, storepath) < 0)
+                 return EXIT_FAILURE;
+ 
+         return EXIT_SUCCESS;
+Binary files a/src/readahead/readahead-replay.o and b/src/readahead/readahead-replay.o differ
+Binary files a/src/readahead/sd-readahead.o and b/src/readahead/sd-readahead.o differ

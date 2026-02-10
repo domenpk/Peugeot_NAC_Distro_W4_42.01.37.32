@@ -1,0 +1,42 @@
+Source: YoctoProject
+MR: COM-4126
+Type: integration
+Disposition: Backported from https://git.yoctoproject.org/cgit/cgit.cgi/poky/commit/meta?id=2c2b1e5d3a0dfb2df52009c27e607ac738f63204
+Description:
+
+Part of following patch:
+
+	commit 2c2b1e5d3a0dfb2df52009c27e607ac738f63204
+	Author: Dongxiao Xu <dongxiao.xu@intel.com>
+	Date:   Sat Jun 26 14:51:07 2010 +0800
+
+	    gstreamer: Upgraded to version 0.10.29
+
+	    Rebase check_fix.patch
+	    Remove po-makefile-fix.patch since it is not being used
+	    Remove do_configure_prepend since ${S}/common/m4/lib-link.m4 is not exist in the latest version
+	    Change the local file directory name to ${PN}-${PV}
+
+	    Signed-off-by: Dongxiao Xu <dongxiao.xu@intel.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+# gstreamer: Fix a problem with configure if check has already been built
+# Richard Purdie <rpurdie@linux.intel.com>
+
+Upstream-Status: Inappropriate [configuration]
+
+diff -urN gstreamer-0.10.29-orig/configure.ac gstreamer-0.10.29/configure.ac
+--- gstreamer-0.10.29-orig/configure.ac	2010-06-26 12:49:27.774930773 +0800
++++ gstreamer-0.10.29/configure.ac	2010-06-26 12:51:12.899200233 +0800
+@@ -543,8 +543,10 @@
+       *) BUILD_CHECK=yes ;;
+     esac
+ ])
++
+ dnl bit of a misnomer, but keep the conditional named like this so we don't
+ dnl have to change too much elsewhere
++HAVE_CHECK=no
+ AM_CONDITIONAL(HAVE_CHECK, test "x$BUILD_CHECK" = "xyes")
+ 
+ dnl configure the desired buffer alignment

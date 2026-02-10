@@ -1,0 +1,38 @@
+Source: Mentor Graphics Corporation
+MR: COM-3845
+Type: Integration
+Disposition: Local
+Description:
+
+Backported from the following patch
+
+	Source: Mentor Graphics, Inc
+	MR: 54702
+	Type: Integration
+	Disposition: Local
+	Description:
+
+	Added the missing soname in the libfnv. A soname is a field of data in a shared library.
+	The soname is a string, which is used as a "logical name" describing the functionality
+	of the object (typically, that name is equal to the filename of the library, or to a prefix thereof).
+	The GNU linker uses the -hname or -soname=name to specify the library name field. Internally, the linker
+	will create a DT_SONAME field and populate it with name.
+
+	Signed-off-by: Sandeep Gupta <sandeep_gupta2@mentor.com>
+
+Refer CSP_WZ#4213 for more details.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Naur fnv-5.0.2_org/Makefile fnv-5.0.2/Makefile
+--- fnv-5.0.2_org/Makefile	2013-08-05 15:26:59.487534304 +0530
++++ fnv-5.0.2/Makefile	2013-08-05 15:28:34.763534293 +0530
+@@ -108,7 +108,7 @@
+ 	${CC} fnv64.o libfnv.so -o fnv064
+ 
+ libfnv.so: ${LIBOBJ}
+-	   ${CC} -shared -o libfnv.so ${LIBOBJ} 
++	   ${CC} -shared -Wl,-soname,libfnv.so -o libfnv.so ${LIBOBJ} 
+ 
+ fnv132: fnv032
+ 	-rm -f $@

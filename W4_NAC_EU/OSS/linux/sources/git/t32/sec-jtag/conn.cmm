@@ -1,0 +1,100 @@
+wait 4s
+system.mode down
+reset
+system.cpu imx6quad         
+SYSTEM.JTAGCLOCK 21MHZ    
+system.option resbreak off 
+;;  system.option waitreset 11ms
+system.option waitreset 1s
+system.option mmuspaces  off
+B::history.type
+core.number 1
+core.assign 1
+system.option enreset off
+;; boot CPU
+
+SYStem.Option DACR ON          ; give Debugger global write permissions
+ ; add hardware specific options here
+TrOnchip.Set DABORT OFF        ; used by Linux for page miss!
+trOnchip.Set PABORT OFF        ; used by Linux for page miss!
+TrOnchip.Set UNDEF OFF         ; may be used by Linux for FPU detection
+SYStem.Option MMUSPACES ON     ; enable space ids to virtual addresses
+SETUP.IMASKASM ON     
+system.mode up
+list screen
+wait 3s
+;; system.mode attach
+;; gosub set_ncpus
+
+; Data.LOAD.Elf vmlinux /nocode /strippart "/home/linux/" /path "&srcpath"
+B::data.load.elf vmlinux /nocode 
+while run()
+  print "Waiting..."
+
+MMU.FORMAT LINUX swapper_pg_dir 0xc0000000--0xc1ffffff 0x80000000
+ TRANSlation.Create 0xc0000000--0xc1ffffff 0x20000000   ; map kernel pages at RAM start
+ TRANSlation.COMMON 0xc0000000--0xffffffff              ; common area for kernel and processes
+ TRANSlation.TableWalk ON       ; debugger uses a table walk to decode virtual addresses
+ TRANSlation.ON                 ; switch on debugger(!) address translation 
+TASK.CONFIG /opt/t32/demo/arm/kernel/linux/linux.t32 
+MENU.ReProgram /opt/t32/demo/arm/kernel/linux/linux.men 
+HELP.FILTER.Add rtoslinux  
+TASK.sYmbol.Option MMUSCAN OFF  ; not necessary with tablewalk
+ sYmbol.AutoLoad.CHECKLINUX "do ~~/demo/arm/kernel/linux/autoload "
+ GROUP.Create "kernel" 0xc0000000--0xffffffff /RED
+
+
+;;b.set smp_init_cpus /onchip /cmd "do t32/set_cpus.cmm"
+
+;;b.set smp_init_cpus /onchip /cmd "gosub set_ncpus"
+go
+wait 4s
+;; stop
+break
+stop
+
+;system.option mmuspaces  on
+;B::system.mode attach
+;B::MMU.FORMAT LINUX swapper_pg_dir 
+;translation.common 0xbf000000--0xffffffff
+;translation.common 0xc0000000--0xffffffff
+;translation.tablewalk on
+;translation on
+
+
+;task.config /opt/t32/demo/arm/kernel/linux/linux.t32
+;menu.reprogram  /opt/t32/demo/arm/kernel/linux/linux.men
+;help.filter.add rtoslinux
+
+;setup.imaskasm on
+;setup.imaskhll off
+;; do t32/win_a.cmm
+
+enddo
+
+set_ncpus:
+	local &addr &v &cpu &as
+	local &icr
+	&addr=0x20d8000
+	if run()
+		break
+
+	&icr=data.long(AD:&addr)
+
+	&v= &icr>>21+1
+
+	&cpu=2
+	&as="1"
+	while (&cpu<5)
+	(
+	   if ((1<<&cpu)&&v)==0
+		&as="&as, &cpu"
+	    &cpu=&cpu+1
+	)
+	print "cpu-on &as  (&icr)"
+
+	system.mode down
+	core.assign &as
+	system.mode attach
+enddo
+

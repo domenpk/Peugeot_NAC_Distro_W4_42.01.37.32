@@ -1,0 +1,157 @@
+#########################################################
+#
+# Copyright (c) 2015 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+diff -rupN a/src/core/kill.c b/src/core/kill.c
+--- a/src/core/kill.c	2015-03-25 17:22:01.000000000 +0200
++++ b/src/core/kill.c	2015-03-25 18:09:25.596389111 +0200
+@@ -24,11 +24,100 @@
+ #include "kill.h"
+ #include "util.h"
+ 
++#define UNKNOWN_SIGNAL  -1
++
++static int g_default_kill_signal_last = SIGKILL;
++
++typedef struct Signal
++{
++    const char* strSig;
++    int iSig;
++}
++Signal_t;
++
++/*map names and values for known signals*/
++Signal_t sigMap[]=
++{
++    {"SIGHUP", SIGHUP},
++    {"SIGINT", SIGINT},
++    {"SIGQUIT", SIGQUIT},
++    {"SIGILL", SIGILL},
++    {"SIGTRAP", SIGTRAP},
++    {"SIGABRT", SIGABRT},
++    {"SIGIOT", SIGIOT},
++    {"SIGBUS", SIGBUS},
++    {"SIGFPE", SIGFPE},
++    {"SIGKILL", SIGKILL},
++    {"SIGUSR1", SIGUSR1},
++    {"SIGSEGV", SIGSEGV},
++    {"SIGUSR2", SIGUSR2},
++    {"SIGPIPE", SIGPIPE},
++    {"SIGALRM", SIGALRM},
++    {"SIGTERM", SIGTERM},
++    {"SIGSTKFLT", SIGSTKFLT},
++    {"SIGCLD", SIGCLD},
++    {"SIGCHLD", SIGCHLD},
++    {"SIGCONT", SIGCONT},
++    {"SIGSTOP", SIGSTOP},
++    {"SIGTSTP", SIGTSTP},
++    {"SIGTTIN", SIGTTIN},
++    {"SIGTTOU", SIGTTOU},
++    {"SIGURG", SIGURG},
++    {"SIGXCPU", SIGXCPU},
++    {"SIGXFSZ", SIGXFSZ},
++    {"SIGVTALRM", SIGVTALRM},
++    {"SIGPROF", SIGPROF},
++    {"SIGWINCH", SIGWINCH},
++    {"SIGPOLL", SIGPOLL},
++    {"SIGIO", SIGIO},
++    {"SIGPWR", SIGPWR},
++    {"SIGSYS", SIGSYS},
++};
++
++static int sig_num_from_string(const char *sigStr)
++{
++  bool bContinue = true;
++  int retVal = UNKNOWN_SIGNAL;
++  int sigMapSize = (int)(sizeof(sigMap)/sizeof(sigMap[0]));
++  int i;
++
++  assert(sigStr);
++
++  for (i = 0; ((true == bContinue)&&(i < sigMapSize)); ++i)
++  {
++    if(0 == strcmp(sigMap[i].strSig, sigStr))
++    {
++      retVal = sigMap[i].iSig;
++      bContinue = false;
++    }
++  }
++  return retVal;
++}
++
++int kill_set_default_kill_signal_last_from_string(const char *str)
++{
++  int default_kill_signal_last = sig_num_from_string(str);
++
++  log_info("kill_set_default_kill_signal_last_from_string , DefaultKillSignalLast: %s, value: %d", str, default_kill_signal_last);
++
++  if (UNKNOWN_SIGNAL == default_kill_signal_last)
++  {
++    log_info("kill_set_default_kill_signal_last_from_string , UNKNOWN_SIGNAL, defaulting KillSignalLast to SIGKILL");
++  }
++  else
++  {
++    g_default_kill_signal_last = default_kill_signal_last;
++  }
++
++  return 0;
++}
++
++
+ void kill_context_init(KillContext *c) {
+         assert(c);
+ 
+         c->kill_signal = SIGTERM;
+-        c->kill_signal_last = SIGKILL;
++        c->kill_signal_last = g_default_kill_signal_last;
+         c->send_sigkill = true;
+ }
+ 
+@@ -41,7 +130,7 @@ void kill_context_dump(KillContext *c, F
+         fprintf(f,
+                 "%sKillMode: %s\n"
+                 "%sKillSignal: SIG%s\n"
+-        	"%sKillSignalLast :SIG%s\n"
++                "%sKillSignalLast :SIG%s\n"
+                 "%sSendSIGKILL: %s\n",
+                 prefix, kill_mode_to_string(c->kill_mode),
+                 prefix, signal_to_string(c->kill_signal),
+diff -rupN a/src/core/kill.h b/src/core/kill.h
+--- a/src/core/kill.h	2015-03-25 17:22:01.000000000 +0200
++++ b/src/core/kill.h	2015-03-24 14:14:46.000000000 +0200
+@@ -61,3 +61,5 @@ KillMode kill_mode_from_string(const cha
+ 
+ const char *kill_who_to_string(KillWho k) _const_;
+ KillWho kill_who_from_string(const char *s) _pure_;
++
++int kill_set_default_kill_signal_last_from_string(const char *str);
+diff -rupN a/src/core/main.c b/src/core/main.c
+--- a/src/core/main.c	2015-03-25 17:22:01.000000000 +0200
++++ b/src/core/main.c	2015-03-24 14:12:22.000000000 +0200
+@@ -51,6 +51,7 @@
+ #include "path-util.h"
+ #include "switch-root.h"
+ #include "capability.h"
++#include "kill.h"
+ #include "killall.h"
+ #include "env-util.h"
+ #include "hwclock.h"
+@@ -464,7 +465,7 @@ DEFINE_SETTER(config_parse_target, log_s
+ DEFINE_SETTER(config_parse_color, log_show_color_from_string, "color" )
+ DEFINE_SETTER(config_parse_location, log_show_location_from_string, "location")
+ DEFINE_SETTER(config_parse_map_debug, log_map_debuglevel_from_string, "debug level mapping")
+-
++DEFINE_SETTER(config_parse_default_kill_signal_last, kill_set_default_kill_signal_last_from_string, "DefaultKillSignalLast")
+ 
+ static int config_parse_cpu_affinity2(const char *unit,
+                                       const char *filename,
+@@ -673,6 +674,7 @@ static int parse_config_file(void) {
+                 { "Manager", "DefaultLimitNICE",      config_parse_limit,        0, &arg_default_rlimit[RLIMIT_NICE]},
+                 { "Manager", "DefaultLimitRTPRIO",    config_parse_limit,        0, &arg_default_rlimit[RLIMIT_RTPRIO]},
+                 { "Manager", "DefaultLimitRTTIME",    config_parse_limit,        0, &arg_default_rlimit[RLIMIT_RTTIME]},
++                { "Manager", "DefaultKillSignalLast", config_parse_default_kill_signal_last,        0, NULL           },
+                 { NULL, NULL, NULL, 0, NULL }
+         };
+ 

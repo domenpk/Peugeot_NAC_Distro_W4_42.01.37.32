@@ -1,0 +1,4 @@
+csr-shim-layer.patch -p1
+shim-wifi-direct.patch -p1
+dfs-support.patch -p1
+wifi-7.1.8.patch -p1

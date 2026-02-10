@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=fi.w1.wpa_supplicant1
+Exec=/bin/false
+SystemdService=wpa_supplicant.service

@@ -1,0 +1,39 @@
+Source: Mentor Graphics Corporation
+MR: COM-3985
+Type: Integration
+Disposition: Local
+Description:
+
+Added in following commit. Refer ticket CSP_WZ#3571.
+
+	commit ba17330d67fe6cca92f65312c9a770824ab63749
+	Author: Manmohan Singh <manmohan_singh@mentor.com>
+	Date:   Thu May 23 20:38:54 2013 +0530
+
+	    Patchify Busybox
+
+	    Source: Mentor Graphics Inc.
+	    MR: 54529
+	    Type: Enhancement
+	    Disposition:  Local
+	    Description:
+
+	    Patchify Busybox
+
+	    Signed-off-by: Manmohan Singh <manmohan_singh@mentor.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Nuar busybox-1.19.3-org/find-touchscreen.sh busybox-1.19.3/find-touchscreen.sh
+--- busybox-1.19.3-org/find-touchscreen.sh	1970-01-01 05:30:00.000000000 +0530
++++ busybox-1.19.3/find-touchscreen.sh	2013-05-22 11:23:57.687707895 +0530
+@@ -0,0 +1,9 @@
++#!/bin/sh
++
++if [ `egrep "input:.*-e0.*,3,.*a0,1,.*18,.*" /sys/class/input/$MDEV/device/modalias|wc -l` -gt 0 ]; then
++	ln -sf /dev/input/$MDEV /dev/input/touchscreen0
++fi
++
++if [ `egrep "ads7846" /sys/class/input/$MDEV/device/modalias|wc -l` -gt 0 ]; then
++	ln -sf /dev/input/$MDEV /dev/input/touchscreen0
++fi

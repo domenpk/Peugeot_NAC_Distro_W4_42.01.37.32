@@ -1,0 +1,91 @@
+From 2db1d681427e85096e8b601bed1997443d92e2a5 Mon Sep 17 00:00:00 2001
+From: Mathias Fiedler <mathias_fiedler@mentor.com>
+Date: Fri, 19 Aug 2016 14:26:33 +0200
+Subject: [PATCH 2/5] server: log reason for destroying client connection
+
+---
+ src/wayland-server.c | 21 ++++++++++++++++++---
+ 1 file changed, 18 insertions(+), 3 deletions(-)
+
+diff --git a/src/wayland-server.c b/src/wayland-server.c
+index 931acca..f6e7173 100644
+--- a/src/wayland-server.c
++++ b/src/wayland-server.c
+@@ -145,9 +145,9 @@ wl_resource_post_event_array(struct wl_resource *resource, uint32_t opcode,
+ 	}
+ 
+ 	if (wl_closure_send(closure, resource->client->connection)) {
++		resource->client->error = -errno;
+ 		if (errno == EAGAIN)
+ 			log_full_socket(resource->client);
+-		resource->client->error = 1;
+ 	}
+ 
+ 	if (debug_server)
+@@ -188,9 +188,9 @@ wl_resource_queue_event_array(struct wl_resource *resource, uint32_t opcode,
+ 	}
+ 
+ 	if (wl_closure_queue(closure, resource->client->connection)) {
++		resource->client->error = -errno;
+ 		if (errno == EAGAIN)
+ 			log_full_socket(resource->client);
+-		resource->client->error = 1;
+ 	}
+ 
+ 	if (debug_server)
+@@ -257,6 +257,8 @@ wl_client_connection_data(int fd, uint32_t mask, void *data)
+ 	int len;
+ 
+ 	if (mask & (WL_EVENT_ERROR | WL_EVENT_HANGUP)) {
++		wl_log("client %u disconnected: %s\n", client->ucred.pid,
++		       (mask & WL_EVENT_HANGUP) ? "hangup" : "error on socket");
+ 		wl_client_destroy(client);
+ 		return 1;
+ 	}
+@@ -264,6 +266,8 @@ wl_client_connection_data(int fd, uint32_t mask, void *data)
+ 	if (mask & WL_EVENT_WRITABLE) {
+ 		len = wl_connection_flush(connection);
+ 		if (len < 0 && errno != EAGAIN) {
++			wl_log("client %u disconnected, error while trying to flush: %m\n",
++			       client->ucred.pid);
+ 			wl_client_destroy(client);
+ 			return 1;
+ 		} else if (len >= 0) {
+@@ -276,6 +280,8 @@ wl_client_connection_data(int fd, uint32_t mask, void *data)
+ 	if (mask & WL_EVENT_READABLE) {
+ 		len = wl_connection_read(connection);
+ 		if (len == 0 || (len < 0 && errno != EAGAIN)) {
++			wl_log("client %u disconnected, error while trying to read: %m\n",
++			       client->ucred.pid);
+ 			wl_client_destroy(client);
+ 			return 1;
+ 		}
+@@ -361,8 +367,15 @@ wl_client_connection_data(int fd, uint32_t mask, void *data)
+ 		len = wl_connection_pending_input(connection);
+ 	}
+ 
+-	if (client->error)
++	if (client->error) {
++		if (client->error < 0)
++			wl_log("client %u disconnected, due to previous error: %s\n",
++			       client->ucred.pid, strerror(-client->error));
++		else
++			wl_log("client %u disconnected, due to previous error\n",
++			       client->ucred.pid);
+ 		wl_client_destroy(client);
++	}
+ 
+ 	return 1;
+ }
+@@ -1077,6 +1090,8 @@ wl_display_flush_clients(struct wl_display *display)
+ 						  WL_EVENT_WRITABLE |
+ 						  WL_EVENT_READABLE);
+ 		} else if (ret < 0) {
++			wl_log("client %u disconnected, error while flushing: %m\n",
++			       client->ucred.pid);
+ 			wl_client_destroy(client);
+ 		}
+ 	}
+-- 
+1.9.1
+

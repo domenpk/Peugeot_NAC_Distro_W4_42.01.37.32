@@ -1,0 +1,2 @@
+remove-xmlto.patch -p1
+Add_option_for_interactive_mode_in_aplay.patch -p1

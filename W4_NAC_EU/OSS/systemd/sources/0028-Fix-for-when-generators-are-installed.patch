@@ -1,0 +1,51 @@
+From c7455c54337c1e752a20e6f20c1104e9bbc720fc Mon Sep 17 00:00:00 2001
+From: Brian Pomerantz <brian_pomerantz@mentor.com>
+Date: Tue, 30 Sep 2014 12:09:00 -0700
+Subject: [PATCH] Fix for when generators are installed
+
+Source: Mentor Graphics Corporation
+MR: COM-3418
+Type: Defect Fix
+Disposition: Local
+Description:
+
+After re-enabling the getty generator, it was found that the path to
+the generated file was not being accessed.  This was because a bug was
+introduced during the parsing optimization.  The generators need to be
+run prior to caching the paths in order for it to be picked up.
+
+Signed-off-by: Brian Pomerantz <brian_pomerantz@mentor.com>
+---
+ src/core/main.c    | 2 ++
+ src/core/manager.c | 2 --
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/core/main.c b/src/core/main.c
+index 446b18d..6aee00d 100644
+--- a/src/core/main.c
++++ b/src/core/main.c
+@@ -1550,6 +1550,8 @@ int main(int argc, char *argv[]) {
+         }
+ 
+         {
++                manager_run_generators(m);
++
+                 r = lookup_paths_init(
+                                 &m->lookup_paths, m->running_as, true,
+                                 m->generator_unit_path,
+diff --git a/src/core/manager.c b/src/core/manager.c
+index 348a01c..b37cec0 100644
+--- a/src/core/manager.c
++++ b/src/core/manager.c
+@@ -839,8 +839,6 @@ int manager_startup(Manager *m, FILE *serialization, FDSet *fds) {
+ 
+         assert(m);
+ 
+-        manager_run_generators(m);
+-
+         /* If we will deserialize make sure that during enumeration
+          * this is already known, so we increase the counter here
+          * already */
+-- 
+1.7.11.7
+

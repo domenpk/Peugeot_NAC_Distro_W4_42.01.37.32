@@ -1,0 +1,33 @@
+From d2d009b694a1ecad86bc15426b0fce7068a85a9c Mon Sep 17 00:00:00 2001
+From: Brian Pomerantz <brian_pomerantz@mentor.com>
+Date: Mon, 8 Feb 2016 11:56:58 -0800
+Subject: [PATCH] Fix for CSP_WZ#14846
+
+Source: Mentor Graphics Corporation
+MR: COM-3789
+Type: Defect Fix
+Disposition: Local
+Description:
+
+Revert the 50-mount-mmc.rules file to the one provided in the ticket.
+
+Signed-off-by: Brian Pomerantz <brian_pomerantz@mentor.com>
+---
+ package-integration/50-mount-mmc.rules | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package-integration/50-mount-mmc.rules b/package-integration/50-mount-mmc.rules
+index b1904cc..c99ae7d 100644
+--- a/package-integration/50-mount-mmc.rules
++++ b/package-integration/50-mount-mmc.rules
+@@ -20,6 +20,6 @@ ACTION=="add", ENV{dir_name}!="?*", ENV{dir_name}="usb-%k"
+ 
+ # Main action
+ ACTION=="add", RUN+="/bin/mkdir -p '/media/%E{dir_name}'", RUN+="/bin/mount -t %E{ID_FS_TYPE} -o %E{mount_options} /dev/%k '/media/%E{dir_name}'", TAG+="mounted"
+-ACTION=="remove", RUN+="/bin/umount -l '/media/%E{dir_name}'", RUN+="/bin/rmdir '/media/%E{dir_name}'"
++ACTION=="remove", ENV{dir_name}=="?*", RUN+="/bin/umount -l '/media/%E{dir_name}'", RUN+="/bin/rmdir '/media/%E{dir_name}'"
+ 
+ LABEL="auto_mount_end"
+-- 
+2.4.3
+

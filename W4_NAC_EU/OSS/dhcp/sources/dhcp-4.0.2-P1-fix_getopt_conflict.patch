@@ -1,0 +1,824 @@
+commit 328d2800fa8a04414baec92a699850602049cd50
+Author: Brian Pomerantz <bapper@mvista.com>
+Date:   Wed Oct 24 14:07:04 2012 -0700
+
+    dhcp-4.0.2-P1-fix_getopt_conflict.patch
+
+diff --git a/client/clparse.c b/client/clparse.c
+index 426d355..5ae07ff 100644
+--- a/client/clparse.c
++++ b/client/clparse.c
+@@ -38,7 +38,7 @@
+ struct client_config top_level_config;
+ 
+ #define NUM_DEFAULT_REQUESTED_OPTS	9
+-struct option *default_requested_options[NUM_DEFAULT_REQUESTED_OPTS + 1];
++struct dhcp_option *default_requested_options[NUM_DEFAULT_REQUESTED_OPTS + 1];
+ 
+ static void parse_client_default_duid(struct parse *cfile);
+ static void parse_client6_lease_statement(struct parse *cfile);
+@@ -309,7 +309,7 @@ void parse_client_statement (cfile, ip, config)
+ {
+ 	int token;
+ 	const char *val;
+-	struct option *option = NULL;
++	struct dhcp_option *option = NULL;
+ 	struct executable_statement *stmt;
+ 	int lose;
+ 	char *name;
+@@ -317,7 +317,7 @@ void parse_client_statement (cfile, ip, config)
+ 	int known;
+ 	int tmp, i;
+ 	isc_result_t status;
+-	struct option ***append_list, **new_list, **cat_list;
++	struct dhcp_option ***append_list, **new_list, **cat_list;
+ 
+ 	switch (peek_token (&val, (unsigned *)0, cfile)) {
+ 	      case INCLUDE:
+@@ -395,7 +395,7 @@ void parse_client_statement (cfile, ip, config)
+ 			return;
+ 
+ 		/* Allocate 'i + tmp' buckets plus a terminator. */
+-		cat_list = dmalloc(sizeof(struct option *) * (i + tmp + 1),
++		cat_list = dmalloc(sizeof(struct dhcp_option *) * (i + tmp + 1),
+ 				   MDL);
+ 
+ 		if (cat_list == NULL) {
+@@ -752,13 +752,13 @@ void parse_client_statement (cfile, ip, config)
+    		   option_list COMMA option_name */
+ 
+ int
+-parse_option_list(struct parse *cfile, struct option ***list)
++parse_option_list(struct parse *cfile, struct dhcp_option ***list)
+ {
+ 	int ix;
+ 	int token;
+ 	const char *val;
+ 	pair p = (pair)0, q = (pair)0, r;
+-	struct option *option = NULL;
++	struct dhcp_option *option = NULL;
+ 	isc_result_t status;
+ 
+ 	ix = 0;
+@@ -803,14 +803,14 @@ parse_option_list(struct parse *cfile, struct option ***list)
+ 	   XXX it from an outer config state. */
+ 	*list = NULL;
+ 	if (ix) {
+-		*list = dmalloc ((ix + 1) * sizeof(struct option *), MDL);
++		*list = dmalloc ((ix + 1) * sizeof(struct dhcp_option *), MDL);
+ 		if (!*list)
+ 			log_error ("no memory for option list.");
+ 		else {
+ 			ix = 0;
+ 			for (q = p; q; q = q -> cdr)
+ 				option_reference(&(*list)[ix++],
+-						 (struct option *)q->car, MDL);
++						 (struct dhcp_option *)q->car, MDL);
+ 			(*list)[ix] = NULL;
+ 		}
+ 		while (p) {
+diff --git a/client/dhc6.c b/client/dhc6.c
+index dbfab05..98ec915 100644
+--- a/client/dhc6.c
++++ b/client/dhc6.c
+@@ -31,11 +31,11 @@ struct sockaddr_in6 DHCPv6DestAddr;
+ /* Option definition structures that are used by the software - declared
+  * here once and assigned at startup to save lookups.
+  */
+-struct option *clientid_option = NULL;
+-struct option *elapsed_option = NULL;
+-struct option *ia_na_option = NULL;
+-struct option *iaaddr_option = NULL;
+-struct option *oro_option = NULL;
++struct dhcp_option *clientid_option = NULL;
++struct dhcp_option *elapsed_option = NULL;
++struct dhcp_option *ia_na_option = NULL;
++struct dhcp_option *iaaddr_option = NULL;
++struct dhcp_option *oro_option = NULL;
+ 
+ static struct dhc6_lease *dhc6_dup_lease(struct dhc6_lease *lease,
+ 					 const char *file, int line);
+@@ -820,7 +820,7 @@ dhc6_score_lease(struct client_state *client, struct dhc6_lease *lease)
+ {
+ 	struct dhc6_ia *ia;
+ 	struct dhc6_addr *addr;
+-	struct option **req;
++	struct dhcp_option **req;
+ 	int i;
+ 
+ 	if (lease->score)
+@@ -3193,7 +3193,7 @@ make_client6_options(struct client_state *client, struct option_state **op,
+ 		     struct dhc6_lease *lease, u_int8_t message)
+ {
+ 	struct option_cache *oc;
+-	struct option **req;
++	struct dhcp_option **req;
+ 	struct buffer *buffer;
+ 	int buflen, i, oro_len;
+ 
+diff --git a/client/dhclient.c b/client/dhclient.c
+index eacced8..24eaa6d 100644
+--- a/client/dhclient.c
++++ b/client/dhclient.c
+@@ -1214,7 +1214,7 @@ void dhcpoffer (packet)
+ 	struct interface_info *ip = packet -> interface;
+ 	struct client_state *client;
+ 	struct client_lease *lease, *lp;
+-	struct option **req;
++	struct dhcp_option **req;
+ 	int i;
+ 	int stop_selecting;
+ 	const char *name = packet -> packet_type ? "DHCPOFFER" : "BOOTREPLY";
+@@ -1255,7 +1255,7 @@ void dhcpoffer (packet)
+ 			if ((req[i]->universe == &dhcp_universe) &&
+ 			    !lookup_option(&dhcp_universe, packet->options,
+ 					   req[i]->code)) {
+-				struct option *option = NULL;
++				struct dhcp_option *option = NULL;
+ 				unsigned code = req[i]->code;
+ 
+ 				option_code_hash_lookup(&option,
+@@ -1347,7 +1347,7 @@ struct client_lease *packet_to_lease (packet, client)
+ 	struct client_lease *lease;
+ 	unsigned i;
+ 	struct option_cache *oc;
+-	struct option *option = NULL;
++	struct dhcp_option *option = NULL;
+ 	struct data_string data;
+ 
+ 	lease = (struct client_lease *)new_client_lease (MDL);
+@@ -1973,12 +1973,12 @@ void send_release (cpp)
+ void
+ make_client_options(struct client_state *client, struct client_lease *lease,
+ 		    u_int8_t *type, struct option_cache *sid,
+-		    struct iaddr *rip, struct option **prl,
++		    struct iaddr *rip, struct dhcp_option **prl,
+ 		    struct option_state **op)
+ {
+ 	unsigned i;
+ 	struct option_cache *oc;
+-	struct option *option = NULL;
++	struct dhcp_option *option = NULL;
+ 	struct buffer *bp = (struct buffer *)0;
+ 
+ 	/* If there are any leftover options, get rid of them. */
+@@ -2990,7 +2990,7 @@ void client_envadd (struct client_state *client,
+ int dhcp_option_ev_name (buf, buflen, option)
+ 	char *buf;
+ 	size_t buflen;
+-	struct option *option;
++	struct dhcp_option *option;
+ {
+ 	int i, j;
+ 	const char *s;
+diff --git a/common/alloc.c b/common/alloc.c
+index f2ddc8a..2b700cc 100644
+--- a/common/alloc.c
++++ b/common/alloc.c
+@@ -304,17 +304,17 @@ void free_name_server (ptr, file, line)
+ 	dfree ((void *)ptr, file, line);
+ }
+ 
+-struct option *new_option (name, file, line)
++struct dhcp_option *new_option (name, file, line)
+ 	const char *name;
+ 	const char *file;
+ 	int line;
+ {
+-	struct option *rval;
++	struct dhcp_option *rval;
+ 	int len;
+ 
+ 	len = strlen(name);
+ 
+-	rval = dmalloc(sizeof(struct option) + len + 1, file, line);
++	rval = dmalloc(sizeof(struct dhcp_option) + len + 1, file, line);
+ 
+ 	if(rval) {
+ 		memcpy(rval + 1, name, len);
+diff --git a/common/options.c b/common/options.c
+index 83cc6a8..46c61d0 100644
+--- a/common/options.c
++++ b/common/options.c
+@@ -37,7 +37,7 @@
+ #include <omapip/omapip_p.h>
+ #include <limits.h>
+ 
+-struct option *vendor_cfg_option;
++struct dhcp_option *vendor_cfg_option;
+ 
+ static int pretty_text(char **, char *, const unsigned char **,
+ 			 const unsigned char *, int);
+@@ -136,7 +136,7 @@ int parse_option_buffer (options, buffer, length, universe)
+ 	unsigned code;
+ 	struct option_cache *op = NULL, *nop = NULL;
+ 	struct buffer *bp = (struct buffer *)0;
+-	struct option *option = NULL;
++	struct dhcp_option *option = NULL;
+ 	char *reason = "general failure";
+ 
+ 	if (!buffer_allocate (&bp, length, MDL)) {
+@@ -275,7 +275,7 @@ int parse_option_buffer (options, buffer, length, universe)
+    or it's not well-formed, return zero; otherwise, return 1, indicating
+    that we succeeded in de-encapsulating it. */
+ 
+-struct universe *find_option_universe (struct option *eopt, const char *uname)
++struct universe *find_option_universe (struct dhcp_option *eopt, const char *uname)
+ {
+ 	int i;
+ 	char *s, *t;
+@@ -321,7 +321,7 @@ struct universe *find_option_universe (struct option *eopt, const char *uname)
+    that we succeeded in de-encapsulating it. */
+ 
+ int parse_encapsulated_suboptions (struct option_state *options,
+-				   struct option *eopt,
++				   struct dhcp_option *eopt,
+ 				   const unsigned char *buffer,
+ 				   unsigned len, struct universe *eu,
+ 				   const char *uname)
+@@ -916,7 +916,7 @@ store_options6(char *buf, int buflen,
+ 	       struct data_string *oro) {
+ 	int i, j;
+ 	struct option_cache *oc;
+-	struct option *o;
++	struct dhcp_option *o;
+ 	struct data_string ds;
+ 	int bufpos;
+ 	int oro_size;
+@@ -1119,7 +1119,7 @@ store_options(int *ocount,
+ 	int bufend, sbufend;
+ 	struct data_string od;
+ 	struct option_cache *oc;
+-	struct option *option = NULL;
++	struct dhcp_option *option = NULL;
+ 	unsigned code;
+ 
+ 	/*
+@@ -1647,7 +1647,7 @@ format_min_length(format, oc)
+ /* Format the specified option so that a human can easily read it. */
+ 
+ const char *pretty_print_option (option, data, len, emit_commas, emit_quotes)
+-	struct option *option;
++	struct dhcp_option *option;
+ 	const unsigned char *data;
+ 	unsigned len;
+ 	int emit_commas;
+@@ -2223,7 +2223,7 @@ prepare_option_buffer(struct universe *universe, struct buffer *bp,
+ 		      int terminatep, struct option_cache **opp)
+ {
+ 	struct buffer *lbp = NULL;
+-	struct option *option = NULL;
++	struct dhcp_option *option = NULL;
+ 	struct option_cache *op;
+ 	int status = 1;
+ 
+@@ -2381,7 +2381,7 @@ build_server_oro(struct data_string *server_oro,
+ 		 const char *file, int line) {
+ 	int num_opts;
+ 	int i;
+-	struct option *o;
++	struct dhcp_option *o;
+ 
+ 	/*
+ 	 * Count the number of options, so we can allocate enough memory.
+@@ -2665,7 +2665,7 @@ int hashed_option_state_dereference (universe, state, file, line)
+  */
+ int
+ append_option(struct data_string *dst, struct universe *universe,
+-	      struct option *option, struct data_string *src)
++	      struct dhcp_option *option, struct data_string *src)
+ {
+ 	struct data_string tmp;
+ 
+@@ -4013,7 +4013,7 @@ add_option(struct option_state *options,
+ 	   unsigned int data_len)
+ {
+ 	struct option_cache *oc;
+-	struct option *option;
++	struct dhcp_option *option;
+ 
+ 	/* INSIST(options != NULL); */
+ 	/* INSIST(data != NULL); */
+diff --git a/common/parse.c b/common/parse.c
+index 9f4c13b..9bce34b 100644
+--- a/common/parse.c
++++ b/common/parse.c
+@@ -1070,13 +1070,13 @@ parse_option_name (cfile, allocate, known, opt)
+ 	struct parse *cfile;
+ 	int allocate;
+ 	int *known;
+-	struct option **opt;
++	struct dhcp_option **opt;
+ {
+ 	const char *val;
+ 	enum dhcp_token token;
+ 	char *uname;
+ 	struct universe *universe;
+-	struct option *option;
++	struct dhcp_option *option;
+ 	unsigned code;
+ 
+ 	if (opt == NULL)
+@@ -1432,11 +1432,11 @@ void parse_option_space_decl (cfile)
+ 
+ int parse_option_code_definition (cfile, option)
+ 	struct parse *cfile;
+-	struct option *option;
++	struct dhcp_option *option;
+ {
+ 	const char *val;
+ 	enum dhcp_token token;
+-	struct option *oldopt;
++	struct dhcp_option *oldopt;
+ 	unsigned arrayp = 0;
+ 	int recordp = 0;
+ 	int no_more_in_record = 0;
+@@ -1977,7 +1977,7 @@ int parse_executable_statement (result, cfile, lose, case_context)
+ 	const char *val;
+ 	unsigned len;
+ 	struct class *cta;
+-	struct option *option=NULL;
++	struct dhcp_option *option=NULL;
+ 	struct option_cache *cache;
+ 	struct expression **ep;
+ 	int known;
+@@ -2573,7 +2573,7 @@ int parse_executable_statement (result, cfile, lose, case_context)
+ 
+ 	      default:
+ 		if (config_universe && is_identifier (token)) {
+-			option = (struct option *)0;
++			option = (struct dhcp_option *)0;
+ 			option_name_hash_lookup(&option,
+ 						config_universe->name_hash,
+ 						val, 0, MDL);
+@@ -4845,7 +4845,7 @@ int parse_option_data (expr, cfile, lookups, option)
+ struct expression **expr;
+ struct parse *cfile;
+ int lookups;
+-struct option *option;
++struct dhcp_option *option;
+ {
+ 	const char *val;
+ 	const char *fmt = NULL;
+@@ -4934,7 +4934,7 @@ int parse_option_statement (result, cfile, lookups, option, op)
+ 	struct executable_statement **result;
+ 	struct parse *cfile;
+ 	int lookups;
+-	struct option *option;
++	struct dhcp_option *option;
+ 	enum statement_op op;
+ {
+ 	const char *val;
+@@ -5265,7 +5265,7 @@ int parse_option_decl (oc, cfile)
+ 	u_int8_t hunkbuf [1024];
+ 	unsigned hunkix = 0;
+ 	const char *fmt, *f;
+-	struct option *option=NULL;
++	struct dhcp_option *option=NULL;
+ 	struct iaddr ip_addr;
+ 	u_int8_t *dp;
+ 	const u_int8_t *cdp;
+diff --git a/common/tables.c b/common/tables.c
+index 958efef..ff9366e 100644
+--- a/common/tables.c
++++ b/common/tables.c
+@@ -40,9 +40,9 @@ HASH_FUNCTIONS (group, const char *, struct group_object, group_hash_t,
+ 		group_reference, group_dereference, do_string_hash)
+ HASH_FUNCTIONS (universe, const char *, struct universe, universe_hash_t, 0, 0,
+ 		do_case_hash)
+-HASH_FUNCTIONS (option_name, const char *, struct option, option_name_hash_t,
++HASH_FUNCTIONS (option_name, const char *, struct dhcp_option, option_name_hash_t,
+ 		option_reference, option_dereference, do_case_hash)
+-HASH_FUNCTIONS (option_code, const unsigned *, struct option,
++HASH_FUNCTIONS (option_code, const unsigned *, struct dhcp_option,
+ 		option_code_hash_t, option_reference, option_dereference,
+ 		do_number_hash)
+ 
+@@ -95,7 +95,7 @@ HASH_FUNCTIONS (option_code, const unsigned *, struct option,
+ */
+ 
+ struct universe dhcp_universe;
+-static struct option dhcp_options[] = {
++static struct dhcp_option dhcp_options[] = {
+ 	{ "subnet-mask", "I",			&dhcp_universe,   1, 1 },
+ 	{ "time-offset", "l",			&dhcp_universe,   2, 1 },
+ 	{ "routers", "IA",			&dhcp_universe,   3, 1 },
+@@ -237,7 +237,7 @@ static struct option dhcp_options[] = {
+ };
+ 
+ struct universe nwip_universe;
+-static struct option nwip_options[] = {
++static struct dhcp_option nwip_options[] = {
+ 	{ "illegal-1", "",			&nwip_universe,   1, 1 },
+ 	{ "illegal-2", "",			&nwip_universe,   2, 1 },
+ 	{ "illegal-3", "",			&nwip_universe,   3, 1 },
+@@ -266,7 +266,7 @@ static struct option nwip_options[] = {
+ 
+ struct universe fqdn_universe;
+ struct universe fqdn6_universe;
+-static struct option fqdn_options[] = {
++static struct dhcp_option fqdn_options[] = {
+ 	{ "no-client-update", "f",		&fqdn_universe,   1, 1 },
+ 	{ "server-update", "f",			&fqdn_universe,   2, 1 },
+ 	{ "encoded", "f",			&fqdn_universe,   3, 1 },
+@@ -279,26 +279,26 @@ static struct option fqdn_options[] = {
+ };
+ 
+ struct universe vendor_class_universe;
+-static struct option vendor_class_options[] =  {
++static struct dhcp_option vendor_class_options[] =  {
+ 	{ "isc", "X",			&vendor_class_universe,      2495, 1 },
+ 	{ NULL, NULL, NULL, 0, 0 }
+ };
+ 
+ struct universe vendor_universe;
+-static struct option vendor_options[] = {
++static struct dhcp_option vendor_options[] = {
+ 	{ "isc", "Eisc.",		&vendor_universe,            2495, 1 },
+ 	{ NULL, NULL, NULL, 0, 0 }
+ };
+ 
+ struct universe isc_universe;
+-static struct option isc_options [] = {
++static struct dhcp_option isc_options [] = {
+ 	{ "media", "t",				&isc_universe,   1, 1 },
+ 	{ "update-assist", "X",			&isc_universe,   2, 1 },
+ 	{ NULL,	NULL, NULL, 0, 0 }
+ };
+ 
+ struct universe dhcpv6_universe;
+-static struct option dhcpv6_options[] = {
++static struct dhcp_option dhcpv6_options[] = {
+ 
+ 				/* RFC3315 OPTIONS */
+ 
+@@ -500,13 +500,13 @@ struct enumeration dhcpv6_messages = {
+ };
+ 
+ struct universe vsio_universe;
+-static struct option vsio_options[] = {
++static struct dhcp_option vsio_options[] = {
+ 	{ "isc", "Eisc6.",		&vsio_universe,		     2495, 1 },
+ 	{ NULL, NULL, NULL, 0, 0 }
+ };
+ 
+ struct universe isc6_universe;
+-static struct option isc6_options[] = {
++static struct dhcp_option isc6_options[] = {
+ 	{ "media", "t",				&isc6_universe,     1, 1 },
+ 	{ "update-assist", "X",			&isc6_universe,	    2, 1 },
+ 	{ NULL, NULL, NULL, 0, 0 }
+@@ -788,7 +788,7 @@ char *default_option_format = (char *) "X";
+ 
+ /* Must match hash_reference/dereference types in omapip/hash.h. */
+ int
+-option_reference(struct option **dest, struct option *src,
++option_reference(struct dhcp_option **dest, struct dhcp_option *src,
+ 	         const char * file, int line)
+ {
+ 	if (!dest || !src)
+@@ -810,7 +810,7 @@ option_reference(struct option **dest, struct option *src,
+ }
+ 
+ int
+-option_dereference(struct option **dest, const char *file, int line)
++option_dereference(struct dhcp_option **dest, const char *file, int line)
+ {
+ 	if (!dest)
+ 	        return ISC_R_INVALIDARG;
+diff --git a/common/tree.c b/common/tree.c
+index 37d6312..f84b73a 100644
+--- a/common/tree.c
++++ b/common/tree.c
+@@ -163,7 +163,7 @@ int make_const_option_cache (oc, buffer, data, len, option, file, line)
+ 	struct buffer **buffer;
+ 	u_int8_t *data;
+ 	unsigned len;
+-	struct option *option;
++	struct dhcp_option *option;
+ 	const char *file;
+ 	int line;
+ {
+@@ -373,7 +373,7 @@ int make_limit (new, expr, limit)
+ }
+ 
+ int option_cache (struct option_cache **oc, struct data_string *dp,
+-		  struct expression *expr, struct option *option,
++		  struct expression *expr, struct dhcp_option *option,
+ 		  const char *file, int line)
+ {
+ 	if (!option_cache_allocate (oc, file, line))
+diff --git a/includes/dhcpd.h b/includes/dhcpd.h
+index 7098496..d889564 100644
+--- a/includes/dhcpd.h
++++ b/includes/dhcpd.h
+@@ -212,7 +212,7 @@ typedef time_t TIME;
+  * reduces collisions.
+  */
+ #if !defined (SERVER_HASH_SIZE)
+-# define SERVER_HASH_SIZE (2*(sizeof(server_options) / sizeof(struct option)))
++# define SERVER_HASH_SIZE (2*(sizeof(server_options) / sizeof(struct dhcp_option)))
+ #endif
+ 
+ 
+@@ -338,7 +338,7 @@ struct option_cache {
+ 	int refcnt;
+ 	struct option_cache *next;
+ 	struct expression *expression;
+-	struct option *option;
++	struct dhcp_option *option;
+ 	struct data_string data;
+ 
+ 	#define OPTION_HAD_NULLS	0x00000001
+@@ -731,7 +731,7 @@ struct host_decl {
+ 	char *name;
+ 	struct hardware interface;
+ 	struct data_string client_identifier;
+-	struct option *host_id_option;
++	struct dhcp_option *host_id_option;
+ 	struct data_string host_id;
+ 	/* XXXSK: fixed_addr should be an array of iaddr values,
+ 		  not an option_cache, but it's referenced in a lot of
+@@ -958,8 +958,8 @@ struct client_config {
+ 	 */
+ 	struct group *on_transmission;
+ 
+-	struct option **required_options;  /* Options that MUST be present. */
+-	struct option **requested_options; /* Options to request (ORO/PRL). */
++	struct dhcp_option **required_options;  /* Options that MUST be present. */
++	struct dhcp_option **requested_options; /* Options to request (ORO/PRL). */
+ 
+ 	TIME timeout;			/* Start to panic if we don't get a
+ 					   lease in this time period when
+@@ -1357,9 +1357,9 @@ extern int num_pools;
+ 
+ HASH_FUNCTIONS_DECL (group, const char *, struct group_object, group_hash_t)
+ HASH_FUNCTIONS_DECL (universe, const char *, struct universe, universe_hash_t)
+-HASH_FUNCTIONS_DECL (option_name, const char *, struct option,
++HASH_FUNCTIONS_DECL (option_name, const char *, struct dhcp_option,
+ 		     option_name_hash_t)
+-HASH_FUNCTIONS_DECL (option_code, const unsigned *, struct option,
++HASH_FUNCTIONS_DECL (option_code, const unsigned *, struct dhcp_option,
+ 		     option_code_hash_t)
+ HASH_FUNCTIONS_DECL (dns_zone, const char *, struct dns_zone, dns_zone_hash_t)
+ HASH_FUNCTIONS_DECL(lease_ip, const unsigned char *, struct lease,
+@@ -1371,12 +1371,12 @@ HASH_FUNCTIONS_DECL (class, const char *, struct class, class_hash_t)
+ 
+ /* options.c */
+ 
+-extern struct option *vendor_cfg_option;
++extern struct dhcp_option *vendor_cfg_option;
+ int parse_options PROTO ((struct packet *));
+ int parse_option_buffer PROTO ((struct option_state *, const unsigned char *,
+ 				unsigned, struct universe *));
+-struct universe *find_option_universe (struct option *, const char *);
+-int parse_encapsulated_suboptions (struct option_state *, struct option *,
++struct universe *find_option_universe (struct dhcp_option *, const char *);
++int parse_encapsulated_suboptions (struct option_state *, struct dhcp_option *,
+ 				   const unsigned char *, unsigned,
+ 				   struct universe *, const char *);
+ int cons_options PROTO ((struct packet *, struct dhcp_packet *, struct lease *,
+@@ -1423,7 +1423,7 @@ fqdn6_universe_decode(struct option_state *options,
+ 		      const unsigned char *buffer, unsigned length,
+ 		      struct universe *u);
+ int append_option(struct data_string *dst, struct universe *universe,
+-		  struct option *option, struct data_string *src);
++		  struct dhcp_option *option, struct data_string *src);
+ int
+ store_options(int *ocount,
+ 	      unsigned char *buffer, unsigned buflen, unsigned index,
+@@ -1439,7 +1439,7 @@ int store_options6(char *, int, struct option_state *, struct packet *,
+ 		   const int *, struct data_string *);
+ int format_has_text(const char *);
+ int format_min_length(const char *, struct option_cache *);
+-const char *pretty_print_option PROTO ((struct option *, const unsigned char *,
++const char *pretty_print_option PROTO ((struct dhcp_option *, const unsigned char *,
+ 					unsigned, int, int));
+ int pretty_escape(char **, char *, const unsigned char **,
+ 		  const unsigned char *);
+@@ -1706,9 +1706,9 @@ void convert_num PROTO ((struct parse *, unsigned char *, const char *,
+ TIME parse_date PROTO ((struct parse *));
+ TIME parse_date_core(struct parse *);
+ isc_result_t parse_option_name PROTO ((struct parse *, int, int *,
+-				       struct option **));
++				       struct dhcp_option **));
+ void parse_option_space_decl PROTO ((struct parse *));
+-int parse_option_code_definition PROTO ((struct parse *, struct option *));
++int parse_option_code_definition PROTO ((struct parse *, struct dhcp_option *));
+ int parse_base64 (struct data_string *, struct parse *);
+ int parse_cshl PROTO ((struct data_string *, struct parse *));
+ int parse_executable_statement PROTO ((struct executable_statement **,
+@@ -1741,10 +1741,10 @@ int parse_expression PROTO ((struct expression **, struct parse *, int *,
+ 			     enum expression_context,
+ 			     struct expression **, enum expr_op));
+ int parse_option_data(struct expression **expr, struct parse *cfile,
+-		      int lookups, struct option *option);
++		      int lookups, struct dhcp_option *option);
+ int parse_option_statement PROTO ((struct executable_statement **,
+ 				   struct parse *, int,
+-				   struct option *, enum statement_op));
++				   struct dhcp_option *, enum statement_op));
+ int parse_option_token PROTO ((struct expression **, struct parse *,
+ 			       const char **, struct expression *, int, int));
+ int parse_allow_deny PROTO ((struct option_cache **, struct parse *, int));
+@@ -1763,7 +1763,7 @@ extern int resolver_inited;
+ extern struct binding_scope *global_scope;
+ pair cons PROTO ((caddr_t, pair));
+ int make_const_option_cache PROTO ((struct option_cache **, struct buffer **,
+-				    u_int8_t *, unsigned, struct option *,
++				    u_int8_t *, unsigned, struct dhcp_option *,
+ 				    const char *, int));
+ int make_host_lookup PROTO ((struct expression **, const char *));
+ int enter_dns_host PROTO ((struct dns_host_entry **, const char *));
+@@ -1779,7 +1779,7 @@ int make_substring PROTO ((struct expression **, struct expression *,
+ int make_limit PROTO ((struct expression **, struct expression *, int));
+ int make_let PROTO ((struct executable_statement **, const char *));
+ int option_cache PROTO ((struct option_cache **, struct data_string *,
+-			 struct expression *, struct option *,
++			 struct expression *, struct dhcp_option *,
+ 			 const char *, int));
+ int evaluate_expression (struct binding_value **, struct packet *,
+ 			 struct lease *, struct client_state *,
+@@ -1963,10 +1963,10 @@ struct lease_state *new_lease_state PROTO ((const char *, int));
+ struct domain_search_list *new_domain_search_list PROTO ((const char *, int));
+ struct name_server *new_name_server PROTO ((const char *, int));
+ void free_name_server PROTO ((struct name_server *, const char *, int));
+-struct option *new_option PROTO ((const char *, const char *, int));
+-int option_reference(struct option **dest, struct option *src,
++struct dhcp_option *new_option PROTO ((const char *, const char *, int));
++int option_reference(struct dhcp_option **dest, struct dhcp_option *src,
+ 		     const char * file, int line);
+-int option_dereference(struct option **dest, const char *file, int line);
++int option_dereference(struct dhcp_option **dest, const char *file, int line);
+ struct universe *new_universe PROTO ((const char *, int));
+ void free_universe PROTO ((struct universe *, const char *, int));
+ void free_domain_search_list PROTO ((struct domain_search_list *,
+@@ -2419,7 +2419,7 @@ void bind_lease PROTO ((struct client_state *));
+ void make_client_options PROTO ((struct client_state *,
+ 				 struct client_lease *, u_int8_t *,
+ 				 struct option_cache *, struct iaddr *,
+-				 struct option **, struct option_state **));
++				 struct dhcp_option **, struct option_state **));
+ void make_discover PROTO ((struct client_state *, struct client_lease *));
+ void make_request PROTO ((struct client_state *, struct client_lease *));
+ void make_decline PROTO ((struct client_state *, struct client_lease *));
+@@ -2436,7 +2436,7 @@ int write_client_lease PROTO ((struct client_state *,
+ isc_result_t write_client6_lease(struct client_state *client,
+ 				 struct dhc6_lease *lease,
+ 				 int rewrite, int sync);
+-int dhcp_option_ev_name (char *, size_t, struct option *);
++int dhcp_option_ev_name (char *, size_t, struct dhcp_option *);
+ 
+ void script_init PROTO ((struct client_state *, const char *,
+ 			 struct string_list *));
+@@ -2569,7 +2569,7 @@ void read_client_leases PROTO ((void));
+ void parse_client_statement PROTO ((struct parse *, struct interface_info *,
+ 				    struct client_config *));
+ int parse_X PROTO ((struct parse *, u_int8_t *, unsigned));
+-int parse_option_list PROTO ((struct parse *, struct option ***));
++int parse_option_list PROTO ((struct parse *, struct dhcp_option ***));
+ void parse_interface_declaration PROTO ((struct parse *,
+ 					 struct client_config *, char *));
+ int interface_or_dummy PROTO ((struct interface_info **, const char *));
+diff --git a/includes/tree.h b/includes/tree.h
+index 1e4f645..5cc4f77 100644
+--- a/includes/tree.h
++++ b/includes/tree.h
+@@ -225,8 +225,8 @@ struct expression {
+ 		} suffix;
+ 		struct expression *lcase;
+ 		struct expression *ucase;
+-		struct option *option;
+-		struct option *config_option;
++		struct dhcp_option *option;
++		struct dhcp_option *config_option;
+ 		struct {
+ 			struct expression *offset;
+ 			struct expression *len;
+@@ -237,7 +237,7 @@ struct expression {
+ 		unsigned long const_int;
+ 		struct expression *concat [2];
+ 		struct dns_host_entry *host_lookup;
+-		struct option *exists;
++		struct dhcp_option *exists;
+ 		struct data_string encapsulate;
+ 		struct {
+ 			struct expression *base;
+@@ -337,14 +337,14 @@ struct universe {
+ 	unsigned site_code_min, end;
+ 	option_name_hash_t *name_hash;
+ 	option_code_hash_t *code_hash;
+-	struct option *enc_opt;
++	struct dhcp_option *enc_opt;
+ 	int index;
+ 
+ 	/* Flags should probably become condensed. */
+ 	int concat_duplicates;
+ };
+ 
+-struct option {
++struct dhcp_option {
+ 	const char *name;
+ 	const char *format;
+ 	struct universe *universe;
+diff --git a/server/confpars.c b/server/confpars.c
+index 7f4d31e..a9ed3d8 100644
+--- a/server/confpars.c
++++ b/server/confpars.c
+@@ -347,7 +347,7 @@ int parse_statement (cfile, group, type, host_decl, declaration)
+ 	char *n;
+ 	struct hardware hardware;
+ 	struct executable_statement *et, *ep;
+-	struct option *option = NULL;
++	struct dhcp_option *option = NULL;
+ 	struct option_cache *cache;
+ 	int lose;
+ 	int known;
+@@ -957,7 +957,7 @@ void parse_failover_peer (cfile, group, type)
+ 			}
+ 			option_cache (&cp -> address,
+ 				      (struct data_string *)0, expr,
+-				      (struct option *)0, MDL);
++				      (struct dhcp_option *)0, MDL);
+ 			expression_dereference (&expr, MDL);
+ 			break;
+ 
+@@ -1758,7 +1758,7 @@ void parse_host_declaration (cfile, group)
+ 	int deleted = 0;
+ 	isc_result_t status;
+ 	int known;
+-	struct option *option;
++	struct dhcp_option *option;
+ 	struct expression *expr = NULL;
+ 
+ 	name = parse_host_name (cfile);
+@@ -3806,7 +3806,7 @@ int parse_allow_deny (oc, cfile, flag)
+ 	const char *val;
+ 	unsigned char rf = flag;
+ 	unsigned code;
+-	struct option *option = NULL;
++	struct dhcp_option *option = NULL;
+ 	struct expression *data = (struct expression *)0;
+ 	int status;
+ 
+diff --git a/server/dhcp.c b/server/dhcp.c
+index 8a1de61..1fde3d2 100644
+--- a/server/dhcp.c
++++ b/server/dhcp.c
+@@ -4114,7 +4114,7 @@ find_min_site_code(struct universe *u)
+ static isc_result_t
+ lowest_site_code(const void *key, unsigned len, void *object)
+ {
+-	struct option *option = object;
++	struct dhcp_option *option = object;
+ 
+ 	if (option->code < site_code_min)
+ 		site_code_min = option->code;
+diff --git a/server/mdb.c b/server/mdb.c
+index 420e989..89ef81f 100644
+--- a/server/mdb.c
++++ b/server/mdb.c
+@@ -56,7 +56,7 @@ lease_id_hash_t *lease_hw_addr_hash;
+  * hash of the option data.
+  */
+ typedef struct host_id_info {
+-	struct option *option;
++	struct dhcp_option *option;
+ 	host_hash_t *values_hash;
+ 	struct host_id_info *next;
+ } host_id_info_t;
+diff --git a/server/omapi.c b/server/omapi.c
+index a247caf..d7a3fc6 100644
+--- a/server/omapi.c
++++ b/server/omapi.c
+@@ -1024,7 +1024,7 @@ isc_result_t dhcp_host_set_value  (omapi_object_t *h,
+ 				value -> u.buffer.value, ds.len);
+ 			if (!option_cache (&host -> fixed_addr,
+ 					   &ds, (struct expression *)0,
+-					   (struct option *)0, MDL)) {
++					   (struct dhcp_option *)0, MDL)) {
+ 				data_string_forget (&ds, MDL);
+ 				return ISC_R_NOMEMORY;
+ 			}
+diff --git a/server/stables.c b/server/stables.c
+index ab85b84..adb3f34 100644
+--- a/server/stables.c
++++ b/server/stables.c
+@@ -169,7 +169,7 @@ const char *binding_state_names [] = {
+ 	"reset", "backup" };
+ 
+ struct universe agent_universe;
+-static struct option agent_options[] = {
++static struct dhcp_option agent_options[] = {
+ 	{ "circuit-id", "X",			&agent_universe,   1, 1 },
+ 	{ "remote-id", "X",			&agent_universe,   2, 1 },
+ 	{ "agent-id", "I",			&agent_universe,   3, 1 },
+@@ -179,7 +179,7 @@ static struct option agent_options[] = {
+ };
+ 
+ struct universe server_universe;
+-static struct option server_options[] = {
++static struct dhcp_option server_options[] = {
+ 	{ "default-lease-time", "T",		&server_universe,   1, 1 },
+ 	{ "max-lease-time", "T",		&server_universe,   2, 1 },
+ 	{ "min-lease-time", "T",		&server_universe,   3, 1 },

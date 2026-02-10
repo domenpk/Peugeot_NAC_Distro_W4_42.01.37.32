@@ -1,0 +1,49 @@
+From 69016654d546e5a822833b0a97a6177172962ef2 Mon Sep 17 00:00:00 2001
+From: Dean Jenkins <Dean_Jenkins@mentor.com>
+Date: Mon, 21 Oct 2013 11:37:56 +0100
+Subject: [PATCH 18/19] patchify: Integrate 50-mount-mmc.rules #3
+
+Source: Mentor Graphics, Inc
+MR: 54539
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate the 50-mount-usb.mmc change 2 into the package source.
+
+Original history from the recipe collection:
+
+commit 7df4bd41cb7ec16d783bcb76c70b65c520962abc
+Author: Ashish Gupta <Ashish_Gupta3@mentor.com>
+Date:   Mon May 6 17:04:46 2013 +0530
+
+    systemd: udev rules for mmc modified.
+
+    Source: Mentor Graphics Inc.
+    MR: 54456
+    Type: Defect Fix
+    Disposition: Local
+    Description:
+
+    udev rules for the mmc rectified to also automount the cards with the
+    single-partition.
+
+    Signed-off-by: Ashish Gupta <Ashish_Gupta3@mentor.com>
+Signed-off-by: Dean Jenkins <Dean_Jenkins@mentor.com>
+---
+ package-integration/50-mount-mmc.rules |    2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package-integration/50-mount-mmc.rules b/package-integration/50-mount-mmc.rules
+index 11498ae..1714288 100644
+--- a/package-integration/50-mount-mmc.rules
++++ b/package-integration/50-mount-mmc.rules
+@@ -1,4 +1,4 @@
+-KERNEL!="mmcblk[0-9]p[0-9]", GOTO="auto_mount_end"
++KERNEL!="mmcblk[0-9]*", GOTO="auto_mount_end"
+ 
+ # Set environment
+ ACTION=="add", IMPORT{builtin}="blkid %N"
+-- 
+1.7.9.5
+

@@ -1,0 +1,4 @@
+man.patch
+shared_lib_ldflags.patch
+wireless-tools.if-pre-up.patch
+zzz-wireless.if-pre-up.patch

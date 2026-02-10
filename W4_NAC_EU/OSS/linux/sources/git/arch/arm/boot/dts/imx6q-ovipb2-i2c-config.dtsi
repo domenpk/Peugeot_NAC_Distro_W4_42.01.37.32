@@ -1,0 +1,96 @@
+#include <dt-bindings/i2c-api/i2c-api-device-enum.h>
+
+/ {
+	i2c-config {
+		i2c-config-info	= "OVIP B2 v1.0";
+
+                i2c-config-data@0 {
+                        device = <GYRO_W>;
+                        timeout = <1100>;
+                        gpio = <255>;
+                        deviceid = <0x68>;
+                        busname = "/dev/i2c-1";
+                        adrsize = <255>;
+                        trigger-level = <255>;
+                        sys-irq = <255>;
+                        flags = <0>;
+                };
+                i2c-config-data@1 {
+                        device = <GYRO_R>;
+                        timeout = <1100>;
+                        gpio = <255>;
+                        deviceid = <0x68>;
+                        busname = "/dev/i2c-1";
+                        adrsize = <255>;
+                        trigger-level = <255>;
+                        sys-irq = <255>;
+                        flags = <0>;
+                };
+                i2c-config-data@2 {
+                        device = <VIDEOIN_W>;
+                        timeout = <1100>;
+                        gpio = <255>;
+                        deviceid = <0x21>;
+                        busname = "/dev/i2c-2";
+                        adrsize = <255>;
+                        trigger-level = <255>;
+                        sys-irq = <255>;
+                        flags = <0>;
+                };
+                i2c-config-data@3 {
+                        device = <VIDEOIN_R>;
+                        timeout = <1100>;
+                        gpio = <255>;
+                        deviceid = <0x21>;
+                        busname = "/dev/i2c-2";
+                        adrsize = <255>;
+                        trigger-level = <255>;
+                        sys-irq = <255>;
+                        flags = <0>;
+                };
+                i2c-config-data@4 {
+                        device = <VIDEOIN2_W>;
+                        timeout = <1100>;
+                        gpio = <255>;
+                        deviceid = <0x29>;
+                        busname = "/dev/i2c-2";
+                        adrsize = <255>;
+                        trigger-level = <255>;
+                        sys-irq = <255>;
+                        flags = <0>;
+                };
+                i2c-config-data@5 {
+                        device = <VIDEOIN2_R>;
+                        timeout = <1100>;
+                        gpio = <255>;
+                        deviceid = <0x29>;
+                        busname = "/dev/i2c-2";
+                        adrsize = <255>;
+                        trigger-level = <255>;
+                        sys-irq = <255>;
+                        flags = <0>;
+                };
+                i2c-config-data@6 {
+                        device = <USBHUB_W>;
+                        timeout = <1100>;
+                        gpio = <255>;
+                        deviceid = <0x2D>;
+                        busname = "/dev/i2c-2";
+                        adrsize = <255>;
+                        trigger-level = <255>;
+                        sys-irq = <255>;
+                        flags = <0>;
+                };
+                i2c-config-data@7 {
+                        device = <USBHUB_R>;
+                        timeout = <1100>;
+                        gpio = <255>;
+                        deviceid = <0x2D>;
+                        busname = "/dev/i2c-2";
+                        adrsize = <255>;
+                        trigger-level = <255>;
+                        sys-irq = <255>;
+                        flags = <0>;
+                };
+	};
+};

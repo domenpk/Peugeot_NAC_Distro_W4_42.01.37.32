@@ -1,0 +1,140 @@
+#############################################################################
+#
+# Copyright (c) 2010-2015 The Linux Foundation. All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted (subject to the limitations in the disclaimer
+# below) provided that the following conditions are met:
+#    * Redistributions of source code must retain the above copyright notice,
+#      this list of conditions and the following disclaimer.
+#    * Redistributions in binary form must reproduce the above copyright
+#      notice, this list of conditions and the following disclaimer in the
+#      documentation and/or other materials provided with the distribution.
+
+# NO EXPRESS OR IMPLIED LICENSES TO ANY PARTYS PATENT RIGHTS ARE GRANTED BY
+# THIS LICENSE. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+# CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING,
+# BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+# FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+# HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+# SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+# PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+# OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+# WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+# OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+# ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#############################################################################
+ifneq ($(USE_MMC),y)
+obj-m := \
+	sdio.o \
+	sdio_lib_bt_a.o \
+	sdio_bt_a.o \
+	sdio_uif.o \
+	sdio_sample.o
+
+ifeq ($(CONFIG_PCI),y)
+obj-m += slot_shc.o
+endif
+
+ifdef CONFIG_USB
+obj-m += slot_ushc.o
+endif
+
+ifeq ($(CONFIG_PXA27x),y)
+obj-m += slot_pxa27x.o
+endif
+
+ifeq ($(CONFIG_MACH_ARCOM_ZEUS),y)
+obj-m += slot_zeus.o
+endif
+
+ifeq ($(CONFIG_PXA_SHARP_Cxx00),y)
+obj-m += slot_sharp_cxx00.o
+endif
+
+ifeq ($(CONFIG_ARCH_MX27),y)
+obj-m += slot_imx27.o
+endif
+
+ifeq ($(CONFIG_MACH_MX27ADS),y)
+obj-m += slot_imx27ads.o
+endif
+
+ifeq ($(CONFIG_ARCH_MX3),y)
+obj-m += slot_imx31.o
+endif
+
+ifeq ($(CONFIG_MACH_MX31ADS),y)
+obj-m += slot_imx31ads.o
+endif
+
+ifeq ($(CONFIG_SPI),y)
+obj-m += slot_spi.o
+endif
+
+else
+
+obj-m := \
+	csr_sdio_mmc.o \
+	sdio_lib_bt_a.o
+
+endif
+
+obj-m += \
+	sdio_test.o \
+	sdio_uif_csr.o
+
+sdio-y := \
+	sdio_event_log.o \
+	sdio_module.o \
+	../core/csr_sdio.o \
+	../core/csr_sdio_lib.o \
+	../core/sdio_card.o \
+	../core/sdio_cis.o \
+	../core/sdio_cmd.o \
+	../core/sdio_core.o \
+	../core/sdio_cspi.o \
+	../core/sdio_func.o \
+	../core/sdio_int.o \
+	../core/sdio_pm.o \
+	../core/sdio_io.o \
+	../core/sdio_slot.o \
+	../core/sdio_event_log.o
+
+slot_shc-y := \
+	slot_shc_pci.o \
+	../slots/lib_shc.o
+
+sdio_lib_bt_a-y := \
+	lib_bt_a.o \
+	../cards/lib_bt_a.o
+
+sdio_bt_a-y := \
+	bt_a/cdev.o \
+	bt_a/quirks.o \
+	bt_a/rx_queue.o
+
+sdio_sample-y := \
+	sample.o \
+	../cards/sample/sample.o
+
+NOSTDINC_FLAGS = -isystem $(KDIR)/include
+NOSTDINC_FLAGS += -isystem $(KDIR)/include/uapi
+NOSTDINC_FLAGS += -isystem $(KDIR)/arch/$(ARCH)/include
+NOSTDINC_FLAGS += -isystem $(KDIR)/arch/$(ARCH)/include/uapi
+NOSTDINC_FLAGS += -isystem $(KDIR)/arch/$(ARCH)/include/generated
+
+SDIOEMB_WARNS = $(NOSTDINC_FLAGS) \
+	-Wall -Wextra -Wno-system-headers -Wno-unused-function -Wno-unused-variable -Wno-unused-label \
+	-Wno-missing-field-initializers
+
+
+ccflags-y += -I$(src) -I$(src)/../include -I$(oskadir)/include \
+	$(SDIOEMB_WARNS) $(EXTRA_DRV_CFLAGS)
+
+ccflags-y += -DSDIOEMB_RELEASE_EXTRA=$(shell \
+	if [ -d $(src)/../packaging ]; then \
+		echo \\\"*\\\"; \
+	else \
+		echo \\\"\\\"; \
+	fi)

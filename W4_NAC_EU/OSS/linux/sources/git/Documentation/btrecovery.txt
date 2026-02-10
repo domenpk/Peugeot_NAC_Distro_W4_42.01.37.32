@@ -1,0 +1,69 @@
+Remix by Catalin Olteanu for aaa891a7b44485814785d9f45670e44f1fed5a42
+
+BT Recoverry module manual
+
+Written by Ivan Pushkarov <Ivan.Pushkarov-EXT@continental-corporation.com>
+Revision date: 15.10.2018
+
+Revision table:
+15.10.2018 - Ivan Pushkarov - Initial version
+
+1. Introduction:
+------------------------------
+This module is needed to supply additional power-up sequence for Qualcomm BT/WiFi chip.
+
+
+2. Preliminary actions:
+------------------------------
+- 2.1. In case the module should be loaded at start-up the following setup should be done:
+In /etc/modules-load.d/oip-ssw.conf add "btrecovery" at new line at the end of the file.
+
+- 2.2. The module accepts the gpio line as a parameter. If no value is provided, the gpio is set to default value (which is "0").
+Two ways of setting the parameter are available:
+
+- 2.2.1. When modprobe is used to load the module, the following configuration should be done:
+
+	In /etc/modprobe.d create file btrecovery.conf. the content of the file is as follows:
+
+        ##############################################################################
+        #
+        # Copyright (c) 2015 Continental AG and subsidiaries
+        # All rights reserved
+        #
+        # The reproduction, transmission or use of this document or its contents is
+        # not permitted without express written authority.
+        # Offenders will be liable for damages. All rights, including rights created
+        # by patent grant or registration of a utility model or design, are reserved.
+        #
+        ##############################################################################
+
+        options btrecovery gpio=XXX
+
+In this file, use the XXX parameter to specify the gpio number to be used for the sequence.
+
+- 2.2.2. When insmod is used to load the module, the following command should be executed:
+
+	insmod btrecovery gpio=XXX
+
+In this case, use the XXX parameter to specify the gpio number to be used for the sequence.
+
+- 2.3. Reboot. The module should be loaded with the corresponding gpio.
+
+3. Usage
+------------------------------
+After the module is succesfully loaded in /sys/devices/ "btrecovery" folder should be created.
+In /sys/devices/btrecovery write a value from range [28-38] to file "value", with the following command:
+
+        echo 28 > /sys/devices/btrecovery/value
+
+This will execute the power-up sequence corresponding to a 28us VREG_EN pin HIGH,
+followed by a constant 50us pin LOW on the corresponding gpio controller.
+
+In case of reading from the same file, the output is like 28 50, meaning that the
+pulse length is 28us and pause is 50us.
+
+The sequence implemented is described in "Recovery Investigation for CSRC9300A07
+Cold Boot Issue at Continental" and updated as desciribed in
+http://buic-confluence.conti.de:8090/pages/viewpage.action?pageId=112899559 .
+
+

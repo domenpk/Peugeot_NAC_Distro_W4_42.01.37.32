@@ -1,0 +1,20 @@
+#########################################################################
+# Copyright (C) 2016 Continental Automotive Systems, Inc.
+#
+# Author:       Benjamin He
+# Date:         15-October-2014
+# Description:  Unifi interface name change
+#########################################################################
+diff --git a/csr/synergy/wifi/config/csr_wifi_config.h.in b/csr/synergy/wifi/config/csr_wifi_config.h.in
+index 5a7a19a..88be603 100644
+--- a/csr/synergy/wifi/config/csr_wifi_config.h.in
++++ b/csr/synergy/wifi/config/csr_wifi_config.h.in
+@@ -368,6 +368,8 @@
+  *--------------------------------------------------------------------------*/
+ #ifdef ANDROID_BUILD
+ #define UNIFI_NET_NAME "wlan"
++#else
++#define UNIFI_NET_NAME "unifi"
+ #endif
+
+ /*--------------------------------------------------------------------------

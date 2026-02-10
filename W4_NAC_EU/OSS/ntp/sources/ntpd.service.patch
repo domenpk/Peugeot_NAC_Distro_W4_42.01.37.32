@@ -1,0 +1,38 @@
+
+Source: Mentor Graphics Inc.
+MR: COM-3829
+Type: Defect Fix
+Disposition: Local
+Description:
+
+Backported from the following patch.
+
+	Source: Mentor Graphics Inc.
+	MR: 54490
+	Type: Integration
+	Disposition: Local
+	Description:
+
+	Patchify SRC_URI files for ntp.
+
+	Signed-off-by: Deepak Singal <Deepak_Singal@mentor.com>
+
+Refer bug CSP_WZ#3603 for more information.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Naur a/patch/ntpd.service b/patch/ntpd.service
+--- a/patch/ntpd.service	1970-01-01 08:00:00.000000000 +0800
++++ b/patch/ntpd.service	2013-06-03 15:40:15.000000000 +0800
+@@ -0,0 +1,11 @@
++[Unit]
++Description=Network Time Service
++After=network.target
++
++[Service]
++Type=forking
++PIDFile=/run/ntpd.pid
++ExecStart=/usr/bin/ntpd -p /run/ntpd.pid
++
++[Install]
++WantedBy=multi-user.target

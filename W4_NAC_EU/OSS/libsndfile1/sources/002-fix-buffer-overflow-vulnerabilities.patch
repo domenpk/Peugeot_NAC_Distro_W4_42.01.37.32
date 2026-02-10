@@ -1,0 +1,39 @@
++mentor@inndt286:/scratch/openembedded/libsndfile$ git show
++commit dbe14f00030af5d3577f4cabbf9861db59e9c378
++Author: Erik de Castro Lopo <erikd@mega-nerd.com>
++Date:   Thu Dec 25 19:23:12 2014 +1100
++
++    src/sd2.c : Fix two potential buffer read overflows.
++    
++    Closes: https://github.com/erikd/libsndfile/issues/93
++ 
++Note: Modified patch as per code base v1.0.21
+
+diff -Naur libsndfile-1.0.21-org/src/sd2.c libsndfile-1.0.21/src/sd2.c
+--- libsndfile-1.0.21-org/src/sd2.c	2015-01-30 11:39:56.516902603 +0530
++++ libsndfile-1.0.21/src/sd2.c	2015-01-30 13:35:52.819646252 +0530
+@@ -495,6 +495,10 @@
+ 		} ;
+ 
+ 	rsrc.type_offset = rsrc.map_offset + 30 ;
++	if (rsrc.map_offset + 28 > rsrc.rsrc_len)
++	{	psf_log_printf (psf, "Bad map offset.\n") ;
++		goto parse_rsrc_fork_cleanup ;
++		} ;
+ 
+ 	rsrc.type_count = read_short (rsrc.rsrc_data, rsrc.map_offset + 28) + 1 ;
+ 	if (rsrc.type_count < 1)
+@@ -512,7 +516,12 @@
+ 
+ 	rsrc.str_index = -1 ;
+ 	for (k = 0 ; k < rsrc.type_count ; k ++)
+-	{	marker = read_marker (rsrc.rsrc_data, rsrc.type_offset + k * 8) ;
++	{	if (rsrc.type_offset + k * 8 > rsrc.rsrc_len)
++		{	psf_log_printf (psf, "Bad rsrc marker.\n") ;
++			goto parse_rsrc_fork_cleanup ;
++			} ;
++
++		marker = read_marker (rsrc.rsrc_data, rsrc.type_offset + k * 8) ;
+ 
+ 		if (marker == STR_MARKER)
+ 		{	rsrc.str_index = k ;

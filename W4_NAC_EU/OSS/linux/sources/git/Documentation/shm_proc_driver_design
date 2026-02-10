@@ -1,0 +1,214 @@
+/**
+ * Copyright (c) Continental AG and subsidiaries 2016
+ * Author: sorin.moldoveanu@continental-corporation.com
+ *
+ * Documentation provides design details for early kernel adaptations
+ * and shm proc driver.
+ *
+ * This documentation is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ *
+ * Date		Author			Version		Reason
+ * 29-01-2015	Sorin Moldoveanu	1.0.0		Creation
+ */
+
+Using the Shared Memory Driver - shm_proc
+
+The Shared Memory driver should receive the pointer to the toc as an external
+variable set by the kernel. The kernel will receive the physical address to toc
+from the bootloader as a property from the "chosen" node. 
+
+When memory managenent init is completed the kernel will allocate a buffer
+and will copy the temporary and the permanent images to this buffer respecting 
+that each image is page alligned and the addresses in toc are set to the 
+physical addresses in the newly allocated buffer.
+
+Kernel will export the virtual address of the toc that is not null if the above
+operations are done with success. In case of errors all allocated memory is
+freed and null pointer is set for the driver.
+
+The temporary area must be continuous in order to be freed at once, while the 
+permanent area can be discontinuous.
+
+Driver will validate and parse the toc in the Init function. If the toc struct
+is validated with success the driver will create entries in proc fs under a 
+defined path. If one entry can not be created an error will be logged, but the
+Init function will return sucess in order to offer functionality for all other
+successfully created images.
+Driver doesn't modify the data from toc structures and images, and only copies
+the addresses in the proc entrie in order to have fast operations.
+
+After the Init function the driver offers full functionality. If user rights
+permit it a user can call the following functions on any entry created under
+the defined path:
+open	-> assures that a file marked for delete can not be opened
+
+release	-> called when all clients have closed the file descriptor
+	-> adds a task to a delayed work queue to delete entry form proc fs
+	if a user has marked it for delete
+
+read	-> sequential read with lseek functionality; 
+	copys to user space the data
+
+write	-> sequential write with lseek functionality; 
+	copys from userspace the data; 
+	this function is not thread safe and users must sync using flock()
+
+lseek	-> default lseek that can be used for sequential access.
+
+ioctl	-> SHM_ACCESS_IOCTL_DELETE: 
+	- delete a temporary image request; permanent images can't be deleted
+	- files can not be deteled while in use, so a delete task is created
+	when the file is released. 
+	- memory for temporary images will be freed once all images have been
+	deleted from proc fs
+	-> SHM_ACCESS_IOCTL_GET_SIZE: get the size of the image in bytes.
+	
+mmap	-> maps a permanent/temporary image to user space application
+
+
+Flow:
+Early kernel startup
+
+		early_init_dt_scan_chosen
+			|
+			|
+		get flat device tree propery
+			|
+is the property not null and appropriate size? no--> toc physical address is 0
+		yes	|
+			|
+		copy physical toc address 
+		    .........
+		    mm_init
+			|
+			|
+	toc physical address is not 0?	no --> toc virtual address is 0
+		yes	|
+			|
+	reserve memory for temporary and physical memory
+			|
+	allocate virtual (kmalloc) memory for temp area
+			|
+	copy temporary area from physical to allocated memory 
+			|
+	operations done with success ? no --> free allocated mem
+		yes	|
+	copy permanent area from physical to allocated memory
+			|
+	operations done with success ? no --> free allocated mem
+		yes	|
+	set toc virtual address (toc pointer) to allocated permanent area start 
+					
+Flow:
+Driver part:
+		driver init
+			|
+			|
+		validate the toc 
+(toc pointer not null, correct interface version and magic, number of images>0)
+			|
+			|
+		is toc valid ?  no --> return error;driver can't be inserted
+		yes	|
+			|
+		create work queue
+		create parent for entries 
+		(parse the given path and create sub directories)
+			|
+			|
+		parent ok   no -----> do not create entries
+		yes	|
+			|
+	create entries from toc (allocate memory for proc entries)
+			|
+			|
+	allocation ok  no ------> do not create entries
+		yes	|
+			|
+	create all proc entries (set temporary flag for temporary images)
+		....................
+		(process user requests)
+
+	(optional operations triggered by user)
+
+		open
+			|
+			| 
+		is file marked for delete ? --- no --> return 0
+		yes	|
+			|
+		do not allow open
+		return -EACCES
+
+
+		release
+			|
+			|
+		is file marked for delete ? --- no
+		yes	|			|
+			|			|
+		copy image name			|
+	add work with this name to work queue	|
+			|			|
+			|			|
+		return 0 -----------------------
+
+
+		read
+			|
+			|
+		copy to user space
+		return num of copied bytes
+
+
+		write
+			|
+			|
+		copy from user space
+		return num of copied bytes
+
+
+	ioctl
+		|
+		|
+	SHM_ACCESS_IOCTL_DELETE ? ---------------------------- no
+		|						|
+		|			SHM_ACCESS_IOCTL_GET_SIZE ? -no-|
+is file temporary ? -- no -> retun -EACCES		yes	|	|
+	yes	|						|	|
+		|				copy size to user	|
+	mark file for delete					|	|
+		|						|	|
+		|						|	|
+	      return 0-------------------------------------------	|
+									|
+								return -EINVAL
+
+
+		mmap
+			|
+			|
+	is offset + size <= available_size ? ---- no -> return -EINVAL
+		yes	|
+			|
+	is start of image page aligned ? ----- no -> return -EPERM
+		yes	|
+			|
+	remap start of image to user space
+		one page at a time
+		return 0
+
+
+		kernel work queue thread
+			|
+			|
+		remove proc entry
+			|
+	all temporary images have been deleted ?
+		yes	|
+			|
+	free rezerved temporary area at once
+
+	

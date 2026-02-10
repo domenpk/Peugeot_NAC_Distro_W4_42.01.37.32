@@ -1,0 +1,47 @@
+#########################################################
+#
+# Copyright (c) 2015 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+--- a/src/shared/watchdog.c	2013-04-04 01:52:10.000000000 +0300
++++ b/src/shared/watchdog.c	2015-07-27 11:02:05.000000000 +0300
+@@ -74,6 +74,9 @@ static int update_timeout(void) {
+                         log_warning("Failed to ping hardware watchdog: %m");
+                         return -errno;
+                 }
++                else {
++                        log_info("update_timeout: ioctl(%d, WDIOC_KEEPALIVE, 0)=%d", watchdog_fd, r);
++                }
+         }
+ 
+         return 0;
+@@ -117,8 +120,11 @@ int watchdog_set_timeout(usec_t *usec) {
+         return r;
+ }
+ 
++#define WD_MAX_COUNT_PRINT_ONCE 16
+ int watchdog_ping(void) {
+         int r;
++        static int log_count = 0;
++
+ 
+         if (watchdog_fd < 0) {
+                 r = open_watchdog();
+@@ -131,6 +137,16 @@ int watchdog_ping(void) {
+                 log_warning("Failed to ping hardware watchdog: %m");
+                 return -errno;
+         }
++        else {
++                /*Limit number of traces, print one message every WD_MAX_COUNT_PRINT_ONCE.*/
++                if(WD_MAX_COUNT_PRINT_ONCE > log_count) {
++                    log_count++;
++                }
++                else {
++                    log_count = 0;
++                    log_info("watchdog_ping: ioctl(%d, WDIOC_KEEPALIVE, 0)=%d", watchdog_fd, r);
++                }
++        }
+ 
+         return 0;
+ }

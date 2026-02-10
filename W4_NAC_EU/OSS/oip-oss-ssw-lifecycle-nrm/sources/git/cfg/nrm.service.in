@@ -1,0 +1,14 @@
+#  This file is for starting the NodeResourceManager as a service with systemd
+
+[Unit]
+Description=NRMI - Node Resource Manager Info
+OnFailure=nrm-recovery.service
+
+[Service]
+BusName=org.genivi.NodeResourceMgr
+ExecStart=@bindir@/NodeResourceManager
+TimeoutSec=10
+WatchdogSec=15
+
+[Install]
+WantedBy=basic.target

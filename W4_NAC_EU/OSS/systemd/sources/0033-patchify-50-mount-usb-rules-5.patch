@@ -1,0 +1,22 @@
+diff -rupN systemd-204_org/package-integration/50-mount-usb.rules systemd-204/package-integration/50-mount-usb.rules
+--- systemd-204_org/package-integration/50-mount-usb.rules	2015-06-19 16:05:24.304875177 +0200
++++ systemd-204/package-integration/50-mount-usb.rules	2015-06-19 16:30:55.028084448 +0200
+@@ -11,6 +11,7 @@
+ #
+ #
+ #
++#
+ #
+ # Copyright (C) 2015, Continental Automotive Systems, Inc.
+ #
+@@ -22,6 +23,10 @@
+ #
+ ###############################################################################
+ 
++# max_sectors configures the max. amount of transferred data. Most manufacturers 
++# test against WinXP, which uses "64" and therefore should be very stable.
++ACTION=="add", SUBSYSTEMS=="scsi", ATTR{max_sectors}=="240", ATTR{max_sectors}="64"
++
+ KERNEL!="sd[a-z]*", GOTO="auto_mount_end"
+ 
+ # Set environment

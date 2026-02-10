@@ -1,0 +1,8 @@
+[Unit]
+Description=/media mount
+
+[Mount]
+What=tmpfs
+Type=tmpfs
+Where=/media
+Options=size=50000,rw,nodev,noexec,nosuid

@@ -1,0 +1,132 @@
+From c93a3d8a0d0900f229c2e4c25610a1234550f13c Mon Sep 17 00:00:00 2001
+From: Dean Jenkins <djenkins@mentor.com>
+Date: Mon, 19 Aug 2013 15:03:49 +0100
+Subject: [PATCH 7/9] systemd: v204 add extra unit search dir option
+
+Source: Mentor Graphics, Inc
+MR: 54792
+Type: Enhancement
+Disposition: Local
+Description:
+
+Add the extra unit search directory option by reimplementing
+the following systemd-187 commit and update the systemd.pc
+file by adding the extraunitdir variable so applications can
+install their systemd units files in the right place.
+
+Note the configure option is now --with_extra_unit_search_dir
+and renamed the #define EXTRA_UNIT_SEARCH_DIR
+
+commit 130e6c92c29d637d9ac43e26f1f9bf79e0bf6332
+Author: Dean Jenkins <djenkins@mentor.com>
+Date:   Mon Aug 19 15:03:49 2013 +0100
+
+    Source: Mentor Graphics, Inc
+    MR: 54803
+    Type: Enhancement
+    Disposition: Local
+    Description:
+
+    Add support for setting an extra unit file search path so that
+    3rd party unit files can be supported on a separate mount-point.
+
+    The modification patches configure.ac and Makefile.am to add a configure
+    option --with_extra_unit_search_path=DIR
+
+    This option creates a #define EXTRA_UNIT_SEARCH_PATH with the path of
+    the extra unit search path. The function
+    src/shared/path_lookup.c:lookup_paths_init() is conditionally modified
+    to use the #define.
+
+    The advantage of using a configure option is that the recipe can be
+    used to specify the extra unit file search path and therefore the patch
+    is agnostic so the patch can be used for any path (or no extra unit
+    file path).
+
+Signed-off-by: Dean Jenkins <djenkins@mentor.com>
+---
+ Makefile.am              |    4 +++-
+ configure.ac             |   17 +++++++++++++++++
+ src/core/systemd.pc.in   |    1 +
+ src/shared/path-lookup.c |    3 +++
+ 4 files changed, 24 insertions(+), 1 deletion(-)
+
+diff --git a/Makefile.am b/Makefile.am
+index 3a196a6..6176782 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -165,6 +165,7 @@ AM_CPPFLAGS = \
+ 	-DUDEVLIBEXECDIR=\"$(udevlibexecdir)\" \
+ 	-DPOLKIT_AGENT_BINARY_PATH=\"$(bindir)/pkttyagent\" \
+ 	-DQUOTACHECK=\"$(QUOTACHECK)\" \
++	$(EXTRA_UNIT_SEARCH_DIR) \
+ 	-I $(top_srcdir)/src \
+ 	-I $(top_srcdir)/src/shared \
+ 	-I $(top_srcdir)/src/login \
+@@ -3880,7 +3881,8 @@ substitutions = \
+        '|RC_LOCAL_SCRIPT_PATH_START=$(RC_LOCAL_SCRIPT_PATH_START)|' \
+        '|RC_LOCAL_SCRIPT_PATH_STOP=$(RC_LOCAL_SCRIPT_PATH_STOP)|' \
+        '|PYTHON=$(PYTHON)|' \
+-       '|PYTHON_BINARY=$(PYTHON_BINARY)|'
++       '|PYTHON_BINARY=$(PYTHON_BINARY)|' \
++       '|extraunitdir=$(extraunitdir)|'
+ 
+ SED_PROCESS = \
+ 	$(AM_V_GEN)$(MKDIR_P) $(dir $@) && \
+diff --git a/configure.ac b/configure.ac
+index bf675e8..184ff70 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -725,6 +725,23 @@ fi
+ AM_CONDITIONAL(HAVE_MYHOSTNAME, [test "$have_myhostname" = "yes"])
+ 
+ # ------------------------------------------------------------------------------
++AC_ARG_WITH([extra_unit_search_dir], [AS_HELP_STRING([--with_extra_unit_search_dir=DIR], \
++        [Specify an additional search directory for unit files])], \
++        [optional_dir=${withval}], [])
++
++if test "x${optional_dir}" != "x"; then
++        AC_MSG_CHECKING([extra unit search dir])
++        EXTRA_UNIT_SEARCH_DIR="-DEXTRA_UNIT_SEARCH_DIR=\\\"${optional_dir}\\\""
++        extraunitdir="${optional_dir}"
++        AC_MSG_RESULT([${EXTRA_UNIT_SEARCH_DIR} OK])
++else
++        EXTRA_UNIT_SEARCH_DIR=""
++        extraunitdir=""
++fi
++AC_SUBST(EXTRA_UNIT_SEARCH_DIR)
++AC_SUBST(extraunitdir)
++
++# ------------------------------------------------------------------------------
+ AC_ARG_WITH(firmware-path,
+        AS_HELP_STRING([--with-firmware-path=DIR[[[:DIR[...]]]]],
+           [Firmware search path (default="")]),
+diff --git a/src/core/systemd.pc.in b/src/core/systemd.pc.in
+index 2f49d5d..618b6a3 100644
+--- a/src/core/systemd.pc.in
++++ b/src/core/systemd.pc.in
+@@ -16,6 +16,7 @@ systemdsystemconfdir=@pkgsysconfdir@/system
+ systemduserconfdir=@pkgsysconfdir@/user
+ systemdsystemunitpath=${systemdsystemconfdir}:/etc/systemd/system:/run/systemd/system:/usr/local/lib/systemd/system:${systemdsystemunitdir}:/usr/lib/systemd/system:/lib/systemd/system
+ systemduserunitpath=${systemduserconfdir}:/etc/systemd/user:/run/systemd/user:/usr/local/lib/systemd/user:/usr/local/share/systemd/user:${systemduserunitdir}:/usr/lib/systemd/user:/usr/share/systemd/user
++systemdextraunitdir=@extraunitdir@
+ 
+ Name: systemd
+ Description: systemd System and Service Manager
+diff --git a/src/shared/path-lookup.c b/src/shared/path-lookup.c
+index 1a47ea9..5e3a8b3 100644
+--- a/src/shared/path-lookup.c
++++ b/src/shared/path-lookup.c
+@@ -308,6 +308,9 @@ int lookup_paths_init(
+ #ifdef HAVE_SPLIT_USR
+                                         "/lib/systemd/system",
+ #endif
++#ifdef EXTRA_UNIT_SEARCH_DIR
++                                        EXTRA_UNIT_SEARCH_DIR,
++#endif
+                                         STRV_IFNOTNULL(generator_late),
+                                         NULL);
+ 
+-- 
+1.7.9.5
+

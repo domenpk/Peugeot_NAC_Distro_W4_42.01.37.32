@@ -1,0 +1,50 @@
+Source: Mentor Graphics Corporation
+MR: COM-3848
+Type: Defect Fix
+Disposition: Local
+Description:
+
+Backported from the following local commit
+
+	commit 250ee84029cc9bc367535e17e22030d19763b3a6
+	Author: Deepak Singal <Deepak_Singal@mentor.com>
+	Date:   Tue Jun 11 19:15:43 2013 +0800
+
+	    Patchify SRC_URI files for ntp
+
+	    Source: Mentor Graphics Inc.
+	    MR: 54490
+	    Type: Integration
+	    Disposition: Local
+	    Description:
+
+	    Patchify SRC_URI files for ntp
+
+	    Signed-off-by: Deepak Singal <Deepak_Singal@mentor.com>
+
+Refer CSP_WZ#3603 for details.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Naur a/patch/ntpdate b/patch/ntpdate
+--- a/patch/ntpdate	1970-01-01 08:00:00.000000000 +0800
++++ b/patch/ntpdate	2013-06-03 15:31:46.000000000 +0800
+@@ -0,0 +1,18 @@
++#!/bin/sh
++
++PATH=/sbin:/bin:/usr/bin
++
++test -f /usr/bin/ntpdate || exit 0
++
++if test -f /etc/default/ntpdate ; then
++. /etc/default/ntpdate
++else
++NTPSERVERS="pool.ntp.org"
++fi
++
++test -n "$NTPSERVERS" || exit 0
++
++echo -n "Running ntpdate to synchronize clock"
++/usr/bin/ntpdate -u -b -s $NTPOPTIONS $NTPSERVERS
++echo "."
++exit 0

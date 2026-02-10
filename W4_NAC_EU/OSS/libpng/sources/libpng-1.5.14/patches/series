@@ -1,0 +1,7 @@
+adding-zlib-h.patch -p1
+0001-libpng-Fixed-CVE-2014-9495.patch -p1
+0001-libpng-CVE-2015-8126-patch-1-Reject-att.patch -p1
+0002-libpng-CVE-2015-8126-patch-2-Prevent-re.patch -p1
+0003-libpng-CVE-2015-8126-patch-3-Silently-t.patch -p1
+0004-libpng-CVE-2015-8126-patch-4-Clean-up-c.patch -p1
+0005-libpng-CVE-CVE-2015-8472-Fixed-new-bug-.patch -p1

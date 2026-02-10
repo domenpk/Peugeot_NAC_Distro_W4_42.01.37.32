@@ -1,0 +1,9 @@
+diff -Naur dhcp-4.0.2-P1/client/scripts/linux dhcp-4.0.2-P1-mod/client/scripts/linux
+--- dhcp-4.0.2-P1/client/scripts/linux	2013-08-08 16:52:10.095662477 +0530
++++ dhcp-4.0.2-P1-mod/client/scripts/linux	2013-08-08 16:58:11.275651170 +0530
+@@ -1,4 +1,4 @@
+-#!/bin/bash
++#!/bin/sh
+ # dhclient-script for Linux. Dan Halbert, March, 1997.
+ # Updated for Linux 2.[12] by Brian J. Murrell, January 1999.
+ # No guarantees about this. I'm a novice at the details of Linux

@@ -1,0 +1,6 @@
+PACKAGES =+ " libsqliteicu libsqliteicu-dev "
+
+PSTAGING_DISABLED = "1"
+
+FILES_libsqliteicu = "${libdir}/libSqliteIcu.so.* "
+FILES_libsqliteicu-dev = "${libdir}/libSqliteIcu.so "

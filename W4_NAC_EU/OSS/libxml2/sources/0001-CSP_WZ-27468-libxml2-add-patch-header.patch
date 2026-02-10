@@ -1,0 +1,48 @@
+From 0c885dada2a175ec3583f171de0e4d2039a2c984 Mon Sep 17 00:00:00 2001
+From: Sunder Singh Negi <sunder_negi@mentor.com>
+Date: Tue, 12 Dec 2017 12:22:56 +0530
+Subject: [PATCH] CSP_WZ#27468: libxml2: add patch header
+
+Source: upstream
+MR: COM-4117
+Type: integration
+Disposition: https://github.com/GNOME/libxml2/commit/0161e63
+Description:
+
+Add source information to patch 'lol4.patch'.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+---
+ test/recurse/lol4.patch | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+
+diff --git a/test/recurse/lol4.patch b/test/recurse/lol4.patch
+index f41be28..98142de 100644
+--- a/test/recurse/lol4.patch
++++ b/test/recurse/lol4.patch
+@@ -1,3 +1,22 @@
++From 0161e638c697890020c410dbedec9bb516d0fe49 Mon Sep 17 00:00:00 2001
++From: Daniel Veillard <veillard@src.gnome.org>
++Date: Thu, 28 Aug 2008 15:36:32 +0000
++Subject: [part of PATCH] completely different fix for the recursion detection based on
++ entity
++
++* parser.c include/libxml/parser.h: completely different fix for
++  the recursion detection based on entity density, big cleanups
++  in the entity parsing code too
++* result/*.sax*: the parser should not ask for used defined versions
++  of the predefined entities
++* testrecurse.c: automatic test for entity recursion checks
++* Makefile.am: added testrecurse
++* test/recurse/lol* test/recurse/good*: a first set of tests for
++  the recursion
++Daniel
++
++svn path=/trunk/; revision=3783
++
+ Index: parser.c
+ ===================================================================
+ --- parser.c	(revision 3773)
+-- 
+2.7.4
+

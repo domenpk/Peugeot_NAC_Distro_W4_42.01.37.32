@@ -1,0 +1,3 @@
+
+PV = "${HAL_VERSION}_No_OpenVG-${@SRCREV[:8]}"
+SRC_URI = "file://${BUILDROOT_NAC_INT}/src/core-install-oip-patches/system-software/gpu-vivante/gpu-vivante-kernel.tar.gz"

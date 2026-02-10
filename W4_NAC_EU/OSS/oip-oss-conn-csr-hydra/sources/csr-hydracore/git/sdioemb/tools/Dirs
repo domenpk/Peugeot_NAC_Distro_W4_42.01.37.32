@@ -1,0 +1,6 @@
+DIRS =sdio-freq-ctrl  \
+		sdio-cmd52  \
+		   sdio-cmd53  \
+		     sdio-hard-reset \
+		       sdio-set-bus-width \
+		        sdio-dump-cis

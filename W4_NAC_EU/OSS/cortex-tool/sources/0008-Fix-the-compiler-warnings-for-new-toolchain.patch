@@ -1,0 +1,41 @@
+######################################################################
+#
+# Author:  Viktor Kryukov <viktor.kryukov@continental-corporation.com>
+# Date:    Wed, 16 Mar 2016 15:56:16 +0200
+# Change:  Fix the compiler warnings for new toolchain (-Werror)
+#
+# Copyright (C) 2016 Continental Automotive Romania SRL
+#
+######################################################################
+
+diff --git git/src/cortex_elf.c git/src/cortex_elf.c
+index 52e8bd4..a1cd594 100644
+--- git/src/cortex_elf.c
++++ git/src/cortex_elf.c
+@@ -67,12 +67,12 @@ static long __cortex_elf_read(struct cortex_elf *core, void *buf, size_t count)
+ 	unsigned long nbytes = 0;
+ 
+ 	while (nbytes < count) {
+-		int ret = read(core->fd, &buf[nbytes], count - nbytes);
++		int ret = read(core->fd, &((unsigned char*)buf)[nbytes], count - nbytes);
+ 		if (ret <= 0)
+ 			break;
+ 
+         if (g_pOutputCore) {
+-            fwrite(&buf[nbytes], 1, ret, g_pOutputCore);
++            fwrite(&((unsigned char*)buf)[nbytes], 1, ret, g_pOutputCore);
+         }
+ 
+ 		nbytes += ret;
+@@ -244,7 +244,7 @@ static struct cortex_elf_data *cortex_elf_getdata(struct cortex_elf *core,
+ 	struct cortex_elf_data *elf_data = NULL;
+ 
+ 	if (core->offset > phdr->p_offset) {
+-		fprintf(stderr, "%s: non fast forward (%d %d)\n", __FILE__,
++		fprintf(stderr, "%s: non fast forward (%ld %d)\n", __FILE__,
+ 			core->offset, phdr->p_offset);
+ 		goto out_err1;
+ 	}
+-- 
+2.7.4
+

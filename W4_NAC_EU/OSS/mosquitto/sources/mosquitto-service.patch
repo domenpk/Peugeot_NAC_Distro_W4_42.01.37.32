@@ -1,0 +1,22 @@
+Source: Mentor graphics
+MR: COM-3820
+Type: Defect Fix
+Disposition: Added with inclusion of mosquitto package
+Description:
+
+This patch was added by Mentor Graphics while adding mosquitto package.
+COM-2521 can be referred to for more details.
+
+Signed-off-by: Sunder Singh Negi <Sunder_Negi@mentor.com>
+
+diff -Naur mosquitto-1.2.2/service/upstart/mosquitto.service mosquitto-1.2.2-mod//service/upstart/mosquitto.service
+--- mosquitto-1.2.2/service/upstart/mosquitto.service	1970-01-01 05:30:00.000000000 +0530
++++ mosquitto-1.2.2-mod//service/upstart/mosquitto.service	2013-11-19 12:41:48.983255763 +0530
+@@ -0,0 +1,7 @@
++[Unit]
++Description=Mosquitto MQTTv3.1 Broker
++Documentation=man:mosquitto.conf(5) man:mosquitto(8)
++
++[Service]
++ExecStart=/usr/sbin/mosquitto 
++User=mosquitto

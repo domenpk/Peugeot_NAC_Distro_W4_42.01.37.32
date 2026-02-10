@@ -1,0 +1,10 @@
+0001-Fixed-crash-wile-reading-multithreaded-cores.patch
+0002-Ensure-libopcode-is-not-used-in-the-build-process.patch
+0003-Add-additional-options.patch
+0004-Fix-mapfile-reading.patch
+0005-Fix-endless-loop-during-elf-read.patch
+0006-Fix-exception-in-cortex-when-core-file-is-truncated.patch
+0007-Revert-previous-commit-and-fix-exception-in-subrouti.patch
+0008-Fix-the-compiler-warnings-for-new-toolchain.patch
+0009-Adaptations-needed-for-new-toolchain-to-fix.patch
+0010-Avoid-the-dereferencing-of-dangling-pointer.patch

@@ -1,0 +1,6 @@
+# This file is for starting the NRM daemon when it is requested via dbus
+
+[D-BUS Service]
+Name=org.genivi.NodeResourceMgr
+SystemdService=nrm.service
+Exec=/bin/false

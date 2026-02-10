@@ -1,0 +1,33 @@
+From b308de9f44666b5edf336d78324ca66469093b27 Mon Sep 17 00:00:00 2001
+From: Omveer Chaudhary <Omveer_Chaudhary@mentor.com>
+Date: Mon, 20 Jan 2014 14:30:51 +0530
+Subject: [part of PATCH] CSP_WZ#6884: Changes to pulseaudio (socket activateable,
+ user/group related)
+
+Source: Mentor Graphics, Inc
+MR: COM-2861
+Type: Enhancement
+Disposition: Local
+Description:
+
+pulseaudio:
+sd_notify added to pulseaudio main.c
+Makefile.am changed to link with systemd-daemon
+
+Signed-off-by: Omveer Chaudhary <Omveer_Chaudhary@mentor.com>
+
+--- a/src/Makefile.am	2014-01-20 12:45:05.242034000 +0530
++++ b/src/Makefile.am	2014-01-20 12:44:44.440729000 +0530
+@@ -51,9 +51,11 @@
+ AM_CXXFLAGS = $(AM_CFLAGS)
+ SERVER_CFLAGS = -D__INCLUDED_FROM_PULSE_AUDIO
+ 
++AM_systemd = -lsystemd-daemon
++
+ AM_LIBADD = $(PTHREAD_LIBS) $(INTLLIBS)
+ AM_LDADD = $(PTHREAD_LIBS) $(INTLLIBS)
+-AM_LDFLAGS = $(NODELETE_LDFLAGS)
++AM_LDFLAGS = $(NODELETE_LDFLAGS) $(AM_systemd)
+ 
+ if STATIC_BINS
+ BINLDFLAGS = -static

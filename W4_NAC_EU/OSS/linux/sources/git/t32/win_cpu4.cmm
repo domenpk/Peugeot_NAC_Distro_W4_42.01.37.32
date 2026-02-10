@@ -1,0 +1,67 @@
+// T32 Tue May 27 16:13:03 2014
+
+ B::
+ 
+ TOOLBAR ON
+ STATUSBAR ON
+ CMDPOS 0.14286 2.0769 114. 12.
+ WINPAGE.RESET
+ 
+ WINCLEAR
+ WINPOS 198.57 64.385 71. 8. 16. 1. W005
+ WINTABS 10. 10. 25. 62.
+ list /core 0x3
+ 
+ WINPOS 198.57 50.308 71. 8. 16. 1. W004
+ WINTABS 10. 10. 25. 62.
+ list /core 0x2
+ 
+ WINPOS 198.57 31.231 71. 13. 16. 1. W003
+ WINTABS 10. 10. 25. 62.
+ list /core 0x1
+ 
+ WINPOS 198.57 0.0 71. 25. 16. 1. W002
+ WINTABS 10. 10. 25. 62.
+ list /core 0x0
+ 
+ WINPOS 123.71 47.077 64. 16. 0. 0. W006
+ SYStem
+ 
+ WINPOS 123.71 23.538 71. 19. 0. 0. W000
+ area
+ 
+ WINPOS 123.71 0.0 71. 19. 0. 0. W001
+ hist
+ 
+ WINPOS 198.57 0.0 22. 1. 16. 1. W010
+ WINTABS 10. 10. 25. 62.
+ list /core 0x0
+ 
+ WINPOS 0.0 46.462 80. 25. 0. 0. W008
+ CD.PEDIT /home/local/CW01/uidw5249/git/linux/t32/set_cpus.cmm
+ 
+ WINPOS 198.57 16.0 113. 22. 16. 1. W012
+ WINTABS 10. 10. 25. 62.
+ list /core 0x1
+ 
+ WINPOS 198.57 32.0 113. 22. 16. 1. W013
+ WINTABS 10. 10. 25. 62.
+ list /core 0x2
+ 
+ WINPOS 198.57 48.0 113. 22. 16. 1. W014
+ WINTABS 10. 10. 25. 62.
+ list /core 0x3
+ 
+ WINPOS 156.57 0.0 113. 22. 16. 1. W011
+ WINTABS 10. 10. 25. 62.
+ list /core 0x0
+ 
+ WINPOS 0.0 15.385 80. 25. 0. 0. W007
+ CD.PEDIT /home/local/CW01/uidw5249/git/linux/t32/win_cpu4.cmm
+ 
+ WINPOS 198.57 0.0 71. 74. 0. 0. W015
+ history
+ 
+ WINPAGE.SELECT P000
+ 
+ ENDDO

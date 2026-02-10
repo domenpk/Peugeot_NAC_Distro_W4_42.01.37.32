@@ -1,0 +1,25 @@
+#########################################################################
+# Copyright (C) 2015 Continental Automotive Systems, Inc.
+#
+# Author:       Jean-Pierre Bogler
+# Date:         11-March-2015
+# Description:  avoid warning because of missing lchmod
+#
+#########################################################################
+
+diff -rupN libarchive-3.0.4_org/libarchive/archive_write_disk_posix.c libarchive-3.0.4/libarchive/archive_write_disk_posix.c
+--- libarchive-3.0.4_org/libarchive/archive_write_disk_posix.c	2015-02-27 17:15:33.071787568 +0100
++++ libarchive-3.0.4/libarchive/archive_write_disk_posix.c	2015-02-27 17:20:49.235190090 +0100
+@@ -2236,9 +2236,10 @@ set_mode(struct archive_write_disk *a, i
+ 		 * platform that doesn't provide a way to set
+ 		 * permissions on symlinks probably ignores
+ 		 * permissions on symlinks, so a failure here has no
+-		 * impact.
++		 * impact. Note: Some platforms pretend lchmod is imple-
++		 * mented during configure, but always return ENOSYS.
+ 		 */
+-		if (lchmod(a->name, mode) != 0) {
++		if ((lchmod(a->name, mode) != 0) && (errno != ENOSYS)) {
+ 			archive_set_error(&a->archive, errno,
+ 			    "Can't set permissions to 0%o", (int)mode);
+ 			r = ARCHIVE_WARN;

@@ -1,0 +1,40 @@
+Subject: Switch off rewind for sinks 
+Copyright (c) 2015 Continental AG and subsidiaries 
+--- pulseaudio-2.1-mg3/src/pulsecore/sink.c	2014-01-22 07:17:06.000000000 +0100
++++ norewind/src/pulsecore/sink.c	2015-03-02 09:16:07.000000000 +0100
+@@ -2345,7 +2345,7 @@
+             continue;
+ 
+         i->thread_info.soft_volume = i->soft_volume;
+-        pa_sink_input_request_rewind(i, 0, TRUE, FALSE, FALSE);
++        //pa_sink_input_request_rewind(i, 0, TRUE, FALSE, FALSE);
+     }
+ }
+ 
+@@ -2649,7 +2649,7 @@
+ 
+             if (!pa_cvolume_equal(&s->thread_info.soft_volume, &s->soft_volume)) {
+                 s->thread_info.soft_volume = s->soft_volume;
+-                pa_sink_request_rewind(s, (size_t) -1);
++               // pa_sink_request_rewind(s, (size_t) -1);
+             }
+ 
+             /* Fall through ... */
+@@ -2669,7 +2669,7 @@
+             /* In case sink implementor reset SW volume. */
+             if (!pa_cvolume_equal(&s->thread_info.soft_volume, &s->soft_volume)) {
+                 s->thread_info.soft_volume = s->soft_volume;
+-                pa_sink_request_rewind(s, (size_t) -1);
++                //pa_sink_request_rewind(s, (size_t) -1);
+             }
+ 
+             return 0;
+@@ -2678,7 +2678,7 @@
+ 
+             if (s->thread_info.soft_muted != s->muted) {
+                 s->thread_info.soft_muted = s->muted;
+-                pa_sink_request_rewind(s, (size_t) -1);
++                //pa_sink_request_rewind(s, (size_t) -1);
+             }
+ 
+             if (s->flags & PA_SINK_DEFERRED_VOLUME && s->set_mute)

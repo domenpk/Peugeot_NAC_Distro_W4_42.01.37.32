@@ -1,0 +1,67 @@
+<!-- ##### SECTION Title ##### -->
+nsm-enum-types
+
+<!-- ##### SECTION Short_Description ##### -->
+
+
+<!-- ##### SECTION Long_Description ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION See_Also ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION Stability_Level ##### -->
+
+
+<!-- ##### SECTION Image ##### -->
+
+
+<!-- ##### ENUM NSMErrorStatus ##### -->
+<para>
+
+</para>
+
+@NSM_ERROR_STATUS_NOT_SET: 
+@NSM_ERROR_STATUS_OK: 
+@NSM_ERROR_STATUS_ERROR: 
+@NSM_ERROR_STATUS_DBUS: 
+@NSM_ERROR_STATUS_INTERNAL: 
+@NSM_ERROR_STATUS_PARAMETER: 
+@NSM_ERROR_STATUS_WRONG_SESSION: 
+@NSM_ERROR_STATUS_RESPONSE_PENDING: 
+@NSM_ERROR_STATUS_LAST: 
+
+<!-- ##### ENUM NSMNodeState ##### -->
+<para>
+
+</para>
+
+@NSM_NODE_STATE_NOT_SET: 
+@NSM_NODE_STATE_START_UP: 
+@NSM_NODE_STATE_BASE_RUNNING: 
+@NSM_NODE_STATE_LUC_RUNNING: 
+@NSM_NODE_STATE_FULLY_RUNNING: 
+@NSM_NODE_STATE_FULLY_OPERATIONAL: 
+@NSM_NODE_STATE_SHUTTING_DOWN: 
+@NSM_NODE_STATE_SHUTDOWN_DELAY: 
+@NSM_NODE_STATE_FAST_SHUTDOWN: 
+@NSM_NODE_STATE_DEGRADED_POWER: 
+@NSM_NODE_STATE_SHUTDOWN: 
+@NSM_NODE_STATE_LAST: 
+
+<!-- ##### ENUM NSMShutdownType ##### -->
+<para>
+
+</para>
+
+@NSM_SHUTDOWN_TYPE_NOT: 
+@NSM_SHUTDOWN_TYPE_NORMAL: 
+@NSM_SHUTDOWN_TYPE_FAST: 
+@NSM_SHUTDOWN_TYPE_RUNUP: 
+

@@ -1,0 +1,14 @@
+# originally this refers to tickadj. 
+# But http://www.ntp.org/ntpfaq/NTP-s-trbl-general.htm#Q-CORRECT-TICK
+RDEPENDS_${PN} = ""
+# Also remove the init.d stuff
+FILES_${PN} = "${bindir}/ntpd ${sysconfdir}/ntp.conf"
+# Force rebuild of package
+PSTAGING_DISABLED = "1"
+
+do_install_append() {
+
+	rm -rf ${D}/${sysconfdir}/init.d
+
+}
+

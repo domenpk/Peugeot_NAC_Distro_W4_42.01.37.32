@@ -1,0 +1,28 @@
+##############################################################################
+# Copyright (C) 2018 Continental Automotive GmbH
+#
+# Alle Rechte vorbehalten. All Rights Reserved.
+# The reproduction, transmission or use of this document or its contents is
+# not permitted without express written authority.
+# Offenders will be liable for damages. All rights, including rights created
+# by patent grant or registration of a utility model or design, are reserved.
+############################################################################## 
+
+diff --git a/src/core/automount.c b/src/core/automount.c
+index c7bc8a7..b0bf682 100644
+--- a/src/core/automount.c
++++ b/src/core/automount.c
+@@ -803,11 +803,11 @@ static void automount_fd_event(Unit *u, int fd, uint32_t events, Watch *w) {
+                         _cleanup_free_ char *p = NULL;
+ 
+                         get_process_comm(packet.v5_packet.pid, &p);
+-                        log_debug_unit(u->id,
++                        log_info_unit(u->id,
+                                        "Got direct mount request on %s, triggered by %lu (%s)",
+                                        a->where, (unsigned long) packet.v5_packet.pid, strna(p));
+                 } else
+-                        log_debug_unit(u->id, "Got direct mount request on %s", a->where);
++                        log_info_unit(u->id, "Got direct mount request on %s", a->where);
+ 
+                 r = set_ensure_allocated(&a->tokens, trivial_hash_func, trivial_compare_func);
+                 if (r < 0) {

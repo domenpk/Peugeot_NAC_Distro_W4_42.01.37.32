@@ -1,0 +1,6 @@
+config CONTI_DLT_TRACING
+	bool "Kernel dlt tracing driver"
+	default y
+	---help---
+	  This driver implements a dlt tracing framework to output traces on dlt only, bypassing klog.
+

@@ -1,0 +1,13 @@
+# Package config file for libProfileManagerADKbased
+
+prefix=@prefix@
+exec_prefix=@exec_prefix@
+libdir=@libdir@
+includedir=@includedir@
+
+Name: ProfileManagerADKbased
+Description: ProfileManagerADKbased Library
+Version: @VERSION@
+Cflags: -I${includedir}
+Libs: -L${libdir} -lProfileManagerADKbased
+

@@ -1,0 +1,86 @@
+* libmount python bindings contain several files with GPL-3 or LGPL-3 so
+  compilation of this feature needs to be disabled and the files removed.
+
+    libmount/python/context.c
+    libmount/python/tab.c
+    libmount/python/fs.c
+    libmount/python/pylibmount.c
+
+* The tool git-version-gen is GPL-3, this needs to be removed from the configure
+  and Makefile files and the file removed.
+
+    tools/git-version-gen
+
+* A test script for lscpu is GPL-3 and should be remvoed, though it is not
+  something that is ever installed.
+
+    tests/ts/lscpu/lscpu
+
+* For source files with no license, the README.licensing file in the top level
+  directory explains how to handle this:
+
+    ---------------------------------------------------------------------------
+    The project util-linux doesn't use the same license for all of the code.
+    There is code under:
+
+    * GPLv2+ (GNU General Public License version 2, or any later version)
+
+    * GPLv2 (GNU General Public License version 2)
+
+    * LGPLv2+ (GNU Lesser General Public License v2 (or 2.1) or any later version)
+
+    * BSD with advertising
+
+    * Public Domain
+
+    Please, check the source code for more details. A license is usually at the start
+    of each source file.
+
+    The ./COPYING file (GPLv2+) is the default license for code without an explicitly
+    defined license.
+    ---------------------------------------------------------------------------
+
+
+* The subpackage libblkid is LGPL-2.1+ according to the COPYING file in the
+  libblkid/ directory. Many of the source files have a generic GPL license
+  header:
+
+    This file may be redistributed under the terms of the
+    GNU Lesser General Public License.
+
+  The proposal here is to leave the files as is relying on the subpackage
+  COPYING file as the clarification to the version.
+
+* The subpackage libsmartcols is LGPL-2.1+ according to the COPYING file in the
+  libsmartcols/ directory. Many of the source files have a generic GPL license
+  header:
+
+    This file may be redistributed under the terms of the
+    GNU Lesser General Public License.
+
+  The proposal here is to leave the files as is relying on the subpackage
+  COPYING file as the clarification to the version.
+
+* The subpackage libmount (with the exception of those files previously
+  mentioned in the pythong directory) is LGPL-2.1+ according to the COPYING file
+  in the libmount/ directory. Many of the source files have a generic GPL
+  license header:
+
+    This file may be redistributed under the terms of the
+    GNU Lesser General Public License.
+
+  The proposal here is to leave the files as is relying on the subpackage
+  COPYING file as the clarification to the version. The GPL-3 files mentioned
+  previously will be removed and any Makefile or config file will be changed so
+  python bindings feature is removed from compilation.
+
+* The subpackage libfdisk LGPL-2.1+ according to the COPYING file in the
+  libfdisk/ directory. Many of the source files have a generic GPL
+  license header:
+
+    This file may be redistributed under the terms of the
+    GNU Lesser General Public License.
+
+  Some of the source files have no license, the COPYING file for this subpackage
+  should cover the license, but if this is unacceptable, then the top level
+  README.licensing file explicitley states files with no license are LGPL-2.1+.

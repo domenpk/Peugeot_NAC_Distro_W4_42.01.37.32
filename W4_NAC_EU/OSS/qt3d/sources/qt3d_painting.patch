@@ -1,0 +1,11 @@
+diff -Naur orig/git/src/threed/painting/painting.pri dest/git/src/threed/painting/painting.pri
+--- qt3d/src/threed/painting/painting.pri	2014-01-13 17:06:48.000000000 +0100
++++ qt3d/src/threed/painting/painting.pri	2016-12-15 13:57:55.018021303 +0100
+@@ -1,6 +1,7 @@
+ 
+ INCLUDEPATH += $$PWD
+ VPATH += $$PWD
++QMAKE_CXXFLAGS += -fpermissive
+ 
+ HEADERS += \
+     painting/qglabstracteffect.h \

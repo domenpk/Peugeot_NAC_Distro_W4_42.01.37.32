@@ -1,0 +1,70 @@
+commit 8c89db90d1c2dea80d26ee443e8c86e8301614b7
+Author: Brian Pomerantz <bapper@mvista.com>
+Date:   Wed Oct 24 14:09:57 2012 -0700
+
+    dhcp-4.0.2-P1-failover_protocol_fix.patch
+
+diff --git a/server/dhcp.c b/server/dhcp.c
+index 1fde3d2..2f9df35 100644
+--- a/server/dhcp.c
++++ b/server/dhcp.c
+@@ -3042,6 +3042,7 @@ int find_lease (struct lease **lp,
+ 	struct data_string client_identifier;
+ 	struct hardware h;
+ 
++#if defined(FAILOVER_PROTOCOL)
+ 	/* Quick check to see if the peer has leases. */
+ 	if (peer_has_leases) {
+ 		struct pool *pool;
+@@ -3057,6 +3058,7 @@ int find_lease (struct lease **lp,
+ 			}
+ 		}
+ 	}
++#endif /* FAILOVER_PROTOCOL */
+ 
+ 	if (packet -> raw -> ciaddr.s_addr) {
+ 		cip.len = 4;
+@@ -3376,7 +3378,9 @@ int find_lease (struct lease **lp,
+ 	   is not active, and is not ours to reallocate, forget about it. */
+ 	if (ip_lease && (uid_lease || hw_lease) &&
+ 	    ip_lease -> binding_state != FTS_ACTIVE &&
++#if defined(FAILOVER_PROTOCOL)
+ 	    !lease_mine_to_reallocate (ip_lease) &&
++#endif
+ 	    packet -> packet_type == DHCPDISCOVER) {
+ #if defined (DEBUG_FIND_LEASE)
+ 		log_info ("ip lease not ours to offer.");
+diff --git a/server/dhcpd.c b/server/dhcpd.c
+index f42bfed..5585b42 100644
+--- a/server/dhcpd.c
++++ b/server/dhcpd.c
+@@ -1198,8 +1198,8 @@ isc_result_t dhcp_io_shutdown (omapi_object_t *obj, void *foo)
+ 
+ static isc_result_t dhcp_io_shutdown_countdown (void *vlp)
+ {
+-	dhcp_failover_state_t *state;
+ #if defined (FAILOVER_PROTOCOL)
++	dhcp_failover_state_t *state;
+ 	int failover_connection_count = 0;
+ #endif
+ 
+diff --git a/server/mdb.c b/server/mdb.c
+index 89ef81f..0719922 100644
+--- a/server/mdb.c
++++ b/server/mdb.c
+@@ -1535,6 +1535,7 @@ void make_binding_state_transition (struct lease *lease)
+ 	      case FTS_ABANDONED:
+ 	      case FTS_RESET:
+ 		lease -> next_binding_state = FTS_FREE;
++#if defined (FAILOVER_PROTOCOL)
+ 		/* If we are not in partner_down, leases don't go from
+ 		   EXPIRED to FREE on a timeout - only on an update.
+ 		   If we're in partner_down, they expire at mclt past
+@@ -1544,6 +1545,7 @@ void make_binding_state_transition (struct lease *lease)
+ 			lease -> tsfp =
+ 			    (lease -> pool -> failover_peer -> me.stos +
+ 			     lease -> pool -> failover_peer -> mclt);
++#endif
+ 		break;
+ 
+ 	      case FTS_FREE:

@@ -1,0 +1,10 @@
+[Unit]
+Description=pulseaudio default settings for audio
+After=syslog.target
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-default_pulseaudio_settings
+
+[Install]
+WantedBy=multi-user.target
+

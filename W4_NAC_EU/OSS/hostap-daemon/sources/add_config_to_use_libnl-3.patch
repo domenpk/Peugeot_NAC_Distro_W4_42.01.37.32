@@ -1,0 +1,40 @@
+Source: Mentor Graphics Corporation
+MR: COM-3848
+Type: Defect Fix
+Disposition: local
+Description:
+
+Backported from the following commit
+
+	commit 7f086135b5427549dafad15a7a7aa8abed74fc55
+	Author: Sandeep Gupta <Sandeep_Gupta2@mentor.com>
+	Date:   Tue Dec 3 13:20:05 2013 +0530
+
+	    CSP_WZ#5624: hostapd-2.0: Configure hostapd-2.0 to use libnl-3
+
+	    Source: Mentor Graphics Inc.
+	    MR: COM-2310
+	    Type: Integration
+	    Disposition: Local
+	    Description:
+
+	    Configure hostapd to use libnl-3.0. This will solve the
+	    undefined reference compilation errors.
+
+	    Signed-off-by: Sandeep Gupta <sandeep_gupta2@mentor.com>
+
+Refer CSP_WZ#5624 for more information.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Naur hostapd-2.0_org/defconfig hostapd-2.0/hostapd/defconfig
+--- hostapd-2.0_org/defconfig	2013-12-03 13:06:28.491535721 +0530
++++ hostapd-2.0/defconfig	2013-12-03 13:07:20.571534833 +0530
+@@ -21,6 +21,7 @@
+ 
+ # Driver interface for drivers using the nl80211 kernel interface
+ CONFIG_DRIVER_NL80211=y
++CONFIG_LIBNL32=y
+ 
+ # Driver interface for FreeBSD net80211 layer (e.g., Atheros driver)
+ #CONFIG_DRIVER_BSD=y

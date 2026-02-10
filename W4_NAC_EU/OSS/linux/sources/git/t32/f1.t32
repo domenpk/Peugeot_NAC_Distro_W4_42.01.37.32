@@ -1,0 +1,33 @@
+if !run()
+   gosub set_ncpus
+else
+(
+
+	local &mode
+	&mode=run()
+	print "Mode: &mode"
+ 	enddo
+)
+gosub set_ncpus
+
+set_ncpus:
+local &addr &v &cpu &as
+&addr=0x20d8000
+&v=data.long(AD:&addr)
+
+&v= &v>>21+1
+
+&cpu=2
+&as="1"
+while (&cpu<5)
+(
+   if ((1<<&cpu)&&v)==0
+	&as="&as, &cpu"
+    &cpu=&cpu+1
+)
+print "cpu-on &as"
+system.mode down
+core.assign &as
+system.mode attach
+enddo
+

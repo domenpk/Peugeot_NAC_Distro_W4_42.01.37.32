@@ -1,0 +1,5 @@
+001-netbase-option-file.patch -p1
+002-netbase-hosts-file.patch -p1
+003-netbase-interface-file.patch -p1
+004-netbase-networking-service-file.patch -p1
+005-netbase-systemd-networking-script-file.patch -p1

@@ -1,0 +1,44 @@
+From 003e2a3d59a21b0280d5074ad2363c4403e57509 Mon Sep 17 00:00:00 2001
+From: Sunder Singh Negi <sunder_negi@mentor.com>
+Date: Fri, 8 Jul 2016 12:55:14 +0530
+Subject: [PATCH] MRNEVSgp#24958: icu: remove compiler options '-nodefaultlibs
+ -nostdlib'
+
+Source: Mentor Graphics Corporation
+MR: COM-3917
+Type: bug Fix
+Disposition: Local
+Description:
+
+libicudata.so generated buy icu does not contain code, leading to failure of
+latrace with  the following message:
+
+	latrace fails due to "no PLTREL found in object /usr/lib/libicudata.so.51"
+
+The compiler options '-nodefaultlibs -nostdlib' are removed to fix this issue.
+
+Refer: https://sourceware.org/bugzilla/show_bug.cgi?id=11177 and
+http://stackoverflow.com/questions/1240384/sprof-pltrel-not-found-error
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+---
+ config/mh-linux |    3 ---
+ 1 file changed, 3 deletions(-)
+
+diff --git a/config/mh-linux b/config/mh-linux
+index 366f0cc..9cbbd23 100644
+--- a/config/mh-linux
++++ b/config/mh-linux
+@@ -20,9 +20,6 @@ LIBCPPFLAGS =
+ LD_RPATH= -Wl,-zorigin,-rpath,'$$'ORIGIN 
+ LD_RPATH_PRE = -Wl,-rpath,
+ 
+-## These are the library specific LDFLAGS
+-LDFLAGSICUDT=-nodefaultlibs -nostdlib
+-
+ ## Compiler switch to embed a library name
+ # The initial tab in the next line is to prevent icu-config from reading it.
+ 	LD_SONAME = -Wl,-soname -Wl,$(notdir $(MIDDLE_SO_TARGET))
+-- 
+1.7.9.5
+

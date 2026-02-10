@@ -1,0 +1,3 @@
+fix-libffi.la-location.patch -p1
+0001-Modify-the-configure-script-to-use-autoconf-2.65.patch -p1
+0002-Modify-execlibdir-setting.patch -p1

@@ -1,0 +1,12 @@
+[Unit]
+Description=Node Startup Controller (NSC)
+
+[Service]
+Type = notify
+BusName = org.genivi.NodeStartupController1
+ExecStart = /usr/lib/node-startup-controller-1/node-startup-controller
+WatchdogSec = 5
+Environment="LUC_PATH=/var/lib/node-startup-controller/last-user-conext"
+   
+[Install]
+WantedBy=focussed.target

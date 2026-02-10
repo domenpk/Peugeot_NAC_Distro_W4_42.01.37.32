@@ -1,0 +1,154 @@
+diff -uNr conti1711Patched/csr/synergy/wifi/platforms/pclin/driver/sme_blocking.c conti1711PatchedP/csr/synergy/wifi/platforms/pclin/driver/sme_blocking.c
+--- conti1711Patched/csr/synergy/wifi/platforms/pclin/driver/sme_blocking.c	2017-06-21 11:36:13.244472405 +0100
++++ conti1711PatchedP/csr/synergy/wifi/platforms/pclin/driver/sme_blocking.c	2017-06-27 08:53:11.234317357 +0100
+@@ -153,8 +153,8 @@
+                         "unifi0: uf_del_expired_scan_results_from_list: deleting node->q: %x node->timestamp: %lu node->pid: %d\n",
+                         node->q, node->timestamp, node->pid));
+             list_del(&node->q);
+-            CsrMemFree(node->buffer);
+-            CsrMemFree(node);
++            CsrPmemFree(node->buffer);
++            CsrPmemFree(node);
+             node=NULL;
+             count++;
+         }
+@@ -164,7 +164,7 @@
+ 
+ static void add_scan_result(char *scan_results, CsrUint16 result_length)
+ {
+-    scan_results_list_t *node = CsrMemAlloc(sizeof(scan_results_list_t));
++    scan_results_list_t *node = CsrPmemAlloc(sizeof(scan_results_list_t));
+     CSR_LOG_TEXT_DEBUG((CSR_WIFI_HIP_LOG_ID, CSR_WIFI_HIP_UDBG3,
+                         "unifi0: add_scan_result: scan_results_list_head %x\n",
+                         scan_results_list_head));
+@@ -208,8 +208,8 @@
+                                 "unifi0: del_scan_result: deleting node->timestamp: %lu node->pid: %d\n",
+                                 node->timestamp, node->pid));
+             list_del(&node->q);
+-            CsrMemFree(node->buffer);
+-            CsrMemFree(node);
++            CsrPmemFree(node->buffer);
++            CsrPmemFree(node);
+             node=NULL;
+             break;
+         }
+@@ -321,6 +321,7 @@
+                         "unifi%d: uf_sme_complete_request: wakeup %s\n",
+                         priv ? priv->instance : 0, (func ? func : "")));
+ 
++    RESET_REQ_TYPE(priv->sme_reply.request_type);
+     wake_up_interruptible(&priv->sme_request_wq);
+ 
+     return 0;
+@@ -727,8 +728,8 @@
+                                    scan_results_len, i));
+                 scan_results_len *= 2;
+                 i = -1;
+-                CsrMemFree(scan_results);
+-                scan_results = CsrMemAlloc(scan_results_len);
++                CsrPmemFree(scan_results);
++                scan_results = CsrPmemAlloc(scan_results_len);
+                 current_ev = scan_results;
+                 CSR_LOG_TEXT_INFO((CSR_WIFI_HIP_LOG_ID, CSR_WIFI_HIP_UDBG2,
+                                    "unifi%d: scan_results: new buffer size %d\n",
+@@ -738,9 +739,12 @@
+             }
+             else
+             {
++                if (priv->sme_reply.reply_scan_results != NULL)
++                {
+                 CsrPmemFree(scan_result_list);
+                 priv->sme_reply.reply_scan_results_count = 0;
+                 priv->sme_reply.reply_scan_results = NULL;
++                }
+                 sme_deinit_request(priv);
+                 return r;
+             }
+@@ -751,15 +755,20 @@
+     {
+         /* Add the scan result in scan list */
+         add_scan_result(scan_results, (current_ev - scan_results));
++        /* Free the memory which was allocated in siwscan function in sme_wext.c*/
++        CsrPmemFree(scan_results);
+     }
+     /*
+      * Free the scan results allocated in unifi_mgt_scan_results_get_cfm()
+      * and invalidate the reply_scan_results to avoid re-using
+      * the freed pointers.
+      */
++    if (priv->sme_reply.reply_scan_results != NULL)
++    {
+     CsrPmemFree(scan_result_list);
+     priv->sme_reply.reply_scan_results_count = 0;
+     priv->sme_reply.reply_scan_results = NULL;
++    }
+     sme_deinit_request(priv);
+ 
+     CSR_LOG_TEXT_INFO((CSR_WIFI_HIP_LOG_ID, CSR_WIFI_HIP_UDBG2,
+diff -uNr conti1711Patched/csr/synergy/wifi/platforms/pclin/driver/sme_mgt.c conti1711PatchedP/csr/synergy/wifi/platforms/pclin/driver/sme_mgt.c
+--- conti1711Patched/csr/synergy/wifi/platforms/pclin/driver/sme_mgt.c	2017-06-21 11:36:13.244472405 +0100
++++ conti1711PatchedP/csr/synergy/wifi/platforms/pclin/driver/sme_mgt.c	2017-06-27 08:53:11.238317381 +0100
+@@ -170,6 +170,7 @@
+         return;
+     }
+ 
++    if( CHECK_REQ_TYPE( priv->sme_reply.request_type , SME_MGT_SCAN_RESULTS_GET_ASYNC_REQ ) ){
+     /* Calc the size of the buffer reuired */
+     for (i = 0; i < cfm->scanResultsCount; ++i)
+     {
+@@ -194,19 +195,14 @@
+     priv->sme_reply.reply_scan_results_count = cfm->scanResultsCount;
+     priv->sme_reply.reply_scan_results = scanCopy;
+ 
+-    if( CHECK_REQ_TYPE( priv->sme_reply.request_type , SME_MGT_SCAN_RESULTS_GET_ASYNC_REQ ) ){
+         result = sme_complete_request(priv, cfm->status);
+-        if ( result == -EINVAL ) {
++        if ((result == -EINVAL) || (result == -EIO))
++        {
+             CsrPmemFree(scanCopy);
+             priv->sme_reply.reply_scan_results_count = 0;
+             priv->sme_reply.reply_scan_results = NULL;
+         }
+     }
+-    else{
+-        CsrPmemFree(scanCopy);
+-        priv->sme_reply.reply_scan_results_count = 0;
+-        priv->sme_reply.reply_scan_results = NULL;
+-    }
+ #endif
+ }
+ 
+diff -uNr conti1711Patched/csr/synergy/wifi/platforms/pclin/driver/sme_wext.c conti1711PatchedP/csr/synergy/wifi/platforms/pclin/driver/sme_wext.c
+--- conti1711Patched/csr/synergy/wifi/platforms/pclin/driver/sme_wext.c	2017-06-21 11:36:13.248472420 +0100
++++ conti1711PatchedP/csr/synergy/wifi/platforms/pclin/driver/sme_wext.c	2017-06-27 08:53:11.250317437 +0100
+@@ -1756,18 +1756,24 @@
+         CSR_LOG_TEXT_INFO((CSR_WIFI_HIP_LOG_ID,  CSR_WIFI_HIP_UDBG1,
+                            "unifi%d: SIWSCAN: Scan done, get scan results from sme.\n"
+                            , priv ? priv->instance : 0));
+-        scan_results = CsrMemAlloc(scan_results_size);
++        scan_results = CsrPmemAlloc(scan_results_size);
+         t = sme_mgt_scan_results_get_async(priv, info, scan_results, scan_results_size, TRUE);
+-        if(t)
++        if(t < 0)
+         {
++            CsrPmemFree(scan_results);
+             CSR_LOG_TEXT_CRITICAL((CSR_WIFI_HIP_LOG_ID,  CSR_WIFI_HIP_LOG_DEF,
+-                              "unifi%d: unifi_siwscan: buffer (%d bytes) not big enough.\n",
+-                              priv ? priv->instance : 0,
+-                              t));
+-
++                              "unifi%d: unifi_siwscan: sme_mgt_scan_results_get_async returned erro = %d\n",
++                              priv ? priv->instance : 0,t));
+         }
++        else
++        {
++            CSR_LOG_TEXT_INFO((CSR_WIFI_HIP_LOG_ID,  CSR_WIFI_HIP_UDBG1,
++                              "unifi%d: unifi_siwscan: sme_mgt_scan_results_get_async scan results available.\n",
++                              priv ? priv->instance : 0));
++
+         wext_send_scan_results_event(priv, interfacePriv->InterfaceTag);
+     }
++    }
+ 
+     if (channel_list)
+     {

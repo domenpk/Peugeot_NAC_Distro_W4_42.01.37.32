@@ -1,0 +1,37 @@
+Source: Mentor Graphics Corporation
+MR: COM-3845
+Type: Integration
+Disposition: Local
+Description:
+
+Backported from the following patch
+
+	Source: MontaVista Software, LLC
+	MR: 52604
+	Type: Integration
+	Disposition: Local
+	Description:
+
+	The patch to switch to a shared object build of libfnv broke the ability to
+	build in parallel.  This patch fixes the Makefile dependency chain so parallel
+	make can be used.
+
+	Signed-off-by: Brian Pomerantz <bapper@mvista.com>
+
+Refer CSP_WZ#1012 for more details.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff --git a/Makefile b/Makefile
+index 5716671..efec64c 100644
+--- a/Makefile
++++ b/Makefile
+@@ -107,7 +107,7 @@ fnv64.o: fnv64.c longlong.h fnv.h
+ fnv064: fnv64.o libfnv.so
+ 	${CC} fnv64.o libfnv.so -o fnv064
+ 
+-libfnv.so: 
++libfnv.so: ${LIBOBJ}
+ 	   ${CC} -shared -o libfnv.so ${LIBOBJ} 
+ 
+ fnv132: fnv032

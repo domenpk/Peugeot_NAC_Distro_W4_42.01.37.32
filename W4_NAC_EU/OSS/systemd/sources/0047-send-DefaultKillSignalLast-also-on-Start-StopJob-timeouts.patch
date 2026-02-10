@@ -1,0 +1,229 @@
+#########################################################
+#
+# Copyright (c) 2016 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+From 061304e4f4e4ada659b1796305cc4532ff38a938 Mon Sep 17 00:00:00 2001
+Date: Fri, 20 May 2016 07:45:22 +0200
+Subject: [PATCH] send-DefaultKillSignalLast-also-on-Start-StopJob-timeouts
+
+---
+ src/core/service.c |   59 ++++++++++++++++++++++++++++++++++++++++++----------
+ src/core/service.h |    1 +
+ 2 files changed, 49 insertions(+), 11 deletions(-)
+
+diff --git a/src/core/service.c b/src/core/service.c
+index f6703cd..6c5117c 100644
+--- a/src/core/service.c
++++ b/src/core/service.c
+@@ -95,6 +95,7 @@ static const UnitActiveState state_translation_table[_SERVICE_STATE_MAX] = {
+         [SERVICE_STOP_SIGTERM] = UNIT_DEACTIVATING,
+         [SERVICE_STOP_SIGKILL] = UNIT_DEACTIVATING,
+         [SERVICE_STOP_POST] = UNIT_DEACTIVATING,
++        [SERVICE_FINAL_SIGABRT] = UNIT_DEACTIVATING,
+         [SERVICE_FINAL_SIGTERM] = UNIT_DEACTIVATING,
+         [SERVICE_FINAL_SIGKILL] = UNIT_DEACTIVATING,
+         [SERVICE_FAILED] = UNIT_FAILED,
+@@ -116,6 +117,7 @@ static const UnitActiveState state_translation_table_idle[_SERVICE_STATE_MAX] =
+         [SERVICE_STOP_SIGTERM] = UNIT_DEACTIVATING,
+         [SERVICE_STOP_SIGKILL] = UNIT_DEACTIVATING,
+         [SERVICE_STOP_POST] = UNIT_DEACTIVATING,
++        [SERVICE_FINAL_SIGABRT] = UNIT_DEACTIVATING,
+         [SERVICE_FINAL_SIGTERM] = UNIT_DEACTIVATING,
+         [SERVICE_FINAL_SIGKILL] = UNIT_DEACTIVATING,
+         [SERVICE_FAILED] = UNIT_FAILED,
+@@ -1525,6 +1527,7 @@ static void service_set_state(Service *s, ServiceState state) {
+             state != SERVICE_STOP_SIGKILL &&
+             state != SERVICE_STOP_SIGABRT &&
+             state != SERVICE_STOP_POST &&
++            state != SERVICE_FINAL_SIGABRT &&
+             state != SERVICE_FINAL_SIGTERM &&
+             state != SERVICE_FINAL_SIGKILL &&
+             state != SERVICE_AUTO_RESTART)
+@@ -1551,6 +1554,7 @@ static void service_set_state(Service *s, ServiceState state) {
+             state != SERVICE_STOP_SIGKILL &&
+             state != SERVICE_STOP_SIGABRT &&
+             state != SERVICE_STOP_POST &&
++            state != SERVICE_FINAL_SIGABRT &&
+             state != SERVICE_FINAL_SIGTERM &&
+             state != SERVICE_FINAL_SIGKILL) {
+                 service_unwatch_control_pid(s);
+@@ -1581,6 +1585,7 @@ static void service_set_state(Service *s, ServiceState state) {
+             state != SERVICE_STOP_SIGKILL &&
+             state != SERVICE_STOP_POST &&
+             state != SERVICE_STOP_SIGABRT &&
++            state != SERVICE_FINAL_SIGABRT &&
+             state != SERVICE_FINAL_SIGTERM &&
+             state != SERVICE_FINAL_SIGKILL &&
+             !(state == SERVICE_DEAD && UNIT(s)->job)) {
+@@ -1628,6 +1633,7 @@ static int service_coldplug(Unit *u) {
+                     s->deserialized_state == SERVICE_STOP_SIGKILL ||
+                     s->deserialized_state == SERVICE_STOP_SIGABRT ||
+                     s->deserialized_state == SERVICE_STOP_POST ||
++                    s->deserialized_state == SERVICE_FINAL_SIGABRT ||
+                     s->deserialized_state == SERVICE_FINAL_SIGTERM ||
+                     s->deserialized_state == SERVICE_FINAL_SIGKILL ||
+                     s->deserialized_state == SERVICE_AUTO_RESTART) {
+@@ -1669,6 +1675,7 @@ static int service_coldplug(Unit *u) {
+                     s->deserialized_state == SERVICE_STOP_SIGKILL ||
+                     s->deserialized_state == SERVICE_STOP_SIGABRT ||
+                     s->deserialized_state == SERVICE_STOP_POST ||
++                    s->deserialized_state == SERVICE_FINAL_SIGABRT ||
+                     s->deserialized_state == SERVICE_FINAL_SIGTERM ||
+                     s->deserialized_state == SERVICE_FINAL_SIGKILL)
+                         if (s->control_pid > 0) {
+@@ -2004,17 +2011,36 @@ fail:
+ 
+ static void service_enter_signal(Service *s, ServiceState state, ServiceResult f) {
+         int r;
+-
++        KillOperation ko;
+         assert(s);
+ 
+         if (f != SERVICE_SUCCESS)
+                 s->result = f;
+ 
++        if  ((state != SERVICE_STOP_SIGTERM)&&
++             (state != SERVICE_FINAL_SIGTERM) && 
++             (state != SERVICE_STOP_SIGABRT) &&
++             (state != SERVICE_FINAL_SIGABRT))
++        {
++                ko = KILL_KILL;
++        }
++        else
++        {
++                if ((state == SERVICE_STOP_SIGABRT)||
++                    (state == SERVICE_FINAL_SIGABRT))
++                {
++                        ko = KILL_ABORT;
++                }
++                else
++                {
++                        ko = KILL_TERMINATE;
++                }
++        }
++                    
+         r = unit_kill_context(
+                         UNIT(s),
+                         &s->kill_context,
+-                        (state != SERVICE_STOP_SIGTERM && state != SERVICE_FINAL_SIGTERM && state != SERVICE_STOP_SIGABRT) ?
+-                        KILL_KILL : (state == SERVICE_STOP_SIGABRT ? KILL_ABORT : KILL_TERMINATE),
++                        ko,
+                         s->main_pid,
+                         s->control_pid,
+                         s->main_pid_alien);
+@@ -2027,7 +2053,8 @@ static void service_enter_signal(Service *s, ServiceState state, ServiceResult f
+ 
+         if (r > 0)
+         {
+-          if(state == SERVICE_STOP_SIGABRT)
++          if((state == SERVICE_STOP_SIGABRT)||
++             (state == SERVICE_FINAL_SIGABRT))
+           {
+               if (s->timeout_abort_usec > 0)
+               {
+@@ -2059,7 +2086,7 @@ static void service_enter_signal(Service *s, ServiceState state, ServiceResult f
+                 service_enter_signal(s, SERVICE_STOP_SIGKILL, SERVICE_SUCCESS);
+         else if (state == SERVICE_STOP_SIGKILL)
+                 service_enter_stop_post(s, SERVICE_SUCCESS);
+-        else if (state == SERVICE_FINAL_SIGTERM)
++        else if (state == SERVICE_FINAL_SIGTERM || state == SERVICE_FINAL_SIGABRT)
+                 service_enter_signal(s, SERVICE_FINAL_SIGKILL, SERVICE_SUCCESS);
+         else
+                 service_enter_dead(s, SERVICE_SUCCESS, true);
+@@ -2533,6 +2560,7 @@ static int service_start(Unit *u) {
+             s->state == SERVICE_STOP_SIGTERM ||
+             s->state == SERVICE_STOP_SIGKILL ||
+             s->state == SERVICE_STOP_POST ||
++            s->state == SERVICE_FINAL_SIGABRT ||
+             s->state == SERVICE_FINAL_SIGTERM ||
+             s->state == SERVICE_FINAL_SIGKILL)
+                 return -EAGAIN;
+@@ -2586,6 +2614,7 @@ static int service_stop(Unit *u) {
+             s->state == SERVICE_STOP_SIGTERM ||
+             s->state == SERVICE_STOP_SIGKILL ||
+             s->state == SERVICE_STOP_POST ||
++            s->state == SERVICE_FINAL_SIGABRT ||
+             s->state == SERVICE_FINAL_SIGTERM ||
+             s->state == SERVICE_FINAL_SIGKILL)
+                 return 0;
+@@ -3234,6 +3263,7 @@ static void service_sigchld_event(Unit *u, pid_t pid, int code, int status) {
+                                 break;
+ 
+                         case SERVICE_STOP_POST:
++                        case SERVICE_FINAL_SIGABRT:
+                         case SERVICE_FINAL_SIGTERM:
+                         case SERVICE_FINAL_SIGKILL:
+                                 service_enter_dead(s, f, true);
+@@ -3267,8 +3297,8 @@ static void service_timer_event(Unit *u, uint64_t elapsed, Watch* w) {
+         case SERVICE_START_PRE:
+         case SERVICE_START:
+                 log_warning_unit(u->id,
+-                                 "%s operation timed out. Terminating.", u->id);
+-                service_enter_signal(s, SERVICE_FINAL_SIGTERM, SERVICE_FAILURE_TIMEOUT);
++                                 "%s operation timed out. Aborting with crashDump.", u->id);
++                service_enter_signal(s, SERVICE_FINAL_SIGABRT, SERVICE_FAILURE_TIMEOUT);
+                 break;
+ 
+         case SERVICE_START_POST:
+@@ -3286,10 +3316,15 @@ static void service_timer_event(Unit *u, uint64_t elapsed, Watch* w) {
+ 
+         case SERVICE_STOP:
+                 log_warning_unit(u->id,
+-                                 "%s stopping timed out. Terminating.", u->id);
+-                service_enter_signal(s, SERVICE_STOP_SIGTERM, SERVICE_FAILURE_TIMEOUT);
++                                 "%s stopping timed out. Aborting with crashDump", u->id);
++                service_enter_signal(s, SERVICE_STOP_SIGABRT, SERVICE_FAILURE_TIMEOUT);
+                 break;
+ 
++        case SERVICE_FINAL_SIGABRT:
++                log_warning_unit(u->id,
++                                 "%s FINAL_SIGABRT timed out. Terminating.", u->id);
++                service_enter_signal(s, SERVICE_FINAL_SIGTERM, s->result);
++              break;
+         case SERVICE_STOP_SIGABRT:
+                 log_warning_unit(u->id,
+                                  "%s stop-sigabrt timed out. Terminating.", u->id);
+@@ -3321,8 +3356,8 @@ static void service_timer_event(Unit *u, uint64_t elapsed, Watch* w) {
+ 
+         case SERVICE_STOP_POST:
+                 log_warning_unit(u->id,
+-                                 "%s stopping timed out (2). Terminating.", u->id);
+-                service_enter_signal(s, SERVICE_FINAL_SIGTERM, SERVICE_FAILURE_TIMEOUT);
++                                 "%s stopping timed out (2). Terminating with abort", u->id);
++                service_enter_signal(s, SERVICE_FINAL_SIGABRT, SERVICE_FAILURE_TIMEOUT);
+                 break;
+ 
+         case SERVICE_FINAL_SIGTERM:
+@@ -3402,6 +3437,7 @@ static void service_cgroup_notify_event(Unit *u) {
+                 break;
+ 
+ 
++        case SERVICE_FINAL_SIGABRT:
+         case SERVICE_FINAL_SIGTERM:
+         case SERVICE_FINAL_SIGKILL:
+                 if (main_pid_good(s) <= 0 && !control_pid_good(s))
+@@ -3804,6 +3840,7 @@ static const char* const service_state_table[_SERVICE_STATE_MAX] = {
+         [SERVICE_STOP_SIGTERM] = "stop-sigterm",
+         [SERVICE_STOP_SIGKILL] = "stop-sigkill",
+         [SERVICE_STOP_POST] = "stop-post",
++        [SERVICE_FINAL_SIGABRT] = "final-sigabrt",
+         [SERVICE_FINAL_SIGTERM] = "final-sigterm",
+         [SERVICE_FINAL_SIGKILL] = "final-sigkill",
+         [SERVICE_FAILED] = "failed",
+diff --git a/src/core/service.h b/src/core/service.h
+index 3d56746..970cc01 100644
+--- a/src/core/service.h
++++ b/src/core/service.h
+@@ -43,6 +43,7 @@ typedef enum ServiceState {
+         SERVICE_STOP_SIGTERM,
+         SERVICE_STOP_SIGKILL,
+         SERVICE_STOP_POST,
++        SERVICE_FINAL_SIGABRT,     /* enable crash dump */
+         SERVICE_FINAL_SIGTERM,     /* In case the STOP_POST executable hangs, we shoot that down, too */
+         SERVICE_FINAL_SIGKILL,
+         SERVICE_FAILED,
+-- 
+1.7.9.5
+

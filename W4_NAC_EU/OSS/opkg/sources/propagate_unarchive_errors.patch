@@ -1,0 +1,16 @@
+Copyright (c) 2017 Continental AG and subsidiaries
+
+Report unarchive errors
+
+diff -git trunk/libbb/unarchive.c trunk_fixed/libbb/unarchive.c
+--- trunk/libbb/unarchive.c	2013-11-23 00:13:32.000000000 +0100
++++ trunk_fixed/libbb/unarchive.c	2015-09-14 10:08:33.956909048 +0200
+@@ -313,7 +313,7 @@ unarchive(FILE *src_stream, FILE *out_st
+ 			buffer = extract_archive(src_stream, out_stream,
+ 					file_entry, extract_function,
+ 					prefix, err);
+-			*err = 0; /* XXX: ignore extraction errors */
++			/* *err = 0; */ /* XXX: ignore extraction errors */
+ 			if (*err) {
+ 				free_headers(file_entry);
+ 				break;

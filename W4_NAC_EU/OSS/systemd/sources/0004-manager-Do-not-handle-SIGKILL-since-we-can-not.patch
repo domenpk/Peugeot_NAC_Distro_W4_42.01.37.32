@@ -1,0 +1,63 @@
+From 0db6eb6a54dd95d82385cdd3fa27b4ed8d220081 Mon Sep 17 00:00:00 2001
+From: Chengwei Yang <chengwei.yang@intel.com>
+Date: Mon, 20 May 2013 15:22:27 +0800
+Subject: [PATCH 4/9] manager: Do not handle SIGKILL since we can not
+
+Source: URL=git://anongit.freedesktop.org/systemd/systemd
+MR: 54792
+Type: Defect Fix
+Disposition: Backport from v205 1cce5d639cdcb3b237e2eda3c36782f98ff23b46
+Description:
+
+This is a minor fix because it's not a major issue, this fix just avoid
+to get EINVAL error from sigaction(2).
+
+There are two signals can not handled at user space, SIGKILL and
+SIGSTOP even we're PID 1, trying to handle these two signals will get
+EINVAL error.
+
+There are two kinds of systemd instance, running as system manager or
+user session manager, apparently, the latter is a general user space
+process which can not handle SIGKILL. The special pid 1 also can not
+do that refer to kernel/signal.c:do_sigaction().
+
+However, pid 1 is unkillable because the kernel did attach
+SIGNAL_UNKILLABLE to it at system boot up, refer to
+init/main.c:start_kernel()
+    --> rest_init()
+        --> kernel_thread()
+            --> kernel_init()
+                --> init_post()
+                    current->signal->flags |= SIGNAL_UNKILLABLE
+
+Signed-off-by: Dean Jenkins <djenkins@mentor.com>
+---
+ src/core/main.c  |    1 -
+ src/shared/def.h |    2 +-
+ 2 files changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/src/core/main.c b/src/core/main.c
+index 7fc06be..8059f6a 100644
+--- a/src/core/main.c
++++ b/src/core/main.c
+@@ -1408,7 +1408,6 @@ int main(int argc, char *argv[]) {
+         /* Reset all signal handlers. */
+         assert_se(reset_all_signal_handlers() == 0);
+ 
+-        /* If we are init, we can block sigkill. Yay. */
+         ignore_signals(SIGNALS_IGNORE, -1);
+ 
+         if (parse_config_file() < 0)
+diff --git a/src/shared/def.h b/src/shared/def.h
+index 5ba170f..5abb544 100644
+--- a/src/shared/def.h
++++ b/src/shared/def.h
+@@ -32,4 +32,4 @@
+ #define SYSTEMD_CGROUP_CONTROLLER "name=systemd"
+ 
+ #define SIGNALS_CRASH_HANDLER SIGSEGV,SIGILL,SIGFPE,SIGBUS,SIGQUIT,SIGABRT
+-#define SIGNALS_IGNORE SIGKILL,SIGPIPE
++#define SIGNALS_IGNORE SIGPIPE
+-- 
+1.7.9.5
+

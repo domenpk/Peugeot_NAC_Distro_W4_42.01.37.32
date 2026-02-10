@@ -1,0 +1,8 @@
+[Unit]
+Description=D-Bus System Message Bus Socket
+DefaultDependencies=false
+Conflicts= shutdown.target
+Before=shutdown.target
+
+[Socket]
+ListenStream=@DBUS_SYSTEM_SOCKET@

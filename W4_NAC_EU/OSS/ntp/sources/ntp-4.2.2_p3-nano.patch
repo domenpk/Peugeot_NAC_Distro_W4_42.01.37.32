@@ -1,0 +1,34 @@
+Source: openembedded
+MR: COM-3829
+Type: Defect Fix
+Disposition: Backport from http://cgit.openembedded.org/openembedded/commit/?id=948a769029c5195d6962f9ceb70f57918815bdb0
+Description:
+
+This patch is backported from openembedded commit
+"948a769 ntp: Add patch to fix build against eglibc / glibc 2.10 (from Gentoo)".
+
+	commit 948a769029c5195d6962f9ceb70f57918815bdb0
+	Author: Florian Boor <florian.boor@kernelconcepts.de>
+	Date:   Thu Jul 23 01:39:15 2009 +0200
+
+	    ntp: Add patch to fix build against eglibc / glibc 2.10 (from Gentoo)
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+--- b/include/ntp_syscall.h.orig	2009-05-19 16:44:55.048156467 -0400
++++ a/include/ntp_syscall.h	2009-05-19 16:46:19.293323686 -0400
+@@ -14,6 +14,14 @@
+ # include <sys/timex.h>
+ #endif
+ 
++#if defined(ADJ_NANO) && !defined(MOD_NANO)
++#define MOD_NANO ADJ_NANO
++#endif
++
++#if defined(ADJ_TAI) && !defined(MOD_TAI)
++#define MOD_TAI ADJ_TAI
++#endif
++
+ #ifndef NTP_SYSCALLS_LIBC
+ #ifdef NTP_SYSCALLS_STD
+ # define ntp_adjtime(t)		syscall(SYS_ntp_adjtime, (t))

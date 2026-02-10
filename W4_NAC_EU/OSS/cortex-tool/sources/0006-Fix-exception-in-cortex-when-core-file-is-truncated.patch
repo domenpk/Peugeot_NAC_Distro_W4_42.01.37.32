@@ -1,0 +1,27 @@
+######################################################################
+#
+# Author:  Sascha Philipp <sascha.philipp@continental-corporation.com>
+# Date:    Wed, 25 Feb 2015 10:16:22 +0100
+# Change:  Fix exception in cortex when core file is truncated
+#
+# Copyright (C) 2015 Continental Automotive GmbH
+#
+######################################################################
+
+diff --git git/src/cortex_main.c git/src/cortex_main.c
+index a73dc20..7fc3d4b 100644
+--- git/src/cortex_main.c
++++ git/src/cortex_main.c
+@@ -195,6 +195,9 @@ int main(int argc, char **argv)
+     // because after the PIPE is empty linux starts to destroy the process and the maps file will no longer be available.
+     cortex_output_read_maps_file(info->info->pr_pid);
+     cortex_elf_parse_second(core, ehdr, info);
++    if ((info->code == NULL) || (info->stack == NULL)) {
++        goto out_err;
++    }
+ 
+     if (output_core) {
+         pclose(output_core);
+-- 
+2.7.4
+

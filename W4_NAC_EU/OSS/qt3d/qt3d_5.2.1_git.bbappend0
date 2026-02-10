@@ -1,0 +1,14 @@
+SRC_URI                += " \
+   file:////${BUILDROOT_HMI}/bitbake/recipes/piHmi/recipes/hmiqt5/qt3d/qt3d_painting.patch \
+   file:////${BUILDROOT_HMI}/bitbake/recipes/piHmi/recipes/hmiqt5/qt3d/qt3d_qglsceneformatplugin.patch \
+   file:////${BUILDROOT_HMI}/bitbake/recipes/piHmi/recipes/hmiqt5/qt3d/qt3d_oncompleted.patch \ 
+"
+
+do_install_append() {
+    mkdir -p ${D}/usr/lib/${QT_DIR_NAME}/qml
+
+    #move imports Qt3D to correct folder
+    if [ -e ${D}/usr/lib/${QT_DIR_NAME}/Qt3D/ ]; then
+        mv ${D}/usr/lib/${QT_DIR_NAME}/Qt3D/ ${D}/usr/lib/${QT_DIR_NAME}/qml/
+    fi
+}

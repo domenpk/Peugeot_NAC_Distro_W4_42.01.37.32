@@ -1,0 +1,107 @@
+Coding style
+============
+
+This document describes the coding style for NodeResourceManager (NRM).
+Please make sure to follow the definitions here, to make the code more easy to maintain!
+
+Project structure
+-----------------
+
+The sources of the NRM are located in different subfolders, based on their 
+content. The following subfolders are used:
+
+  cfg: initial configuration, systemd service files, "package config" file 
+       and other administrative files.
+  gen: destination for generated code.
+  inc: public and private header folders and files.
+  mod: models to generate code (e.g. dbus XML interfaces).
+  src: Source code of the NRM.
+
+The C source code of the project should be divided into seperate files. 
+The source files should start with a comment, describing what they represent.
+
+Naming conventions
+------------------
+
+  - The source files should be named according to their purpose.
+  - The functions should be named similar to the file they are defined in
+    If the filename is too long, an abbreviation can be used.
+    Example:
+      File:     CGroupsMonitor.c
+      Function: cgm_<purpose>();
+      
+      File:     NodeResourceManagerConfig.c
+      Function: nrm_config_<purpose>();
+
+
+Variable declaration
+--------------------
+
+Local variables may only be declared at the beginning of a function.
+
+
+Line width
+----------
+
+The monitors are getting bigger, but the integrated development environments 
+(IDE) are getting more windows. Therefore, maximum line width should be 80 
+wherever possible.
+
+
+Intendation
+-----------
+
+The intendation is two spaces, no tabs.
+
+
+Braces
+------
+
+  - All curly braces come into the next line (except for variable initializers) 
+  - Curly braces are not indented
+
+
+if/else statements
+------------------
+
+All branches should be surrounded by curly braces.
+
+
+Comments
+--------
+
+Only the C89 comment symbols "/* */" may be used.
+
+
+White spaces
+------------
+
+There should be no trailing spaces
+
+
+switch/case statements
+----------------------
+
+The "break" should have the same intendation level as the "case" 
+to which it belongs:
+    
+  /* good */
+  void nhm_example_define_to_text(const gint def)
+  {
+    switch(def)
+    {
+      case TEST1:
+        g_print("Test 1\n");
+      break;
+
+      case TEST2:
+        g_print("Test 2\n");
+      break;
+
+      default:
+        g_print("unknown\n");
+      break;
+    }
+  }
+
+

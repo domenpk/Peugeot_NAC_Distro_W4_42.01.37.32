@@ -1,0 +1,49 @@
+<!-- ##### SECTION Title ##### -->
+node-startup-controller-application
+
+<!-- ##### SECTION Short_Description ##### -->
+
+
+<!-- ##### SECTION Long_Description ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION See_Also ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION Stability_Level ##### -->
+
+
+<!-- ##### SECTION Image ##### -->
+
+
+<!-- ##### STRUCT NodeStartupControllerApplication ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### STRUCT NodeStartupControllerApplicationClass ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### FUNCTION node_startup_controller_application_new ##### -->
+<para>
+
+</para>
+
+@main_loop: 
+@connection: 
+@job_manager: 
+@la_handler: 
+@node_startup_controller: 
+@Returns: 
+
+

@@ -1,0 +1,43 @@
+#########################################################################
+# Copyright (C) 2015 Continental Automotive Systems, Inc.
+#
+# Description:  Fix parallel build dependency issue
+#########################################################################
+--- ./csr/synergy/wifi/platforms/pclin/driver/CMakeLists.txt	2015-09-28 21:53:32.120031282 +0200
++++ CMakeLists.txt	2015-09-28 21:53:08.828870155 +0200
+@@ -336,7 +336,7 @@
+                            COMMAND ${KBUILD_CMD} modules
+                            COMMENT "Building kernel driver (${CSR_WIFI_DRIVER_SME_TYPE})"
+                            VERBATIM
+-                           DEPENDS ${CSR_WIFI_DRIVER_SDIO_DRIVER_BUILD_DEPEND} ${CSR_WIFI_CHECK_LINUX_VERISON_DEPEND})
++                           DEPENDS ${CSR_WIFI_DRIVER_SYMLINK_FILES} ${CSR_WIFI_DRIVER_SDIO_DRIVER_BUILD_DEPEND} ${CSR_WIFI_CHECK_LINUX_VERISON_DEPEND})
+
+         if (NOT CMAKE_CROSSCOMPILING)
+             # ----------------------------------------------------------------
+@@ -383,7 +383,6 @@ if (CSR_PLATFORM STREQUAL "LINUX" OR (CS
+     
+             add_custom_target(csr_wifi_driver_install
+                               COMMAND ${KBUILD_CMD} modules_install
+-                              DEPENDS ${CSR_WIFI_DRIVER_SYMLINK_FILES} 
+                                       ${CSR_WIFI_DRIVER_BIN}
+                                       ${CSR_WIFI_DRIVER_SDIO_DRIVER_INSTALL_DEPEND}
+                                       csr_wifi_linux_firmware_install_patch)
+@@ -392,8 +391,7 @@
+
+             add_custom_target(csr_wifi_driver_install_sudo
+                               COMMAND sudo ${KBUILD_CMD} modules_install
+-                              DEPENDS ${CSR_WIFI_DRIVER_SYMLINK_FILES}
+-                                      ${CSR_WIFI_DRIVER_BIN}
++                              DEPENDS ${CSR_WIFI_DRIVER_BIN}
+                                       ${CSR_WIFI_DRIVER_SDIO_DRIVER_INSTALL_SUDO_DEPEND}
+                                       csr_wifi_linux_firmware_install_patch_sudo)
+                                       # csr_wifi_linux_firmware_install_curator_patch_sudo
+@@ -443,7 +441,7 @@
+
+     add_custom_target(csr_wifi_driver
+                       ${_include_in_all_target}
+-                      DEPENDS ${CSR_WIFI_DRIVER_SYMLINK_FILES} ${CSR_WIFI_DRIVER_BIN})
++                      DEPENDS ${CSR_WIFI_DRIVER_BIN})
+
+ elseif (CSR_PLATFORM STREQUAL "ANDROID")
+     message (WARNING "Kernel source was not found. Driver build disabled")

@@ -1,0 +1,28 @@
+From e8554395ee146375d41c58affd135658a0569633 Mon Sep 17 00:00:00 2001
+From: Deepak Singal <Deepak_Singal@mentor.com>
+Date: Mon, 12 Aug 2013 12:54:35 +0530
+Subject: [PATCH] Fixed old compatibility issue of png.h
+
+Source: Mentor Graphics Inc.
+MR: 54596
+Type: Defect Fix
+Disposition: Local
+Description:
+
+Fixed backward compatibility issue of libpng and fbgrab-1.0 build failed by 
+including
+zlib.h in png.h which was removed in libpng-1.5.*
+
+Signed-off-by: Deepak Singal <Deepak_Singal@mentor.com>
+
+diff -Naur libpng-1.5.14/png.h libpng-1.5.14-mod//png.h
+--- libpng-1.5.14/png.h	2013-01-24 08:29:04.000000000 +0530
++++ libpng-1.5.14-mod//png.h	2013-08-12 10:18:07.937307069 +0530
+@@ -446,6 +446,7 @@
+ #endif
+ 
+ #ifndef PNG_VERSION_INFO_ONLY
++#include "zlib.h"
+ #  ifndef PNG_BUILDING_SYMBOL_TABLE
+   /*
+    *   Standard header files (not needed for the version info or while

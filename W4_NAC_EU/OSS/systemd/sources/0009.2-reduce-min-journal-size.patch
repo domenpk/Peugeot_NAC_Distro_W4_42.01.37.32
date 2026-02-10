@@ -1,0 +1,20 @@
+#########################################################
+#
+# Copyright (c) 2013 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+diff -u -r a/src/journal/journal-file.c b/src/journal/journal-file.c
+--- a/src/journal/journal-file.c	2013-05-07 01:09:14.013550229 +0200
++++ b/src/journal/journal-file.c	2013-11-26 14:23:45.768907147 +0100
+@@ -44,7 +44,8 @@
+ #define COMPRESSION_SIZE_THRESHOLD (512ULL)
+ 
+ /* This is the minimum journal file size */
+-#define JOURNAL_FILE_SIZE_MIN (4ULL*1024ULL*1024ULL)           /* 4 MiB */
++//#define JOURNAL_FILE_SIZE_MIN (4ULL*1024ULL*1024ULL)           /* 4 MiB */
++#define JOURNAL_FILE_SIZE_MIN (4ULL*1024ULL)           /* 4 KiB */
+ 
+ /* These are the lower and upper bounds if we deduce the max_use value
+  * from the file system size */
+

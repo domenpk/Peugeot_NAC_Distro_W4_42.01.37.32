@@ -1,0 +1,8 @@
+[Unit]
+Description=Mosquitto MQTTv3.1 Broker
+Documentation=man:mosquitto.conf(5) man:mosquitto(8)
+After=focussed.target
+
+[Service]
+ExecStart=/usr/sbin/mosquitto 
+User=mosquitto

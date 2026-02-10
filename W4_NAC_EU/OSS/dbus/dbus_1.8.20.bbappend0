@@ -1,0 +1,6 @@
+#Change system bus socket path
+EXTRA_OECONF += "--with-system-socket=/run/dbus/system_bus_socket"
+SRC_URI += "file://dbus-systemd-service.patch"
+SRC_URI += "file://machine-id-path.patch"
+SRC_URI += "file://modify-libs.patch"
+

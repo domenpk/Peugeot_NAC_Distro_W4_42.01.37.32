@@ -1,0 +1,101 @@
+Index: quilt-0.48/bin/quilt.in
+===================================================================
+--- quilt-0.48.orig/bin/quilt.in
++++ quilt-0.48/bin/quilt.in
+@@ -6,10 +6,16 @@
+ #
+ #  See the COPYING and AUTHORS files for more details.
+ 
++testabs=${0##[^\/]*}
++binpath=${testabs:-$PWD/$0}
++bindir=$(cd ${binpath%/*} && pwd)
++QUILT_PREFIX=${bindir%/*}
++export QUILT_PREFIX
++
+ export TEXTDOMAIN=quilt
+-export TEXTDOMAINDIR=@LOCALEDIR@
++export TEXTDOMAINDIR=${QUILT_PREFIX}/share/locale
+ 
+-: ${QUILT_DIR=@QUILT_DIR@} ${QUILT_LIB=@QUILT_LIB@}
++: ${QUILT_DIR=${QUILT_PREFIX}/share/quilt} ${QUILT_LIB=${QUILT_PREFIX}/lib/quilt}
+ export QUILT_DIR QUILT_LIB
+ 
+ if [ -z "$QUILTRC" ]
+Index: quilt-0.48/quilt/mail.in
+===================================================================
+--- quilt-0.48.orig/quilt/mail.in
++++ quilt-0.48/quilt/mail.in
+@@ -65,7 +65,7 @@ first, and a last patch name of \`-' den
+ 
+ --reply-to message
+ 	Add the appropriate headers to reply to the specified message.
+-" "@DOCSUBDIR@/README.MAIL"
++" "${QUILT_PREFIX}/share/doc/quilt-@VERSION@/README.MAIL"
+ 		exit 0
+ 	else
+ 		exit 1
+Index: quilt-0.48/quilt/scripts/edmail.in
+===================================================================
+--- quilt-0.48.orig/quilt/scripts/edmail.in
++++ quilt-0.48/quilt/scripts/edmail.in
+@@ -29,7 +29,7 @@ BEGIN {
+ }
+ 
+ setlocale(LC_MESSAGES, "");
+-bindtextdomain("quilt", "@LOCALEDIR@");
++bindtextdomain("quilt", $ENV{"QUILT_PREFIX"} . "/share/locale");
+ textdomain("quilt");
+ 
+ sub _($) {
+Index: quilt-0.48/quilt/scripts/inspect.in
+===================================================================
+--- quilt-0.48.orig/quilt/scripts/inspect.in
++++ quilt-0.48/quilt/scripts/inspect.in
+@@ -6,7 +6,7 @@
+ #
+ #  See the COPYING and AUTHORS files for more details.
+ 
+-: ${QUILT_DIR=@QUILT_DIR@}
++: ${QUILT_DIR=${QUILT_PREFIX}/share/quilt}
+ 
+ if ! [ -r $QUILT_DIR/scripts/patchfns ]
+ then
+Index: quilt-0.48/quilt/scripts/parse-patch.in
+===================================================================
+--- quilt-0.48.orig/quilt/scripts/parse-patch.in
++++ quilt-0.48/quilt/scripts/parse-patch.in
+@@ -34,7 +34,7 @@ BEGIN {
+ }
+ 
+ setlocale(LC_MESSAGES, "");
+-bindtextdomain("quilt", "@LOCALEDIR@");
++bindtextdomain("quilt", $ENV{"QUILT_PREFIX"} . "/share/locale");
+ textdomain("quilt");
+ 
+ sub _($) {
+Index: quilt-0.48/quilt/scripts/patchfns.in
+===================================================================
+--- quilt-0.48.orig/quilt/scripts/patchfns.in
++++ quilt-0.48/quilt/scripts/patchfns.in
+@@ -10,7 +10,7 @@
+ #  See the COPYING and AUTHORS files for more details.
+ 
+ export TEXTDOMAIN=quilt
+-export TEXTDOMAINDIR=@LOCALEDIR@
++export TEXTDOMAINDIR=${QUILT_PREFIX}/share/locale
+ 
+ : ${LC_CTYPE:=$LANG}
+ : ${LC_MESSAGES:=$LANG}
+Index: quilt-0.48/quilt/scripts/remove-trailing-ws.in
+===================================================================
+--- quilt-0.48.orig/quilt/scripts/remove-trailing-ws.in
++++ quilt-0.48/quilt/scripts/remove-trailing-ws.in
+@@ -31,7 +31,7 @@ BEGIN {
+ }
+ 
+ setlocale(LC_MESSAGES, "");
+-bindtextdomain("quilt", "@LOCALEDIR@");
++bindtextdomain("quilt", $ENV{"QUILT_PREFIX"} . "/share/locale");
+ textdomain("quilt");
+ 
+ sub _($) {

@@ -1,0 +1,26 @@
+######################################################################
+#
+# Author:  Sascha Philipp <sascha.philipp@continental-corporation.com>
+# Date:    Tue, 7 Oct 2014 13:31:56 +0200
+# Change:  Fix endless loop during elf read
+#
+# Copyright (C) 2014 Continental Automotive GmbH
+#
+######################################################################
+
+diff --git git/src/cortex_elf.c git/src/cortex_elf.c
+index 4f0eb69..52e8bd4 100644
+--- git/src/cortex_elf.c
++++ git/src/cortex_elf.c
+@@ -68,7 +68,7 @@ static long __cortex_elf_read(struct cortex_elf *core, void *buf, size_t count)
+ 
+ 	while (nbytes < count) {
+ 		int ret = read(core->fd, &buf[nbytes], count - nbytes);
+-		if (ret < 0)
++		if (ret <= 0)
+ 			break;
+ 
+         if (g_pOutputCore) {
+-- 
+2.7.4
+

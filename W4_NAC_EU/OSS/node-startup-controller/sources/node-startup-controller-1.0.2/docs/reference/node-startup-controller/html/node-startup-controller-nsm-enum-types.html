@@ -1,0 +1,256 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>nsm-enum-types</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.76.1">
+<link rel="home" href="index.html" title="GENIVI Node Startup Controller Reference Manual">
+<link rel="up" href="utilities.html" title="Part VII. Utilities">
+<link rel="prev" href="node-startup-controller-GLib-extensions.html" title="GLib extensions">
+<link rel="next" href="api-index-full.html" title="API index">
+<meta name="generator" content="GTK-Doc V1.18 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="node-startup-controller-GLib-extensions.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="utilities.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GENIVI Node Startup Controller Reference Manual</th>
+<td><a accesskey="n" href="api-index-full.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#node-startup-controller-nsm-enum-types.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#node-startup-controller-nsm-enum-types.description" class="shortcut">Description</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="node-startup-controller-nsm-enum-types"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="node-startup-controller-nsm-enum-types.top_of_page"></a>nsm-enum-types</span></h2>
+<p>nsm-enum-types</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsynopsisdiv">
+<a name="node-startup-controller-nsm-enum-types.synopsis"></a><h2>Synopsis</h2>
+<pre class="synopsis">enum                <a class="link" href="node-startup-controller-nsm-enum-types.html#NSMErrorStatus" title="enum NSMErrorStatus">NSMErrorStatus</a>;
+enum                <a class="link" href="node-startup-controller-nsm-enum-types.html#NSMNodeState" title="enum NSMNodeState">NSMNodeState</a>;
+enum                <a class="link" href="node-startup-controller-nsm-enum-types.html#NSMShutdownType" title="enum NSMShutdownType">NSMShutdownType</a>;
+</pre>
+</div>
+<div class="refsect1">
+<a name="node-startup-controller-nsm-enum-types.description"></a><h2>Description</h2>
+<p>
+</p>
+</div>
+<div class="refsect1">
+<a name="node-startup-controller-nsm-enum-types.details"></a><h2>Details</h2>
+<div class="refsect2">
+<a name="NSMErrorStatus"></a><h3>enum NSMErrorStatus</h3>
+<pre class="programlisting">typedef enum {
+  NSM_ERROR_STATUS_NOT_SET,
+  NSM_ERROR_STATUS_OK,
+  NSM_ERROR_STATUS_ERROR,
+  NSM_ERROR_STATUS_DBUS,
+  NSM_ERROR_STATUS_INTERNAL,
+  NSM_ERROR_STATUS_PARAMETER,
+  NSM_ERROR_STATUS_WRONG_SESSION,
+  NSM_ERROR_STATUS_RESPONSE_PENDING,
+  NSM_ERROR_STATUS_LAST,
+} NSMErrorStatus;
+</pre>
+<p>
+Error codes supported by the Node State Manager.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><a name="NSM-ERROR-STATUS-NOT-SET:CAPS"></a><span class="term"><code class="literal">NSM_ERROR_STATUS_NOT_SET</code></span></p></td>
+<td>Initial value when error type is not set.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-ERROR-STATUS-OK:CAPS"></a><span class="term"><code class="literal">NSM_ERROR_STATUS_OK</code></span></p></td>
+<td>Value when no error occurred.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-ERROR-STATUS-ERROR:CAPS"></a><span class="term"><code class="literal">NSM_ERROR_STATUS_ERROR</code></span></p></td>
+<td>A general, non-specific error occurred.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-ERROR-STATUS-DBUS:CAPS"></a><span class="term"><code class="literal">NSM_ERROR_STATUS_DBUS</code></span></p></td>
+<td>Error in D-Bus communication.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-ERROR-STATUS-INTERNAL:CAPS"></a><span class="term"><code class="literal">NSM_ERROR_STATUS_INTERNAL</code></span></p></td>
+<td>Internal error (memory alloc. failed, etc.).
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-ERROR-STATUS-PARAMETER:CAPS"></a><span class="term"><code class="literal">NSM_ERROR_STATUS_PARAMETER</code></span></p></td>
+<td>A passed parameter was incorrect.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-ERROR-STATUS-WRONG-SESSION:CAPS"></a><span class="term"><code class="literal">NSM_ERROR_STATUS_WRONG_SESSION</code></span></p></td>
+<td>The requested session is unknown.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-ERROR-STATUS-RESPONSE-PENDING:CAPS"></a><span class="term"><code class="literal">NSM_ERROR_STATUS_RESPONSE_PENDING</code></span></p></td>
+<td>Command accepted, return value delivered asynch.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-ERROR-STATUS-LAST:CAPS"></a><span class="term"><code class="literal">NSM_ERROR_STATUS_LAST</code></span></p></td>
+<td>Last error value to identify valid errors.
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="NSMNodeState"></a><h3>enum NSMNodeState</h3>
+<pre class="programlisting">typedef enum {
+  NSM_NODE_STATE_NOT_SET,
+  NSM_NODE_STATE_START_UP,
+  NSM_NODE_STATE_BASE_RUNNING,
+  NSM_NODE_STATE_LUC_RUNNING,
+  NSM_NODE_STATE_FULLY_RUNNING,
+  NSM_NODE_STATE_FULLY_OPERATIONAL,
+  NSM_NODE_STATE_SHUTTING_DOWN,
+  NSM_NODE_STATE_SHUTDOWN_DELAY,
+  NSM_NODE_STATE_FAST_SHUTDOWN,
+  NSM_NODE_STATE_DEGRADED_POWER,
+  NSM_NODE_STATE_SHUTDOWN,
+  NSM_NODE_STATE_LAST,
+} NSMNodeState;
+</pre>
+<p>
+Node states supported by the Node State Manager.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><a name="NSM-NODE-STATE-NOT-SET:CAPS"></a><span class="term"><code class="literal">NSM_NODE_STATE_NOT_SET</code></span></p></td>
+<td>Initial state when node state is not set.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-NODE-STATE-START-UP:CAPS"></a><span class="term"><code class="literal">NSM_NODE_STATE_START_UP</code></span></p></td>
+<td>Basic system is starting up.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-NODE-STATE-BASE-RUNNING:CAPS"></a><span class="term"><code class="literal">NSM_NODE_STATE_BASE_RUNNING</code></span></p></td>
+<td>Basic system components have been started.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-NODE-STATE-LUC-RUNNING:CAPS"></a><span class="term"><code class="literal">NSM_NODE_STATE_LUC_RUNNING</code></span></p></td>
+<td>All 'Last User Context' components have been started.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-NODE-STATE-FULLY-RUNNING:CAPS"></a><span class="term"><code class="literal">NSM_NODE_STATE_FULLY_RUNNING</code></span></p></td>
+<td>All 'foreground' components have been started.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-NODE-STATE-FULLY-OPERATIONAL:CAPS"></a><span class="term"><code class="literal">NSM_NODE_STATE_FULLY_OPERATIONAL</code></span></p></td>
+<td>All components have been started.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-NODE-STATE-SHUTTING-DOWN:CAPS"></a><span class="term"><code class="literal">NSM_NODE_STATE_SHUTTING_DOWN</code></span></p></td>
+<td>The system is shutting down.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-NODE-STATE-SHUTDOWN-DELAY:CAPS"></a><span class="term"><code class="literal">NSM_NODE_STATE_SHUTDOWN_DELAY</code></span></p></td>
+<td>Shutdown request active. System will shutdown soon.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-NODE-STATE-FAST-SHUTDOWN:CAPS"></a><span class="term"><code class="literal">NSM_NODE_STATE_FAST_SHUTDOWN</code></span></p></td>
+<td>Fast shutdown active.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-NODE-STATE-DEGRADED-POWER:CAPS"></a><span class="term"><code class="literal">NSM_NODE_STATE_DEGRADED_POWER</code></span></p></td>
+<td>Node is in degraded power state.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-NODE-STATE-SHUTDOWN:CAPS"></a><span class="term"><code class="literal">NSM_NODE_STATE_SHUTDOWN</code></span></p></td>
+<td>Node is completely shut down.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-NODE-STATE-LAST:CAPS"></a><span class="term"><code class="literal">NSM_NODE_STATE_LAST</code></span></p></td>
+<td>Last valid entry to identify valid node states.
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="NSMShutdownType"></a><h3>enum NSMShutdownType</h3>
+<pre class="programlisting">typedef enum {
+  NSM_SHUTDOWN_TYPE_NOT    = 0x00000000U,
+  NSM_SHUTDOWN_TYPE_NORMAL = 0x00000001U,
+  NSM_SHUTDOWN_TYPE_FAST   = 0x00000002U,
+  NSM_SHUTDOWN_TYPE_RUNUP  = 0x80000000U, 
+} NSMShutdownType;
+</pre>
+<p>
+Shutdown modes supported by the Node State Manager.
+</p>
+<div class="variablelist"><table border="0">
+<col align="left" valign="top">
+<tbody>
+<tr>
+<td><p><a name="NSM-SHUTDOWN-TYPE-NOT:CAPS"></a><span class="term"><code class="literal">NSM_SHUTDOWN_TYPE_NOT</code></span></p></td>
+<td>Client not registered for any shutdown.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-SHUTDOWN-TYPE-NORMAL:CAPS"></a><span class="term"><code class="literal">NSM_SHUTDOWN_TYPE_NORMAL</code></span></p></td>
+<td>Client registered for normal shutdown.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-SHUTDOWN-TYPE-FAST:CAPS"></a><span class="term"><code class="literal">NSM_SHUTDOWN_TYPE_FAST</code></span></p></td>
+<td>Client registered for fast shutdown.
+</td>
+</tr>
+<tr>
+<td><p><a name="NSM-SHUTDOWN-TYPE-RUNUP:CAPS"></a><span class="term"><code class="literal">NSM_SHUTDOWN_TYPE_RUNUP</code></span></p></td>
+<td>The shutdown type "run up" can not be used
+                            for registration. Clients which are
+                            registered and have been shut down, will
+                            automatically be informed about the "runup",
+                            when the shutdown is cancelled.
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.18</div>
+</body>
+</html>

@@ -1,0 +1,36 @@
+From 378ad45d1171cae0a890f29c2578d844dd19bf83 Mon Sep 17 00:00:00 2001
+From: Michael Olbrich <m.olbrich@pengutronix.de>
+Date: Wed, 12 Jun 2013 08:41:16 +0200
+Subject: [PATCH 6/9] service: don't enter a second SIGTERM/SIGKILL cycle if
+ no ExecStopPost= process is defined
+
+Source: URL=git://anongit.freedesktop.org/systemd/systemd
+MR: 54792
+Type: Defect Fix
+Disposition: Backport from v206 c961869ac580f5a3aea3737f9e45af71b0983662
+Description:
+
+It won't help if the main process is still there and there is no new
+process to kill.
+
+Signed-off-by: Dean Jenkins <djenkins@mentor.com>
+---
+ src/core/service.c |    2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/core/service.c b/src/core/service.c
+index 20990d2..01b6503 100644
+--- a/src/core/service.c
++++ b/src/core/service.c
+@@ -1968,7 +1968,7 @@ static void service_enter_stop_post(Service *s, ServiceResult f) {
+ 
+                 service_set_state(s, SERVICE_STOP_POST);
+         } else
+-                service_enter_signal(s, SERVICE_FINAL_SIGTERM, SERVICE_SUCCESS);
++                service_enter_dead(s, SERVICE_SUCCESS, true);
+ 
+         return;
+ 
+-- 
+1.7.9.5
+

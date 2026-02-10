@@ -1,0 +1,39 @@
+Source: Mentor Graphics Corporation
+MR: COM-3985
+Type: Integration
+Disposition: Local
+Description:
+
+Added in following commit. Refer ticket CSP_WZ#3571.
+
+	commit ba17330d67fe6cca92f65312c9a770824ab63749
+	Author: Manmohan Singh <manmohan_singh@mentor.com>
+	Date:   Thu May 23 20:38:54 2013 +0530
+
+	    Patchify Busybox
+
+	    Source: Mentor Graphics Inc.
+	    MR: 54529
+	    Type: Enhancement
+	    Disposition:  Local
+	    Description:
+
+	    Patchify Busybox
+
+	    Signed-off-by: Manmohan Singh <manmohan_singh@mentor.com>
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+
+diff -Naur busybox-1.19.3-org/busybox-syslog busybox-1.19.3/busybox-syslog
+--- busybox-1.19.3-org/busybox-syslog	1970-01-01 05:30:00.000000000 +0530
++++ busybox-1.19.3/busybox-syslog	2013-05-22 11:23:58.635707895 +0530
+@@ -0,0 +1,9 @@
++DESTINATION="buffer"		# log destinations (buffer file remote)
++MARKINT=20			# intervall between --mark-- entries
++LOGFILE=/var/log/messages	# where to log (file)
++REMOTE=loghost:514		# where to log (syslog remote)
++REDUCE=no			# reduce-size logging
++#ROTATESIZE=0			# rotate log if grown beyond X [kByte] (incompatible with busybox)
++#ROTATEGENS=3			# keep X generations of rotated logs (incompatible with busybox)
++BUFFERSIZE=64			# size of circular buffer [kByte]
++FOREGROUND=no			# run in foreground (don't use!)

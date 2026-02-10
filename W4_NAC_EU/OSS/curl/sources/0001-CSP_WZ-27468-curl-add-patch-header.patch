@@ -1,0 +1,61 @@
+From e1975b81242d3ad01dfcbaa0b35d5fc566c49520 Mon Sep 17 00:00:00 2001
+From: Sunder Singh Negi <sunder_negi@mentor.com>
+Date: Tue, 12 Dec 2017 13:06:53 +0530
+Subject: [PATCH] CSP_WZ#27468: curl: add patch header
+
+Source: upstream
+MR: COM-4117
+Type: integration
+Disposition: https://github.com/curl/curl/commit/2ad688e
+Description:
+
+Add source information to patch 'macro32_exactcase.patch'.
+
+Signed-off-by: Sunder Singh Negi <sunder_negi@mentor.com>
+---
+ packages/vms/macro32_exactcase.patch | 32 ++++++++++++++++++++++++++++++++
+ 1 file changed, 32 insertions(+)
+
+diff --git a/packages/vms/macro32_exactcase.patch b/packages/vms/macro32_exactcase.patch
+index eda5cac..dbd6c74 100644
+--- a/packages/vms/macro32_exactcase.patch
++++ b/packages/vms/macro32_exactcase.patch
+@@ -1,3 +1,35 @@
++From 2ad688ed7c2fff6a21714577562c1ec944ecb3d1 Mon Sep 17 00:00:00 2001
++From: John Malmberg <wb8tyw@qsl.net>
++Date: Wed, 31 Jul 2013 22:35:19 -0500
++Subject: [part of PATCH] Add in the files needed to build libcurl shared images on
++ VMS.
++
++Update the packages/vms/readme file to be current.
++
++Also some files for the GNV based build were either missing or needed an
++update.
++
++curl_crtl_init.c is a special file that is run before main() to
++set up the proper C runtime behavior.
++
++generate_vax_transfer.com generates the VAX transfer vector modules from
++the gnv_libcurl_symbols.opt file.
++
++gnv_conftest.c_first is a helper file needed for configure scripts to
++come up with the expected answers on VMS.
++
++gnv_libcurl_symbols.opt is the public symbols for the libcurl shared
++image.
++
++gnv_link_curl.com builds the shared libcurl image and rebuilds other
++programs to use it.
++
++macro32_exactcase.patch is a hack to make a local copy of the VMS Macro32
++assembler case sensitive, which is needed to build the VAX transfer modules.
++
++report_openssl_version.c is a tool for help verify that the libcurl
++shared image is being built for a minium version of openssl.
++
+ macro32_exactcase.exe
+ SE EC
+ ^X00000001
+-- 
+2.7.4
+

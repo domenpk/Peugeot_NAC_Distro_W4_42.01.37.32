@@ -1,0 +1,43 @@
+#########################################################
+#
+# Copyright (c) 2015 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+From 4af0b6cefe85e9071424f9c15180bf547ff35a8f Mon Sep 17 00:00:00 2001
+Date: Fri, 21 Apr 2017 09:58:36 +0000
+Subject: [PATCH] Fix udev rule to avoid unmounting media directory
+
+An issue was discoevered that 'remove events' are send for devices
+which do not have the 'dir_name' env variable set. This lead to an
+unwanted unmounting and delete attempt of the entire media folder.
+The result was a corrupted system in which many mount points were
+missing. The fix adds a check if the 'dir_name' is set.
+
+---
+ package-integration/50-mount-usb.rules |    3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/package-integration/50-mount-usb.rules b/package-integration/50-mount-usb.rules
+index 0d7297d..52380ff 100644
+--- a/package-integration/50-mount-usb.rules
++++ b/package-integration/50-mount-usb.rules
+@@ -13,6 +13,7 @@
+ #
+ #
+ #
++#
+ #
+ # Copyright (C) 2015, Continental Automotive Systems, Inc.
+ #
+@@ -52,6 +53,6 @@ ACTION=="add", ENV{dir_name}!="?*", ENV{dir_name}="usb-%k"
+ 
+ # Main action
+ ACTION=="add", RUN+="/bin/mkdir -p '/media/%E{dir_name}'", RUN+="/bin/mount -t %E{ID_FS_TYPE} -o %E{mount_options} /dev/%k '/media/%E{dir_name}'", TAG+="mounted"
+-ACTION=="remove", RUN+="/bin/umount -l '/media/%E{dir_name}'", RUN+="/bin/rmdir '/media/%E{dir_name}'"
++ACTION=="remove", ENV{dir_name}!="", RUN+="/bin/umount -l '/media/%E{dir_name}'", RUN+="/bin/rmdir '/media/%E{dir_name}'"
+ 
+ LABEL="auto_mount_end"
+-- 
+1.7.9.5
+

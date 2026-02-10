@@ -1,0 +1,12 @@
+diff -purN a/libkmod/libkmod-config.c b/libkmod/libkmod-config.c
+--- a/libkmod/libkmod-config.c	2012-04-19 16:06:56.000000000 +0200
++++ b/libkmod/libkmod-config.c	2016-02-26 13:34:29.763145459 +0100
+@@ -487,7 +487,7 @@ static void kmod_config_free_softdep(str
+ static void kcmdline_parse_result(struct kmod_config *config, char *modname,
+ 						char *param, char *value)
+ {
+-	if (modname == NULL || param == NULL || value == NULL)
++	if (modname == NULL || param == NULL)
+ 		return;
+ 
+ 	DBG(config->ctx, "%s %s\n", modname, param);

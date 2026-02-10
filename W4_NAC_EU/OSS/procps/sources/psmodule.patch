@@ -1,0 +1,38 @@
+Source: Openembedded
+MR: COM-3837
+Type: Defect Fix
+Disposition: Backport from https://github.com/openembedded/openembedded/commit/878bf07cfb2c25a1cc87252f9fb7b1d478fe3d17
+Description:
+
+This patch is backported from following openembedded commit:
+
+From 878bf07cfb2c25a1cc87252f9fb7b1d478fe3d17 Mon Sep 17 00:00:00 2001
+From: Marcin Juszkiewicz <marcin@juszkiewicz.com.pl>
+Date: Mon, 15 Mar 2010 16:10:38 +0100
+Subject: [PATCH] procps: added 3.2.8 and dropped older
+
+This version no longer complain about unknown Hz value during boot.
+
+Signed-off-by: Sandeep Gupta <sandeep_gupta2@mentor.com>
+
+*** procps-3.2.5/ps/module.mk.orig	Sun Jul 24 11:54:40 2005
+--- procps-3.2.5/ps/module.mk	Sun Jul 24 11:55:02 2005
+***************
+*** 33,40 ****
+  
+  
+  $(bin)ps: ps/ps
+! 	$(install) --mode a=rx $< $@
+  
+  $(man1)ps.1 : ps/ps.1
+! 	$(install) --mode a=r $< $@
+  	-rm -f $(DESTDIR)/var/catman/cat1/ps.1.gz $(DESTDIR)/var/man/cat1/ps.1.gz
+--- 33,40 ----
+  
+  
+  $(bin)ps: ps/ps
+! 	$(install) -m 555 $< $@
+  
+  $(man1)ps.1 : ps/ps.1
+! 	$(install) -m 444 $< $@
+  	-rm -f $(DESTDIR)/var/catman/cat1/ps.1.gz $(DESTDIR)/var/man/cat1/ps.1.gz

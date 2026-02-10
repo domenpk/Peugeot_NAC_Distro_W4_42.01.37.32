@@ -1,0 +1,163 @@
+#########################################################################
+# Copyright (c) [2017] Continental AG and subsidiaries
+#
+# Description:  Conti specific connman configuration
+#########################################################################
+diff --git a/Makefile.am b/Makefile.am
+index 7fdfd43..ddc8a7a 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -353,7 +353,7 @@ test_scripts = test/get-state test/list-services \
+ 		test/test-new-supplicant test/service-move-before \
+ 		test/set-global-timeservers test/get-global-timeservers \
+ 		test/set-nameservers test/set-domains test/set-timeservers \
+-		test/set-clock
++		test/set-clock test/add-service
+ 
+ test_scripts += test/vpn-connect test/vpn-disconnect test/vpn-get \
+ 		test/monitor-vpn test/vpn-property
+diff --git a/src/connman-dbus.conf b/src/connman-dbus.conf
+index 98a773e..dae6380 100644
+--- a/src/connman-dbus.conf
++++ b/src/connman-dbus.conf
+@@ -1,20 +1,17 @@
+ <!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN"
+  "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+ <busconfig>
+-    <policy user="root">
++    <policy user="concm">
+         <allow own="net.connman"/>
+         <allow send_destination="net.connman"/>
+         <allow send_interface="net.connman.Agent"/>
+         <allow send_interface="net.connman.Counter"/>
+         <allow send_interface="net.connman.Notification"/>
+     </policy>
+-    <policy user="xuser">
+-        <allow send_destination="net.connman"/>
+-    </policy>
+     <policy at_console="true">
+         <allow send_destination="net.connman"/>
+     </policy>
+     <policy context="default">
+-        <deny send_destination="net.connman"/>
++        <allow send_destination="net.connman"/>
+     </policy>
+ </busconfig>
+diff --git a/src/connman.service.in b/src/connman.service.in
+index 48afb63..a0289ba 100644
+--- a/src/connman.service.in
++++ b/src/connman.service.in
+@@ -1,21 +1,17 @@
+ [Unit]
+ Description=Connection service
+-DefaultDependencies=false
+-Conflicts=shutdown.target
+-RequiresMountsFor=@localstatedir@/lib/connman
+-After=dbus.service network-pre.target systemd-sysusers.service
+-Before=network.target multi-user.target shutdown.target
+-Wants=network.target
++After=wpa_supplicant.service
++BindsTo=wpa_supplicant.service
+ 
+ [Service]
+ Type=dbus
+ BusName=net.connman
+-Restart=on-failure
+-ExecStart=@sbindir@/connmand -n
+-StandardOutput=null
+-CapabilityBoundingSet=CAP_KILL CAP_NET_ADMIN CAP_NET_BIND_SERVICE CAP_NET_RAW CAP_SYS_TIME CAP_SYS_MODULE
+-ProtectHome=true
+-ProtectSystem=full
+ 
++ExecStartPre=/bin/mkdir -p /Data/mnt-wt/public/efs/connman
++ExecStartPre=/bin/sh -c "rm -rf  /Data/mnt-wt/public/efs/connman/settings.*"
++ExecStartPre=/bin/sh -c "rm -rf /Data/mnt-wt/public/efs/connman/ethernet_* "
++ExecStart=/usr/sbin/connmand -n -r --nodevice=eth0,eth_trace,unifi1,conti_pan -c /etc/connman/main.conf
++ExecStartPost=/usr/lib/node-startup-controller-1/legacy-app-handler -u connman.service -t 500 -m 1
++Restart=always
+ [Install]
+-WantedBy=multi-user.target
++WantedBy=unfocussed.target
+diff --git a/src/main.conf b/src/main.conf
+index 93c7a50..5742304 100644
+--- a/src/main.conf
++++ b/src/main.conf
+@@ -38,7 +38,7 @@
+ # for this entry when empty is ethernet,wifi,cellular.
+ # Services that are automatically connected must have been
+ # set up and saved to storage beforehand.
+-# DefaultAutoConnectTechnologies =
++DefaultAutoConnectTechnologies = wifi,ethernet
+ 
+ # List of preferred technologies from the most preferred
+ # one to the least preferred one separated by commas ",".
+@@ -51,7 +51,7 @@
+ # of a preferred technology type in state 'online' will get
+ # the default route when compared to either a non-preferred
+ # type or a preferred type further down in the list.
+-# PreferredTechnologies =
++PreferredTechnologies = wifi,ethernet,bluetooth
+ 
+ # List of blacklisted network interfaces separated by ",".
+ # Found interfaces will be compared to the list and will
+diff --git a/src/net.connman.service.in b/src/net.connman.service.in
+index 0bb1e8b..7d0eab5 100644
+--- a/src/net.connman.service.in
++++ b/src/net.connman.service.in
+@@ -1,5 +1,4 @@
+ [D-BUS Service]
+ Name=net.connman
+-Exec=@sbindir@/connmand -n
+-User=root
++Exec=/bin/false
+ SystemdService=connman.service
+diff --git a/src/restrict.conf b/src/restrict.conf
+new file mode 100644
+index 0000000..9dee0a4
+--- /dev/null
++++ b/src/restrict.conf
+@@ -0,0 +1,5 @@
++[Service]
++User=concm
++Group=concm
++SupplementaryGroups=conwf conusb conbt
++CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_BIND_SERVICE CAP_NET_BROADCAST CAP_NET_RAW
+diff --git a/test/add-service b/test/add-service
+new file mode 100644
+index 0000000..48d840c
+--- /dev/null
++++ b/test/add-service
+@@ -0,0 +1,33 @@
++#!/usr/bin/python
++
++import sys
++import dbus
++
++if (len(sys.argv) < 2):
++	print "Usage: %s <ssid> [passphrase] [security]" % (sys.argv[0])
++	sys.exit(1)
++
++bus = dbus.SystemBus()
++
++manager = dbus.Interface(bus.get_object("net.connman", "/"),
++                                         "net.connman.Manager")
++
++print "Attempting to configure service %s" % (sys.argv[1])
++
++ssid = sys.argv[1]
++if len(sys.argv) > 2:
++	if len(sys.argv) > 3:
++		security = sys.argv[3]
++	else:
++		security = "rsn"
++		passphrase = sys.argv[2]
++else:
++	security = "none"
++	passphrase = ""
++
++path = manager.ManuallyAddService(({
++		"Type" : "wifi",
++		"Mode" : "managed",
++		"SSID" : ssid,
++		"Security" : security,
++		"Passphrase" : passphrase,}))

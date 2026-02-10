@@ -1,0 +1,30 @@
+25-05-2017 Danut Hurjui  <Danut.Hurjui@continental-corporation.com>
+  * Check if the default data size from the db is different from the data size from json configuration, if yes, update the default data. 
+
+06-06-2016 Cosmin Cernat <Cosmin.Cernat@continental-corporation.com>
+  * Remove user access rights transition related functionality that is no longer needed.
+
+26-04-2016 Cosmin Cernat <Cosmin.Cernat@continental-corporation.com>
+  * Add support for application folders ownership configuration.
+
+06-11-2015 Cosmin Cernat <Cosmin.Cernat@continental-corporation.com>
+  * Add Wants and After dependency on Data-mnt\x2dwt.automount in pas-daemon.service, not on Data-mnt\\x2dwt.automount
+
+04-11-2015 Cosmin Cernat <Cosmin.Cernat@continental-corporation.com>
+  * Add Wants and After dependency on Data-mnt\\x2dwt.automount in pas-daemon.service
+
+21-05-2015 Cosmin Cernat <Cosmin.Cernat@continental-corporation.com>
+  * Changed PAS_SHUTDOWN_TIMEOUT_MS from 60 seconds to 1 second.
+
+20-05-2015 Ionut Ieremie <Ionut.Ieremie@continental-corporation.com>
+  * Do not remove obsolete resources in case of "UpdateSetOfResources" rule is used
+
+18-05-2015 Cosmin Cernat <Cosmin.Cernat@continental-corporation.com>
+  * O_DIRECTORY is only available if _GNU_SOURCE is defined
+  * Use AC_USE_SYSTEM_EXTENSIONS() in configure.ac to get _GNU_SOURCE
+
+14-05-2015 Cosmin Cernat <Cosmin.Cernat@continental-corporation.com>
+  * Recovery adaptions for adding After dependency  
+
+20th Feb 2014 Petrica Manoila <Petrica.Manoila@continental-corporation.com>
+  * Changed configure script to install service file for dbus activation of PAS.

@@ -1,0 +1,55 @@
+<!-- ##### SECTION Title ##### -->
+glib-extensions
+
+<!-- ##### SECTION Short_Description ##### -->
+
+
+<!-- ##### SECTION Long_Description ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION See_Also ##### -->
+<para>
+
+</para>
+
+
+<!-- ##### SECTION Stability_Level ##### -->
+
+
+<!-- ##### SECTION Image ##### -->
+
+
+<!-- ##### FUNCTION g_int_pointer_compare ##### -->
+<para>
+
+</para>
+
+@a: 
+@b: 
+@Returns: 
+
+
+<!-- ##### FUNCTION g_variant_lookup_value_with_int_key ##### -->
+<para>
+
+</para>
+
+@dictionary: 
+@key: 
+@expected_type: 
+@Returns: 
+
+
+<!-- ##### FUNCTION g_variant_string_array_has_string ##### -->
+<para>
+
+</para>
+
+@array: 
+@str: 
+@Returns: 
+
+

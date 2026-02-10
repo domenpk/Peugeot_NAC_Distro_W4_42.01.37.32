@@ -1,0 +1,36 @@
+From dc86b32e0894b6fa4a4e286622389d8bc01ef23b Mon Sep 17 00:00:00 2001
+From: Puneet Gupta <Puneet_Gupta@mentor.com>
+Date: Mon, 12 May 2014 13:30:42 +0530
+Subject: [PATCH] Adding ncurses library to solve dependencies.
+
+Source: Mentor Graphics, Inc
+MR: COM-2916
+Type: Integration
+Disposition: Local
+Description:
+
+we were getting some undefined references ( which were pointing
+to ncurses functions) error in the do_compile stage.So therefore
+added the ncurses library to remove these errors.
+
+Signed-off-by: Puneet <Puneet_Gupta@mentor.com>
+---
+ Makefile.am |    2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Makefile.am b/Makefile.am
+index 53bf799..90c0560 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -250,7 +250,7 @@ client_connmanctl_SOURCES = client/dbus_helpers.h client/dbus_helpers.c \
+ 			client/main.c
+ 
+ client_connmanctl_LDADD = gdbus/libgdbus-internal.la @DBUS_LIBS@ @GLIB_LIBS@ \
+-				-lreadline -ldl
++				-lreadline -lncurses -ldl
+ endif
+ 
+ noinst_PROGRAMS += unit/test-pbkdf2-sha1 unit/test-prf-sha1 unit/test-ippool
+-- 
+1.7.9.5
+

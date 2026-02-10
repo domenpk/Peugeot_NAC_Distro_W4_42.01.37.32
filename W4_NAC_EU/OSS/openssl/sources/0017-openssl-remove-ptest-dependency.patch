@@ -1,0 +1,55 @@
+From de3bedd684b57f8bf32170a2bcf936c80751a2b1 Mon Sep 17 00:00:00 2001
+From: Manmohan Singh <Manmohan_Singh@mentor.com>
+Date: Mon, 27 Apr 2015 12:45:02 +0530
+Subject: [PATCH 17/19] openssl: remove ptest dependency
+
+Source: Mentor Graphics, Inc
+MR: COM-3621
+Type: Integration
+Disposition: Local
+Description:
+
+Integrate patch to maintain old compatibility with
+openssl-1.0.1m.
+
+	Remove Makefile dependencies for test targets
+
+	These are probably here because the executables aren't always built for
+	other platforms (e.g. Windows); however we can safely assume they'll
+	always be there. None of the other test targets have such dependencies
+	and if we don't remove them, make tries to rebuild the executables and
+	fails during run-ptest.
+
+	Upstream-Status: Inappropriate [config]
+	Signed-off-by: Paul Eggleton <paul.eggleton@linux.intel.com>
+
+Signed-off-by: Manmohan Singh <Manmohan_Singh@mentor.com>
+---
+ test/Makefile | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/test/Makefile b/test/Makefile
+index 8f272ef..b0aed0f 100644
+--- a/test/Makefile
++++ b/test/Makefile
+@@ -341,7 +341,7 @@ test_cms: ../apps/openssl$(EXE_EXT) cms-test.pl smcont.txt
+ 	@echo "CMS consistency test"
+ 	$(PERL) cms-test.pl
+ 
+-test_srp: $(SRPTEST)$(EXE_EXT)
++test_srp:
+ 	@echo "Test SRP"
+ 	../util/shlib_wrap.sh ./srptest
+ 
+@@ -353,7 +353,7 @@ test_v3name: $(V3NAMETEST)$(EXE_EXT)
+ 	@echo "Test X509v3_check_*"
+ 	../util/shlib_wrap.sh ./$(V3NAMETEST)
+ 
+-test_heartbeat: $(HEARTBEATTEST)$(EXE_EXT)
++test_heartbeat:
+ 	../util/shlib_wrap.sh ./$(HEARTBEATTEST)
+ 
+ test_constant_time: $(CONSTTIMETEST)$(EXE_EXT)
+-- 
+2.4.11
+

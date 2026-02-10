@@ -1,0 +1,11 @@
+diff -purN a/units/tmp.mount b/units/tmp.mount
+--- a/units/tmp.mount	2016-02-19 15:24:55.416008833 +0100
++++ b/units/tmp.mount	2016-02-18 14:56:08.000000000 +0100
+@@ -12,6 +12,7 @@ Documentation=http://www.freedesktop.org
+ DefaultDependencies=no
+ Conflicts=umount.target
+ Before=local-fs.target umount.target
++ConditionPathIsMountPoint=!/tmp
+ 
+ [Mount]
+ What=tmpfs

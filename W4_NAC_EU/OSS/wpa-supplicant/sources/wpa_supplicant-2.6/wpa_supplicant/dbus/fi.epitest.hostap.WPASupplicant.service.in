@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=fi.epitest.hostap.WPASupplicant
+Exec=/bin/false
+SystemdService=wpa_supplicant.service

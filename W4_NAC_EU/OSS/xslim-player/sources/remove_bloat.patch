@@ -1,0 +1,744 @@
+commit b5ce879c8d76dfcff05bbab65742245dcea150b0
+Author: Johannes Baeuerle <Johannes_Baeuerle@mentor.com>
+Date:   Wed Mar 9 11:53:43 2016 +0100
+
+    Reduce binary size of mplayer by removing unused code paths
+
+diff --git a/Makefile b/Makefile
+index b3381da..72daecc 100644
+--- a/Makefile
++++ b/Makefile
+@@ -328,8 +328,7 @@ SRCS_COMMON-$(XMMS_PLUGINS)          += libmpdemux/demux_xmms.c
+ SRCS_COMMON-$(XVID4)                 += libmpcodecs/vd_xvid4.c
+ SRCS_COMMON-$(ZR)                    += libmpcodecs/vd_zrmjpeg.c \
+                                         libmpcodecs/vf_zrmjpeg.c
+-SRCS_COMMON = asxparser.c \
+-              codec-cfg.c \
++SRCS_COMMON = codec-cfg.c \
+               cpudetect.c \
+               edl.c \
+               find_sub.c \
+@@ -354,18 +353,15 @@ SRCS_COMMON = asxparser.c \
+               libaf/af_comp.c \
+               libaf/af_delay.c \
+               libaf/af_dummy.c \
+-              libaf/af_equalizer.c \
+               libaf/af_extrastereo.c \
+               libaf/af_format.c \
+               libaf/af_gate.c \
+               libaf/af_hrtf.c \
+-              libaf/af_karaoke.c \
+               libaf/af_pan.c \
+               libaf/af_resample.c \
+               libaf/af_scaletempo.c \
+               libaf/af_sinesuppress.c \
+               libaf/af_stats.c \
+-              libaf/af_sub.c \
+               libaf/af_surround.c \
+               libaf/af_sweep.c \
+               libaf/af_tools.c \
+@@ -377,27 +373,14 @@ SRCS_COMMON = asxparser.c \
+               libaf/window.c \
+               libmpcodecs/ad.c \
+               libmpcodecs/ad_alaw.c \
+-              libmpcodecs/ad_dk3adpcm.c \
+-              libmpcodecs/ad_dvdpcm.c \
+-              libmpcodecs/ad_hwac3.c \
+-              libmpcodecs/ad_hwmpa.c \
+-              libmpcodecs/ad_imaadpcm.c \
+-              libmpcodecs/ad_msadpcm.c \
+               libmpcodecs/ad_pcm.c \
+               libmpcodecs/dec_audio.c \
+-              libmpcodecs/dec_teletext.c \
+               libmpcodecs/dec_video.c \
+-              libmpcodecs/img_format.c \
+-              libmpcodecs/mp_image.c \
+               libmpcodecs/pullup.c \
+               libmpcodecs/vd.c \
+-              libmpcodecs/vd_hmblck.c \
+-              libmpcodecs/vd_lzo.c \
+-              libmpcodecs/vd_mpegpes.c \
+-              libmpcodecs/vd_mtga.c \
+               libmpcodecs/vd_null.c \
+-              libmpcodecs/vd_raw.c \
+-              libmpcodecs/vd_sgi.c \
++              libmpcodecs/mp_image.c \
++              libmpcodecs/img_format.c \
+               libmpcodecs/vf.c \
+               libmpcodecs/vf_1bpp.c \
+               libmpcodecs/vf_2xsai.c \
+@@ -463,36 +446,14 @@ SRCS_COMMON = asxparser.c \
+               libmpcodecs/vf_yuvcsp.c \
+               libmpcodecs/vf_yvu9.c \
+               libmpdemux/aac_hdr.c \
+-              libmpdemux/asfheader.c \
+               libmpdemux/aviheader.c \
+               libmpdemux/aviprint.c \
+               libmpdemux/demuxer.c \
+               libmpdemux/demux_aac.c \
+-              libmpdemux/demux_asf.c \
+               libmpdemux/demux_audio.c \
+               libmpdemux/demux_avi.c \
+               libmpdemux/demux_demuxers.c \
+-              libmpdemux/demux_film.c \
+-              libmpdemux/demux_fli.c \
+-              libmpdemux/demux_lmlm4.c \
+-              libmpdemux/demux_mf.c \
+-              libmpdemux/demux_mkv.c \
+               libmpdemux/demux_mov.c \
+-              libmpdemux/demux_mpg.c \
+-              libmpdemux/demux_nsv.c \
+-              libmpdemux/demux_pva.c \
+-              libmpdemux/demux_rawaudio.c \
+-              libmpdemux/demux_rawvideo.c \
+-              libmpdemux/demux_realaud.c \
+-              libmpdemux/demux_real.c \
+-              libmpdemux/demux_roq.c \
+-              libmpdemux/demux_smjpeg.c \
+-              libmpdemux/demux_ts.c \
+-              libmpdemux/demux_ty.c \
+-              libmpdemux/demux_ty_osd.c \
+-              libmpdemux/demux_viv.c \
+-              libmpdemux/demux_vqf.c \
+-              libmpdemux/demux_y4m.c \
+               libmpdemux/ebml.c \
+               libmpdemux/extension.c \
+               libmpdemux/mf.c \
+@@ -505,6 +466,7 @@ SRCS_COMMON = asxparser.c \
+               libmpdemux/video.c \
+               libmpdemux/yuv4mpeg.c \
+               libmpdemux/yuv4mpeg_ratio.c \
++	      libmpdemux/demux_ts.c \
+               libvo/osd.c \
+               libvo/sub.c \
+               osdep/$(GETCH) \
+diff --git a/cfg-common.h b/cfg-common.h
+index 4f8c7ba..d54cfe5 100644
+--- a/cfg-common.h
++++ b/cfg-common.h
+@@ -160,20 +160,6 @@ const m_option_t scaler_filter_conf[]={
+     {NULL, NULL, 0, 0, 0, 0, NULL}
+ };
+ 
+-const m_option_t vivoopts_conf[]={
+-    {"version", &vivo_param_version, CONF_TYPE_INT, 0, 0, 0, NULL},
+-    /* audio options */
+-    {"acodec", &vivo_param_acodec, CONF_TYPE_STRING, 0, 0, 0, NULL},
+-    {"abitrate", &vivo_param_abitrate, CONF_TYPE_INT, 0, 0, 0, NULL},
+-    {"samplerate", &vivo_param_samplerate, CONF_TYPE_INT, 0, 0, 0, NULL},
+-    {"bytesperblock", &vivo_param_bytesperblock, CONF_TYPE_INT, 0, 0, 0, NULL},
+-    /* video options */
+-    {"width", &vivo_param_width, CONF_TYPE_INT, 0, 0, 0, NULL},
+-    {"height", &vivo_param_height, CONF_TYPE_INT, 0, 0, 0, NULL},
+-    {"vformat", &vivo_param_vformat, CONF_TYPE_INT, 0, 0, 0, NULL},
+-    {NULL, NULL, 0, 0, 0, 0, NULL}
+-};
+-
+ const m_option_t mfopts_conf[]={
+     {"on", "-mf on has been removed, use mf:// instead.\n", CONF_TYPE_PRINT, 0, 0, 1, NULL},
+     {"w", &mf_w, CONF_TYPE_INT, 0, 0, 0, NULL},
+@@ -425,19 +411,6 @@ const m_option_t common_opts[] = {
+     {"saveidx", &index_file_save, CONF_TYPE_STRING, 0, 0, 0, NULL},
+     {"loadidx", &index_file_load, CONF_TYPE_STRING, 0, 0, 0, NULL},
+ 
+-    // select audio/video/subtitle stream
+-    {"aid", &audio_id, CONF_TYPE_INT, CONF_RANGE, -2, 8190, NULL},
+-    {"ausid", &audio_substream_id, CONF_TYPE_INT, 0, 0, 0, NULL},
+-    {"vid", &video_id, CONF_TYPE_INT, CONF_RANGE, -2, 8190, NULL},
+-    {"sid", &dvdsub_id, CONF_TYPE_INT, CONF_RANGE, -2, 8190, NULL},
+-    {"nosub", &dvdsub_id, CONF_TYPE_FLAG, 0, -1, -2, NULL},
+-    {"novideo", &video_id, CONF_TYPE_FLAG, 0, -1, -2, NULL},
+-
+-    { "hr-mp3-seek", &hr_mp3_seek, CONF_TYPE_FLAG, 0, 0, 1, NULL },
+-    { "nohr-mp3-seek", &hr_mp3_seek, CONF_TYPE_FLAG, 0, 1, 0, NULL},
+-
+-    { "rawaudio", &demux_rawaudio_opts, CONF_TYPE_SUBCONFIG, 0, 0, 0, NULL},
+-    { "rawvideo", &demux_rawvideo_opts, CONF_TYPE_SUBCONFIG, 0, 0, 0, NULL},
+ 
+ #ifdef CONFIG_CDDA
+     { "cdda", &cdda_opts, CONF_TYPE_SUBCONFIG, 0, 0, 0, NULL},
+@@ -469,7 +442,6 @@ const m_option_t common_opts[] = {
+ #else
+     {"pvr", "MPlayer was compiled without V4L2/PVR interface support.\n", CONF_TYPE_PRINT, 0, 0, 0, NULL},
+ #endif /* CONFIG_PVR */
+-    {"vivo", vivoopts_conf, CONF_TYPE_SUBCONFIG, 0, 0, 0, NULL},
+ #ifdef CONFIG_DVBIN
+     {"dvbin", dvbin_opts_conf, CONF_TYPE_SUBCONFIG, 0, 0, 0, NULL},
+ #endif
+@@ -544,7 +516,6 @@ const m_option_t common_opts[] = {
+ },
+     {"tsprog", &ts_prog, CONF_TYPE_INT, CONF_RANGE, 0, 65534, NULL},
+     {"tsprobe", &ts_probe, CONF_TYPE_POSITION, 0, 0, TS_MAX_PROBE_SIZE, NULL},
+-    {"psprobe", &ps_probe, CONF_TYPE_POSITION, 0, 0, TS_MAX_PROBE_SIZE, NULL},
+     {"tskeepbroken", &ts_keep_broken, CONF_TYPE_FLAG, 0, 0, 1, NULL},
+ 
+     // draw by slices or whole frame (useful with libmpeg2/libavcodec)
+@@ -589,7 +560,6 @@ const m_option_t common_opts[] = {
+     {"nounicode", &sub_unicode, CONF_TYPE_FLAG, 0, 1, 0, NULL},
+     {"utf8", &sub_utf8, CONF_TYPE_FLAG, 0, 0, 1, NULL},
+     {"noutf8", &sub_utf8, CONF_TYPE_FLAG, 0, 1, 0, NULL},
+-    {"forcedsubsonly", &forced_subs_only, CONF_TYPE_FLAG, 0, 0, 1, NULL},
+     // specify IFO file for VOBSUB subtitle
+     {"ifo", &spudec_ifo, CONF_TYPE_STRING, 0, 0, 0, NULL},
+     // enable Closed Captioning display
+diff --git a/command.c b/command.c
+index 40f7b16..093e458 100644
+--- a/command.c
++++ b/command.c
+@@ -1907,19 +1907,14 @@ static int mp_property_teletext_common(m_option_t *prop, int action, void *arg,
+     case M_PROPERTY_GET:
+         if (!arg)
+             return M_PROPERTY_ERROR;
+-        result=teletext_control(mpctx->demuxer->teletext, base_ioctl, arg);
+         break;
+     case M_PROPERTY_SET:
+         if (!arg)
+             return M_PROPERTY_ERROR;
+         M_PROPERTY_CLAMP(prop, *(int *) arg);
+-        result=teletext_control(mpctx->demuxer->teletext, base_ioctl+1, arg);
+         break;
+     case M_PROPERTY_STEP_UP:
+     case M_PROPERTY_STEP_DOWN:
+-        result=teletext_control(mpctx->demuxer->teletext, base_ioctl, &val);
+-        val += (arg ? *(int *) arg : 1) * (action == M_PROPERTY_STEP_DOWN ? -1 : 1);
+-        result=teletext_control(mpctx->demuxer->teletext, base_ioctl+1, &val);
+         break;
+     default:
+         return M_PROPERTY_NOT_IMPLEMENTED;
+@@ -1939,11 +1934,7 @@ static int mp_property_teletext_mode(m_option_t *prop, int action, void *arg,
+     if(result!=M_PROPERTY_OK)
+         return result;
+ 
+-    if(teletext_control(mpctx->demuxer->teletext,
+-                        (int)prop->priv, &val)==VBI_CONTROL_TRUE && val)
+-        mp_input_set_section("teletext");
+-    else
+-        mp_input_set_section("tv");
++    mp_input_set_section("tv");
+     return M_PROPERTY_OK;
+ }
+ 
+@@ -1957,10 +1948,6 @@ static int mp_property_teletext_page(m_option_t *prop, int action, void *arg,
+     switch(action){
+     case M_PROPERTY_STEP_UP:
+     case M_PROPERTY_STEP_DOWN:
+-        //This should be handled separately
+-        val = (arg ? *(int *) arg : 1) * (action == M_PROPERTY_STEP_DOWN ? -1 : 1);
+-        result=teletext_control(mpctx->demuxer->teletext,
+-                                TV_VBI_CONTROL_STEP_PAGE, &val);
+         break;
+     default:
+         result=mp_property_teletext_common(prop,action,arg,mpctx);
+@@ -2961,17 +2948,8 @@ int run_command(MPContext *mpctx, mp_cmd_t *cmd)
+             break;
+ #endif /* CONFIG_TV */
+         case MP_CMD_TV_TELETEXT_ADD_DEC:
+-        {
+-            if (mpctx->demuxer->teletext)
+-                teletext_control(mpctx->demuxer->teletext,TV_VBI_CONTROL_ADD_DEC,
+-                                 &(cmd->args[0].v.s));
+-            break;
+-        }
+         case MP_CMD_TV_TELETEXT_GO_LINK:
+         {
+-            if (mpctx->demuxer->teletext)
+-                teletext_control(mpctx->demuxer->teletext,TV_VBI_CONTROL_GO_LINK,
+-                                 &(cmd->args[0].v.i));
+             break;
+         }
+ 
+diff --git a/libaf/af.c b/libaf/af.c
+index 0601bd0..a4b6422 100644
+--- a/libaf/af.c
++++ b/libaf/af.c
+@@ -59,12 +59,10 @@ static af_info_t* filter_list[]={
+    &af_info_format,
+    &af_info_resample,
+    &af_info_volume,
+-   &af_info_equalizer,
+    &af_info_gate,
+    &af_info_comp,
+    &af_info_pan,
+    &af_info_surround,
+-   &af_info_sub,
+ #ifdef HAVE_SYS_MMAN_H
+    &af_info_export,
+ #endif
+@@ -81,11 +79,8 @@ static af_info_t* filter_list[]={
+ #ifdef CONFIG_LADSPA
+    &af_info_ladspa,
+ #endif
+-   &af_info_center,
+    &af_info_sinesuppress,
+-   &af_info_karaoke,
+    &af_info_scaletempo,
+-   &af_info_stats,
+ #ifdef CONFIG_LIBBS2B
+    &af_info_bs2b,
+ #endif
+diff --git a/libavcodec/allcodecs.c b/libavcodec/allcodecs.c
+index aa3001c..0694a7b 100644
+--- a/libavcodec/allcodecs.c
++++ b/libavcodec/allcodecs.c
+@@ -36,7 +36,7 @@
+ #define REGISTER_DECODER(X,x) { \
+           extern AVCodec x##_decoder; \
+           if(CONFIG_##X##_DECODER)  avcodec_register(&x##_decoder); }
+-#define REGISTER_ENCDEC(X,x)  REGISTER_ENCODER(X,x); REGISTER_DECODER(X,x)
++#define REGISTER_ENCDEC(X,x)  REGISTER_DECODER(X,x)
+ 
+ #define REGISTER_PARSER(X,x) { \
+           extern AVCodecParser x##_parser; \
+@@ -212,7 +212,6 @@ void avcodec_register_all(void)
+     REGISTER_ENCDEC  (ZMBV, zmbv);
+ 
+     /* audio codecs */
+-    REGISTER_ENCDEC  (AAC, aac);
+     REGISTER_ENCDEC  (AC3, ac3);
+     REGISTER_ENCDEC  (ALAC, alac);
+     REGISTER_DECODER (ALS, als);
+diff --git a/libavformat/allformats.c b/libavformat/allformats.c
+index 27a9555..d359261 100644
+--- a/libavformat/allformats.c
++++ b/libavformat/allformats.c
+@@ -30,7 +30,7 @@
+     extern AVInputFormat x##_demuxer; \
+     if(CONFIG_##X##_DEMUXER) av_register_input_format(&x##_demuxer); }
+ 
+-#define REGISTER_MUXDEMUX(X,x)  REGISTER_MUXER(X,x); REGISTER_DEMUXER(X,x)
++#define REGISTER_MUXDEMUX(X,x)  REGISTER_DEMUXER(X,x)
+ 
+ #define REGISTER_PROTOCOL(X,x) { \
+     extern URLProtocol x##_protocol; \
+@@ -201,7 +201,6 @@ void av_register_all(void)
+     REGISTER_MUXDEMUX (VOC, voc);
+     REGISTER_DEMUXER  (VQF, vqf);
+     REGISTER_DEMUXER  (W64, w64);
+-    REGISTER_MUXDEMUX (WAV, wav);
+     REGISTER_DEMUXER  (WC3, wc3);
+     REGISTER_MUXER    (WEBM, webm);
+     REGISTER_DEMUXER  (WSAUD, wsaud);
+diff --git a/libmpcodecs/ad.c b/libmpcodecs/ad.c
+index 7fa8dab..b8d1455 100644
+--- a/libmpcodecs/ad.c
++++ b/libmpcodecs/ad.c
+@@ -63,7 +63,7 @@ extern const ad_functions_t mpcodecs_ad_libdca;
+ 
+ const ad_functions_t * const mpcodecs_ad_drivers[] =
+ {
+-//  &mpcodecs_ad_null,
++  //&mpcodecs_ad_null,
+ #ifdef CONFIG_MPG123
+   &mpcodecs_ad_mpg123,
+ #endif
+@@ -73,17 +73,10 @@ const ad_functions_t * const mpcodecs_ad_drivers[] =
+ #ifdef CONFIG_LIBA52
+   &mpcodecs_ad_liba52,
+ #endif
+-  &mpcodecs_ad_hwac3,
+-  &mpcodecs_ad_hwmpa,
+ #ifdef CONFIG_LIBAVCODEC
+   &mpcodecs_ad_ffmpeg,
+ #endif
+   &mpcodecs_ad_pcm,
+-  &mpcodecs_ad_dvdpcm,
+-  &mpcodecs_ad_alaw,
+-  &mpcodecs_ad_imaadpcm,
+-  &mpcodecs_ad_msadpcm,
+-  &mpcodecs_ad_dk3adpcm,
+ #ifdef CONFIG_WIN32DLL
+   &mpcodecs_ad_dshow,
+   &mpcodecs_ad_dmo,
+diff --git a/libmpcodecs/vd.c b/libmpcodecs/vd.c
+index ea6b6b2..e28a89a 100644
+--- a/libmpcodecs/vd.c
++++ b/libmpcodecs/vd.c
+@@ -77,9 +77,6 @@ const vd_functions_t * const mpcodecs_vd_drivers[] = {
+     &mpcodecs_vd_vfw,
+     &mpcodecs_vd_vfwex,
+ #endif
+-    &mpcodecs_vd_lzo,
+-    &mpcodecs_vd_raw,
+-    &mpcodecs_vd_hmblck,
+ #ifdef CONFIG_XANIM
+     &mpcodecs_vd_xanim,
+ #endif
+@@ -89,12 +86,9 @@ const vd_functions_t * const mpcodecs_vd_drivers[] = {
+ #ifdef CONFIG_JPEG
+     &mpcodecs_vd_ijpg,
+ #endif
+-    &mpcodecs_vd_mtga,
+-    &mpcodecs_vd_sgi,
+ #ifdef CONFIG_LIBMPEG2
+     &mpcodecs_vd_libmpeg2,
+ #endif
+-    &mpcodecs_vd_mpegpes,
+ #ifdef CONFIG_ZR
+     &mpcodecs_vd_zrmjpeg,
+ #endif
+diff --git a/libmpcodecs/vf.c b/libmpcodecs/vf.c
+index f093c14..6c14214 100644
+--- a/libmpcodecs/vf.c
++++ b/libmpcodecs/vf.c
+@@ -133,8 +133,8 @@ static const vf_info_t* const filter_list[]={
+     &vf_info_scale,
+ //    &vf_info_osd,
+     &vf_info_vo,
+-    &vf_info_format,
+-    &vf_info_noformat,
++    //&vf_info_format,
++    //&vf_info_noformat,
+     &vf_info_flip,
+     &vf_info_rotate,
+     &vf_info_mirror,
+@@ -148,10 +148,10 @@ static const vf_info_t* const filter_list[]={
+ #ifdef CONFIG_ZR
+     &vf_info_zrmjpeg,
+ #endif
+-    &vf_info_dvbscale,
+-    &vf_info_cropdetect,
+-    &vf_info_test,
+-    &vf_info_noise,
++    //&vf_info_dvbscale,
++    //&vf_info_cropdetect,
++    //&vf_info_test,
++    //&vf_info_noise,
+     &vf_info_yvu9,
+     &vf_info_eq,
+     &vf_info_eq2,
+@@ -168,10 +168,10 @@ static const vf_info_t* const filter_list[]={
+     &vf_info_sab,
+     &vf_info_smartblur,
+     &vf_info_perspective,
+-    &vf_info_down3dright,
++    //&vf_info_down3dright,
+     &vf_info_field,
+-    &vf_info_denoise3d,
+-    &vf_info_hqdn3d,
++    //&vf_info_denoise3d,
++    //&vf_info_hqdn3d,
+     &vf_info_detc,
+     &vf_info_telecine,
+     &vf_info_tinterlace,
+@@ -198,8 +198,8 @@ static const vf_info_t* const filter_list[]={
+ #endif
+     &vf_info_yuvcsp,
+     &vf_info_kerndeint,
+-    &vf_info_rgbtest,
+-    &vf_info_phase,
++    //&vf_info_rgbtest,
++    //&vf_info_phase,
+     &vf_info_divtc,
+     &vf_info_harddup,
+     &vf_info_softskip,
+diff --git a/libmpcodecs/vf_expand.c b/libmpcodecs/vf_expand.c
+index f843d8f..9b63e26 100644
+--- a/libmpcodecs/vf_expand.c
++++ b/libmpcodecs/vf_expand.c
+@@ -16,8 +16,6 @@
+  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+  */
+ 
+-#define OSD_SUPPORT
+-
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -84,7 +82,6 @@ static void remove_func_2(int x0,int y0, int w,int h){
+ }
+ 
+ static void remove_func(int x0,int y0, int w,int h){
+-    if(!vo_osd_changed_flag) return;
+     // split it to 4 parts:
+     if(y0<vf->priv->exp_y){
+ 	// it has parts above the image:
+@@ -122,7 +119,7 @@ static void remove_func(int x0,int y0, int w,int h){
+ 
+ static void draw_func(int x0,int y0, int w,int h,unsigned char* src, unsigned char *srca, int stride){
+     unsigned char* dst;
+-    if(!vo_osd_changed_flag && vf->dmpi->planes[0]==vf->priv->fb_ptr){
++    if(vf->dmpi->planes[0]==vf->priv->fb_ptr){
+ 	// ok, enough to update the area inside the video, leave the black bands
+ 	// untouched!
+ 	if(x0<vf->priv->exp_x){
+diff --git a/libmpdemux/demuxer.c b/libmpdemux/demuxer.c
+index 1933fe9..e98d1d3 100644
+--- a/libmpdemux/demuxer.c
++++ b/libmpdemux/demuxer.c
+@@ -115,29 +115,14 @@ extern const demuxer_desc_t demuxer_desc_mng;
+  * libraries and demuxers requiring binary support. */
+ 
+ const demuxer_desc_t *const demuxer_list[] = {
+-    &demuxer_desc_rawaudio,
+-    &demuxer_desc_rawvideo,
+ #ifdef CONFIG_TV
+     &demuxer_desc_tv,
+ #endif
+-    &demuxer_desc_mf,
+ #ifdef CONFIG_LIBAVFORMAT
+     &demuxer_desc_lavf_preferred,
+ #endif
+     &demuxer_desc_avi,
+-    &demuxer_desc_y4m,
+-    &demuxer_desc_asf,
+-    &demuxer_desc_nsv,
+-    &demuxer_desc_real,
+-    &demuxer_desc_smjpeg,
+-    &demuxer_desc_matroska,
+-    &demuxer_desc_realaudio,
+-    &demuxer_desc_vqf,
+     &demuxer_desc_mov,
+-    &demuxer_desc_vivo,
+-    &demuxer_desc_fli,
+-    &demuxer_desc_film,
+-    &demuxer_desc_roq,
+ #ifdef CONFIG_GIF
+     &demuxer_desc_gif,
+ #endif
+@@ -147,17 +132,7 @@ const demuxer_desc_t *const demuxer_list[] = {
+ #ifdef CONFIG_WIN32DLL
+     &demuxer_desc_avs,
+ #endif
+-    &demuxer_desc_pva,
+-    &demuxer_desc_mpeg_ts,
+-    &demuxer_desc_lmlm4,
+-    &demuxer_desc_mpeg_ps,
+-    &demuxer_desc_mpeg_pes,
+-    &demuxer_desc_mpeg_es,
+-    &demuxer_desc_mpeg_gxf,
+-    &demuxer_desc_mpeg4_es,
+-    &demuxer_desc_h264_es,
+     &demuxer_desc_audio,
+-    &demuxer_desc_mpeg_ty,
+ #ifdef CONFIG_LIVE555
+     &demuxer_desc_rtp,
+ #endif
+@@ -407,8 +382,8 @@ void free_demuxer(demuxer_t *demuxer)
+         }
+         free(demuxer->attachments);
+     }
+-    if (demuxer->teletext)
+-        teletext_control(demuxer->teletext, TV_VBI_CONTROL_STOP, NULL);
++    //if (demuxer->teletext)
++    //    teletext_control(demuxer->teletext, TV_VBI_CONTROL_STOP, NULL);
+     free(demuxer);
+ }
+ 
+diff --git a/libmpdemux/video.c b/libmpdemux/video.c
+index 4804519..debbbeb 100644
+--- a/libmpdemux/video.c
++++ b/libmpdemux/video.c
+@@ -413,11 +413,11 @@ static void process_userdata(unsigned char* buf,int len){
+     /* if the user data starts with "CC", assume it is a CC info packet */
+     if(len>2 && buf[0]=='C' && buf[1]=='C'){
+ //    mp_msg(MSGT_DECVIDEO,MSGL_DBG2,"video.c: process_userdata() detected Closed Captions!\n");
+-      subcc_process_data(buf+2,len-2);
++      //subcc_process_data(buf+2,len-2);
+     }
+     if( len > 2 && buf[ 0 ] == 'T' && buf[ 1 ] == 'Y' )
+     {
+-       ty_processuserdata( buf + 2, len - 2 );
++       //ty_processuserdata( buf + 2, len - 2 );
+        return;
+     }
+     if(verbose<2) return;
+diff --git a/mpcommon.c b/mpcommon.c
+index 6838e47..cefe83e 100644
+--- a/mpcommon.c
++++ b/mpcommon.c
+@@ -87,172 +87,12 @@ if (HAVE_CMOV)
+ 
+ void update_subtitles(sh_video_t *sh_video, double refpts, demux_stream_t *d_dvdsub, int reset)
+ {
+-    double curpts = refpts - sub_delay;
+-    unsigned char *packet=NULL;
+-    int len;
+-    char type = d_dvdsub->sh ? ((sh_sub_t *)d_dvdsub->sh)->type : 'v';
+-    int text_sub = type == 't' || type == 'm' || type == 'a' || type == 'd';
+-    static subtitle subs;
+-    if (reset) {
+-        sub_clear_text(&subs, MP_NOPTS_VALUE);
+-        if (vo_sub) {
+-            set_osd_subtitle(NULL);
+-        }
+-        if (vo_spudec) {
+-            spudec_reset(vo_spudec);
+-            vo_osd_changed(OSDTYPE_SPU);
+-        }
+-    }
+-    // find sub
+-    if (subdata) {
+-        if (sub_fps==0) sub_fps = sh_video ? sh_video->fps : 25;
+-        current_module = "find_sub";
+-        if (refpts > sub_last_pts || refpts < sub_last_pts-1.0) {
+-            find_sub(subdata, curpts *
+-                     (subdata->sub_uses_time ? 100. : sub_fps));
+-            if (vo_sub) vo_sub_last = vo_sub;
+-            // FIXME! frame counter...
+-            sub_last_pts = refpts;
+-        }
+-    }
+-
+-    // DVD sub:
+-    if (vo_config_count && vo_spudec &&
+-        (vobsub_id >= 0 || (dvdsub_id >= 0 && type == 'v'))) {
+-        int timestamp;
+-        current_module = "spudec";
+-        spudec_heartbeat(vo_spudec, 90000*curpts);
+-        /* Get a sub packet from the DVD or a vobsub */
+-        while(1) {
+-            // Vobsub
+-            len = 0;
+-            if (vo_vobsub) {
+-                if (curpts >= 0) {
+-                    len = vobsub_get_packet(vo_vobsub, curpts,
+-                                            (void**)&packet, &timestamp);
+-                    if (len > 0) {
+-                        mp_dbg(MSGT_CPLAYER,MSGL_V,"\rVOB sub: len=%d v_pts=%5.3f v_timer=%5.3f sub=%5.3f ts=%d \n",len,refpts,sh_video->timer,timestamp / 90000.0,timestamp);
+-                    }
+-                }
+-            } else {
+-                // DVD sub
+-                len = ds_get_packet_sub(d_dvdsub, (unsigned char**)&packet, NULL, NULL);
+-                if (len > 0) {
+-                    // XXX This is wrong, sh_video->pts can be arbitrarily
+-                    // much behind demuxing position. Unfortunately using
+-                    // d_video->pts which would have been the simplest
+-                    // improvement doesn't work because mpeg specific hacks
+-                    // in video.c set d_video->pts to 0.
+-                    float x = d_dvdsub->pts - refpts;
+-                    if (x > -20 && x < 20) // prevent missing subs on pts reset
+-                        timestamp = 90000*d_dvdsub->pts;
+-                    else timestamp = 90000*curpts;
+-                    mp_dbg(MSGT_CPLAYER, MSGL_V, "\rDVD sub: len=%d  "
+-                           "v_pts=%5.3f  s_pts=%5.3f  ts=%d \n", len,
+-                           refpts, d_dvdsub->pts, timestamp);
+-                }
+-            }
+-            if (len<=0 || !packet) break;
+-            if (vo_vobsub || timestamp >= 0)
+-                spudec_assemble(vo_spudec, packet, len, timestamp);
+-        }
+-
+-        if (spudec_changed(vo_spudec))
+-            vo_osd_changed(OSDTYPE_SPU);
+-    } else if (dvdsub_id >= 0 && text_sub) {
+-        double endpts;
+-        if (type == 'd' && !d_dvdsub->demuxer->teletext) {
+-            tt_stream_props tsp = {0};
+-            void *ptr = &tsp;
+-            if (teletext_control(NULL, TV_VBI_CONTROL_START, &ptr) == VBI_CONTROL_TRUE)
+-                d_dvdsub->demuxer->teletext = ptr;
+-        }
+-        if (d_dvdsub->non_interleaved)
+-            ds_get_next_pts(d_dvdsub);
+-        while (1) {
+-            double subpts = curpts;
+-            len = ds_get_packet_sub(d_dvdsub, &packet, &subpts, &endpts);
+-            if (len < 0)
+-                break;
+-            if (type == 'm') {
+-                if (len < 2) continue;
+-                len = FFMIN(len - 2, AV_RB16(packet));
+-                packet += 2;
+-            }
+-            if (type == 'd') {
+-                if (d_dvdsub->demuxer->teletext) {
+-                    uint8_t *p = packet;
+-                    p++;
+-                    len--;
+-                    while (len >= 46) {
+-                        int sublen = p[1];
+-                        if (p[0] == 2 || p[0] == 3)
+-                            teletext_control(d_dvdsub->demuxer->teletext,
+-                                TV_VBI_CONTROL_DECODE_DVB, p + 2);
+-                        p   += sublen + 2;
+-                        len -= sublen + 2;
+-                    }
+-                }
+-                continue;
+-            }
+-#ifdef CONFIG_ASS
+-            if (ass_enabled) {
+-                sh_sub_t* sh = d_dvdsub->sh;
+-                ass_track = sh ? sh->ass_track : NULL;
+-                if (!ass_track) continue;
+-                if (type == 'a') { // ssa/ass subs with libass
+-                    if (len > 10 && memcmp(packet, "Dialogue: ", 10) == 0)
+-                        ass_process_data(ass_track, packet, len);
+-                    else
+-                    ass_process_chunk(ass_track, packet, len,
+-                                      (long long)(subpts*1000 + 0.5),
+-                                      (long long)((endpts-subpts)*1000 + 0.5));
+-                } else { // plaintext subs with libass
+-                    if (subpts != MP_NOPTS_VALUE) {
+-                        subtitle tmp_subs = {0};
+-                        if (endpts == MP_NOPTS_VALUE) endpts = subpts + 3;
+-                        sub_add_text(&tmp_subs, packet, len, endpts);
+-                        tmp_subs.start = subpts * 100;
+-                        tmp_subs.end = endpts * 100;
+-                        ass_process_subtitle(ass_track, &tmp_subs);
+-                        sub_clear_text(&tmp_subs, MP_NOPTS_VALUE);
+-                    }
+-                }
+-                continue;
+-            }
+-#endif
+-            if (subpts != MP_NOPTS_VALUE) {
+-                if (endpts == MP_NOPTS_VALUE)
+-                    sub_clear_text(&subs, MP_NOPTS_VALUE);
+-                if (type == 'a') { // ssa/ass subs without libass => convert to plaintext
+-                    int i;
+-                    unsigned char* p = packet;
+-                    int skip_commas = 8;
+-                    if (len > 10 && memcmp(packet, "Dialogue: ", 10) == 0)
+-                        skip_commas = 9;
+-                    for (i=0; i < skip_commas && *p != '\0'; p++)
+-                        if (*p == ',')
+-                            i++;
+-                    if (*p == '\0')  /* Broken line? */
+-                        continue;
+-                    len -= p - packet;
+-                    packet = p;
+-                }
+-                sub_add_text(&subs, packet, len, endpts);
+-                set_osd_subtitle(&subs);
+-            }
+-            if (d_dvdsub->non_interleaved)
+-                ds_get_next_pts(d_dvdsub);
+-        }
+-        if (text_sub && sub_clear_text(&subs, curpts))
+-            set_osd_subtitle(&subs);
+-    }
+     current_module=NULL;
+ }
+ 
+ void update_teletext(sh_video_t *sh_video, demuxer_t *demuxer, int reset)
+ {
+-    int page_changed;
++    /*int page_changed;
+ 
+     if (!demuxer->teletext)
+         return;
+@@ -275,6 +115,7 @@ void update_teletext(sh_video_t *sh_video, demuxer_t *demuxer, int reset)
+     vo_osd_changed(OSDTYPE_TELETEXT);
+ 
+     teletext_control(demuxer->teletext,TV_VBI_CONTROL_MARK_UNCHANGED,NULL);
++*/
+ }
+ 
+ int select_audio(demuxer_t* demuxer, int audio_id, char* audio_lang)
+diff --git a/playtreeparser.c b/playtreeparser.c
+index 587229e..513ed9d 100644
+--- a/playtreeparser.c
++++ b/playtreeparser.c
+@@ -221,8 +221,7 @@ parse_asx(play_tree_parser_t* p) {
+   while((line = play_tree_parser_get_line(p)) != NULL)
+     /* NOTHING */;
+ 
+- mp_msg(MSGT_PLAYTREE,MSGL_DBG3,"Parsing asx file: [%s]\n",p->buffer);
+- return asx_parser_build_tree(p->buffer,p->deep);
++ return (void*)0;
+ }
+ 
+ static char*

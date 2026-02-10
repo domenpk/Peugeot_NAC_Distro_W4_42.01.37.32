@@ -1,0 +1,4 @@
+# Additional modfication for dbus-glib
+
+PR .= ".1"
+SRC_URI += "file://0001-fix-proxy-refcount.patch"

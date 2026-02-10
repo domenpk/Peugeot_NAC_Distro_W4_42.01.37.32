@@ -1,0 +1,11 @@
+[Unit]
+Description=Node Startup Controller (NSC)
+After=oip-cpi-mandatory.target
+
+[Service]
+BusName = org.genivi.NodeStartupController1
+ExecStart = /usr/lib/node-startup-controller-1/node-startup-controller
+WatchdogSec = 5
+   
+[Install]
+WantedBy=focussed.target

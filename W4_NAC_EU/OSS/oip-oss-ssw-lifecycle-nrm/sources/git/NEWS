@@ -1,0 +1,14 @@
+1.1.1
+=====
+* Update coding style for oss delivery
+
+1.1.0
+=====
+* Remove OIP reference
+
+1.0.0
+=====
+* First release of the NodeResourceManager (NRM)
+* D-Bus interfaces: All currently specified dbus interfaces are provided
+* Userland checks:  NRM can check if cgroups are created, memory soft/hard limits are reached
+                    and provides info about cpu/memory usage

@@ -1,0 +1,23 @@
+#  Starts the GENIVI PAS (Persistence Administration Service) as a daemon using systemd
+
+[Unit]
+Description=Persistence Administration Service
+DefaultDependencies=no
+Before=oip-cpi-mandatory.target
+After=recovery@%p:6.service
+Wants=Data-mnt\x2dwt.automount dbus.socket
+After=Data-mnt\x2dwt.automount dbus.socket
+OnFailure=recovery@%p:6.service
+
+[Service]
+BusName=org.genivi.persistence.admin
+ExecStart=/usr/bin/pers_admin_svc
+WatchdogSec=60
+UMask=0
+StartLimitInterval=10
+StartLimitBurst=3
+SyslogIdentifier=PAS
+User=persist
+
+[Install]
+WantedBy=oip-cpi-mandatory.target

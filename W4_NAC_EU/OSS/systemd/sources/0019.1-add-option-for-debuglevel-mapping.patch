@@ -1,0 +1,299 @@
+#########################################################
+#
+# Copyright (c) 2014 Continental Automotive Systems, Inc.
+#
+#########################################################
+
+diff -u -r a/src/core/main.c b/src/core/main.c
+--- a/src/core/main.c	2014-02-14 14:51:57.000000000 +0100
++++ b/src/core/main.c	2014-03-11 08:40:35.228610593 +0100
+@@ -292,6 +292,11 @@
+                 if (log_show_location_from_string(word + 21) < 0)
+                         log_warning("Failed to parse log location setting %s. Ignoring.", word + 21);
+ 
++        } else if (startswith(word, "systemd.log_map_debuglevel=")) {
++
++                if (log_map_debuglevel_from_string(word + 27) < 0)
++                        log_warning("Failed to parse log debuglevel mapping setting %s. Ignoring.", word + 27);
++
+         } else if (startswith(word, "systemd.dump_core=")) {
+                 int r;
+ 
+@@ -402,6 +407,7 @@
+                                  "systemd.log_level=LEVEL                  Log level\n"
+                                  "systemd.log_color=0|1                    Highlight important log messages\n"
+                                  "systemd.log_location=0|1                 Include code location in log messages\n"
++                                 "systemd.log_map_debuglevel=0|1           If set to 1 the DEBUG traces are outputted with loglevel INFO\n"
+                                  "systemd.default_standard_output=null|tty|syslog|syslog+console|kmsg|kmsg+console|journal|journal+console\n"
+                                  "                                         Set default log output for services\n"
+                                  "systemd.default_standard_error=null|tty|syslog|syslog+console|kmsg|kmsg+console|journal|journal+console\n"
+@@ -453,6 +459,7 @@
+ DEFINE_SETTER(config_parse_target, log_set_target_from_string, "target")
+ DEFINE_SETTER(config_parse_color, log_show_color_from_string, "color" )
+ DEFINE_SETTER(config_parse_location, log_show_location_from_string, "location")
++DEFINE_SETTER(config_parse_map_debug, log_map_debuglevel_from_string, "debug level mapping")
+ 
+ 
+ static int config_parse_cpu_affinity2(const char *unit,
+@@ -632,6 +639,7 @@
+                 { "Manager", "LogTarget",             config_parse_target,       0, NULL                     },
+                 { "Manager", "LogColor",              config_parse_color,        0, NULL                     },
+                 { "Manager", "LogLocation",           config_parse_location,     0, NULL                     },
++                { "Manager", "LogMapDebugLevel",      config_parse_map_debug,    0, NULL                     },
+                 { "Manager", "DumpCore",              config_parse_bool,         0, &arg_dump_core           },
+                 { "Manager", "CrashShell",            config_parse_bool,         0, &arg_crash_shell         },
+                 { "Manager", "ShowStatus",            config_parse_bool,         0, &arg_show_status         },
+@@ -726,6 +734,7 @@
+                 ARG_LOG_TARGET,
+                 ARG_LOG_COLOR,
+                 ARG_LOG_LOCATION,
++                ARG_LOG_MAP_DEBUG_LEVEL,
+                 ARG_UNIT,
+                 ARG_SYSTEM,
+                 ARG_USER,
+@@ -748,6 +757,7 @@
+                 { "log-target",               required_argument, NULL, ARG_LOG_TARGET               },
+                 { "log-color",                optional_argument, NULL, ARG_LOG_COLOR                },
+                 { "log-location",             optional_argument, NULL, ARG_LOG_LOCATION             },
++                { "log-map-debuglevel",       optional_argument, NULL, ARG_LOG_MAP_DEBUG_LEVEL      },
+                 { "unit",                     required_argument, NULL, ARG_UNIT                     },
+                 { "system",                   no_argument,       NULL, ARG_SYSTEM                   },
+                 { "user",                     no_argument,       NULL, ARG_USER                     },
+@@ -820,6 +830,18 @@
+ 
+                         break;
+ 
++                case ARG_LOG_MAP_DEBUG_LEVEL:
++
++                        if (optarg) {
++                                if ((r = log_map_debuglevel_from_string(optarg)) < 0) {
++                                        log_error("Failed to parse log debug mapping setting %s.", optarg);
++                                        return r;
++                                }
++                        } else
++                                log_map_debug_level(true);
++
++                        break;
++
+                 case ARG_DEFAULT_STD_OUTPUT:
+ 
+                         if ((r = exec_output_from_string(optarg)) < 0) {
+@@ -1028,6 +1050,7 @@
+                "     --log-level=LEVEL           Set log level (debug, info, notice, warning, err, crit, alert, emerg)\n"
+                "     --log-color[=0|1]           Highlight important log messages\n"
+                "     --log-location[=0|1]        Include code location in log messages\n"
++               "     --log-map-debuglevel[=0|1]  If set to 1 the DEBUG traces are outputted with loglevel INFO\n"
+                "     --default-standard-output=  Set default standard output for services\n"
+                "     --default-standard-error=   Set default standard error output for services\n",
+                program_invocation_short_name);
+diff -u -r a/src/shared/log.c b/src/shared/log.c
+--- a/src/shared/log.c	2013-04-17 16:15:21.000000000 +0200
++++ b/src/shared/log.c	2014-03-12 08:35:08.629560922 +0100
+@@ -51,6 +51,8 @@
+ static bool show_color = false;
+ static bool show_location = false;
+ 
++static bool map_debug_level = false;
++
+ /* Akin to glibc's __abort_msg; which is private and we hence cannot
+  * use here. */
+ static char *log_abort_msg = NULL;
+@@ -308,10 +310,11 @@
+                 const char *func,
+                 const char *object_name,
+                 const char *object,
++                const char *prefix,
+                 const char *buffer) {
+ 
+         char location[64];
+-        struct iovec iovec[5] = {};
++        struct iovec iovec[6] = {};
+         unsigned n = 0;
+         bool highlight;
+ 
+@@ -328,6 +331,7 @@
+ 
+         if (highlight)
+                 IOVEC_SET_STRING(iovec[n++], ANSI_HIGHLIGHT_RED_ON);
++        IOVEC_SET_STRING(iovec[n++], prefix);
+         IOVEC_SET_STRING(iovec[n++], buffer);
+         if (highlight)
+                 IOVEC_SET_STRING(iovec[n++], ANSI_HIGHLIGHT_OFF);
+@@ -346,10 +350,11 @@
+         const char *func,
+         const char *object_name,
+         const char *object,
++        const char *prefix,
+         const char *buffer) {
+ 
+         char header_priority[16], header_time[64], header_pid[16];
+-        struct iovec iovec[5] = {};
++        struct iovec iovec[6] = {};
+         struct msghdr msghdr = {
+                 .msg_iov = iovec,
+                 .msg_iovlen = ELEMENTSOF(iovec),
+@@ -378,7 +383,8 @@
+         IOVEC_SET_STRING(iovec[1], header_time);
+         IOVEC_SET_STRING(iovec[2], program_invocation_short_name);
+         IOVEC_SET_STRING(iovec[3], header_pid);
+-        IOVEC_SET_STRING(iovec[4], buffer);
++        IOVEC_SET_STRING(iovec[4], prefix);
++        IOVEC_SET_STRING(iovec[5], buffer);
+ 
+         /* When using syslog via SOCK_STREAM separate the messages by NUL chars */
+         if (syslog_is_stream)
+@@ -408,10 +414,11 @@
+         const char *func,
+         const char *object_name,
+         const char *object,
++        const char *prefix,
+         const char *buffer) {
+ 
+         char header_priority[16], header_pid[16];
+-        struct iovec iovec[5] = {};
++        struct iovec iovec[6] = {};
+ 
+         if (kmsg_fd < 0)
+                 return 0;
+@@ -425,8 +432,9 @@
+         IOVEC_SET_STRING(iovec[0], header_priority);
+         IOVEC_SET_STRING(iovec[1], program_invocation_short_name);
+         IOVEC_SET_STRING(iovec[2], header_pid);
+-        IOVEC_SET_STRING(iovec[3], buffer);
+-        IOVEC_SET_STRING(iovec[4], "\n");
++        IOVEC_SET_STRING(iovec[3], prefix);
++        IOVEC_SET_STRING(iovec[4], buffer);
++        IOVEC_SET_STRING(iovec[5], "\n");
+ 
+         if (writev(kmsg_fd, iovec, ELEMENTSOF(iovec)) < 0)
+                 return -errno;
+@@ -472,10 +480,11 @@
+         const char *func,
+         const char *object_name,
+         const char *object,
++        const char *prefix,
+         const char *buffer) {
+ 
+         char header[LINE_MAX];
+-        struct iovec iovec[4] = {};
++        struct iovec iovec[5] = {};
+         struct msghdr mh = {};
+ 
+         if (journal_fd < 0)
+@@ -486,8 +495,9 @@
+ 
+         IOVEC_SET_STRING(iovec[0], header);
+         IOVEC_SET_STRING(iovec[1], "MESSAGE=");
+-        IOVEC_SET_STRING(iovec[2], buffer);
+-        IOVEC_SET_STRING(iovec[3], "\n");
++        IOVEC_SET_STRING(iovec[2], prefix);
++        IOVEC_SET_STRING(iovec[3], buffer);
++        IOVEC_SET_STRING(iovec[4], "\n");
+ 
+         mh.msg_iov = iovec;
+         mh.msg_iovlen = ELEMENTSOF(iovec);
+@@ -508,6 +518,7 @@
+         char *buffer) {
+ 
+         int r = 0;
++        char prefix[16] = "";
+ 
+         if (log_target == LOG_TARGET_NULL)
+                 return 0;
+@@ -516,6 +527,16 @@
+         if ((level & LOG_FACMASK) == 0)
+                 level = log_facility | LOG_PRI(level);
+ 
++        /* Map DEBUG level to INFO if it is configured to do so */
++        if (map_debug_level == true)
++        {
++            if (LOG_PRI(level) == LOG_DEBUG)
++            {
++                level = (level & (~LOG_PRIMASK)) | LOG_INFO;
++                strcpy(prefix, "[DBG] ");
++            }
++        }
++        
+         do {
+                 char *e;
+                 int k = 0;
+@@ -533,7 +554,7 @@
+                     log_target == LOG_TARGET_JOURNAL) {
+ 
+                         k = write_to_journal(level, file, line, func,
+-                                             object_name, object, buffer);
++                                             object_name, object, prefix, buffer);
+                         if (k < 0) {
+                                 if (k != -EAGAIN)
+                                         log_close_journal();
+@@ -546,7 +567,7 @@
+                     log_target == LOG_TARGET_SYSLOG) {
+ 
+                         k = write_to_syslog(level, file, line, func,
+-                                            object_name, object, buffer);
++                                            object_name, object, prefix, buffer);
+                         if (k < 0) {
+                                 if (k != -EAGAIN)
+                                         log_close_syslog();
+@@ -563,7 +584,7 @@
+                      log_target == LOG_TARGET_KMSG)) {
+ 
+                         k = write_to_kmsg(level, file, line, func,
+-                                          object_name, object, buffer);
++                                          object_name, object, prefix, buffer);
+                         if (k < 0) {
+                                 log_close_kmsg();
+                                 log_open_console();
+@@ -573,7 +594,7 @@
+ 
+                 if (k <= 0) {
+                         k = write_to_console(level, file, line, func,
+-                                             object_name, object, buffer);
++                                             object_name, object, prefix, buffer);
+                         if (k < 0)
+                                 return k;
+                 }
+@@ -883,6 +904,10 @@
+         show_location = b;
+ }
+ 
++void log_map_debug_level(bool b) {
++        map_debug_level = b;
++}
++
+ int log_show_color_from_string(const char *e) {
+         int t;
+ 
+@@ -905,6 +930,17 @@
+         return 0;
+ }
+ 
++int log_map_debuglevel_from_string(const char *e) {
++        int t;
++
++        t = parse_boolean(e);
++        if (t < 0)
++                return t;
++
++        log_map_debug_level(t);
++        return 0;
++}
++
+ bool log_on_console(void) {
+         if (log_target == LOG_TARGET_CONSOLE)
+                 return true;
+diff -u -r a/src/shared/log.h b/src/shared/log.h
+--- a/src/shared/log.h	2013-05-06 21:06:04.000000000 +0200
++++ b/src/shared/log.h	2014-03-11 08:31:10.215874222 +0100
+@@ -52,9 +52,11 @@
+ 
+ void log_show_color(bool b);
+ void log_show_location(bool b);
++void log_map_debug_level(bool b);
+ 
+ int log_show_color_from_string(const char *e);
+ int log_show_location_from_string(const char *e);
++int log_map_debuglevel_from_string(const char *e);
+ 
+ LogTarget log_get_target(void) _pure_;
+ int log_get_max_level(void) _pure_;

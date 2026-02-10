@@ -1,0 +1,154 @@
+commit ad9a8ef7258dba432673802a5f88ae328157eda2
+Author: Johannes Baeuerle <Johannes_Baeuerle@mentor.com>
+Date:   Wed Mar 9 11:49:38 2016 +0100
+
+    Remove ALSA mixer
+
+diff --git a/libao2/ao_alsa.c b/libao2/ao_alsa.c
+index 57f0bd0..8420ac7 100644
+--- a/libao2/ao_alsa.c
++++ b/libao2/ao_alsa.c
+@@ -100,143 +100,6 @@ static void alsa_error_handler(const char *file, int line, const char *function,
+ /* to set/get/query special features/parameters */
+ static int control(int cmd, void *arg)
+ {
+-  switch(cmd) {
+-  case AOCONTROL_QUERY_FORMAT:
+-    return CONTROL_TRUE;
+-  case AOCONTROL_GET_VOLUME:
+-  case AOCONTROL_SET_VOLUME:
+-    {
+-      ao_control_vol_t *vol = (ao_control_vol_t *)arg;
+-
+-      int err;
+-      snd_mixer_t *handle;
+-      snd_mixer_elem_t *elem;
+-      snd_mixer_selem_id_t *sid;
+-
+-      char *mix_name = "PCM";
+-      char *card = "default";
+-      int mix_index = 0;
+-
+-      long pmin, pmax;
+-      long get_vol, set_vol;
+-      float f_multi;
+-
+-      if(AF_FORMAT_IS_AC3(ao_data.format))
+-	return CONTROL_TRUE;
+-
+-      if(mixer_channel) {
+-	 char *test_mix_index;
+-
+-	 mix_name = strdup(mixer_channel);
+-	 if ((test_mix_index = strchr(mix_name, ','))){
+-		*test_mix_index = 0;
+-		test_mix_index++;
+-		mix_index = strtol(test_mix_index, &test_mix_index, 0);
+-
+-		if (*test_mix_index){
+-		  mp_msg(MSGT_AO,MSGL_ERR,
+-		    MSGTR_AO_ALSA_InvalidMixerIndexDefaultingToZero);
+-		  mix_index = 0 ;
+-		}
+-	 }
+-      }
+-      if(mixer_device) card = mixer_device;
+-
+-      //allocate simple id
+-      snd_mixer_selem_id_alloca(&sid);
+-
+-      //sets simple-mixer index and name
+-      snd_mixer_selem_id_set_index(sid, mix_index);
+-      snd_mixer_selem_id_set_name(sid, mix_name);
+-
+-      if (mixer_channel) {
+-	free(mix_name);
+-	mix_name = NULL;
+-      }
+-
+-      if ((err = snd_mixer_open(&handle, 0)) < 0) {
+-	mp_msg(MSGT_AO,MSGL_ERR,MSGTR_AO_ALSA_MixerOpenError, snd_strerror(err));
+-	return CONTROL_ERROR;
+-      }
+-
+-      if ((err = snd_mixer_attach(handle, card)) < 0) {
+-	mp_msg(MSGT_AO,MSGL_ERR,MSGTR_AO_ALSA_MixerAttachError,
+-	       card, snd_strerror(err));
+-	snd_mixer_close(handle);
+-	return CONTROL_ERROR;
+-      }
+-
+-      if ((err = snd_mixer_selem_register(handle, NULL, NULL)) < 0) {
+-	mp_msg(MSGT_AO,MSGL_ERR,MSGTR_AO_ALSA_MixerRegisterError, snd_strerror(err));
+-	snd_mixer_close(handle);
+-	return CONTROL_ERROR;
+-      }
+-      err = snd_mixer_load(handle);
+-      if (err < 0) {
+-	mp_msg(MSGT_AO,MSGL_ERR,MSGTR_AO_ALSA_MixerLoadError, snd_strerror(err));
+-	snd_mixer_close(handle);
+-	return CONTROL_ERROR;
+-      }
+-
+-      elem = snd_mixer_find_selem(handle, sid);
+-      if (!elem) {
+-	mp_msg(MSGT_AO,MSGL_ERR,MSGTR_AO_ALSA_UnableToFindSimpleControl,
+-	       snd_mixer_selem_id_get_name(sid), snd_mixer_selem_id_get_index(sid));
+-	snd_mixer_close(handle);
+-	return CONTROL_ERROR;
+-	}
+-
+-      snd_mixer_selem_get_playback_volume_range(elem,&pmin,&pmax);
+-      f_multi = (100 / (float)(pmax - pmin));
+-
+-      if (cmd == AOCONTROL_SET_VOLUME) {
+-
+-	set_vol = vol->left / f_multi + pmin + 0.5;
+-
+-	//setting channels
+-	if ((err = snd_mixer_selem_set_playback_volume(elem, SND_MIXER_SCHN_FRONT_LEFT, set_vol)) < 0) {
+-	  mp_msg(MSGT_AO,MSGL_ERR,MSGTR_AO_ALSA_ErrorSettingLeftChannel,
+-		 snd_strerror(err));
+-	  snd_mixer_close(handle);
+-	  return CONTROL_ERROR;
+-	}
+-	mp_msg(MSGT_AO,MSGL_DBG2,"left=%li, ", set_vol);
+-
+-	set_vol = vol->right / f_multi + pmin + 0.5;
+-
+-	if ((err = snd_mixer_selem_set_playback_volume(elem, SND_MIXER_SCHN_FRONT_RIGHT, set_vol)) < 0) {
+-	  mp_msg(MSGT_AO,MSGL_ERR,MSGTR_AO_ALSA_ErrorSettingRightChannel,
+-		 snd_strerror(err));
+-	  snd_mixer_close(handle);
+-	  return CONTROL_ERROR;
+-	}
+-	mp_msg(MSGT_AO,MSGL_DBG2,"right=%li, pmin=%li, pmax=%li, mult=%f\n",
+-	       set_vol, pmin, pmax, f_multi);
+-
+-	if (snd_mixer_selem_has_playback_switch(elem)) {
+-	  int lmute = (vol->left == 0.0);
+-	  int rmute = (vol->right == 0.0);
+-	  if (snd_mixer_selem_has_playback_switch_joined(elem)) {
+-	    lmute = rmute = lmute && rmute;
+-	  } else {
+-	    snd_mixer_selem_set_playback_switch(elem, SND_MIXER_SCHN_FRONT_RIGHT, !rmute);
+-	  }
+-	  snd_mixer_selem_set_playback_switch(elem, SND_MIXER_SCHN_FRONT_LEFT, !lmute);
+-	}
+-      }
+-      else {
+-	snd_mixer_selem_get_playback_volume(elem, SND_MIXER_SCHN_FRONT_LEFT, &get_vol);
+-	vol->left = (get_vol - pmin) * f_multi;
+-	snd_mixer_selem_get_playback_volume(elem, SND_MIXER_SCHN_FRONT_RIGHT, &get_vol);
+-	vol->right = (get_vol - pmin) * f_multi;
+-
+-	mp_msg(MSGT_AO,MSGL_DBG2,"left=%f, right=%f\n",vol->left,vol->right);
+-      }
+-      snd_mixer_close(handle);
+-      return CONTROL_OK;
+-    }
+-
+-  } //end switch
+   return CONTROL_UNKNOWN;
+ }
+ 
